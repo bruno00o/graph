@@ -140,6 +140,11 @@ function withinScope(
   }
   const group = writeKey(graph, within)
   if (group !== null && internals.indexOf('nodes', group) >= 0) {
+    if (graph.groups.isFolded(group)) {
+      throw new Error(
+        `within ${JSON.stringify(within)} is folded: its members are not drawn, read "members" on the group or unfold it first`,
+      )
+    }
     const inside = descendants(graph, group)
     if (inside.size > 0) {
       return {

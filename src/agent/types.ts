@@ -313,6 +313,10 @@ export interface AgentNode {
   readonly container?: true | undefined
   /** `true` for a folded group. */
   readonly folded?: true | undefined
+  /** Keys of the direct members of a folded group, at most 50, absent when it is not folded. */
+  readonly members?: readonly AgentKey[] | undefined
+  /** Members of a folded group left out of `members`, absent when all are listed. */
+  readonly membersMore?: number | undefined
   /** Edges drawn at the node: an edge drawn for several merged edges counts once. */
   readonly degree: number
   /** `false` when the node is outside the graph on screen; absent otherwise. */
@@ -430,7 +434,8 @@ export interface AgentQueryOptions {
   readonly kind?: AgentElementKind | 'group' | undefined
   /**
    * Where to look: `'view'` (on screen), `'shown'` (drawn), `'selection'`, the name of a state,
-   * the name of a layer, or the key of a group for its members. Defaults to the whole data.
+   * the name of a layer, or the key of a group for its members. A folded group draws no member:
+   * it throws, and the group element lists their keys in `members`. Defaults to the whole data.
    */
   readonly within?: AgentKey | undefined
   /** Only the nodes up to `depth` edges from this node, and the edges between them. */
