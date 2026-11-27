@@ -243,7 +243,9 @@ export interface UnknownAttributeIssue {
  * data with elements inside), `'graph-in-edge'`, `'locator'` (a graph stored in another file),
  * `'dynamic-attribute'` (only the first value of a GEXF attribute over time is kept),
  * `'node-shape'` and `'edge-shape'` (a GEXF shape the graph does not draw), `'phylogeny'` (GEXF
- * nodes with several parents) and `'time-zone'` (dates are read as UTC).
+ * nodes with several parents), `'time-zone'` (dates are read as UTC), `'html-label'` (a DOT
+ * HTML-like label, kept as its text without its tags) and `'cluster'` (a DOT cluster subgraph,
+ * whose nodes and edges are read but whose containment is not kept).
  */
 export type UnsupportedFeature =
   | 'hyperedge'
@@ -256,6 +258,8 @@ export type UnsupportedFeature =
   | 'edge-shape'
   | 'phylogeny'
   | 'time-zone'
+  | 'html-label'
+  | 'cluster'
 
 /** A part of the file that the reader skips, counted once for the whole file. */
 export interface UnsupportedIssue {
@@ -311,7 +315,7 @@ export interface GraphFile<N extends object = FileAttributes, E extends object =
   readonly issues: readonly FormatIssue[]
 }
 
-/** Options shared by the readers of GraphML, JSON Graph Format and CSV. */
+/** Options shared by the readers of GraphML, JSON Graph Format, DOT and CSV. */
 export interface ReadOptions {
   /**
    * Read the attributes named `label`, `x`, `y`, `size`, `color`, `shape`, `image`, `time`, `start`
@@ -629,5 +633,5 @@ export interface CsvWriteOptions<N, E> extends WriteOptions<N, E> {
   readonly bom?: boolean | undefined
 }
 
-/** A graph file format: `'graphml'`, `'gexf'`, `'json-graph'` or `'csv'`. */
-export type GraphFormat = 'graphml' | 'gexf' | 'json-graph' | 'csv'
+/** A graph file format: `'graphml'`, `'gexf'`, `'json-graph'`, `'dot'` or `'csv'`. */
+export type GraphFormat = 'graphml' | 'gexf' | 'json-graph' | 'dot' | 'csv'

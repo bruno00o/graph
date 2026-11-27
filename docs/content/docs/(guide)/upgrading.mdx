@@ -7,6 +7,29 @@ Versions before 1.0 may break the API in a minor release. Each change is listed 
 
 ## 0.37.0
 
+### `GraphFormat` has `'dot'`
+
+`detectFormat` recognizes Graphviz DOT and `readDot` reads it: `GraphFormat` has a new member, `'dot'`, and `UnsupportedFeature` two, `'html-label'` and `'cluster'`. A `Record` keyed by the formats, or a `switch` with no `default` branch, needs them.
+
+```ts
+// before
+const readers: Record<GraphFormat, (text: string) => GraphFile> = {
+  graphml: readGraphml,
+  gexf: readGexf,
+  'json-graph': readJsonGraph,
+  csv: readCsv,
+}
+
+// after
+const readers: Record<GraphFormat, (text: string) => GraphFile> = {
+  graphml: readGraphml,
+  gexf: readGexf,
+  'json-graph': readJsonGraph,
+  dot: readDot,
+  csv: readCsv,
+}
+```
+
 ### Moves made by an agent have the origin `'agent'`
 
 `ViewOrigin` and `PositionOrigin` have a new member, `'agent'`: `viewchange` and `positionchange` carry it for the moves made by [`act`](/docs/api/agent#act) of the agent bridge. A `switch` over an origin with no `default` branch, or a `Record` keyed by the origins, needs the new member.

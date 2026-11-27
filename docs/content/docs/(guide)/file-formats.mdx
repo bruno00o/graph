@@ -1,9 +1,9 @@
 ---
 title: File formats
-description: Read GraphML, GEXF, JSON Graph Format and CSV files into nodes and edges, and write a graph back to any of them.
+description: Read GraphML, GEXF, JSON Graph Format, DOT and CSV files into nodes and edges, and write a graph back to any of them but DOT.
 ---
 
-`@bruno00o/graph/formats` reads and writes four graph file formats: GraphML, GEXF (1.2 and 1.3), JSON Graph Format (version 2) and CSV. It has no dependency, fetches nothing and touches no file: your application loads the text and saves what the writers return.
+`@bruno00o/graph/formats` reads five graph file formats and writes four of them: GraphML, GEXF (1.2 and 1.3), JSON Graph Format (version 2), DOT (read only) and CSV. It has no dependency, fetches nothing and touches no file: your application loads the text and saves what the writers return.
 
 ```ts
 import { defineGraph, edges, nodes } from '@bruno00o/graph'
@@ -30,28 +30,37 @@ Every reader returns the same `GraphFile`: `nodes` and `edges` as plain objects,
 | GraphML | `readGraphml(text)` | the XML text |
 | GEXF 1.2 and 1.3 | `readGexf(text)` | the XML text |
 | JSON Graph Format | `readJsonGraph(input)`, `readJsonGraphs(input)` | the JSON text, or the value it parses to |
+| DOT | `readDot(text)` | the Graphviz text |
 | CSV | `readCsv({ nodes, edges })` | the text of a node table and of an edge table, or of the edge table alone |
 
 `detectFormat(text)` guesses the format from the first characters of a text:
 
 - a text that starts with `{` is `'json-graph'`;
 - a text that starts with `<` is `'graphml'` or `'gexf'` from its root element, and `null` for another XML document;
+- a text that starts with `graph`, `digraph` or `strict` and opens with `{` is `'dot'`;
 - an empty text is `null`;
 - any other text is `'csv'`. That includes a JSON array, a YAML file and plain prose: `detectFormat` does not look at the columns, and a CSV text has no mark to recognize.
 
-`detectFormat` therefore cannot tell a CSV file from a file that is not a graph. Reading unknown text as CSV throws a [`FormatError`](/docs/api/formats#errors) unless its first row happens to have `source` and `target` columns. When you have a file name or a MIME type, trust `detectFormat` for the three formats it recognizes, and accept `'csv'` only when the name or the type says so:
+`detectFormat` therefore cannot tell a CSV file from a file that is not a graph. Reading unknown text as CSV throws a [`FormatError`](/docs/api/formats#errors) unless its first row happens to have `source` and `target` columns. When you have a file name or a MIME type, trust `detectFormat` for the four formats it recognizes, and accept `'csv'` only when the name or the type says so:
 
 ```ts
 import {
   detectFormat,
   type GraphFormat,
   readCsv,
+  readDot,
   readGexf,
   readGraphml,
   readJsonGraph,
 } from '@bruno00o/graph/formats'
 
-const readers = { graphml: readGraphml, gexf: readGexf, 'json-graph': readJsonGraph, csv: readCsv }
+const readers = {
+  graphml: readGraphml,
+  gexf: readGexf,
+  'json-graph': readJsonGraph,
+  dot: readDot,
+  csv: readCsv,
+}
 
 async function readGraphFile(file: File) {
   const text = await file.text()
@@ -62,7 +71,7 @@ async function readGraphFile(file: File) {
 }
 ```
 
-A `null` result means the file is not one of the four formats: tell the user instead of reading it.
+A `null` result means the file is not one of the five formats: tell the user instead of reading it.
 
 ### Nodes and edges
 
@@ -102,6 +111,7 @@ nodes(file.nodes, { size: (node) => node.attributes.score })
 | GraphML, JSON Graph Format, CSV attributes named `label`, `x`, `y`, `size`, `color`, `shape`, `image`, `time`, `start`, `end`, and `parent` outside GraphML | the field of the same name, when the value fits |
 | the same for edges, plus `type`, `weight`, `width`, `dash` and `directed` | the field of the same name |
 | JSON Graph Format `relation` | `type` |
+| DOT `label`, `fillcolor` and `color`, `shape` (`ellipse` is `circle`), `weight`, `penwidth`, `style` (`solid`, `dashed`, `dotted`) | `label`, `color`, `shape`, `weight`, `width`, `dash` |
 
 GraphML, JSON Graph Format and CSV have no place of their own for these, so the writers put them in attributes of these names, and the readers take them back. A value that does not fit stays in `attributes`. Pass `fields: false` to keep every attribute as it is.
 
@@ -135,7 +145,7 @@ nodes(file.nodes, { time: (node) => node.spells ?? node.time })
 | `invalid-value` | a value that does not fit its declared type, kept as text |
 | `unknown-attribute` | a value for an attribute that is not declared, kept as text |
 | `malformed-row` | a CSV row with more or fewer fields than its header |
-| `unsupported` | a part of the format the graph does not draw: hyperedges, ports, nested data, phylogenies, shapes without equivalent, GEXF attributes that change over time (the first value is kept) |
+| `unsupported` | a part of the format the graph does not draw: hyperedges, ports, nested data, phylogenies, shapes without equivalent, GEXF attributes that change over time (the first value is kept), DOT clusters and HTML-like labels |
 
 Issues carry the line of the problem when the format has lines. A reader throws a [`FormatError`](/docs/api/formats#errors) only for a file it cannot read at all, such as XML that is not well formed, and its message gives the line and the column.
 
@@ -155,6 +165,15 @@ const file = readCsv({ nodes: nodeTable, edges: edgeTable }, { separator: ';' })
 ### JSON Graph Format
 
 `readJsonGraph` reads version 2 documents, with a single `graph` or a list of `graphs`: `graph` picks one by index or `id`, and `readJsonGraphs` reads them all. Node and edge `metadata` become attributes. Nodes keyed by an id that looks like an integer come first in a JSON object, in increasing order: that is how JavaScript orders object keys. Version 1 documents, whose nodes are a list, are read too.
+
+### DOT
+
+`readDot` reads the Graphviz language: `graph`, `digraph` and `strict` files, `graph`, `node` and `edge` default attributes, subgraphs, edge chains (`a -> b -> c`), ports and the three kinds of comments. A `digraph` is directed and a `graph` is not; each edge says its own direction with `->` and `--`. In a `strict` file, a repeated edge between the same pair is ignored, as Graphviz does.
+
+- **Subgraphs** are read into the graph: their nodes and edges join the others. A cluster, a subgraph whose name starts with `cluster`, keeps its nodes but not its containment, and is reported as `unsupported` `cluster`.
+- **Ports** (`a:p1:p2`) name a side of a node: the edge keeps the node, and the port is reported as `unsupported` `port`.
+- **HTML-like labels** (`label=<...>`) keep their text without their tags, and are reported as `unsupported` `html-label`.
+- **Attributes** are spelled the Graphviz way: bare numbers become numbers and everything else is text. `label`, `fillcolor` and `color` (fillcolor wins), `shape` (`ellipse` is `circle`, `box`, `diamond`, `square`), `weight`, `penwidth` and `style` (`solid`, `dashed`, `dotted`) become fields; the others, `pos` and the node `width` in inches included, stay in `attributes`.
 
 ## Writing
 
@@ -190,6 +209,6 @@ const blob = new Blob([text], { type: 'application/xml' })
 
 ## Size and speed
 
-The entry point weighs about 50 kB minified, 21 kB compressed with gzip, and imports nothing from the rest of the library. Reading a GraphML file of 100,000 nodes and 200,000 edges (58 MB) takes about half a second in Chromium; JSON Graph Format and CSV take less than that.
+The entry point weighs about 105 kB minified, 24 kB compressed with gzip, and imports nothing from the rest of the library. Reading a GraphML file of 100,000 nodes and 200,000 edges (58 MB) takes about half a second in Chromium; JSON Graph Format, DOT and CSV take less than that.
 
 The XML reader is strict and does not validate: it reads the five predefined entities and character references, skips comments, processing instructions and the document type, and never expands an entity that a document type declares, nor loads anything from outside the file.

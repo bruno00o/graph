@@ -1,5 +1,6 @@
 export { readCsv, writeCsv } from './csv'
 export { detectFormat } from './detect'
+export { readDot } from './dot'
 export { FormatError } from './errors'
 export { readGexf, writeGexf } from './gexf'
 export { readGraphml, writeGraphml } from './graphml'
