@@ -208,7 +208,7 @@ A step with a `duration` animates, and a hidden tab runs no frames: the animatio
 
 ### MEDIUM Looking for the members of a folded group
 
-The bridge reads what the graph draws, and a folded group hides its members: `query` does not find them and `act` does not reach them. Find the group (`--kind group`), `act unfold <group>`, then look again.
+The bridge reads what the graph draws, and a folded group hides its members: their labels, colors and degrees are not drawn, so `query` text does not find them. The group lists the keys of its direct members in `members` (at most 50, the rest counted in `membersMore`), and `--within <group>` on a folded group, or on a group inside one, fails and names the folded group. Take a key from `members` to act on a member, or `act unfold <group>` and look again to read them.
 
 ### MEDIUM Taking a hidden label for a bug
 

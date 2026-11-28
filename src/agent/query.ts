@@ -3,7 +3,7 @@ import { readGroupKey } from '../core/group-index'
 import type { GraphCore } from '../host/graph-instance'
 import type { GraphInternals } from '../host/internals'
 import type { Key, PathDirection } from '../types'
-import { folded, writeKey } from './keys'
+import { folded, readKey, writeKey } from './keys'
 import {
   degrees,
   type ElementReader,
@@ -140,6 +140,17 @@ function withinScope(
   }
   const group = writeKey(graph, within)
   if (group !== null && internals.indexOf('nodes', group) >= 0) {
+    const closed = foldedAround(graph, group)
+    if (closed === group) {
+      throw new Error(
+        `within ${JSON.stringify(within)} is folded: its members are not drawn, read "members" on the group or unfold it first`,
+      )
+    }
+    if (closed !== undefined) {
+      throw new Error(
+        `within ${JSON.stringify(within)} is inside the folded group ${JSON.stringify(readKey(closed))}: unfold it first`,
+      )
+    }
     const inside = descendants(graph, group)
     if (inside.size > 0) {
       return {
@@ -161,6 +172,20 @@ function withinScope(
   throw new Error(
     `within ${JSON.stringify(within)} is neither ${names.map((name) => `"${name}"`).join(', ')}, nor the key of a group drawn with members`,
   )
+}
+
+function foldedAround(graph: GraphCore, group: Key): Key | undefined {
+  let outer: Key | undefined
+  const seen = new Set<Key>()
+  for (
+    let at: Key | undefined = group;
+    at !== undefined && !seen.has(at);
+    at = graph.groups.parent(at)
+  ) {
+    seen.add(at)
+    if (graph.groups.isFolded(at)) outer = at
+  }
+  return outer
 }
 
 function nearScope(graph: GraphCore, frame: Frame, request: AgentQueryOptions): Scope | null {

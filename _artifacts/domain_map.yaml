@@ -2877,11 +2877,11 @@ skills:
         priority: MEDIUM
         status: active
       - mistake: Looking for the members of a folded group
-        mechanism: The bridge reads what the graph draws and a folded group hides its members, so query finds nothing until the group unfolds.
+        mechanism: "A folded group hides its members, so query text finds nothing; the group lists their keys in members, and within on a folded group fails and names it."
         wrong_pattern: |
           graph-agent query member-7
         correct_pattern: |
-          graph-agent act unfold group:team=red then snapshot
+          graph-agent query --kind group red
         source: src/agent/query.ts
         priority: MEDIUM
         status: active

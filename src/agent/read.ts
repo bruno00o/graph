@@ -10,7 +10,7 @@ import type { GraphCore } from '../host/graph-instance'
 import type { GraphInternals } from '../host/internals'
 import type { Key } from '../types'
 import type { LabelRefusal, PlacedLabel } from '../webgl/label-layer'
-import { readKey, rounded } from './keys'
+import { readKey, readKeys, rounded } from './keys'
 import type {
   AgentEdge,
   AgentElementKind,
@@ -22,6 +22,7 @@ import type {
 
 const labelLimit = 4000
 const nodeCull = 1.25
+const memberLimit = 50
 
 export type Describe = NonNullable<GraphAgentOptions['describe']>
 
@@ -232,6 +233,15 @@ export function degrees(frame: Frame, indices: readonly number[]): Map<number, n
   return counts
 }
 
+function membersOf(reader: ElementReader, key: Key): Pick<AgentNode, 'members' | 'membersMore'> {
+  const children = reader.graph.groups.children(key)
+  if (children.length === 0) return {}
+  return {
+    members: readKeys(children, memberLimit),
+    ...(children.length > memberLimit ? { membersMore: children.length - memberLimit } : {}),
+  }
+}
+
 export function nodeElement(
   reader: ElementReader,
   frame: Frame,
@@ -274,7 +284,7 @@ export function nodeElement(
     states: frame.stateNames(states.nodeMask[index] ?? 0),
     ...(parent !== undefined ? { group: readKey(parent) } : {}),
     ...(container ? { container: true as const } : {}),
-    ...(isFolded && !container ? { folded: true as const } : {}),
+    ...(isFolded && !container ? { folded: true as const, ...membersOf(reader, key) } : {}),
     degree,
     ...(!onScreen && shown ? { onScreen: false as const } : {}),
     ...(!shown ? { shown: false as const } : {}),
