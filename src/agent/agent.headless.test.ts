@@ -258,6 +258,68 @@ describe('createGraphAgent without a page', () => {
     graph.destroy()
   })
 
+  it('lists the members of a folded group', async () => {
+    const { items, links } = sample()
+    const graph = createGraph({
+      definition: defineGraph({
+        marks: [
+          nodes(items, { label: (item) => item.name }),
+          groups(items, { by: 'team', label: (group) => String(group.value), folded: false }),
+          edges(links, { source: (link) => link.source, target: (link) => link.target }),
+        ],
+        layout: grid(),
+      }),
+    })
+    await graph.settled()
+    const agent = createGraphAgent(graph)
+    const red = { group: { name: 'team', value: 'red' } }
+    expect(agent.query({ kind: 'group', text: 'red' }).items[0]).not.toHaveProperty('members')
+    await agent.act({ steps: [{ action: 'fold', target: red }] })
+    const group = agent.query({ kind: 'group', text: 'red' }).items[0] as AgentNode
+    expect(group.folded).toBe(true)
+    expect([...(group.members ?? [])].sort()).toEqual(['n0', 'n1', 'n2', 'n3'])
+    expect(group.membersMore).toBeUndefined()
+    expect(agent.query({ text: 'Alpha' }).total).toBe(0)
+    expect(() => agent.query({ within: red })).toThrow(/folded/)
+    const select = await agent.act({ steps: [{ action: 'select', target: 'n0' }] })
+    expect(select.ok).toBe(true)
+    expect(graph.store.state.selection.nodes).toEqual(['n0'])
+    await agent.act({ steps: [{ action: 'unfold', target: red }] })
+    expect(agent.query({ kind: 'group', text: 'red' }).items[0]).not.toHaveProperty('members')
+    expect(agent.query({ text: 'Alpha' }).total).toBe(1)
+    graph.destroy()
+  })
+
+  it('names the folded group around a group asked for its members', async () => {
+    const tree = [
+      { id: 'outer' },
+      { id: 'inner', parent: 'outer' },
+      { id: 'leaf', parent: 'inner' },
+    ]
+    const graph = createGraph({
+      definition: defineGraph({ marks: [nodes(tree, { parent: (item) => item.parent })] }),
+    })
+    await graph.settled()
+    const agent = createGraphAgent(graph)
+    expect(agent.query({ within: 'inner' }).total).toBe(1)
+    await agent.act({ steps: [{ action: 'fold', target: 'outer' }] })
+    expect(() => agent.query({ within: 'inner' })).toThrow(/inside the folded group "outer"/)
+    expect(() => agent.query({ within: 'outer' })).toThrow(/is folded/)
+    graph.destroy()
+  })
+
+  it('caps the members of a folded group at 50', async () => {
+    const many = Array.from({ length: 55 }, (_, at) => ({ id: `n${at}`, team: 'red' }))
+    const graph = createGraph({
+      definition: defineGraph({ marks: [nodes(many), groups(many, { by: 'team' })] }),
+    })
+    await graph.settled()
+    const group = createGraphAgent(graph).query({ kind: 'group' }).items[0] as AgentNode
+    expect(group.members).toHaveLength(50)
+    expect(group.membersMore).toBe(5)
+    graph.destroy()
+  })
+
   it('tells which labels are drawn and why the others are not', async () => {
     const points = [
       { id: 'a', name: 'First label', x: 0, y: 0, small: false },

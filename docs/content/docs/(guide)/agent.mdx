@@ -87,7 +87,7 @@ The elements of the data stay out of what an agent reads unless you say otherwis
 ## What it does not see
 
 - What the page draws outside the canvas: [anchors](/docs/drawing-layers), panels, the base map of a [map](/docs/map). The image of `graph-agent image` is a [PNG export](/docs/export) of the graph alone.
-- The members of a folded group, which the graph does not draw: unfold it first.
+- The members of a folded group, which the graph does not draw: the group lists their keys in `members`, and unfolding it draws them.
 - The pixels themselves. A color is the one resolved for the element, before blending.
 - Anything while the page is closed or reloading: a command cut by a reload fails, and the next one waits up to five seconds for the page to connect.
 
