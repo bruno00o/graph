@@ -1,7 +1,7 @@
 ---
 name: file-formats
 description: >
-  Use when loading a GraphML, GEXF, JSON Graph Format or CSV file into
+  Use when loading a GraphML, GEXF, JSON Graph Format, DOT or CSV file into
   @bruno00o/graph nodes and edges, telling the formats apart, mapping the
   positions, colors, sizes, parents and time a file carries onto marks, typing
   the attributes of a file, reporting the data problems and unreadable files, or
@@ -9,8 +9,8 @@ description: >
   between them.
 metadata:
   purpose: >
-    The @bruno00o/graph/formats entry point: the readers and writers of four
-    graph file formats, the shape of what they return, how a file becomes marks,
+    The @bruno00o/graph/formats entry point: the readers of five graph file
+    formats and the writers of four, the shape of what they return, how a file becomes marks,
     and how a graph becomes text again, with the mistakes that lose positions,
     colors, edges or digits.
   type: sub-skill
@@ -22,6 +22,7 @@ sources:
   - src/formats/gexf.ts
   - src/formats/json-graph.ts
   - src/formats/csv.ts
+  - src/formats/dot.ts
   - src/formats/detect.ts
   - src/formats/errors.ts
   - docs/content/docs/(guide)/file-formats.mdx
@@ -78,17 +79,20 @@ Every reader returns the same `GraphFile`: `nodes` (`FileNode`, key `id`), `edge
 | GraphML | `readGraphml(text, { fields })` | the XML text |
 | GEXF 1.2 and 1.3 | `readGexf(text)` | the XML text |
 | JSON Graph Format | `readJsonGraph(input, { graph, fields })`, `readJsonGraphs(input)` | the JSON text or the value it parses to |
+| DOT (Graphviz), read only | `readDot(text, { fields })` | the Graphviz text |
 | CSV | `readCsv({ nodes, edges }, options)` | the text of a node table and an edge table, or the edge table alone |
 
 - `readJsonGraph` reads one graph of a document: `graph` is an index or an `id`, default 0. `readJsonGraphs` returns an array with all of them. Version 1 documents (a list of nodes) are read too.
 - `readCsv` takes `{ nodes, edges }` (each a string, the nodes optional: without a node table, the nodes are the ends of the edges) or one string, the edge table. The node table needs an `id` column and the edge table `source` and `target`; `id`, `source` and `target` options name other columns, matched without case. `separator` (default `','`), `directed` (default `true`, when the table has no `directed` column) and `types` (column types by name) are the other options.
-- `detectFormat(text)` returns `'graphml'`, `'gexf'`, `'json-graph'`, `'csv'` or `null`. It looks at the first characters only: text that starts with `{` is JSON Graph Format, with `<` it reads the root element, and anything else is called CSV, even if it is not a table. Use it when the type is unknown, and still handle `FormatError`.
+- `readDot` reads `graph`, `digraph` and `strict` files with their subgraphs and default attributes. The attribute list of a chain (`a -> b -> c [color=red]`) goes to every edge of it, a subgraph at an end of an edge (`a -> { b c }`) stands for all its nodes, and defaults set inside a subgraph stay there. Ports, HTML-like labels and clusters are reported as `unsupported`; the nodes of a cluster are kept, its containment is not.
+- `detectFormat(text)` returns `'graphml'`, `'gexf'`, `'json-graph'`, `'dot'`, `'csv'` or `null`. It looks at the first characters only: text that starts with `{` is JSON Graph Format, with `<` it reads the root element, text that starts with `graph`, `digraph` or `strict` and a `{` (after its comments) is DOT, and anything else is called CSV, even if it is not a table. Use it when the type is unknown, and still handle `FormatError`.
 
 ```ts
 import {
   detectFormat,
   FormatError,
   readCsv,
+  readDot,
   readGexf,
   readGraphml,
   readJsonGraph,
@@ -104,6 +108,8 @@ export function readAny(text: string): GraphFile | null {
         return readGexf(text)
       case 'json-graph':
         return readJsonGraph(text)
+      case 'dot':
+        return readDot(text)
       case 'csv':
         return readCsv(text)
       default:
@@ -143,12 +149,14 @@ Show the user a count by `type`, not a wall of messages. Issues with a `line` po
 | In the file | Field |
 | --- | --- |
 | GEXF `viz:position`, or attributes `x`, `y` | `x`, `y` (units of the file) |
+| DOT `pos` of a node (`"x,y"`, `!` allowed) | `x`, `y` in points, `y` turned to point down |
 | GEXF `viz:size` or `viz:thickness`, attribute `size`, `width` | `size` on nodes, `width` on edges |
-| GEXF `viz:color`, attribute `color` | `color`, a CSS color |
+| GEXF `viz:color`, attribute `color`, DOT `fillcolor` then `color` | `color`, a CSS color or a Graphviz color name |
 | GEXF `viz:shape`, attribute `shape` | `shape` (`circle`, `square`, `diamond`), `image`, and `dash` on edges |
 | GEXF `start`, `end`, `spells`, `timestamps`, `intervals`; attributes `time`, `start`, `end` | `time` (a moment or `{ start, end }`, in milliseconds), `spells` when an element exists more than once |
 | GEXF `pid` and nested nodes, GraphML nested `<graph>`, attribute `parent` | `parent` |
 | GEXF `weight` and `kind`, JSON Graph Format `relation`, attribute `type`, `weight` | `weight`, `type` |
+| DOT `label` (escapes `\n`, `\l`, `\N` read), `shape`, `penwidth`, `style` | `label`, `shape`, `width` on edges, `dash` |
 
 - Positions: `nodes(file.nodes, { x: 'x', y: 'y' })`. Positions that come from the data are never moved by a layout, so map `x` and `y` only when the file's positions are wanted. For a layout, leave them out.
 - Every field of `FileNode` and `FileEdge` other than `id` (and `source`, `target`, `directed` on edges) is optional (`x?: number`, never `null`), so a function reading one returns `number | undefined`.
@@ -272,6 +280,22 @@ A reader never throws for bad data, so a half-read file looks fine. Check `file.
 ### MEDIUM Trusting `detectFormat` on arbitrary text
 
 Anything that is not JSON or XML is called `'csv'`. A file that cannot be parsed as such throws a `FormatError` or yields many `malformed-row` issues. Pick the reader from the file name or content type when you know it, and keep the `try`/`catch`.
+
+### MEDIUM Expecting DOT clusters to become groups
+
+`readDot` keeps the nodes of a `subgraph cluster_x { … }` but not their containment, and reports `unsupported` `cluster`: `parent` stays empty. A node default inside the cluster does stay in it, so a file you write can name the group on its nodes, and `groups()` folds them:
+
+```ts
+import { groups, nodes } from '@bruno00o/graph'
+import { readDot } from '@bruno00o/graph/formats'
+
+const file = readDot('digraph { subgraph cluster_a { node [team=a]; x; y } z }')
+
+const marks = [
+  nodes(file.nodes, { label: 'label' }),
+  groups(file.nodes, { by: (node) => String(node.attributes.team ?? 'none') }),
+]
+```
 
 ### MEDIUM Mixing numeric and string ids
 

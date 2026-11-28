@@ -37,7 +37,7 @@ Every reader returns the same `GraphFile`: `nodes` and `edges` as plain objects,
 
 - a text that starts with `{` is `'json-graph'`;
 - a text that starts with `<` is `'graphml'` or `'gexf'` from its root element, and `null` for another XML document;
-- a text that starts with `graph`, `digraph` or `strict` and opens with `{` is `'dot'`;
+- a text that starts, after its comments, with `graph`, `digraph` or `strict` (in any case) and opens with `{` is `'dot'`;
 - an empty text is `null`;
 - any other text is `'csv'`. That includes a JSON array, a YAML file and plain prose: `detectFormat` does not look at the columns, and a CSV text has no mark to recognize.
 
@@ -111,7 +111,7 @@ nodes(file.nodes, { size: (node) => node.attributes.score })
 | GraphML, JSON Graph Format, CSV attributes named `label`, `x`, `y`, `size`, `color`, `shape`, `image`, `time`, `start`, `end`, and `parent` outside GraphML | the field of the same name, when the value fits |
 | the same for edges, plus `type`, `weight`, `width`, `dash` and `directed` | the field of the same name |
 | JSON Graph Format `relation` | `type` |
-| DOT `label`, `fillcolor` and `color`, `shape` (`ellipse` is `circle`), `weight`, `penwidth`, `style` (`solid`, `dashed`, `dotted`) | `label`, `color`, `shape`, `weight`, `width`, `dash` |
+| DOT `label`, `fillcolor` and `color`, `shape` (`ellipse` is `circle`), `pos`, `weight`, `penwidth`, `style` (`solid`, `dashed`, `dotted`) | `label`, `color`, `shape`, `x` and `y`, `weight`, `width`, `dash` |
 
 GraphML, JSON Graph Format and CSV have no place of their own for these, so the writers put them in attributes of these names, and the readers take them back. A value that does not fit stays in `attributes`. Pass `fields: false` to keep every attribute as it is.
 
@@ -168,12 +168,17 @@ const file = readCsv({ nodes: nodeTable, edges: edgeTable }, { separator: ';' })
 
 ### DOT
 
-`readDot` reads the Graphviz language: `graph`, `digraph` and `strict` files, `graph`, `node` and `edge` default attributes, subgraphs, edge chains (`a -> b -> c`), ports and the three kinds of comments. A `digraph` is directed and a `graph` is not; each edge says its own direction with `->` and `--`. In a `strict` file, a repeated edge between the same pair is ignored, as Graphviz does.
+`readDot` reads the Graphviz language: `graph`, `digraph` and `strict` files, keywords in any case, `graph`, `node` and `edge` default attributes, subgraphs, edge chains (`a -> b -> c`), ports, quoted strings joined with `+` and the three kinds of comments. A `digraph` links its nodes with `->` and a `graph` with `--`: the other operator is an error, as in Graphviz. In a `strict` file, a repeated edge between the same pair is one edge, which takes the attributes of every repetition.
 
-- **Subgraphs** are read into the graph: their nodes and edges join the others. A cluster, a subgraph whose name starts with `cluster`, keeps its nodes but not its containment, and is reported as `unsupported` `cluster`.
+- **Edge chains** take one attribute list, at their end, and give it to every edge of the chain: `a -> b -> c [color=red]` makes two red edges.
+- **Subgraphs** are read into the graph: their nodes and edges join the others. A subgraph at an end of an edge stands for all its nodes, so `a -> { b c }` makes two edges, and a subgraph named again without a body (`x -> subgraph s`) stands for the nodes it had.
+- **Defaults and attributes inside a subgraph** stay there: `node [color=red]` in a subgraph colors only the nodes created in it, and `rank=same` or the `label` of a cluster do not become attributes of the graph.
+- **Clusters**, subgraphs whose name starts with `cluster`, keep their nodes but not their containment, and are reported as `unsupported` `cluster`.
 - **Ports** (`a:p1:p2`) name a side of a node: the edge keeps the node, and the port is reported as `unsupported` `port`.
 - **HTML-like labels** (`label=<...>`) keep their text without their tags, and are reported as `unsupported` `html-label`.
-- **Attributes** are spelled the Graphviz way: bare numbers become numbers and everything else is text. `label`, `fillcolor` and `color` (fillcolor wins), `shape` (`ellipse` is `circle`, `box`, `diamond`, `square`), `weight`, `penwidth` and `style` (`solid`, `dashed`, `dotted`) become fields; the others, `pos` and the node `width` in inches included, stay in `attributes`.
+- **Attributes** are spelled the Graphviz way: bare numbers become numbers and everything else is text, kept as written (only `\"` and a backslash before a line break are read in a quoted string). `label`, `fillcolor` and `color` (fillcolor wins), `shape` (`ellipse` is `circle`, `box`, `diamond`, `square`), `weight`, `penwidth` and `style` (`solid`, `dashed`, `dotted`) become fields; the others, the node `width` in inches included, stay in `attributes`.
+- **Positions**: a node `pos` of `"x,y"`, with or without `!`, becomes `x` and `y` in points, with `y` turned to point down, so a file laid out by Graphviz keeps its drawing. Edge `pos` (the spline) stays in `attributes`.
+- **Labels** read their escapes: `\n`, `\l` and `\r` break the line, `\N` is the node name, `\E` the edge (`a->b`), `\T` and `\H` its ends, `\G` the graph name.
 
 ## Writing
 
@@ -209,6 +214,6 @@ const blob = new Blob([text], { type: 'application/xml' })
 
 ## Size and speed
 
-The entry point weighs about 105 kB minified, 24 kB compressed with gzip, and imports nothing from the rest of the library. Reading a GraphML file of 100,000 nodes and 200,000 edges (58 MB) takes about half a second in Chromium; JSON Graph Format, DOT and CSV take less than that.
+The entry point weighs about 108 kB minified, 25 kB compressed with gzip, and imports nothing from the rest of the library. Reading a GraphML file of 100,000 nodes and 200,000 edges (58 MB) takes about half a second in Chromium, and the same graph in DOT (10 MB) about as long; JSON Graph Format and CSV take less than that.
 
 The XML reader is strict and does not validate: it reads the five predefined entities and character references, skips comments, processing instructions and the document type, and never expands an entity that a document type declares, nor loads anything from outside the file.

@@ -11,7 +11,19 @@ interface Token {
 
 type Entry = [string, AttributeValue]
 
-type NameToken = Token & { readonly kind: 'id' | 'num' | 'str' }
+type NameToken = Token & { readonly kind: 'id' | 'num' | 'str' | 'html' }
+
+interface Scope {
+  readonly nodeDefaults: Map<string, AttributeValue>
+  readonly edgeDefaults: Map<string, AttributeValue>
+  readonly members: Set<string>
+  readonly root: boolean
+}
+
+interface NodeRef {
+  readonly name: string
+  readonly pos: number
+}
 
 const keywords: ReadonlySet<string> = new Set([
   'graph',
@@ -21,10 +33,10 @@ const keywords: ReadonlySet<string> = new Set([
   'edge',
   'subgraph',
 ])
-const idStart = /[A-Za-z_\u0080-\uffff]/
-const idChar = /[A-Za-z_0-9\u0080-\uffff]/
-const numberText = /^-?(?:\d+\.?\d*|\.\d+)/
-const singlePunct: ReadonlySet<string> = new Set(['{', '}', '[', ']', '=', ';', ',', ':', '<', '>'])
+const idStart = /[A-Za-z_\u0080-￿]/
+const idChar = /[A-Za-z_0-9\u0080-￿]/
+const numberText = /^-?(?:\d+(?:\.\d*)?|\.\d+)/
+const singlePunct: ReadonlySet<string> = new Set(['{', '}', '[', ']', '=', ';', ',', ':', '+'])
 const nodeShapes: Readonly<Record<string, 'circle' | 'square' | 'diamond' | 'box'>> = {
   ellipse: 'circle',
   circle: 'circle',
@@ -41,10 +53,13 @@ const entities: Readonly<Record<string, string>> = {
   apos: "'",
   amp: '&',
 }
+const position =
+  /^\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)\s*,\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)(?:\s*,\s*[^,!]*)?\s*!?\s*$/i
 
 function isName(token: Token | undefined): token is NameToken {
   return (
-    token !== undefined && (token.kind === 'id' || token.kind === 'num' || token.kind === 'str')
+    token !== undefined &&
+    (token.kind === 'id' || token.kind === 'num' || token.kind === 'str' || token.kind === 'html')
   )
 }
 
@@ -55,26 +70,78 @@ function htmlText(value: string): string {
       if (name.charCodeAt(0) === 35) {
         const hex = name.charCodeAt(1) === 120 || name.charCodeAt(1) === 88
         const code = Number.parseInt(name.slice(hex ? 2 : 1), hex ? 16 : 10)
-        return Number.isFinite(code) ? String.fromCodePoint(code) : all
+        return Number.isFinite(code) && code >= 0 && code <= 0x10ffff
+          ? String.fromCodePoint(code)
+          : all
       }
       return entities[name] ?? all
     })
     .trim()
 }
 
+function quoted(text: string, start: number): [string, number] {
+  let i = start + 1
+  let value = ''
+  for (;;) {
+    if (i >= text.length) failAt('dot', text, start, 'unterminated string')
+    const current = text.charAt(i)
+    if (current === '"') return [value, i + 1]
+    if (current === '\\') {
+      const next = text.charAt(i + 1)
+      if (next === '"') {
+        value += '"'
+        i += 2
+        continue
+      }
+      if (next === '\n') {
+        i += 2
+        continue
+      }
+      if (next === '\r') {
+        i += text.charAt(i + 2) === '\n' ? 3 : 2
+        continue
+      }
+    }
+    value += current
+    i += 1
+  }
+}
+
+function html(text: string, start: number): [string, number] {
+  let depth = 1
+  let i = start + 1
+  while (i < text.length) {
+    const current = text.charAt(i)
+    if (current === '<') depth += 1
+    else if (current === '>') {
+      depth -= 1
+      if (depth === 0) return [text.slice(start + 1, i), i + 1]
+    }
+    i += 1
+  }
+  return failAt('dot', text, start, 'unterminated HTML label')
+}
+
 function lex(text: string): Token[] {
   const tokens: Token[] = []
   let i = 0
+  let lineStart = true
   while (i < text.length) {
     const char = text.charAt(i)
-    if (char === ' ' || char === '\t' || char === '\n' || char === '\r' || char === '\f') {
+    if (char === '\n') {
+      lineStart = true
       i += 1
       continue
     }
-    if ((char === '/' && text.charAt(i + 1) === '/') || char === '#') {
+    if (char === ' ' || char === '\t' || char === '\r' || char === '\f' || char === '\v') {
+      i += 1
+      continue
+    }
+    if ((char === '/' && text.charAt(i + 1) === '/') || (char === '#' && lineStart)) {
       while (i < text.length && text.charAt(i) !== '\n') i += 1
       continue
     }
+    lineStart = false
     if (char === '/' && text.charAt(i + 1) === '*') {
       const end = text.indexOf('*/', i + 2)
       if (end === -1) failAt('dot', text, i, 'unterminated comment')
@@ -82,71 +149,19 @@ function lex(text: string): Token[] {
       continue
     }
     if (char === '"') {
-      const start = i
-      i += 1
-      let value = ''
-      for (;;) {
-        if (i >= text.length) failAt('dot', text, start, 'unterminated string')
-        const current = text.charAt(i)
-        if (current === '"') {
-          i += 1
-          break
-        }
-        if (current === '\\') {
-          const next = text.charAt(i + 1)
-          if (next === '') failAt('dot', text, start, 'unterminated string')
-          if (next === 'n') value += '\n'
-          else if (next !== '\n' && next !== '\r') value += next
-          i += next === '\r' && text.charAt(i + 2) === '\n' ? 3 : 2
-          continue
-        }
-        value += current
-        i += 1
-      }
-      tokens.push({ kind: 'str', value, pos: start })
+      const [value, next] = quoted(text, i)
+      tokens.push({ kind: 'str', value, pos: i })
+      i = next
       continue
     }
     if (char === '<') {
-      const start = i
-      let depth = 1
-      i += 1
-      let value = ''
-      while (i < text.length && depth > 0) {
-        const current = text.charAt(i)
-        if (current === '"') {
-          i += 1
-          while (i < text.length && text.charAt(i) !== '"') {
-            value += text.charAt(i)
-            i += 1
-          }
-          if (i < text.length) {
-            value += '"'
-            i += 1
-          }
-          continue
-        }
-        if (current === '<') depth += 1
-        else if (current === '>') {
-          depth -= 1
-          if (depth === 0) {
-            i += 1
-            break
-          }
-        }
-        value += current
-        i += 1
-      }
-      if (depth > 0) failAt('dot', text, start, 'unterminated HTML label')
-      tokens.push({ kind: 'html', value, pos: start })
+      const [value, next] = html(text, i)
+      tokens.push({ kind: 'html', value, pos: i })
+      i = next
       continue
     }
-    if (char === '-' && text.charAt(i + 1) === '-') {
-      tokens.push({ kind: 'punct', value: '--', pos: i })
-      i += 2
-      continue
-    }
-    if (char === '-' && text.charAt(i + 1) === '>') {
-      tokens.push({ kind: 'punct', value: '->', pos: i })
+    if (char === '-' && (text.charAt(i + 1) === '-' || text.charAt(i + 1) === '>')) {
+      tokens.push({ kind: 'punct', value: text.slice(i, i + 2), pos: i })
       i += 2
       continue
     }
@@ -160,10 +175,15 @@ function lex(text: string): Token[] {
       i += 1
       while (i < text.length && idChar.test(text.charAt(i))) i += 1
       const value = text.slice(start, i)
-      tokens.push({ kind: keywords.has(value) ? 'kw' : 'id', value, pos: start })
+      const lower = value.toLowerCase()
+      tokens.push(
+        keywords.has(lower)
+          ? { kind: 'kw', value: lower, pos: start }
+          : { kind: 'id', value, pos: start },
+      )
       continue
     }
-    const number = numberText.exec(text.slice(i))
+    const number = numberText.exec(text.slice(i, i + 64))
     if (number !== null && !idChar.test(text.charAt(i + number[0].length))) {
       tokens.push({ kind: 'num', value: number[0], pos: i })
       i += number[0].length
@@ -171,7 +191,38 @@ function lex(text: string): Token[] {
     }
     failAt('dot', text, i, `unexpected ${JSON.stringify(char)}`)
   }
-  return tokens
+  return joinStrings(tokens, text)
+}
+
+function joinStrings(tokens: Token[], text: string): Token[] {
+  const joined: Token[] = []
+  for (let at = 0; at < tokens.length; at += 1) {
+    const token = tokens[at] as Token
+    if (token.kind === 'punct' && token.value === '+') {
+      const before = joined[joined.length - 1]
+      const after = tokens[at + 1]
+      if (before?.kind !== 'str' || after?.kind !== 'str') {
+        failAt('dot', text, token.pos, '"+" joins two quoted strings')
+      }
+      joined[joined.length - 1] = {
+        kind: 'str',
+        value: before.value + after.value,
+        pos: before.pos,
+      }
+      at += 1
+      continue
+    }
+    joined.push(token)
+  }
+  return joined
+}
+
+function escapedLabel(value: string, names: Readonly<Record<string, string>>): string {
+  const text = value.replace(/\\(.)/gs, (_, char: string) => {
+    if (char === 'n' || char === 'l' || char === 'r') return '\n'
+    return names[char] ?? char
+  })
+  return text.endsWith('\n') ? text.slice(0, -1) : text
 }
 
 class DotReader {
@@ -182,9 +233,9 @@ class DotReader {
   readonly #nodes = new Map<string, NodeDraft>()
   readonly #nodePositions = new Map<string, number>()
   readonly #graphAttributes: Record<string, AttributeValue> = {}
-  readonly #nodeDefaults = new Map<string, AttributeValue>()
-  readonly #edgeDefaults = new Map<string, AttributeValue>()
-  readonly #edgePairs = new Set<string>()
+  readonly #strictEdges = new Map<string, EdgeDraft>()
+  readonly #scopes: Scope[] = []
+  readonly #subgraphs = new Map<string, Set<string>>()
   #index = 0
   #directed = true
   #strict = false
@@ -199,8 +250,7 @@ class DotReader {
   }
 
   read<N extends object, E extends object>(): GraphFile<N, E> {
-    const header = this.#peek()
-    if (header?.kind === 'kw' && header.value === 'strict') {
+    if (this.#isKeyword('strict')) {
       this.#strict = true
       this.#index += 1
     }
@@ -212,12 +262,11 @@ class DotReader {
     this.#index += 1
     const name = this.#peek()
     if (isName(name)) {
-      this.#graphId = name.value
+      this.#graphId = this.#nameOf(name)
       this.#index += 1
     }
     this.#expect('{')
-    this.#statements()
-    this.#expect('}')
+    this.#block(true)
     const rest = this.#peek()
     if (rest !== undefined) failAt('dot', this.#text, rest.pos, 'expected the end of the file')
     for (const [id, draft] of this.#nodes) {
@@ -228,7 +277,9 @@ class DotReader {
       attributes: this.#graphAttributes,
     }
     if (this.#graphId !== undefined) graph.id = this.#graphId
-    if (this.#graphLabel !== undefined) graph.label = this.#graphLabel
+    if (this.#graphLabel !== undefined) {
+      graph.label = escapedLabel(this.#graphLabel, { G: this.#graphId ?? '' })
+    }
     return this.#builder.finish<N, E>(graph, { nodes: [], edges: [], graph: [] })
   }
 
@@ -239,6 +290,11 @@ class DotReader {
   #isPunct(value: string): boolean {
     const token = this.#peek()
     return token !== undefined && token.kind === 'punct' && token.value === value
+  }
+
+  #isKeyword(value: string): boolean {
+    const token = this.#peek()
+    return token !== undefined && token.kind === 'kw' && token.value === value
   }
 
   #expect(value: string): void {
@@ -254,75 +310,134 @@ class DotReader {
     this.#index += 1
   }
 
-  #statements(): void {
+  #nameOf(token: NameToken): string {
+    if (token.kind === 'html') {
+      this.#builder.unsupported('html-label', token.pos)
+      return htmlText(token.value)
+    }
+    return token.value
+  }
+
+  #scope(): Scope {
+    return this.#scopes[this.#scopes.length - 1] as Scope
+  }
+
+  #block(root: boolean): Set<string> {
+    const parent = this.#scopes[this.#scopes.length - 1]
+    const scope: Scope = {
+      nodeDefaults: new Map(parent?.nodeDefaults),
+      edgeDefaults: new Map(parent?.edgeDefaults),
+      members: new Set(),
+      root,
+    }
+    this.#scopes.push(scope)
     for (;;) {
       const token = this.#peek()
-      if (token === undefined || (token.kind === 'punct' && token.value === '}')) return
-      if (token.kind === 'punct' && (token.value === ';' || token.value === ',')) {
+      if (token === undefined) failAt('dot', this.#text, this.#text.length, 'expected "}"')
+      if (token.kind === 'punct' && token.value === '}') {
+        this.#index += 1
+        break
+      }
+      if (token.kind === 'punct' && token.value === ';') {
         this.#index += 1
         continue
       }
       this.#statement()
     }
+    this.#scopes.pop()
+    return scope.members
   }
 
   #statement(): void {
-    const token = this.#tokens[this.#index] as Token
-    this.#index += 1
-    if (token.kind === 'kw') {
-      if (token.value === 'graph' || token.value === 'node' || token.value === 'edge') {
-        const entries = this.#attrList()
-        if (token.value === 'node') {
-          for (const [name, value] of entries) this.#nodeDefaults.set(name, value)
-        } else if (token.value === 'edge') {
-          for (const [name, value] of entries) this.#edgeDefaults.set(name, value)
-        } else {
-          for (const [name, value] of entries) this.#setGraphAttribute(name, value)
-        }
-        return
+    const token = this.#peek() as Token
+    if (
+      token.kind === 'kw' &&
+      (token.value === 'graph' || token.value === 'node' || token.value === 'edge')
+    ) {
+      this.#index += 1
+      const entries = this.#attrLists(true)
+      const scope = this.#scope()
+      for (const [name, value] of entries) {
+        if (token.value === 'node') scope.nodeDefaults.set(name, value)
+        else if (token.value === 'edge') scope.edgeDefaults.set(name, value)
+        else this.#setGraphAttribute(name, value)
       }
-      if (token.value === 'subgraph') {
-        this.#subgraph(token.pos)
-        return
+      return
+    }
+    const next = this.#tokens[this.#index + 1]
+    if (isName(token) && next?.kind === 'punct' && next.value === '=') {
+      this.#index += 2
+      this.#setGraphAttribute(this.#nameOf(token), this.#value())
+      return
+    }
+    const first = this.#operand()
+    if (this.#isPunct('->') || this.#isPunct('--')) {
+      this.#edges(first)
+      return
+    }
+    const entries = this.#attrLists(false)
+    if (first.subgraph) {
+      if (entries.length > 0) {
+        failAt('dot', this.#text, token.pos, 'a subgraph takes no attribute list')
       }
+      return
+    }
+    const ref = first.refs[0] as NodeRef
+    this.#applyNode(this.#ensureNode(ref.name, ref.pos), entries)
+  }
+
+  #operand(): { refs: NodeRef[]; subgraph: boolean } {
+    const token = this.#peek()
+    if (
+      (token?.kind === 'kw' && token.value === 'subgraph') ||
+      (token?.kind === 'punct' && token.value === '{')
+    ) {
+      const members = this.#subgraph()
+      return { refs: [...members].map((name) => ({ name, pos: token.pos })), subgraph: true }
     }
     if (!isName(token)) {
-      failAt('dot', this.#text, token.pos, `unexpected ${JSON.stringify(token.value)}`)
+      failAt(
+        'dot',
+        this.#text,
+        token?.pos ?? this.#text.length,
+        token === undefined ? 'expected a statement' : `unexpected ${JSON.stringify(token.value)}`,
+      )
     }
-    const ref = this.#nodeRef(token)
-    if (this.#isPunct('=')) {
-      this.#index += 1
-      if (ref.port) failAt('dot', this.#text, token.pos, 'a graph attribute name has no port')
-      this.#setGraphAttribute(ref.name, this.#value())
-      return
-    }
-    const entries = this.#attrList()
-    if (this.#isPunct('->') || this.#isPunct('--')) {
-      this.#edgeChain(ref, entries)
-      return
-    }
-    this.#applyNode(this.#ensureNode(ref.name, token.pos), entries)
+    this.#index += 1
+    const name = this.#nameOf(token)
+    this.#port()
+    this.#ensureNode(name, token.pos)
+    return { refs: [{ name, pos: token.pos }], subgraph: false }
   }
 
-  #subgraph(pos: number): void {
-    const name = this.#peek()
-    let label: string | undefined
-    if (isName(name)) {
-      label = name.value
+  #subgraph(): Set<string> {
+    const start = this.#peek() as Token
+    let name: string | undefined
+    if (start.kind === 'kw') {
       this.#index += 1
+      const id = this.#peek()
+      if (isName(id)) {
+        name = this.#nameOf(id)
+        this.#index += 1
+      }
+      if (!this.#isPunct('{')) {
+        const known = name === undefined ? undefined : this.#subgraphs.get(name)
+        if (known !== undefined) for (const member of known) this.#ensureNode(member, start.pos)
+        return new Set(known)
+      }
     }
-    if (this.#isPunct('{')) {
-      this.#index += 1
-      this.#statements()
-      this.#expect('}')
+    this.#index += 1
+    if (name?.startsWith('cluster')) this.#builder.unsupported('cluster', start.pos)
+    const members = this.#block(false)
+    if (name !== undefined) {
+      const known = this.#subgraphs.get(name)
+      if (known === undefined) this.#subgraphs.set(name, new Set(members))
+      else for (const member of members) known.add(member)
     }
-    if (label !== undefined && label.startsWith('cluster')) {
-      this.#builder.unsupported('cluster', pos)
-    }
+    return members
   }
 
-  #nodeRef(first: Token): { name: string; port: boolean } {
-    let port = false
+  #port(): void {
     while (this.#isPunct(':')) {
       this.#index += 1
       const name = this.#peek()
@@ -330,99 +445,112 @@ class DotReader {
         failAt('dot', this.#text, name?.pos ?? this.#text.length, 'expected a port name')
       }
       this.#index += 1
-      port = true
       this.#builder.unsupported('port', name.pos)
     }
-    return { name: first.value, port }
   }
 
-  #edgeChain(first: { name: string; port: boolean }, firstAttrs: Entry[]): void {
-    let previous = first
-    let pending = firstAttrs
+  #edges(first: { refs: NodeRef[] }): void {
+    const operands = [first.refs]
+    const operators: number[] = []
     for (;;) {
       const operator = this.#peek()
-      if (operator?.kind !== 'punct' || (operator.value !== '->' && operator.value !== '--')) {
-        return
+      if (operator?.kind !== 'punct' || (operator.value !== '->' && operator.value !== '--')) break
+      if ((operator.value === '->') !== this.#directed) {
+        failAt(
+          'dot',
+          this.#text,
+          operator.pos,
+          this.#directed ? 'a digraph links nodes with "->"' : 'a graph links nodes with "--"',
+        )
       }
       this.#index += 1
-      const target = this.#peek()
-      if (!isName(target)) {
-        failAt('dot', this.#text, target?.pos ?? this.#text.length, 'expected a node name')
+      operators.push(operator.pos)
+      operands.push(this.#operand().refs)
+    }
+    const entries = this.#attrLists(false)
+    for (let at = 0; at < operators.length; at += 1) {
+      const pos = operators[at] as number
+      for (const source of operands[at] as NodeRef[]) {
+        for (const target of operands[at + 1] as NodeRef[]) {
+          this.#addEdge(source.name, target.name, entries, pos)
+        }
       }
-      this.#index += 1
-      const ref = this.#nodeRef(target)
-      const draft = this.#addEdge(previous, ref, operator.value === '->', operator.pos)
-      if (draft !== undefined) this.#applyEdge(draft, pending)
-      pending = this.#attrList()
-      if (draft !== undefined) this.#applyEdge(draft, pending)
-      previous = ref
-      pending = []
     }
   }
 
-  #addEdge(
-    source: { name: string },
-    target: { name: string },
-    directed: boolean,
-    pos: number,
-  ): EdgeDraft | undefined {
-    this.#ensureNode(source.name, pos)
-    this.#ensureNode(target.name, pos)
+  #addEdge(source: string, target: string, entries: Entry[], pos: number): void {
     if (this.#strict) {
-      const key = directed
-        ? `${source.name}\u0000${target.name}`
-        : [source.name, target.name].sort().join('\u0000')
-      if (this.#edgePairs.has(key)) return undefined
-      this.#edgePairs.add(key)
+      const key = this.#directed
+        ? `${source}\u0000${target}`
+        : [source, target].sort().join('\u0000')
+      const existing = this.#strictEdges.get(key)
+      if (existing !== undefined) {
+        this.#applyEdge(existing, entries)
+        return
+      }
+      const draft = this.#newEdge(source, target, pos)
+      this.#strictEdges.set(key, draft)
+      this.#applyEdge(draft, entries)
+      return
     }
-    const draft: EdgeDraft = { source: source.name, target: target.name, directed, attributes: {} }
-    this.#applyEdge(draft, [...this.#edgeDefaults])
+    this.#applyEdge(this.#newEdge(source, target, pos), entries)
+  }
+
+  #newEdge(source: string, target: string, pos: number): EdgeDraft {
+    const draft: EdgeDraft = { source, target, directed: this.#directed, attributes: {} }
+    this.#applyEdge(draft, this.#defaults(this.#scope().edgeDefaults))
     this.#builder.addEdge(draft, pos)
     return draft
   }
 
+  #defaults(map: Map<string, AttributeValue>): Entry[] {
+    return [...map]
+  }
+
   #ensureNode(name: string, pos: number): NodeDraft {
+    for (const scope of this.#scopes) scope.members.add(name)
     let draft = this.#nodes.get(name)
     if (draft === undefined) {
       draft = { id: name, attributes: {} }
       this.#nodes.set(name, draft)
       this.#nodePositions.set(name, pos)
-      this.#applyNode(draft, [...this.#nodeDefaults])
+      this.#applyNode(draft, this.#defaults(this.#scope().nodeDefaults))
     }
     return draft
   }
 
-  #attrList(): Entry[] {
+  #attrLists(required: boolean): Entry[] {
     const entries: Entry[] = []
-    if (!this.#isPunct('[')) return entries
-    this.#index += 1
-    for (;;) {
-      const token = this.#peek()
-      if (token === undefined) failAt('dot', this.#text, this.#text.length, 'unterminated [')
+    if (required && !this.#isPunct('[')) this.#expect('[')
+    while (this.#isPunct('[')) {
       this.#index += 1
-      if (token.kind === 'punct' && token.value === ']') return entries
-      if (token.kind === 'punct' && token.value === ',') continue
-      if (!isName(token)) failAt('dot', this.#text, token.pos, 'expected an attribute name')
-      if (!this.#isPunct('=')) failAt('dot', this.#text, token.pos, 'expected "="')
-      this.#index += 1
-      entries.push([token.value, this.#value()])
+      for (;;) {
+        const token = this.#peek()
+        if (token === undefined) failAt('dot', this.#text, this.#text.length, 'unterminated [')
+        this.#index += 1
+        if (token.kind === 'punct' && token.value === ']') break
+        if (token.kind === 'punct' && (token.value === ',' || token.value === ';')) continue
+        if (!isName(token)) failAt('dot', this.#text, token.pos, 'expected an attribute name')
+        if (!this.#isPunct('=')) failAt('dot', this.#text, token.pos, 'expected "="')
+        this.#index += 1
+        entries.push([this.#nameOf(token), this.#value()])
+      }
     }
+    return entries
   }
 
   #value(): AttributeValue {
     const token = this.#peek()
-    if (token === undefined) failAt('dot', this.#text, this.#text.length, 'expected a value')
+    if (!isName(token)) {
+      return failAt('dot', this.#text, token?.pos ?? this.#text.length, 'expected a value')
+    }
     this.#index += 1
     if (token.kind === 'num') return Number(token.value)
-    if (token.kind === 'html') {
-      this.#builder.unsupported('html-label', token.pos)
-      return htmlText(token.value)
-    }
-    if (token.kind === 'id' || token.kind === 'str') return token.value
-    return failAt('dot', this.#text, token.pos, 'expected a value')
+    return this.#nameOf(token)
   }
 
   #setGraphAttribute(name: string, value: AttributeValue): void {
+    if (!this.#scope().root) return
     if (name === 'label') this.#graphLabel = String(value)
     else setField(this.#graphAttributes, name, value)
   }
@@ -431,71 +559,93 @@ class DotReader {
     const merged = new Map<string, AttributeValue>()
     for (const [name, value] of entries) merged.set(name, value)
     for (const [name, value] of merged) {
-      if (this.#fields) {
-        if (name === 'label' && (typeof value === 'string' || typeof value === 'number')) {
-          draft.label = String(value)
-          continue
-        }
-        if (name === 'fillcolor' && typeof value === 'string' && value !== '') {
-          draft.color = value
-          continue
-        }
-        if (
-          name === 'color' &&
-          typeof value === 'string' &&
-          value !== '' &&
-          !merged.has('fillcolor')
-        ) {
-          draft.color = value
-          continue
-        }
-        if (name === 'shape' && typeof value === 'string') {
-          const shape = nodeShapes[value]
-          if (shape !== undefined) {
-            draft.shape = shape
-            continue
-          }
-        }
-      }
+      if (this.#fields && this.#nodeField(draft, name, value, merged)) continue
       setField(draft.attributes, name, value)
     }
+  }
+
+  #nodeField(
+    draft: NodeDraft,
+    name: string,
+    value: AttributeValue,
+    merged: Map<string, AttributeValue>,
+  ): boolean {
+    if (name === 'label' && (typeof value === 'string' || typeof value === 'number')) {
+      draft.label = escapedLabel(String(value), { N: draft.id, G: this.#graphId ?? '' })
+      return true
+    }
+    if (name === 'fillcolor' && typeof value === 'string' && value !== '') {
+      draft.color = value
+      return true
+    }
+    if (name === 'color' && typeof value === 'string' && value !== '' && !merged.has('fillcolor')) {
+      draft.color = value
+      return true
+    }
+    if (name === 'shape' && typeof value === 'string') {
+      const shape = nodeShapes[value]
+      if (shape !== undefined) {
+        draft.shape = shape
+        return true
+      }
+    }
+    if (name === 'pos' && typeof value === 'string') {
+      const point = position.exec(value)
+      if (point !== null) {
+        draft.x = Number(point[1])
+        draft.y = -Number(point[2])
+        return true
+      }
+    }
+    return false
   }
 
   #applyEdge(draft: EdgeDraft, entries: Entry[]): void {
     const merged = new Map<string, AttributeValue>()
     for (const [name, value] of entries) merged.set(name, value)
     for (const [name, value] of merged) {
-      if (this.#fields) {
-        if (name === 'label' && (typeof value === 'string' || typeof value === 'number')) {
-          draft.label = String(value)
-          continue
-        }
-        if (name === 'color' && typeof value === 'string' && value !== '') {
-          draft.color = value
-          continue
-        }
-        if (name === 'weight' || name === 'penwidth') {
-          const number = typeof value === 'number' ? value : parseDecimal(String(value))
-          if (number !== undefined && Number.isFinite(number)) {
-            if (name === 'weight') draft.weight = number
-            else draft.width = number
-            continue
-          }
-        }
-        if (name === 'style' && typeof value === 'string' && edgeDashes.has(value)) {
-          draft.dash = value as 'solid' | 'dashed' | 'dotted'
-          continue
-        }
-      }
+      if (this.#fields && this.#edgeField(draft, name, value)) continue
       setField(draft.attributes, name, value)
     }
+  }
+
+  #edgeField(draft: EdgeDraft, name: string, value: AttributeValue): boolean {
+    if (name === 'label' && (typeof value === 'string' || typeof value === 'number')) {
+      const operator = this.#directed ? '->' : '--'
+      draft.label = escapedLabel(String(value), {
+        E: `${draft.source}${operator}${draft.target}`,
+        T: draft.source,
+        H: draft.target,
+        G: this.#graphId ?? '',
+      })
+      return true
+    }
+    if (name === 'color' && typeof value === 'string' && value !== '') {
+      draft.color = value
+      return true
+    }
+    if (name === 'weight' || name === 'penwidth') {
+      const number = typeof value === 'number' ? value : parseDecimal(String(value))
+      if (number !== undefined && Number.isFinite(number)) {
+        if (name === 'weight') draft.weight = number
+        else draft.width = number
+        return true
+      }
+    }
+    if (name === 'style' && typeof value === 'string' && edgeDashes.has(value)) {
+      draft.dash = value as 'solid' | 'dashed' | 'dotted'
+      return true
+    }
+    return false
   }
 }
 
 /**
- * Read a Graphviz DOT file: `graph`, `digraph` and `strict` files, subgraphs, default attributes
- * and edge chains. HTML-like labels keep their text without their tags, and clusters their nodes
- * without their containment, both reported as `unsupported`.
+ * Read a Graphviz DOT file: `graph`, `digraph` and `strict` files, subgraphs (also at the ends
+ * of edges), default attributes scoped to their subgraph, and edge chains. With `fields`, `pos`
+ * becomes `x` and `y` (in points, `y` turned to point down), and labels read their escapes (`\n`,
+ * `\l`, `\r`, `\N`, `\E`, `\T`, `\H`, `\G`). HTML-like labels keep their text without their tags,
+ * and clusters their nodes without their containment, both reported as `unsupported`.
  */
 export function readDot<N extends object = FileAttributes, E extends object = FileAttributes>(
   input: string,

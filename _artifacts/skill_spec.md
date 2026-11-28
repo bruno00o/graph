@@ -356,7 +356,7 @@ Written: `tanstack-db`, `tanstack-query`, `cypher`, `file-formats`, `paths`, all
 | tanstack-db    | 473   | 10            | key option on a live mark, wrong field in where                |
 | tanstack-query | 425   | 7             | types not inferred from a plain object                         |
 | cypher         | 264   | 6             | untyped properties, edge mark without ends                     |
-| file-formats   | 318   | 9             | color literal, a Response instead of text                      |
+| file-formats   | 342   | 10            | color literal, a Response instead of text                      |
 | paths          | 319   | 9             | unknown direction, misspelled weight, ways from the main entry |
 
 Decisions:

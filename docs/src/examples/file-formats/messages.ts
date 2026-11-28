@@ -14,7 +14,7 @@ export const messages = {
     csv: 'workshop.csv',
   },
   saveAs: 'Save as',
-  unknownFormat: 'This file is not GraphML, GEXF, JSON Graph Format or CSV.',
+  unknownFormat: 'This file is not GraphML, GEXF, JSON Graph Format, DOT or CSV.',
   loaded: (name: string, nodes: number, edges: number, issues: number) =>
     `${name}: ${nodes} ${nodes === 1 ? 'node' : 'nodes'}, ${edges} ${edges === 1 ? 'edge' : 'edges'}${
       issues === 0 ? '' : `, ${issues} ${issues === 1 ? 'issue' : 'issues'}`

@@ -16,21 +16,85 @@ describe('readDot', () => {
     expect(file.issues).toEqual([])
   })
 
-  it('reads an undirected graph and mixes operators in a chain', () => {
+  it('gives the attribute list of a chain to all its edges', () => {
     const file = readDot('graph { a -- b -- c [color=blue] }')
     expect(file.graph.directed).toBe(false)
     expect(file.edges).toEqual([
-      { id: 'a--b', source: 'a', target: 'b', directed: false, attributes: {} },
+      { id: 'a--b', source: 'a', target: 'b', directed: false, color: 'blue', attributes: {} },
       { id: 'b--c', source: 'b', target: 'c', directed: false, color: 'blue', attributes: {} },
+    ])
+    expect(() => readDot('digraph { a -> b [weight=2] -> c }')).toThrow(/unexpected "->"/)
+  })
+
+  it('refuses an edge operator of the other kind of graph', () => {
+    expect(() => readDot('graph { a -> b }')).toThrow(/a graph links nodes with "--"/)
+    expect(() => readDot('digraph { a -- b }')).toThrow(/a digraph links nodes with "->"/)
+  })
+
+  it('links every node of a subgraph at an end of an edge', () => {
+    const file = readDot('digraph { a -> { b c } [color=red]; { d e } -> subgraph s { f } }')
+    expect(file.edges.map((edge) => [edge.source, edge.target, edge.color])).toEqual([
+      ['a', 'b', 'red'],
+      ['a', 'c', 'red'],
+      ['d', 'f', undefined],
+      ['e', 'f', undefined],
+    ])
+    expect(file.nodes.map((node) => node.id)).toEqual(['a', 'b', 'c', 'd', 'e', 'f'])
+  })
+
+  it('reads a named subgraph again where it is named without a body', () => {
+    const file = readDot('digraph { subgraph s { a; b } x -> subgraph s }')
+    expect(file.edges.map((edge) => edge.id)).toEqual(['x->a', 'x->b'])
+  })
+
+  it('keeps defaults and attributes inside their subgraph', () => {
+    const file = readDot(
+      'digraph { label=Top; node [shape=box]; subgraph cluster_0 { label=Inner; rank=same;' +
+        ' node [color=red]; edge [style=dotted]; a; a -> b } c; c -> d }',
+    )
+    expect(file.graph.label).toBe('Top')
+    expect(file.graph.attributes).toEqual({})
+    expect(file.nodes).toEqual([
+      { id: 'a', shape: 'box', color: 'red', attributes: {} },
+      { id: 'b', shape: 'box', color: 'red', attributes: {} },
+      { id: 'c', shape: 'box', attributes: {} },
+      { id: 'd', shape: 'box', attributes: {} },
+    ])
+    expect(file.edges.map((edge) => edge.dash)).toEqual(['dotted', undefined])
+  })
+
+  it('reads keywords in any case', () => {
+    const file = readDot('Strict DiGraph { NODE [color=red]; A -> B }')
+    expect(file.graph.directed).toBe(true)
+    expect(file.nodes.map((node) => [node.id, node.color])).toEqual([
+      ['A', 'red'],
+      ['B', 'red'],
     ])
   })
 
-  it('binds each attribute list to its own edge in a chain', () => {
-    const file = readDot('digraph { a [x=1] -> b [weight=2] -> c [weight=3] }')
-    expect(file.edges).toEqual([
-      { id: 'a->b', source: 'a', target: 'b', directed: true, weight: 2, attributes: { x: 1 } },
-      { id: 'b->c', source: 'b', target: 'c', directed: true, weight: 3, attributes: {} },
+  it('joins quoted strings with "+"', () => {
+    const file = readDot('digraph { "ab" + "cd" [label="Al" + "pha"] }')
+    expect(file.nodes).toEqual([{ id: 'abcd', label: 'Alpha', attributes: {} }])
+    expect(() => readDot('digraph { a [label=x + "y"] }')).toThrow(/joins two quoted strings/)
+  })
+
+  it('reads the escapes of labels', () => {
+    const file = readDot(
+      'digraph G { node [label="\\N"]; a; b [label="left\\lright\\r"]; a -> b [label="\\E \\T \\H \\G"] }',
+    )
+    expect(file.nodes.map((node) => node.label)).toEqual(['a', 'left\nright'])
+    expect(file.edges[0]?.label).toBe('a->b a b G')
+  })
+
+  it('places nodes at their pos, with y pointing down', () => {
+    const file = readDot('graph { a [pos="10,20!"]; b [pos="-1.5,2e1,3"]; c [pos="x"] }')
+    expect(file.nodes).toEqual([
+      { id: 'a', x: 10, y: -20, attributes: {} },
+      { id: 'b', x: -1.5, y: -20, attributes: {} },
+      { id: 'c', attributes: { pos: 'x' } },
     ])
+    const raw = readDot('graph { a [pos="10,20"] }', { fields: false })
+    expect(raw.nodes).toEqual([{ id: 'a', attributes: { pos: '10,20' } }])
   })
 
   it('applies node, edge and graph defaults from where they are declared', () => {
@@ -55,12 +119,12 @@ describe('readDot', () => {
       # another comment
       /* a block
          comment */
-      digraph { a [text="say \\"hi\\" and\\nnext", w=1.5, n=-2, q="3", d=4.] }
+      digraph { a [text="say \\"hi\\" and\\nnext \\\\x", w=1.5, n=-2, q="3", d=4.] }
     `)
     expect(file.nodes).toEqual([
       {
         id: 'a',
-        attributes: { text: 'say "hi" and\nnext', w: 1.5, n: -2, q: '3', d: 4 },
+        attributes: { text: 'say "hi" and\\nnext \\\\x', w: 1.5, n: -2, q: '3', d: 4 },
       },
     ])
   })
@@ -102,6 +166,18 @@ describe('readDot', () => {
     expect(strict.edges.map((edge) => edge.id)).toEqual(['a->b', 'b->a'])
     const strictUndirected = readDot('strict graph { a -- b; b -- a; }')
     expect(strictUndirected.edges.map((edge) => edge.id)).toEqual(['a--b'])
+    const merged = readDot('strict digraph { a -> b [color=red]; a -> b [weight=2] }')
+    expect(merged.edges).toEqual([
+      {
+        id: 'a->b',
+        source: 'a',
+        target: 'b',
+        directed: true,
+        color: 'red',
+        weight: 2,
+        attributes: {},
+      },
+    ])
   })
 
   it('merges repeated node statements and keeps the first mention order', () => {
@@ -148,6 +224,23 @@ describe('readDot', () => {
     expect(file.nodes).toEqual([{ id: 'a', attributes: {} }])
   })
 
+  it('throws only a FormatError on any cut of a file', () => {
+    const text =
+      'strict digraph "G" { /* c */ graph [label=<<b>T</b>>]; node [shape=box];\n' +
+      '# line\n  a:p:n -> { b c } -> subgraph cluster_x { d [pos="1,2!"] } [label="x" + "y"];\n' +
+      '  e [label="\\N\\l"]; f = g; subgraph s { h } i -> subgraph s }'
+    let others = 0
+    for (let end = 0; end <= text.length; end += 1) {
+      try {
+        readDot(text.slice(0, end))
+      } catch (error) {
+        if (!(error instanceof FormatError)) others += 1
+      }
+    }
+    expect(others).toBe(0)
+    expect(readDot(text).edges.length).toBe(5)
+  })
+
   it('throws a FormatError with a position for files it cannot read', () => {
     expect(() => readDot('graph {')).toThrow(FormatError)
     try {
@@ -172,6 +265,8 @@ describe('detectFormat', () => {
     expect(detectFormat('strict graph {\n')).toBe('dot')
     expect(detectFormat('  graph "my graph" {\n')).toBe('dot')
     expect(detectFormat('digraph{a}')).toBe('dot')
+    expect(detectFormat('// made by a tool\n/* note */\n# line\ndigraph { a }')).toBe('dot')
+    expect(detectFormat('DiGraph 42 {')).toBe('dot')
   })
 
   it('leaves other texts to CSV', () => {
