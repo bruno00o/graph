@@ -97,7 +97,7 @@ A group node made by [`groups()`](/docs/api/groups) has a key built by the graph
 
 <api-table path="agent/index.ts" name="AgentQueryResult" />
 
-Text matches the labels and keys of the elements the graph draws, without case or accents: labels that start with it come first, then labels that contain it. Members of a folded group are not drawn, so text does not find them: the folded group lists their keys in `members`, and `within` a folded group says to unfold it. The labels are cached until the scene changes.
+Text matches the labels and keys of the elements the graph draws, without case or accents: labels that start with it come first, then labels that contain it. Members of a folded group are not drawn, so text does not find them: the folded group lists their keys in `members`, and `within` a folded group, or a group inside one, says which group to unfold. The labels are cached until the scene changes.
 
 ## act
 

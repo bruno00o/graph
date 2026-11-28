@@ -281,9 +281,30 @@ describe('createGraphAgent without a page', () => {
     expect(group.membersMore).toBeUndefined()
     expect(agent.query({ text: 'Alpha' }).total).toBe(0)
     expect(() => agent.query({ within: red })).toThrow(/folded/)
+    const select = await agent.act({ steps: [{ action: 'select', target: 'n0' }] })
+    expect(select.ok).toBe(true)
+    expect(graph.store.state.selection.nodes).toEqual(['n0'])
     await agent.act({ steps: [{ action: 'unfold', target: red }] })
     expect(agent.query({ kind: 'group', text: 'red' }).items[0]).not.toHaveProperty('members')
     expect(agent.query({ text: 'Alpha' }).total).toBe(1)
+    graph.destroy()
+  })
+
+  it('names the folded group around a group asked for its members', async () => {
+    const tree = [
+      { id: 'outer' },
+      { id: 'inner', parent: 'outer' },
+      { id: 'leaf', parent: 'inner' },
+    ]
+    const graph = createGraph({
+      definition: defineGraph({ marks: [nodes(tree, { parent: (item) => item.parent })] }),
+    })
+    await graph.settled()
+    const agent = createGraphAgent(graph)
+    expect(agent.query({ within: 'inner' }).total).toBe(1)
+    await agent.act({ steps: [{ action: 'fold', target: 'outer' }] })
+    expect(() => agent.query({ within: 'inner' })).toThrow(/inside the folded group "outer"/)
+    expect(() => agent.query({ within: 'outer' })).toThrow(/is folded/)
     graph.destroy()
   })
 

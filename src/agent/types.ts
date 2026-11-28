@@ -435,7 +435,8 @@ export interface AgentQueryOptions {
   /**
    * Where to look: `'view'` (on screen), `'shown'` (drawn), `'selection'`, the name of a state,
    * the name of a layer, or the key of a group for its members. A folded group draws no member:
-   * it throws, and the group element lists their keys in `members`. Defaults to the whole data.
+   * it throws, and the group element lists their keys in `members`. A group inside a folded group
+   * throws too, with the key of the folded group. Defaults to the whole data.
    */
   readonly within?: AgentKey | undefined
   /** Only the nodes up to `depth` edges from this node, and the edges between them. */
