@@ -1,6 +1,6 @@
 ---
 title: Formats
-description: Read and write GraphML, GEXF, JSON Graph Format and CSV files.
+description: Read and write GraphML, GEXF, JSON Graph Format and CSV files, and read DOT files.
 ---
 
 ```ts
@@ -19,6 +19,11 @@ function readGraphml<N extends object = FileAttributes, E extends object = FileA
 
 function readGexf<N extends object = FileAttributes, E extends object = FileAttributes>(
   text: string,
+): GraphFile<N, E>
+
+function readDot<N extends object = FileAttributes, E extends object = FileAttributes>(
+  text: string,
+  options?: ReadOptions,
 ): GraphFile<N, E>
 
 function readJsonGraph<N extends object = FileAttributes, E extends object = FileAttributes>(
@@ -52,7 +57,7 @@ function detectFormat(text: string): GraphFormat | null
 <api-table path="formats/index.ts" name="CsvTables" />
 
 ```ts
-type GraphFormat = 'graphml' | 'gexf' | 'json-graph' | 'csv'
+type GraphFormat = 'graphml' | 'gexf' | 'json-graph' | 'dot' | 'csv'
 ```
 
 ## Result

@@ -1735,10 +1735,11 @@ skills:
     slug: file-formats
     domain: data-integrations
     type: sub-skill
-    description: "Read and write GraphML, GEXF, JSON Graph Format and CSV."
+    description: "Read GraphML, GEXF, JSON Graph Format, DOT and CSV, and write all but DOT."
     covers:
       - "readGraphml"
       - "readGexf"
+      - "readDot"
       - "readJsonGraph"
       - "readJsonGraphs"
       - "readCsv"
@@ -1791,6 +1792,15 @@ skills:
       - mistake: "Trusting detectFormat on arbitrary text"
         mechanism: "Any text that is not JSON or XML is called csv."
         source: "src/formats/detect.ts"
+        priority: MEDIUM
+        status: active
+      - mistake: "Expecting DOT clusters to become groups"
+        mechanism: "readDot keeps the nodes of a cluster but not its containment and reports it as unsupported, while a node default set inside the cluster stays scoped to it."
+        wrong_pattern: |
+          nodes(file.nodes, { parent: 'parent' })
+        correct_pattern: |
+          groups(file.nodes, { by: (node) => String(node.attributes.team ?? 'none') })
+        source: "src/formats/dot.ts"
         priority: MEDIUM
         status: active
       - mistake: "Mixing numeric and string ids"

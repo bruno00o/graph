@@ -6,6 +6,7 @@ import {
   FormatError,
   type GraphFile,
   readCsv,
+  readDot,
   readGexf,
   readGraphml,
   readJsonGraph,
@@ -37,6 +38,8 @@ function readText(text: string): GraphFile {
       return readGexf(text)
     case 'json-graph':
       return readJsonGraph(text)
+    case 'dot':
+      return readDot(text)
     case 'csv':
       return readTable(text)
     default:
@@ -155,7 +158,7 @@ export function mount(container: HTMLElement): GraphInstance {
 
   const input = document.createElement('input')
   input.type = 'file'
-  input.accept = '.graphml,.gexf,.json,.csv,.xml,.txt'
+  input.accept = '.graphml,.gexf,.json,.dot,.gv,.csv,.xml,.txt'
   input.hidden = true
   input.addEventListener('change', () => {
     const picked = input.files?.[0]

@@ -506,7 +506,7 @@ skills:
     domain: data-integrations
     path: skills/file-formats/SKILL.md
     description: >
-      Use when loading a GraphML, GEXF, JSON Graph Format or CSV file into
+      Use when loading a GraphML, GEXF, JSON Graph Format, DOT or CSV file into
       @bruno00o/graph nodes and edges, telling the formats apart, mapping the
       positions, colors, sizes, parents and time a file carries onto marks,
       typing the attributes of a file, reporting the data problems and
@@ -519,6 +519,7 @@ skills:
       - src/formats/gexf.ts
       - src/formats/json-graph.ts
       - src/formats/csv.ts
+      - src/formats/dot.ts
       - src/formats/detect.ts
       - src/formats/errors.ts
       - docs/content/docs/(guide)/file-formats.mdx
@@ -526,10 +527,10 @@ skills:
     requires:
       - core
     purpose: >
-      The @bruno00o/graph/formats entry point: the readers and writers of four
-      graph file formats, the shape of what they return, how a file becomes
-      marks, and how a graph becomes text again, with the mistakes that lose
-      positions, colors, edges or digits.
+      The @bruno00o/graph/formats entry point: the readers of five graph file
+      formats and the writers of four, the shape of what they return, how a file
+      becomes marks, and how a graph becomes text again, with the mistakes that
+      lose positions, colors, edges or digits.
   - name: paths
     slug: paths
     domain: structure
@@ -790,6 +791,6 @@ skills:
       - core
     purpose: >
       The agent bridge of @bruno00o/graph/agent: the Vite plugin and its relay,
-      the client of the dev server, the graph-agent command, snapshot, query, act
-      and subscribe, what the bridge sees and does not see, its security, and the
-      mistakes that leave an agent blind or acting on the wrong element.
+      the client of the dev server, the graph-agent command, snapshot, query,
+      act and subscribe, what the bridge sees and does not see, its security,
+      and the mistakes that leave an agent blind or acting on the wrong element.

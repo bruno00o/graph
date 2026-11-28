@@ -5,6 +5,31 @@ description: What changes in your code from one version to the next.
 
 Versions before 1.0 may break the API in a minor release. Each change is listed here with what to do, and [Versioning](/docs/versioning) says what 1.0 promises. The full list of changes is in the [changelog](https://github.com/bruno00o/graph/blob/main/CHANGELOG.md).
 
+## 0.38.0
+
+### `GraphFormat` has `'dot'`
+
+`detectFormat` recognizes Graphviz DOT and `readDot` reads it: `GraphFormat` has a new member, `'dot'`, and `UnsupportedFeature` two, `'html-label'` and `'cluster'`. A `Record` keyed by the formats, or a `switch` with no `default` branch, needs them.
+
+```ts
+// before
+const readers: Record<GraphFormat, (text: string) => GraphFile> = {
+  graphml: readGraphml,
+  gexf: readGexf,
+  'json-graph': readJsonGraph,
+  csv: readCsv,
+}
+
+// after
+const readers: Record<GraphFormat, (text: string) => GraphFile> = {
+  graphml: readGraphml,
+  gexf: readGexf,
+  'json-graph': readJsonGraph,
+  dot: readDot,
+  csv: readCsv,
+}
+```
+
 ## 0.37.0
 
 ### Moves made by an agent have the origin `'agent'`
