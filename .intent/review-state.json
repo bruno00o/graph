@@ -67,12 +67,12 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "27ba275e6688b293a0e89570fc62d17deae8aacd3176c9a058ec7d1be8764eed",
+      "fingerprint": "10c3c51bf247c2c613065b4e6f86fd3c8a4745d116f7414a670abaa55d4918f6",
       "snapshot": {
-        "_artifacts/domain_map.yaml": "8dbcb5deda5e3141bd928ff48f3055993b4005709e1b556d1b17b34ccdb6a294",
-        "_artifacts/skill_spec.md": "41452033d14e9593273ab6632161291d84b13d3ba4454c69715ec6b4ffb8a31d",
-        "_artifacts/skill_tree.yaml": "c7ea33b58dec06c6de097949d046b3e4114316d780bc50caa4b6dc0ceef47952",
-        "docs/content/docs/(guide)/agent.mdx": "89e55b7cb7afc95e973a5a90d629e3364544402c26eb29ab6e280a05d87fe7ec",
+        "_artifacts/domain_map.yaml": "28a41ba12f6f809af584ae0aaad0cac046d983478fc20b1d53baf0300d46c310",
+        "_artifacts/skill_spec.md": "939c75354749d52bb33103a8afc824d137b70b7b8f7e2c3569f69caffe5c98ca",
+        "_artifacts/skill_tree.yaml": "47d50af238908ee8a386c29cf8cc23b9a0c4e0deacec921db0ff190e15f6ab49",
+        "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
         "docs/content/docs/(guide)/browser-support.mdx": "39d77f111e55dce95fdd48b2e8bea5c8eab825ba2f2d663700df9aa8ac57033e",
         "docs/content/docs/(guide)/bundling.mdx": "2e7ce5553a531b1f791438feb857d2a29b765ce34c965dfac7e305de5b22c8a8",
         "docs/content/docs/(guide)/cypher.mdx": "28358088adf95d4075fa90b91a9d44e62cc7fe17a057cbf87a4f7c9545871ca8",
@@ -81,7 +81,7 @@
         "docs/content/docs/(guide)/drawing-layers.mdx": "e25c877c66d652679a700d12cc07c289186341d9c926c0694077580aad36b498",
         "docs/content/docs/(guide)/editing-shapes.mdx": "838c2e86b6407710b595b77a097b610fa3308e370fd0a7948b52bcdc700596bb",
         "docs/content/docs/(guide)/export.mdx": "5b4e3602a6c48bdc974857aeccb064d429a9a79911519730430ecc3436c42a74",
-        "docs/content/docs/(guide)/file-formats.mdx": "85a5b67a9641ff47830a6679cb54605f798fcd548d2056574a679ea912868026",
+        "docs/content/docs/(guide)/file-formats.mdx": "659c9bd0c147001e69275db824bc48e4dea0deaa7d3206c2e42c9f8a371f7173",
         "docs/content/docs/(guide)/groups.mdx": "e65ddc00d5c0e7ef1d8c596ab4882df2aa1cb9d5adae90475656210a24dbe6f7",
         "docs/content/docs/(guide)/images-and-badges.mdx": "9ac154d92f4d562b7112575a93c935307d3e42f2ec56de5f2d34728abc705159",
         "docs/content/docs/(guide)/installation.mdx": "9ff2cb595edac9d578a2b3c36913e19bf541edb6503987d630afdc647b897d16",
@@ -112,7 +112,7 @@
         "docs/content/docs/(guide)/view.mdx": "76272c82c4da94192586e974aee2b3f740876a5458a4ab692b657a339434feed",
         "docs/content/docs/(guide)/zoom.mdx": "3ba61e43cda3aa11cb485a3da120469588ca9fc796f909f11ba607c76db69fca",
         "docs/content/docs/api/agent-vite.mdx": "64d6d8be4e368f5c9e665da4dce3016bec4b1a6e69c934869d7515be92c1ea48",
-        "docs/content/docs/api/agent.mdx": "f7336e5e46e16fb837838e1adeb847cdcd137b5a79fd3a327e104d1f741d9633",
+        "docs/content/docs/api/agent.mdx": "e2c5a3be01ee25e3e95cba869d26ba1313be46fa745b5ffb405f486c00647480",
         "docs/content/docs/api/anchor.mdx": "94672c34c1d4736bd9c5067517561f9f8e5f0834df3d3d294a263155eb254123",
         "docs/content/docs/api/bundling.mdx": "da6d79979c997144343299a7a5083996fd91f383d8949973c3caf4d3cafcddf7",
         "docs/content/docs/api/chains.mdx": "bc326b7cb7c8f81bccdb39192c28dfd5c8d99d07855d055e76e9645ef1555bf5",
@@ -126,7 +126,7 @@
         "docs/content/docs/api/events.mdx": "0f122663b93c873272b263ca291f2824b33e8c422991b0ca586c178ebc8b0b00",
         "docs/content/docs/api/export.mdx": "82661801d9a04fa8a4810e9ca941ed2de441e5770b51b475bad45d6a9e09085f",
         "docs/content/docs/api/force.mdx": "1e6297d2b240a3a6b5107ed68dcfa329ae8c22d2981be2d0902d645aacb977d1",
-        "docs/content/docs/api/formats.mdx": "f37ea7d64a0660710538a3d83611d11bf7c68e8341c5daa7a89d9ccc541542f7",
+        "docs/content/docs/api/formats.mdx": "243ae3b52b5d7c33c2b4bd4a8ad631f6235e322ce6dc885c94019435e9938d41",
         "docs/content/docs/api/graph-component.mdx": "4d95a6364b252748a73229e4721ea9773475846fb832b332c0bf335571bb25f5",
         "docs/content/docs/api/graph-core.mdx": "edd40bc3a2add08f8f4a5a61a738abc085b87980a86c69a54dba1dceba7eca7e",
         "docs/content/docs/api/graph-instance.mdx": "7d7d4da954a38a10298257f3806981683e9a22de870ff6f634b8dc13b591495e",
@@ -154,7 +154,7 @@
         "docs/content/docs/api/theme-tokens.mdx": "08d5697b13bf523987647ebde18b8e548f2839671063d02a411bd802a55deb36",
         "docs/content/docs/api/timeline.mdx": "9c6481a7005fe7c91fd50104295afcb4c8e6e21ffa0c0f5c29e43c77b213c98b",
         "docs/content/docs/api/ways.mdx": "007616798973bb14dfa6f9a2acbf44b04b1d4589e8ed9318c87ddf66c97a1372",
-        "skills/agent/SKILL.md": "9e8133c036d5449044901673f8d61c6ff0a021150f1db114cefe013b51e3046d",
+        "skills/agent/SKILL.md": "19ebe0b578ecbae9673b8bdd40e91759abe570b5dc20bb92db8047084a44b35e",
         "skills/core/SKILL.md": "b5ee661b4db508f93b02282e19fe4010e9bbfecdfe5bf9b3b461e43a72838934",
         "skills/core/references/live-data.md": "93ea5f644e8bac16d887a869f5d9b9e9dd7bb04f35dee1d568e027df718cbb3f",
         "skills/core/references/rendering.md": "9d62574cfb660723ad8ad272519e42b24dbd3e17b5b9fa2c504cb7a1650dc800",
@@ -165,7 +165,7 @@
         "skills/editor/references/persistence.md": "d1da99f00e7dc839d3ef3c0510d62fba5a438634bd9e014a9791e809a86aedd0",
         "skills/editor/references/presence.md": "870cfcffa895be4a1b0c80ce72d3f550516cb5c186ccd59048faabc68bb8fed0",
         "skills/export/SKILL.md": "fbea7d644753b0ca349da02b05f1e5a5e73280905842a24e604cb8ab467c2594",
-        "skills/file-formats/SKILL.md": "0b271302cf58a68989b89ffa80e9940a7243313ca739968a96c98613aea7d240",
+        "skills/file-formats/SKILL.md": "7d033e0645bc9fe7110bc4fcfc7e1bc3913c34c3ce8814f178ae81a62002f628",
         "skills/groups/SKILL.md": "a78153f6c920d63437d7bb55a7a4dfd6c65a29808d30c5ed0712d42b6e2db4d5",
         "skills/headless/SKILL.md": "7afe21783674a4113c215274eefe516c181f0ae8ab84924095dade67a0e9b826",
         "skills/headless/references/extracts-at-scale.md": "11c1a5c935446398409aadac74305c7ccacf44ce8b729c11d20cde8b29547092",
@@ -200,9 +200,9 @@
         "src/agent/cli.ts": "60879463b64d136642b66b439c872a6873c8cf63c208b255f2862b173dadad21",
         "src/agent/dev.ts": "4cf97f21da1e4d032fc54797311bdaaf1f1a4ff7de90d9dd23658081c27b340a",
         "src/agent/index.ts": "4ba0c84f4ec0e2425d2bfc16400c3bf2ca33435788c08c1ce2a8e5170dbd97d5",
-        "src/agent/query.ts": "15e8e9dc9dfce27cdedea2f75dce931293b90f489c0b590d484563d58d54c4b0",
-        "src/agent/read.ts": "cfa42f332cb06514409ccc426b0c8bbd4ba0e35918463ff6666304cfbc151435",
-        "src/agent/types.ts": "22e417c7d92b77d9020df3ef4ce68bcb28013f3c4845b2c43d4327e83ebf0556",
+        "src/agent/query.ts": "eb2aca90eeea725dcc5474166ab8c667985c10e6bb3d326bf65638df6cc83305",
+        "src/agent/read.ts": "b8310b7e3e00ec6ce86aecaa3d1892d18c825c4a4f96bdf74cd3b04666e6841b",
+        "src/agent/types.ts": "ef3977914df6d8a0b5698a1a9753ec57898edff3566c7f1bc9e698a958e4f6f1",
         "src/agent/vite.ts": "bb87b8b5b3077c94dac431ae3c55200d7e5865bd34d9ae4bc848db2de78c90e8",
         "src/bundling/density.ts": "607e5b3d0bc8e84719501ee527969d5d9cbd933d59f20895689bd73f6d97ee9a",
         "src/bundling/index.ts": "76ed00fc9692eccc94c7a8dc4a31cefe2887f16eb609413f0ca6bae7d66f8b8c",
@@ -244,13 +244,14 @@
         "src/export/size.ts": "ffe31ceae62d538bb968a5bf2cb83a1d32d2ffc4953755b235b9316513b31b5f",
         "src/export/vsdx.ts": "9e13d25c9f7a2da0353693f3271f9b6122fb45cdfd867ba2cf3c9af51f6f1880",
         "src/formats/csv.ts": "e4dacd48f38261104fca459ec6c8ce228abd06c2e0ca172b8755e675cf31e309",
-        "src/formats/detect.ts": "cb53b7c807b0bed180ea5e8418ded4e33a9931d4fd4ab62fcfba4219d5001923",
+        "src/formats/detect.ts": "ed9c0b8a0da4ffa8c286590baa1ee302c2460fb5a829e2dc1efe725684ce3aee",
+        "src/formats/dot.ts": "caa6065830cd9b941d1a7de68dd26e588a9c9a150efa97762083187e5126f56c",
         "src/formats/errors.ts": "999174992cc89769c95f70bc9bb4003aa48a4f3b690d30d0de4a4d2efdde9991",
         "src/formats/gexf.ts": "063d4dfd4003913ba63fb5536e9618a4116c0b89fe0a9c3c576505b2d7331c8c",
         "src/formats/graphml.ts": "bb0318ed1ccac0a938faf0f1478dc1b7b7ef896ce5b2423360f48f859c2d8b2d",
-        "src/formats/index.ts": "791dc256c84c78c0074d0ecfd2799f67496037ce0d5ef7c88093ce24136db868",
+        "src/formats/index.ts": "8ea03a5f2f725a5b5ea9e6c29d5526e05e695e23ae5eced300d2957dfc9d3304",
         "src/formats/json-graph.ts": "3c3e35e0930a051236d9e58db4915b7927133268917bd4c4bf86394b2106b89f",
-        "src/formats/types.ts": "391d1d6410372514c6b95909fa96a699f81ac2448c24e77a8d8c996f4a6007ef",
+        "src/formats/types.ts": "1730032437189189b73575d8944b30918158c95c00245d01ca408199b5e16ccb",
         "src/headless/colors.ts": "5ce33e239a7ddb0ec3b1ad693d5a5c3466318027395c2217656148ead0ff90d2",
         "src/headless/index.ts": "1ac59929a38a416ece3807586cf05ece35668a462a0571498397f8ac81637553",
         "src/headless/page.ts": "3bfb91c6cf3f20731c409335fe953a36cae5edb4cb4122fc690a981ab8a3a4f9",
@@ -324,12 +325,12 @@
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "740483e9cd6b267b7fb32c11245ef9d8a8a5c9dc9aaae337c7f6deea11c95b1f"
       },
-      "head": "10bf7953b360ae7b19d426bcfcf199b425decaab",
+      "head": "f2459d494c7880c1919c19f4e6ffdee3f609bb9d",
       "outcome": "updated",
-      "reason": "PR 296: the agent skill entered in skill_tree.yaml with its sources, failure modes in domain_map.yaml, skill_spec.md aligned.",
+      "reason": "PRs 298 and 299: domain_map.yaml aligns the folded-group mode of agent and adds the DOT cluster mode and readDot to file-formats; skill_tree.yaml gains src/formats/dot.ts; skill_spec.md counts file-formats at 10 modes.",
       "evidence": [
-        "intent maintainer status reports 0 files to sync and 0 authoring issues",
-        "intent validate skills and scripts/check-skills-publish.mjs in pnpm verify pass at 10bf795: every fence typechecked, published copies under 500 lines"
+        "intent maintainer sync run in PR 299, no further change",
+        "intent validate skills and scripts/check-skills-publish.mjs in pnpm verify pass at f2459d4: every fence typechecked, published copies under 500 lines"
       ]
     },
     "source:docs/content/docs/(guide)/agent-skills.mdx": {
@@ -423,26 +424,28 @@
       ]
     },
     "skill:skills/file-formats/SKILL.md": {
-      "fingerprint": "ed0d556e8dac3482c11e9e2c3437d1be12d2308ddf49abeab874c08f4634e4bf",
+      "fingerprint": "f5aaad3a753fa26c20fd0ed173ae69a6182b09467be1e4bd06ce2a2de3002fa8",
       "snapshot": {
-        "docs/content/docs/(guide)/file-formats.mdx": "85a5b67a9641ff47830a6679cb54605f798fcd548d2056574a679ea912868026",
-        "docs/content/docs/api/formats.mdx": "f37ea7d64a0660710538a3d83611d11bf7c68e8341c5daa7a89d9ccc541542f7",
-        "skills/file-formats/SKILL.md": "0b271302cf58a68989b89ffa80e9940a7243313ca739968a96c98613aea7d240",
+        "docs/content/docs/(guide)/file-formats.mdx": "659c9bd0c147001e69275db824bc48e4dea0deaa7d3206c2e42c9f8a371f7173",
+        "docs/content/docs/api/formats.mdx": "243ae3b52b5d7c33c2b4bd4a8ad631f6235e322ce6dc885c94019435e9938d41",
+        "skills/file-formats/SKILL.md": "7d033e0645bc9fe7110bc4fcfc7e1bc3913c34c3ce8814f178ae81a62002f628",
         "src/formats/csv.ts": "e4dacd48f38261104fca459ec6c8ce228abd06c2e0ca172b8755e675cf31e309",
-        "src/formats/detect.ts": "cb53b7c807b0bed180ea5e8418ded4e33a9931d4fd4ab62fcfba4219d5001923",
+        "src/formats/detect.ts": "ed9c0b8a0da4ffa8c286590baa1ee302c2460fb5a829e2dc1efe725684ce3aee",
+        "src/formats/dot.ts": "caa6065830cd9b941d1a7de68dd26e588a9c9a150efa97762083187e5126f56c",
         "src/formats/errors.ts": "999174992cc89769c95f70bc9bb4003aa48a4f3b690d30d0de4a4d2efdde9991",
         "src/formats/gexf.ts": "063d4dfd4003913ba63fb5536e9618a4116c0b89fe0a9c3c576505b2d7331c8c",
         "src/formats/graphml.ts": "bb0318ed1ccac0a938faf0f1478dc1b7b7ef896ce5b2423360f48f859c2d8b2d",
-        "src/formats/index.ts": "791dc256c84c78c0074d0ecfd2799f67496037ce0d5ef7c88093ce24136db868",
+        "src/formats/index.ts": "8ea03a5f2f725a5b5ea9e6c29d5526e05e695e23ae5eced300d2957dfc9d3304",
         "src/formats/json-graph.ts": "3c3e35e0930a051236d9e58db4915b7927133268917bd4c4bf86394b2106b89f",
-        "src/formats/types.ts": "391d1d6410372514c6b95909fa96a699f81ac2448c24e77a8d8c996f4a6007ef"
+        "src/formats/types.ts": "1730032437189189b73575d8944b30918158c95c00245d01ca408199b5e16ccb"
       },
-      "head": "f1f677d61349e84e9e5a9b449c634d61fde65c96",
+      "head": "f2459d494c7880c1919c19f4e6ffdee3f609bb9d",
       "outcome": "updated",
-      "reason": "PR 228: GEXF spells read through a time list (PR 226).",
+      "reason": "PR 299 adds readDot and the 'dot' format of detectFormat; the skill covers the reader, its mapped fields (pos, label escapes) and a failure mode for clusters that do not become groups.",
       "evidence": [
-        "intent validate skills and scripts/check-skills-publish.mjs in pnpm verify pass at f1f677d: every fence typechecked, published copies under 500 lines",
-        "Maintainer review of PR 228: no em dash, no comments in examples, no other library named, only skills/, _artifacts/, four docs fixes and one JSDoc sentence changed; skills/file-formats/SKILL.md sampled against src/"
+        "intent validate skills and scripts/check-skills-publish.mjs in pnpm verify pass at f2459d4: every fence typechecked, published copies under 500 lines",
+        "Maintainer review: skill changed with the code, examples without comments, no other library named",
+        "Diff of docs/content/docs/(guide)/file-formats.mdx, docs/content/docs/api/formats.mdx, src/formats/detect.ts, src/formats/dot.ts, src/formats/index.ts, src/formats/types.ts since 0.37.0 read against skills/file-formats/SKILL.md"
       ]
     },
     "skill:skills/groups/SKILL.md": {
@@ -882,15 +885,15 @@
       ]
     },
     "source:docs/content/docs/(guide)/upgrading.mdx": {
-      "fingerprint": "265ab97c19ffa628de8e67dd6a534eb9da7cb7cddd65115b8b26db90fb6a3e27",
+      "fingerprint": "c3bc20169363146b74cc48a8d909191e65d152d7fc5acff17782e0fa0cbf633b",
       "snapshot": {
-        "docs/content/docs/(guide)/upgrading.mdx": "94f1559183fd60aa22bce8fcf6177885bc2abf7ffede960d367e32e4cf939ebf"
+        "docs/content/docs/(guide)/upgrading.mdx": "7117e785bac6e216ffa20a0d3217b2bde54d101935c4cd362506d1dfb7d5181a"
       },
-      "head": "10bf7953b360ae7b19d426bcfcf199b425decaab",
+      "head": "f2459d494c7880c1919c19f4e6ffdee3f609bb9d",
       "outcome": "no-change",
-      "reason": "Section 0.37.0: the origin 'agent' added to viewchange and positionchange (PR 296); view, interaction and layouts list it.",
+      "reason": "Section 0.38.0: GraphFormat gains 'dot' and UnsupportedFeature 'html-label' and 'cluster' (PR 299); file-formats lists the format in detectFormat.",
       "evidence": [
-        "Diff of docs/content/docs/(guide)/upgrading.mdx since 0.36.0 read"
+        "Diff of docs/content/docs/(guide)/upgrading.mdx since 0.37.0 read"
       ]
     },
     "source:src/core/columns.ts": {
@@ -2735,29 +2738,29 @@
       ]
     },
     "skill:skills/agent/SKILL.md": {
-      "fingerprint": "a4e3216c0dd87a2caf94ee037b0788a3a3c8f6fd2750dfd4908c0f526afee6fe",
+      "fingerprint": "cb56798020c2254f4b96265cdecd071c46ac554ecb36b79844f705368c035b05",
       "snapshot": {
-        "docs/content/docs/(guide)/agent.mdx": "89e55b7cb7afc95e973a5a90d629e3364544402c26eb29ab6e280a05d87fe7ec",
+        "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
         "docs/content/docs/api/agent-vite.mdx": "64d6d8be4e368f5c9e665da4dce3016bec4b1a6e69c934869d7515be92c1ea48",
-        "docs/content/docs/api/agent.mdx": "f7336e5e46e16fb837838e1adeb847cdcd137b5a79fd3a327e104d1f741d9633",
-        "skills/agent/SKILL.md": "9e8133c036d5449044901673f8d61c6ff0a021150f1db114cefe013b51e3046d",
+        "docs/content/docs/api/agent.mdx": "e2c5a3be01ee25e3e95cba869d26ba1313be46fa745b5ffb405f486c00647480",
+        "skills/agent/SKILL.md": "19ebe0b578ecbae9673b8bdd40e91759abe570b5dc20bb92db8047084a44b35e",
         "src/agent/act.ts": "c197ec44ccc41aea9b2d9c903dedbb175ac58e108a7d805398372c1dc7ff234f",
         "src/agent/agent.ts": "679656ad864884ff43b26d3f448dc203200b10066f9834cf3cef70d5090a34cf",
         "src/agent/cli.ts": "60879463b64d136642b66b439c872a6873c8cf63c208b255f2862b173dadad21",
         "src/agent/dev.ts": "4cf97f21da1e4d032fc54797311bdaaf1f1a4ff7de90d9dd23658081c27b340a",
         "src/agent/index.ts": "4ba0c84f4ec0e2425d2bfc16400c3bf2ca33435788c08c1ce2a8e5170dbd97d5",
-        "src/agent/query.ts": "15e8e9dc9dfce27cdedea2f75dce931293b90f489c0b590d484563d58d54c4b0",
-        "src/agent/read.ts": "cfa42f332cb06514409ccc426b0c8bbd4ba0e35918463ff6666304cfbc151435",
-        "src/agent/types.ts": "22e417c7d92b77d9020df3ef4ce68bcb28013f3c4845b2c43d4327e83ebf0556",
+        "src/agent/query.ts": "eb2aca90eeea725dcc5474166ab8c667985c10e6bb3d326bf65638df6cc83305",
+        "src/agent/read.ts": "b8310b7e3e00ec6ce86aecaa3d1892d18c825c4a4f96bdf74cd3b04666e6841b",
+        "src/agent/types.ts": "ef3977914df6d8a0b5698a1a9753ec57898edff3566c7f1bc9e698a958e4f6f1",
         "src/agent/vite.ts": "bb87b8b5b3077c94dac431ae3c55200d7e5865bd34d9ae4bc848db2de78c90e8"
       },
-      "head": "10bf7953b360ae7b19d426bcfcf199b425decaab",
+      "head": "f2459d494c7880c1919c19f4e6ffdee3f609bb9d",
       "outcome": "updated",
-      "reason": "New skill from PR 296: the agent bridge (createGraphAgent, graphAgent() Vite plugin, the dev client and the TanStack Start line, the graph-agent command, snapshot, query, act, image, security), 12 failure modes.",
+      "reason": "PR 298: a folded group lists the keys of its members in members and membersMore, and within on a folded group, or a group inside one, throws and names the folded group; the skill's folded-group failure mode says so.",
       "evidence": [
-        "intent validate skills and scripts/check-skills-publish.mjs in pnpm verify pass at 10bf795: every fence typechecked, published copies under 500 lines",
-        "Maintainer review: skill changed after the code, examples without comments, no other library named",
-        "Diff of docs/content/docs/(guide)/agent.mdx, docs/content/docs/api/agent-vite.mdx, docs/content/docs/api/agent.mdx, src/agent/act.ts, src/agent/agent.ts, src/agent/cli.ts, src/agent/dev.ts, src/agent/index.ts, src/agent/query.ts, src/agent/read.ts, src/agent/types.ts, src/agent/vite.ts since 0.36.0 read against skills/agent/SKILL.md"
+        "intent validate skills and scripts/check-skills-publish.mjs in pnpm verify pass at f2459d4: every fence typechecked, published copies under 500 lines",
+        "Maintainer review: skill changed with the code, examples without comments, no other library named",
+        "Diff of docs/content/docs/(guide)/agent.mdx, docs/content/docs/api/agent.mdx, src/agent/query.ts, src/agent/read.ts, src/agent/types.ts since 0.37.0 read against skills/agent/SKILL.md"
       ]
     },
     "source:src/agent/keys.ts": {
@@ -2782,6 +2785,18 @@
       "reason": "Internal change journal of the bridge; taught by agent.",
       "evidence": [
         "Diff of src/agent/subscribe.ts since 0.36.0 read"
+      ]
+    },
+    "source:README.md": {
+      "fingerprint": "d97a8d6e4ee3017f9070ee56380d64a910813f617805ec18d60d0216b09b349a",
+      "snapshot": {
+        "README.md": "47408a0a45f4daa665a4155b084489c5fc14c70910c72b591023bcd32229f303"
+      },
+      "head": "f2459d494c7880c1919c19f4e6ffdee3f609bb9d",
+      "outcome": "no-change",
+      "reason": "The table of entry points says /formats also reads DOT (PR 299); taught by file-formats.",
+      "evidence": [
+        "Diff of README.md since 0.37.0 read"
       ]
     }
   }
