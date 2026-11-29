@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.38.0](https://github.com/bruno00o/graph/compare/0.37.0...0.38.0) (2026-11-29)
+
+
+### Features
+
+* read graphviz dot files ([#299](https://github.com/bruno00o/graph/issues/299)) ([f2459d4](https://github.com/bruno00o/graph/commit/f2459d494c7880c1919c19f4e6ffdee3f609bb9d))
+* tell an agent the members of a folded group ([#298](https://github.com/bruno00o/graph/issues/298)) ([ae4fea5](https://github.com/bruno00o/graph/commit/ae4fea5105cde9da7276ba032f4995da2532575a))
+
 ## [0.37.0](https://github.com/bruno00o/graph/compare/0.36.0...0.37.0) (2026-11-26)
 
 
