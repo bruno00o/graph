@@ -168,3 +168,21 @@ export const csv = {
 6,3,1
 `,
 }
+
+export const dot = `// An orchard, from seed to fruit
+digraph orchard {
+  node [shape=circle];
+  subgraph growth {
+    node [color="#2f855a"];
+    seed -> sprout -> sapling -> tree;
+  }
+  subgraph yield {
+    node [color="#c05621"];
+    blossom; fruit [label="Fruit\\nand seeds"];
+  }
+  tree -> { blossom leaf } [style=dashed];
+  blossom -> fruit -> seed;
+  leaf -> soil [label="falls"];
+  soil -> sprout;
+}
+`

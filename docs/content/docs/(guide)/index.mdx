@@ -3,7 +3,7 @@ title: Overview
 description: Typed graph visualization for any framework, rendered with WebGL2.
 ---
 
-`@bruno00o/graph` draws nodes and edges from your data. You describe the graph once with marks that map fields to visual channels, mount it in an element, and talk to it through a small typed API. The core has no framework dependency; a thin React adapter, two TanStack integrations and a force layout come as separate entry points.
+`@bruno00o/graph` draws nodes and edges from your data. You describe the graph once with marks that map fields to visual channels, mount it in an element, and talk to it through a small typed API. The core has no framework dependency; a thin React adapter, the layouts, the TanStack integrations, maps, shapes, a timeline, exports and the rest come as separate entry points, so an app loads only what it imports.
 
 <LiveExample slug="selection" />
 
@@ -14,26 +14,45 @@ description: Typed graph visualization for any framework, rendered with WebGL2.
 - **Live sources.** Pass an array, or anything with `subscribeChanges`, such as a TanStack DB collection. Only what changed is redrawn.
 - **Named states.** Selection, hover and keyboard focus are built in. You declare your own states, style them, and set their members by key.
 - **Paths and flows.** Find the shortest path between two nodes, or every node within reach, on the data or on the graph as drawn, in milliseconds on a million edges. Edges can carry moving dashes, drawn on the GPU.
-- **WebGL2 rendering.** 50,000 nodes and 100,000 edges stay smooth, with picking, labels and images. See the [benchmark](/benchmark).
-- **Force layout.** Nodes without coordinates settle with a force simulation in a Web Worker, on the GPU for large graphs. New nodes settle next to their neighbors, and dragging a node pins it.
-- **Interaction out of the box.** Pan, zoom, pinch on touch screens, drag with edge scrolling, single or multiple selection, lasso and keyboard navigation announced to screen readers. The wheel can zoom, pan or leave the page scrolling, and the view can be bounded.
+- **WebGL2 rendering.** 50,000 nodes and 100,000 edges stay smooth, with picking, labels and images, and hundreds of thousands of elements still draw. See the [benchmark](/benchmark).
+- **Layouts.** A force layout in a Web Worker, on the GPU for large graphs, plus layers, grid, rings, radial and geographic layouts, and a layout per group. New nodes settle next to their neighbors, and dragging a node pins it.
+- **Structure.** Nested groups that fold into one node, merged edges, layers carried by other layers, edge bundling, orthogonal routing with bridges, and waypoints.
+- **Interaction out of the box.** Pan, zoom, pinch on touch screens, drag with edge scrolling, single or multiple selection, lasso, a lens and keyboard navigation announced to screen readers. The wheel can zoom, pan or leave the page scrolling, and the view can be bounded.
+- **Time and maps.** Elements that exist over one or several periods, values that change over time, and a timeline that plays them. Nodes, edges and shapes placed by longitude and latitude inside a MapLibre map.
+- **Shapes and an editor.** Polygons, lines, circles and boxes under the graph, with labels, and an editor to draw and change them.
+- **Files and exports.** Read GraphML, GEXF, JSON Graph Format, DOT and CSV, write all but DOT, read Cypher results, export to PNG, SVG, draw.io and Visio, and lay out and export a graph without a page, in Node or a worker.
+- **For coding agents.** [Skills](/docs/agent-skills) for TanStack Intent ship with the package, every page is also served as Markdown, and the [agent bridge](/docs/agent) lets the agent that writes your app read and drive the graph in development.
 - **Themed with CSS variables.** Light and dark themes ship as a stylesheet; every color in your options can be a CSS variable.
 
 ## Entry points
 
 | Entry point | Contents | Peer dependency |
 | --- | --- | --- |
-| `@bruno00o/graph` | `defineGraph`, `nodes`, `edges`, `mountGraph`, `createPathFinder` | |
-| `@bruno00o/graph/react` | `Graph`, `useGraph`, `useGraphState`, `useGraphEvent` | `react` 19 |
+| `@bruno00o/graph` | `defineGraph`, `nodes`, `edges`, `groups`, `hull`, `mountGraph`, `createPathFinder` | |
+| `@bruno00o/graph/theme.css` | Default light and dark theme | |
+| `@bruno00o/graph/react` | `Graph`, `Anchor`, `Legend`, `Minimap`, `Timeline`, `useGraphState` and others | `react` 19, `react-dom` 19 |
+| `@bruno00o/graph/layouts` | `layers`, `grid`, `rings`, `radial`, `geo`, `placed` | |
+| `@bruno00o/graph/layouts/force` | `force` | |
+| `@bruno00o/graph/layouts/chains` | `chains` | |
+| `@bruno00o/graph/bundling` | `densityBundling` | |
+| `@bruno00o/graph/routing` | `orthogonalRouting` | |
+| `@bruno00o/graph/ways` | `ways`, `pair` | |
+| `@bruno00o/graph/shapes` | `shapes` | |
+| `@bruno00o/graph/editor`, `/editor/react` | `createShapeEditor`, `mountShapeEditor`, `applyShapeEdits`, `useShapeEditor` | `react` 19 for `/editor/react` |
+| `@bruno00o/graph/history` | `historyFrom` | |
+| `@bruno00o/graph/timeline` | `createTimeline`, `mountTimeline` | |
+| `@bruno00o/graph/legend` | `createLegend`, `mountLegend` | |
+| `@bruno00o/graph/minimap` | `mountMinimap` | |
+| `@bruno00o/graph/map`, `/map/react` | `mountMapGraph`, `mapSurface`, `exportMapPng`, `MapGraph`, `useMapSurface` | `maplibre-gl` 6 |
 | `@bruno00o/graph/db` | `persistPositions`, `persistShapes`, `showPresence`, `subset` | `@tanstack/db` |
 | `@bruno00o/graph/query` | `createExploration` | `@tanstack/query-core` |
 | `@bruno00o/graph/cypher` | `cypherGraph` | |
-| `@bruno00o/graph/formats` | `readGraphml`, `readGexf`, `readJsonGraph`, `readCsv` and their writers | |
-| `@bruno00o/graph/layouts` | `layers`, `grid`, `rings`, `radial` | |
-| `@bruno00o/graph/layouts/force` | `force` | |
+| `@bruno00o/graph/formats` | `readGraphml`, `readGexf`, `readJsonGraph`, `readDot`, `readCsv`, `detectFormat` and the writers | |
+| `@bruno00o/graph/export` | `exportPng`, `exportSvg`, `exportDrawio`, `exportVsdx` | |
+| `@bruno00o/graph/headless` | `createGraph`, `readFont` | |
 | `@bruno00o/graph/devtools` | `graphDevtoolsPlugin`, `GraphDevtoolsCore` | `@tanstack/devtools` |
 | `@bruno00o/graph/devtools/react` | `graphDevtoolsPlugin`, `GraphDevtoolsPanel` | `@tanstack/devtools-utils`, `react` 19 |
-| `@bruno00o/graph/theme.css` | Default light and dark theme | |
+| `@bruno00o/graph/agent`, `/agent/dev`, `/agent/vite` | `createGraphAgent`, the client of the dev server, `graphAgent` | `vite` 7 or 8 for `/agent/vite` |
 
 ## How it fits together
 

@@ -17,16 +17,17 @@ import {
 } from '@bruno00o/graph/formats'
 import { force } from '@bruno00o/graph/layouts/force'
 import { messages } from './messages'
-import { csv, gexf, graphml, jsonGraph } from './samples'
+import { csv, dot, gexf, graphml, jsonGraph } from './samples'
 import '../shared/overlays.css'
 import './file-formats.css'
 
-type Sample = 'graphml' | 'gexf' | 'json-graph' | 'csv'
+type Sample = 'graphml' | 'gexf' | 'json-graph' | 'dot' | 'csv'
 
 const samples: Record<Sample, () => GraphFile> = {
   graphml: () => readGraphml(graphml),
   gexf: () => readGexf(gexf),
   'json-graph': () => readJsonGraph(jsonGraph),
+  dot: () => readDot(dot),
   csv: () => readCsv(csv),
 }
 
