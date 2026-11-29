@@ -159,4 +159,4 @@ Known limits:
 
 ## Testing on a small device
 
-The development examples take a `caps` query parameter that makes the browser report the WebGL2 minimum limits and hide every optional extension, so a fast machine behaves like the smallest conformant device. See the repository README.
+The development examples take a `caps` query parameter that makes the browser report the WebGL2 minimum limits and hide every optional extension, so a fast machine behaves like the smallest conformant device. Run `pnpm dev` in the repository, then add `?caps=low` to the address of an example. `?caps=software` also reports a software renderer, and `&texture=4096` after either one sets the largest texture size.
