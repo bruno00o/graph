@@ -74,7 +74,7 @@ export const messages = {
   },
   home: {
     title: 'Typed graph visualization for any framework',
-    lead: 'Map your data to nodes and edges, style them with named states and CSS variables, and draw tens of thousands of elements with WebGL2.',
+    lead: 'Map your data to nodes and edges, style them with named states and CSS variables, and draw hundreds of thousands of elements with WebGL2.',
     installPrompt: '$',
     install: 'pnpm add @bruno00o/graph',
     installCopy: 'Copy the install command',
@@ -159,6 +159,61 @@ export const messages = {
     nodesFigure: 'nodes',
     edgesFigure: 'edges',
     figuresLink: 'See how these figures were measured',
+    moreTitle: 'Also in the box',
+    moreLead:
+      'Each of these has its own guide, its own entry point when it needs one, and examples you can run.',
+    more: [
+      {
+        title: 'Groups and merged edges',
+        text: 'Nested groups that fold into one node, edges merged between them, and a layout for each group.',
+        href: '/docs/groups',
+      },
+      {
+        title: 'Bundled and routed edges',
+        text: 'Edges gathered into bundles, or routed at right angles around nodes, with bridges where they cross.',
+        href: '/docs/bundling',
+      },
+      {
+        title: 'Maps',
+        text: 'Nodes, edges and shapes placed by longitude and latitude inside a MapLibre map, flat or on the globe.',
+        href: '/docs/map',
+      },
+      {
+        title: 'Time',
+        text: 'Elements that exist over one or several periods, values that change over time, and a timeline that plays them.',
+        href: '/docs/time',
+      },
+      {
+        title: 'Shapes and an editor',
+        text: 'Polygons, lines, circles and boxes under the graph, with labels, and an editor to draw and change them.',
+        href: '/docs/shapes',
+      },
+      {
+        title: 'Files, exports and servers',
+        text: 'Read GraphML, GEXF, JSON Graph Format, DOT and CSV, export to PNG, SVG, draw.io and Visio, and lay out a graph in Node.',
+        href: '/docs/file-formats',
+      },
+    ],
+    agentsTitle: 'Built for coding agents',
+    agentsLead:
+      'The agent that writes your app can learn the library from its own version, read the docs as text, and check what the graph draws without a screenshot.',
+    agents: [
+      {
+        title: 'Agent skills',
+        text: 'The package ships skills for TanStack Intent, written for the version you install: `npx @tanstack/intent install`.',
+        href: '/docs/agent-skills',
+      },
+      {
+        title: 'Agent bridge',
+        text: 'A Vite plugin and the `graph-agent` command let the agent read the graph in your dev server, select, zoom and take an image.',
+        href: '/docs/agent',
+      },
+      {
+        title: 'Docs as text',
+        text: '`llms.txt`, the whole site in `llms-full.txt`, every page in Markdown, and search tools for browsers with WebMCP.',
+        href: '/docs/agent-skills#docs-for-agents',
+      },
+    ],
     nextTitle: 'Where to go next',
     next: [
       {
@@ -175,6 +230,11 @@ export const messages = {
         title: 'Examples',
         text: 'Live examples by topic, each next to its full source.',
         href: '/examples',
+      },
+      {
+        title: 'Showcase',
+        text: 'Small apps built on real public data, each with its source and license.',
+        href: '/showcase',
       },
     ],
     light: 'light',

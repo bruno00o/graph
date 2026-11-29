@@ -4,10 +4,13 @@ import '@bruno00o/graph/theme.css'
 type Item = { id: string; label: string; group: string; weight: number }
 type Link = { id: string; from: string; to: string }
 
+declare const items: Item[]
+declare const links: Link[]
+
 const definition = defineGraph({
   marks: [
-    edges<Link>(links, { source: 'from', target: 'to', arrow: 'target' }),
-    nodes<Item>(items, { color: 'group', size: 'weight', label: 'label' }),
+    edges(links, { source: 'from', target: 'to', arrow: 'target' }),
+    nodes(items, { color: 'group', size: 'weight', label: 'label' }),
   ],
   states: { dimmed: { opacity: 0.2 } },
 })
@@ -27,10 +30,13 @@ import '@bruno00o/graph/theme.css'
 type Item = { id: string; label: string; group: string; weight: number }
 type Link = { id: string; from: string; to: string }
 
+declare const items: Item[]
+declare const links: Link[]
+
 const definition = defineGraph({
   marks: [
-    edges<Link>(links, { source: 'from', target: 'to', arrow: 'target' }),
-    nodes<Item>(items, { color: 'group', size: 'weight', label: 'label' }),
+    edges(links, { source: 'from', target: 'to', arrow: 'target' }),
+    nodes(items, { color: 'group', size: 'weight', label: 'label' }),
   ],
   states: { dimmed: { opacity: 0.2 } },
 })
@@ -53,7 +59,7 @@ export function App() {
 }
 `
 
-export const labelsSnippet = `nodes<Item>(items, {
+export const labelsSnippet = `nodes(items, {
   label: {
     text: 'label',
     secondary: 'group',

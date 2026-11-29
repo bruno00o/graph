@@ -204,22 +204,49 @@ function Covers(): JSX.Element {
   )
 }
 
-function Next(): JSX.Element {
+interface HomeCard {
+  readonly title: string
+  readonly text: string
+  readonly href: string
+}
+
+function CardGrid({ cards }: { readonly cards: readonly HomeCard[] }): JSX.Element {
+  return (
+    <div className={cards.length === 4 ? 'cards cards-four' : 'cards'}>
+      {cards.map((card) => (
+        <Link className="next-card" href={card.href} key={card.href}>
+          <strong>
+            {card.title}
+            <Icon name="arrow" />
+          </strong>
+          <span>{inline(card.text)}</span>
+        </Link>
+      ))}
+    </div>
+  )
+}
+
+function CardSection({
+  title,
+  lead,
+  cards,
+}: {
+  readonly title: string
+  readonly lead?: string
+  readonly cards: readonly HomeCard[]
+}): JSX.Element {
   return (
     <section className="section">
       <div className="wrap section-in">
-        <h2 className="section-title section-title-gap">{messages.home.nextTitle}</h2>
-        <div className="cards">
-          {messages.home.next.map((card) => (
-            <Link className="next-card" href={card.href} key={card.href}>
-              <strong>
-                {card.title}
-                <Icon name="arrow" />
-              </strong>
-              <span>{card.text}</span>
-            </Link>
-          ))}
-        </div>
+        {lead === undefined ? (
+          <h2 className="section-title section-title-gap">{title}</h2>
+        ) : (
+          <div className="section-head">
+            <h2 className="section-title">{title}</h2>
+            <p>{lead}</p>
+          </div>
+        )}
+        <CardGrid cards={cards} />
       </div>
     </section>
   )
@@ -232,7 +259,17 @@ function Home(): JSX.Element {
         <Hero />
         <Describe />
         <Covers />
-        <Next />
+        <CardSection
+          title={messages.home.moreTitle}
+          lead={messages.home.moreLead}
+          cards={messages.home.more}
+        />
+        <CardSection
+          title={messages.home.agentsTitle}
+          lead={messages.home.agentsLead}
+          cards={messages.home.agents}
+        />
+        <CardSection title={messages.home.nextTitle} cards={messages.home.next} />
       </main>
       <SiteFooter />
     </HomeLayout>
