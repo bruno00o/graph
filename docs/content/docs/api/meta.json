@@ -56,6 +56,8 @@
     "map",
     "---@bruno00o/graph/map/react---",
     "map-graph",
+    "---@bruno00o/graph/clusters---",
+    "zoom-clusters",
     "---@bruno00o/graph/layouts---",
     "layouts",
     "---@bruno00o/graph/layouts/force---",

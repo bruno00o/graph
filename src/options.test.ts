@@ -1,5 +1,6 @@
 import { describe, expectTypeOf, it } from 'vitest'
 import type { DensityBundlingOptions } from './bundling'
+import type { ZoomClusterEdgeOptions, ZoomClusterOptions } from './clusters'
 import type { CypherOptions } from './cypher'
 import type {
   PersistPositionsOptions,
@@ -341,6 +342,8 @@ interface Inputs {
   ViewOptions: ViewOptions
   WriteOptions: WriteOptions<Item, Link>
   Zoom: Exclude<InteractionOptions['zoom'], boolean | undefined>
+  ZoomClusterEdgeOptions: ZoomClusterEdgeOptions<Item, Link>
+  ZoomClusterOptions: ZoomClusterOptions<Item>
 }
 
 describe('input types', () => {
