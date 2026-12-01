@@ -1,0 +1,430 @@
+import { isKey, toAccessor } from '../core/accessor'
+import type { Adjacency, GraphModel } from '../core/graph-model'
+import { type PathSource, pathSourceOf } from '../core/path-registry'
+import { sameOptions } from '../core/same-options'
+import type { GraphCore } from '../host/mount-graph'
+import type { EdgeDatum, Key, Mark, NodeDatum, PathFinder, PathWeight } from '../types'
+import { strongComponents, weakComponents } from './components'
+import { coreNumbers } from './cores'
+import { buildWorking } from './graph'
+import { powerRank } from './rank'
+
+/**
+ * Options of `components`, `cores` and `nodeRank`. `M` is the union of the marks, whose items the
+ * functions read.
+ */
+export interface AnalysisOptions<M extends Mark = Mark> {
+  /** Nodes the measure may take: a function of the item and the key. */
+  readonly nodes?: ((datum: NodeDatum<M>, key: Key) => boolean) | undefined
+  /** Edges the measure may count: a function of the item and the key. */
+  readonly edges?: ((datum: EdgeDatum<M>, key: Key) => boolean) | undefined
+  /**
+   * Measures the graph as drawn: nodes and edges hidden by the time window or by their zoom range
+   * are left out, a folded group stands for the nodes it hides, the edges inside it are left out,
+   * and an end hidden in a folded group is replaced by the group. Otherwise the measure runs on
+   * every node and edge of the data, folded, filtered or not.
+   * @default false
+   */
+  readonly visible?: boolean | undefined
+}
+
+/** Options of `components`. `M` is the union of the marks, whose items the options read. */
+export interface ComponentsOptions<M extends Mark = Mark> extends AnalysisOptions<M> {
+  /**
+   * `'any'`, the default, ignores the direction of the edges and finds the connected components;
+   * `'forward'` follows the edges from source to target and finds the strongly connected
+   * components.
+   * @default 'any'
+   */
+  readonly direction?: 'any' | 'forward' | undefined
+}
+
+/** Options of `nodeRank`. `M` is the union of the marks, whose items the options read. */
+export interface NodeRankOptions<M extends Mark = Mark> extends AnalysisOptions<M> {
+  /**
+   * Which way the rank flows along the edges: `'forward'`, the default, from source to target,
+   * `'backward'` from target to source, or `'any'` both ways.
+   * @default 'forward'
+   */
+  readonly direction?: 'forward' | 'backward' | 'any' | undefined
+  /**
+   * Share of the rank a node passes on at each step, greater than 0 and less than 1.
+   * @default 0.85
+   */
+  readonly damping?: number | undefined
+  /**
+   * Weight of an edge: a field or a function of its item. An edge without a finite weight is left
+   * out, and a negative weight throws a `RangeError`. Without it, every edge weighs 1.
+   */
+  readonly weight?: PathWeight<EdgeDatum<M>> | undefined
+  /**
+   * Sum of absolute changes under which the rank has converged.
+   * @default 1e-6
+   */
+  readonly tolerance?: number | undefined
+  /**
+   * Highest number of iterations.
+   * @default 100
+   */
+  readonly maxIterations?: number | undefined
+}
+
+/** Components of a graph, found by `components`. */
+export interface GraphComponents {
+  /** Number of components. */
+  readonly count: number
+  /**
+   * Keys of the nodes of each component: the largest components first, then by order of arrival
+   * of their first node; the keys of one component in order of arrival.
+   */
+  readonly groups: readonly (readonly Key[])[]
+  /** Index of the component of a node in `groups`, or -1 for an unknown or left-out key. */
+  of(key: Key): number
+}
+
+/** k-core decomposition of a graph, found by `cores`. The direction of the edges is ignored. */
+export interface GraphCores {
+  /** Highest core number, 0 when no node has a core. */
+  readonly max: number
+  /** Core number of a node, or -1 for an unknown or left-out key. */
+  of(key: Key): number
+  /** Keys of the nodes whose core number is `k` or more, in order of arrival. */
+  keys(k: number): readonly Key[]
+}
+
+/** Rank of the nodes of a graph, found by `nodeRank`. The ranks sum to 1 over the taken nodes. */
+export interface GraphNodeRank {
+  /** Rank of a node, 0 for an unknown or left-out key. */
+  of(key: Key): number
+  /** Keys of the `n` highest-ranked nodes, by decreasing rank, ties in order of arrival. */
+  top(n: number): readonly Key[]
+  /** Number of iterations run. */
+  readonly iterations: number
+  /** Whether the sum of absolute changes fell to the tolerance. */
+  readonly converged: boolean
+}
+
+const emptyKeys: readonly Key[] = Object.freeze([])
+
+const noComponents: GraphComponents = Object.freeze({
+  count: 0,
+  groups: Object.freeze([]),
+  of: () => -1,
+})
+
+const noCores: GraphCores = Object.freeze({
+  max: 0,
+  of: () => -1,
+  keys: () => emptyKeys,
+})
+
+const noRank: GraphNodeRank = Object.freeze({
+  of: () => 0,
+  top: () => emptyKeys,
+  iterations: 0,
+  converged: true,
+})
+
+const componentsCache = new WeakMap<
+  object,
+  { stamp: number; options: object; result: GraphComponents }
+>()
+const coresCache = new WeakMap<object, { stamp: number; options: object; result: GraphCores }>()
+const rankCache = new WeakMap<object, { stamp: number; options: object; result: GraphNodeRank }>()
+
+function frozen<T>(value: T): T {
+  Object.freeze(value)
+  return value
+}
+
+function nodeKey(model: GraphModel, index: number): Key {
+  const record = model.nodeAt(index)
+  if (!record) throw new Error('graph: a measure reached a missing node')
+  return record.key
+}
+
+function nodeFilterOf<M extends Mark>(
+  source: PathSource,
+  options: AnalysisOptions<M>,
+): ((index: number) => boolean) | null {
+  const { model } = source
+  const keepNode = options.nodes ?? null
+  const shown = options.visible ? source.shown() : null
+  if (!keepNode && !shown) return null
+  return (index: number): boolean => {
+    if (shown && !shown.node(index)) return false
+    if (!keepNode) return true
+    const record = model.nodeAt(index)
+    return record !== undefined && keepNode(record.datum as NodeDatum<M>, record.key)
+  }
+}
+
+function edgeFilterOf<M extends Mark>(
+  adjacency: Adjacency,
+  source: PathSource,
+  options: AnalysisOptions<M>,
+): ((id: number) => boolean) | null {
+  const keepEdge = options.edges ?? null
+  const shown = options.visible ? source.shown() : null
+  if (!keepEdge && !shown) return null
+  return (id: number): boolean => {
+    const record = adjacency.edgeAt(id)
+    if (!record) return false
+    if (shown && !shown.edge(record.index)) return false
+    if (!keepEdge) return true
+    return keepEdge(record.datum as EdgeDatum<M>, record.key)
+  }
+}
+
+function weightOf<M extends Mark>(
+  adjacency: Adjacency,
+  options: NodeRankOptions<M>,
+): ((id: number) => number) | null {
+  if (options.weight === undefined) return null
+  const read = toAccessor<unknown, unknown>(options.weight as PathWeight<unknown>)
+  return (id: number): number => {
+    const record = adjacency.edgeAt(id)
+    if (!record) return Number.NaN
+    const value = read(record.datum)
+    if (typeof value !== 'number' || !Number.isFinite(value)) return Number.NaN
+    if (value < 0) throw new RangeError('nodeRank: an edge weight is negative')
+    return value
+  }
+}
+
+function placeOf(pos: Int32Array, keys: readonly Key[], model: GraphModel, key: Key): number {
+  if (!isKey(key)) return -1
+  const record = model.node(key)
+  if (!record) return -1
+  const at = record.index
+  const p = at < pos.length ? (pos[at] ?? -1) : -1
+  return p >= 0 && keys[p] === key ? p : -1
+}
+
+function sourceOf(caller: string, target: object): PathSource {
+  const source = pathSourceOf(target)
+  if (source === undefined) {
+    throw new TypeError(
+      `${caller}: needs a graph made by mountGraph or createGraph, or a path finder`,
+    )
+  }
+  return source
+}
+
+/**
+ * Connected components of a graph or a path finder: groups of nodes joined by edges whatever the
+ * direction, or strongly connected components with `direction: 'forward'`. The result is frozen,
+ * and the same object comes back while the data and the options do not change. On a destroyed
+ * graph or finder, the empty frozen result.
+ */
+export function components<S extends string, M extends Mark>(
+  target: GraphCore<S, M> | PathFinder<M>,
+  options: ComponentsOptions<M> = {},
+): GraphComponents {
+  const source = sourceOf('components', target)
+  if (source.destroyed()) return noComponents
+  const directed = options.direction === 'forward'
+  if (options.direction !== undefined && options.direction !== 'any' && !directed) {
+    throw new TypeError("graph: direction must be 'any' or 'forward'")
+  }
+  source.prepare()
+  const stamp = source.stamp()
+  if (!options.visible) {
+    const cached = componentsCache.get(target)
+    if (cached !== undefined && cached.stamp === stamp && sameOptions(cached.options, options)) {
+      return cached.result
+    }
+  }
+  const { model } = source
+  const adjacency = model.adjacency()
+  const nodeOk = nodeFilterOf(source, options)
+  const edgeOk = edgeFilterOf(adjacency, source, options)
+  const working = buildWorking(
+    source,
+    options.visible === true,
+    nodeOk,
+    edgeOk,
+    null,
+    directed ? 1 : 0,
+    true,
+  )
+  const found = directed ? strongComponents(working) : weakComponents(working)
+  const sizes = new Int32Array(found.count)
+  const first = new Int32Array(found.count).fill(-1)
+  for (let p = 0; p < working.count; p++) {
+    const c = found.compOf[p] ?? 0
+    sizes[c] = (sizes[c] ?? 0) + 1
+    if ((first[c] ?? -1) < 0) first[c] = p
+  }
+  const ids = Array.from({ length: found.count }, (_, at) => at)
+  ids.sort((a, b) => (sizes[b] ?? 0) - (sizes[a] ?? 0) || (first[a] ?? 0) - (first[b] ?? 0))
+  const rankOf = new Int32Array(found.count)
+  ids.forEach((c, at) => {
+    rankOf[c] = at
+  })
+  const place = new Int32Array(working.count)
+  const keysOf = Array.from(working.nodeIndexOf, (index) => nodeKey(model, index))
+  const buckets: Key[][] = ids.map(() => [])
+  for (let p = 0; p < working.count; p++) {
+    const at = rankOf[found.compOf[p] ?? 0] ?? 0
+    place[p] = at
+    buckets[at]?.push(keysOf[p] as Key)
+  }
+  const pos = working.pos
+  const result: GraphComponents = frozen({
+    count: found.count,
+    groups: frozen(buckets.map((bucket) => frozen(bucket))),
+    of: (key: Key): number => {
+      const p = placeOf(pos, keysOf, model, key)
+      return p < 0 ? -1 : (place[p] ?? -1)
+    },
+  })
+  if (!options.visible) componentsCache.set(target, { stamp, options, result })
+  return result
+}
+
+/**
+ * k-core decomposition of a graph or a path finder: the largest k such that a node belongs to a
+ * group where every node has at least k neighbors, the direction of the edges being ignored. A
+ * loop counts for nothing, two parallel edges count for two. The result is frozen, and the same
+ * object comes back while the data and the options do not change. On a destroyed graph or finder,
+ * the empty frozen result.
+ */
+export function cores<S extends string, M extends Mark>(
+  target: GraphCore<S, M> | PathFinder<M>,
+  options: AnalysisOptions<M> = {},
+): GraphCores {
+  const source = sourceOf('cores', target)
+  if (source.destroyed()) return noCores
+  source.prepare()
+  const stamp = source.stamp()
+  if (!options.visible) {
+    const cached = coresCache.get(target)
+    if (cached !== undefined && cached.stamp === stamp && sameOptions(cached.options, options)) {
+      return cached.result
+    }
+  }
+  const { model } = source
+  const adjacency = model.adjacency()
+  const nodeOk = nodeFilterOf(source, options)
+  const edgeOk = edgeFilterOf(adjacency, source, options)
+  const working = buildWorking(source, options.visible === true, nodeOk, edgeOk, null, 0, false)
+  const found = coreNumbers(working)
+  const pos = working.pos
+  const keysOf = Array.from(working.nodeIndexOf, (index) => nodeKey(model, index))
+  const all = frozen(keysOf)
+  const result: GraphCores = frozen({
+    max: found.max,
+    of: (key: Key): number => {
+      const p = placeOf(pos, keysOf, model, key)
+      return p < 0 ? -1 : (found.core[p] ?? -1)
+    },
+    keys: (k: number): readonly Key[] => {
+      if (k <= 0) return all
+      if (!(k <= found.max)) return emptyKeys
+      const need = Math.ceil(k)
+      const out: Key[] = []
+      for (let p = 0; p < working.count; p++) {
+        if ((found.core[p] ?? 0) >= need) out.push(keysOf[p] as Key)
+      }
+      return frozen(out)
+    },
+  })
+  if (!options.visible) coresCache.set(target, { stamp, options, result })
+  return result
+}
+
+/**
+ * Rank of the nodes of a graph or a path finder: the share of the whole each node holds when
+ * every node passes its rank on to the nodes its edges lead to, split by their weights. A node
+ * without an exit spreads its rank over every node. The result is frozen, and the same object
+ * comes back while the data and the options do not change. On a destroyed graph or finder, the
+ * empty frozen result.
+ */
+export function nodeRank<S extends string, M extends Mark>(
+  target: GraphCore<S, M> | PathFinder<M>,
+  options: NodeRankOptions<M> = {},
+): GraphNodeRank {
+  const source = sourceOf('nodeRank', target)
+  if (source.destroyed()) return noRank
+  const direction = rankDirectionOf(options.direction)
+  const damping = dampingOf(options.damping)
+  const tolerance = toleranceOf(options.tolerance)
+  const maxIterations = iterationsOf(options.maxIterations)
+  source.prepare()
+  const stamp = source.stamp()
+  if (!options.visible) {
+    const cached = rankCache.get(target)
+    if (cached !== undefined && cached.stamp === stamp && sameOptions(cached.options, options)) {
+      return cached.result
+    }
+  }
+  const { model } = source
+  const adjacency = model.adjacency()
+  const nodeOk = nodeFilterOf(source, options)
+  const edgeOk = edgeFilterOf(adjacency, source, options)
+  const weight = weightOf(adjacency, options)
+  const working = buildWorking(
+    source,
+    options.visible === true,
+    nodeOk,
+    edgeOk,
+    weight,
+    direction,
+    true,
+  )
+  const run = powerRank(working, damping, tolerance, maxIterations)
+  const pos = working.pos
+  const keysOf = Array.from(working.nodeIndexOf, (index) => nodeKey(model, index))
+  const order = new Int32Array(working.count)
+  for (let p = 0; p < working.count; p++) order[p] = p
+  order.sort((a, b) => (run.rank[b] ?? 0) - (run.rank[a] ?? 0))
+  const result: GraphNodeRank = frozen({
+    of: (key: Key): number => {
+      const p = placeOf(pos, keysOf, model, key)
+      return p < 0 ? 0 : (run.rank[p] ?? 0)
+    },
+    top: (n: number): readonly Key[] => {
+      const take = Math.trunc(n)
+      if (!(take > 0)) return emptyKeys
+      const out: Key[] = []
+      for (let at = 0; at < take && at < working.count; at++) {
+        out.push(keysOf[order[at] ?? -1] as Key)
+      }
+      return frozen(out)
+    },
+    iterations: run.iterations,
+    converged: run.converged,
+  })
+  if (!options.visible) rankCache.set(target, { stamp, options, result })
+  return result
+}
+
+function rankDirectionOf(direction: 'forward' | 'backward' | 'any' | undefined): -1 | 0 | 1 {
+  if (direction === undefined || direction === 'forward') return 1
+  if (direction === 'backward') return -1
+  if (direction === 'any') return 0
+  throw new TypeError("graph: direction must be 'forward', 'backward' or 'any'")
+}
+
+function dampingOf(damping: number | undefined): number {
+  const value = damping ?? 0.85
+  if (!(value > 0 && value < 1)) {
+    throw new RangeError('graph: damping must be greater than 0 and less than 1')
+  }
+  return value
+}
+
+function toleranceOf(tolerance: number | undefined): number {
+  const value = tolerance ?? 1e-6
+  if (!(value >= 0)) throw new RangeError('graph: tolerance must be a number, 0 or more')
+  return value
+}
+
+function iterationsOf(maxIterations: number | undefined): number {
+  const value = maxIterations ?? 100
+  if (!Number.isInteger(value) || value < 0) {
+    throw new RangeError('graph: maxIterations must be an integer, 0 or more')
+  }
+  return value
+}

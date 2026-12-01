@@ -18,6 +18,8 @@
     "graph-instance",
     "graph-core",
     "events",
+    "---@bruno00o/graph/analysis---",
+    "analysis",
     "---@bruno00o/graph/react---",
     "graph-component",
     "hooks",

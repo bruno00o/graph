@@ -1,0 +1,13 @@
+import type { ExampleMeta } from '../types'
+
+export default {
+  title: 'Graph measures',
+  description:
+    'Components, cores and node rank read the data once before mounting. A menu colors the nodes by component, by core number or by rank.',
+  hint: 'Switch the measure to recolor the graph.',
+  category: 'analysis',
+  order: 110,
+  tags: ['Vanilla'],
+  api: ['analysis', 'nodes', 'edges'],
+  guides: ['analysis'],
+} satisfies ExampleMeta
