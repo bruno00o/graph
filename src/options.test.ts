@@ -257,7 +257,7 @@ interface Inputs {
   JsonGraphWriteOptions: JsonGraphWriteOptions<Item, Link>
   LabelOptions: LabelOptions<Item>
   LabelTextOptions: LabelTextOptions<Item>
-  LayersOptions: LayersOptions<Item>
+  LayersOptions: LayersOptions<Item, Link>
   Layout: Layout<Item>
   LayoutComputeOptions: LayoutComputeOptions
   LayoutRunOptions: LayoutRunOptions

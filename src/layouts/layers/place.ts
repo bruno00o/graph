@@ -198,9 +198,18 @@ function alignBlocks(
       const b = lists.start[node + 1] ?? 0
       const size = b - a
       if (size === 0) continue
-      for (let m = (size - 1) >> 1; m <= size >> 1; m++) {
+      const first = (size - 1) >> 1
+      const last = size >> 1
+      const pick = (m: number) => lists.items[left ? a + m : b - 1 - m] ?? 0
+      const middles =
+        first === last
+          ? [first]
+          : (graph.segWeight[pick(last)] ?? 1) > (graph.segWeight[pick(first)] ?? 1)
+            ? [last, first]
+            : [first, last]
+      for (const m of middles) {
         if (align[node] !== node) break
-        const segment = lists.items[left ? a + m : b - 1 - m] ?? 0
+        const segment = pick(m)
         if (conflict[segment] === 1) continue
         const neighbor = ends[segment] ?? 0
         const rank = rankOf(neighbor)

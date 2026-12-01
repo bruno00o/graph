@@ -85,19 +85,21 @@ class NestedSort {
       const mine = owner[node] ?? -1
       if (mine < 0) continue
       for (let k = a; k < b; k++) {
-        const other = ends[lists.items[k] ?? 0] ?? 0
+        const segment = lists.items[k] ?? 0
+        const other = ends[segment] ?? 0
+        const w = this.#graph.segWeight[segment] ?? 1
         let x = mine
         let y = owner[other] ?? -1
         const value = this.#norm(other)
         while (depthOf(x) > depthOf(y)) {
-          sum[x] = (sum[x] ?? 0) + value
-          weight[x] = (weight[x] ?? 0) + 1
+          sum[x] = (sum[x] ?? 0) + w * value
+          weight[x] = (weight[x] ?? 0) + w
           x = parent[x] ?? -1
         }
         while (depthOf(y) > depthOf(x)) y = parent[y] ?? -1
         while (x !== y) {
-          sum[x] = (sum[x] ?? 0) + value
-          weight[x] = (weight[x] ?? 0) + 1
+          sum[x] = (sum[x] ?? 0) + w * value
+          weight[x] = (weight[x] ?? 0) + w
           x = parent[x] ?? -1
           y = parent[y] ?? -1
         }
@@ -122,10 +124,17 @@ class NestedSort {
     if (a === b) return this.#norm(node)
     const ends = this.#downward ? graph.upper : graph.lower
     let sum = 0
-    for (let k = a; k < b; k++) sum += graph.position[ends[lists.items[k] ?? 0] ?? 0] ?? 0
+    let total = 0
+    for (let k = a; k < b; k++) {
+      const segment = lists.items[k] ?? 0
+      const w = graph.segWeight[segment] ?? 1
+      sum += w * (graph.position[ends[segment] ?? 0] ?? 0)
+      total += w
+    }
+    if (total <= 0) return this.#norm(node)
     const near = this.#slot + (this.#downward ? -1 : 1)
     const size = (graph.slots[near + 1] ?? 0) - (graph.slots[near] ?? 0)
-    return (sum / (b - a) + 0.5) / size
+    return (sum / total + 0.5) / size
   }
 
   sort(slot: number, downward: boolean, own: boolean): void {

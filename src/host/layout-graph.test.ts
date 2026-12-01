@@ -109,4 +109,41 @@ describe('layoutGraph', () => {
       ).extents,
     ).toBeUndefined()
   })
+
+  it('maps each pair of edges to the scene edge it comes from', () => {
+    const nodes = new NodeColumns()
+    nodes.reserve(3)
+    nodes.alive.set([1, 1, 1])
+    nodes.size.set([10, 10, 10])
+    const edges = new EdgeColumns()
+    edges.reserve(4)
+    edges.alive.set([0, 1, 1, 1])
+    edges.source.set([0, 0, 1, 2])
+    edges.target.set([0, 1, 2, 2])
+    const positions = new Positions()
+    for (let index = 0; index < 3; index++) positions.set(index, 0, 0)
+    nodes.keys.push('a', 'b', 'c')
+    const graph = layoutGraph(
+      nodes,
+      edges,
+      positions,
+      1,
+      () => true,
+      () => undefined,
+      (index) => `edge-${index}`,
+    )
+    expect(Array.from(graph.edges)).toEqual([0, 1, 1, 2])
+    expect(graph.edgeDatum?.(0)).toBe('edge-1')
+    expect(graph.edgeDatum?.(1)).toBe('edge-2')
+    expect(
+      layoutGraph(
+        nodes,
+        edges,
+        positions,
+        1,
+        () => true,
+        () => undefined,
+      ).edgeDatum,
+    ).toBeUndefined()
+  })
 })

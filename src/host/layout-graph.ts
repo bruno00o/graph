@@ -154,6 +154,7 @@ export function layoutGraph(
   zoom: number,
   movable: (index: number) => boolean,
   datum: (key: Key) => unknown,
+  edgeDatum?: (index: number) => unknown,
   containers?: LayoutContainers,
   scope?: (index: number) => boolean,
   work?: LayoutWork,
@@ -195,13 +196,16 @@ export function layoutGraph(
     if (linked(index)) count++
   }
   const pairs = new Uint32Array(count * 2)
+  const origin = edgeDatum ? new Uint32Array(count) : null
   let at = 0
   for (let index = 0; index < edges.capacity; index++) {
     if (!linked(index)) continue
     const source = edges.source[index] ?? 0
     const target = edges.target[index] ?? 0
-    pairs[at++] = source
-    pairs[at++] = target
+    pairs[at] = source
+    pairs[at + 1] = target
+    if (origin) origin[at / 2] = index
+    at += 2
   }
   const keys = nodes.keys.slice(0, capacity)
   const held = containers && scope ? heldContainers(alive, containers) : containers
@@ -221,5 +225,6 @@ export function layoutGraph(
       const key = keys[index]
       return key === undefined || present[index] !== 1 ? undefined : datum(key)
     },
+    ...(origin && edgeDatum ? { edgeDatum: (edge: number) => edgeDatum(origin[edge] ?? 0) } : {}),
   })
 }

@@ -6,6 +6,7 @@ export interface Layered {
   readonly half: Float64Array
   readonly upper: Int32Array
   readonly lower: Int32Array
+  readonly segWeight: Float64Array
   up: Adjacency
   down: Adjacency
   readonly slots: Int32Array
@@ -21,6 +22,7 @@ export function expand(
   component: Int32Array,
   successors: Adjacency,
   radius: Float64Array,
+  weights: Float64Array | null = null,
 ): Layered {
   let dummies = 0
   let segments = 0
@@ -40,23 +42,27 @@ export function expand(
   half.set(radius.subarray(0, real))
   const upper = new Int32Array(segments)
   const lower = new Int32Array(segments)
+  const segWeight = new Float64Array(segments)
   let next = real
   let segment = 0
   for (let node = 0; node < real; node++) {
     const from = layer[node] ?? 0
     for (let k = successors.start[node] ?? 0; k < (successors.start[node + 1] ?? 0); k++) {
       const target = successors.items[k] ?? 0
+      const weight = weights ? (weights[k] ?? 1) : 1
       let previous = node
       for (let level = from + 1; level < (layer[target] ?? 0); level++) {
         layers[next] = level
         components[next] = component[node] ?? 0
         upper[segment] = previous
         lower[segment] = next
+        segWeight[segment] = weight
         segment++
         previous = next++
       }
       upper[segment] = previous
       lower[segment] = target
+      segWeight[segment] = weight
       segment++
     }
   }
@@ -75,6 +81,7 @@ export function expand(
     half,
     upper,
     lower,
+    segWeight,
     up: adjacency(count, lower, ids),
     down: adjacency(count, upper, ids),
     slots,

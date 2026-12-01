@@ -1883,6 +1883,13 @@ export interface LayoutGraph<T = unknown> {
   readonly work?: LayoutWork | undefined
   /** Item a node or an unfolded group comes from, as given to `nodes()`. `undefined` otherwise. */
   datum(index: number): T | undefined
+  /**
+   * Item an edge comes from, as given to `edges()`: edge number `edge` is the pair
+   * `edges[2 * edge]`, `edges[2 * edge + 1]`. The pairs come from the drawn scene, so an edge
+   * merged with others appears once, and gives its `AggregateEdge`. Missing when the host
+   * provides no edge items.
+   */
+  readonly edgeDatum?: ((edge: number) => unknown) | undefined
 }
 
 /**

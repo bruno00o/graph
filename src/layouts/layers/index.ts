@@ -4,7 +4,7 @@ import { groupTree } from '../../core/group-tree'
 import { dev } from '../../dev'
 import type { Channel, Key, KeyList, Layout, LayoutGraph } from '../../types'
 import { centroid, instant, isPlain, movers, rootKeys } from '../shared'
-import { components, distinct } from './adjacency'
+import { components, distinctEdges } from './adjacency'
 import { acyclicRanks } from './cycles'
 import { orderNested } from './nested-order'
 import {
@@ -26,8 +26,8 @@ import { expand, type Layered, sortAdjacency } from './structure'
 /** Where edges point. `'down'` puts the first layer at the top, `'right'` at the left. */
 export type LayersDirection = 'down' | 'up' | 'right' | 'left'
 
-/** Options of `layers`. */
-export interface LayersOptions<T = unknown> {
+/** Options of `layers`. `T` is the item type of the nodes, `E` the item type of the edges. */
+export interface LayersOptions<T = unknown, E = unknown> {
   /**
    * Where edges point: `'down'` puts the first layer at the top, `'right'` at the left.
    * @default 'down'
@@ -55,9 +55,46 @@ export interface LayersOptions<T = unknown> {
    * leave no empty layer. Nodes without a finite value go on one more layer after the last. Edges
    * within a layer are left out, edges against the order are laid out turned around, and `root`
    * is ignored. The cost grows with the number of layers an edge crosses: use few distinct
-   * values, and bin continuous ones first.
+   * values, and bin continuous ones first. `edgeSpan`, `edgeLayers` and `last` are ignored with
+   * `rank`; `edgeWeight` still applies to the order and the placement.
    */
   readonly rank?: Channel<T, number> | undefined
+  /**
+   * Minimum number of layers between the source and the target of an edge, a field name or a
+   * function of its item. `0` lets both ends share a layer: the edge is then left out of the order
+   * and drawn straight along the layer. A value that is not a non-negative integer falls back to
+   * the default. Ignored with `rank`.
+   * @default 1
+   */
+  readonly edgeSpan?: Channel<E, number> | undefined
+  /**
+   * Weight of an edge, a field name or a function of its item. The layers minimize the sum of
+   * weight times length over the edges, and the order and the placement keep heavy edges straighter.
+   * `0` is allowed; a negative or non-finite value falls back to the default.
+   * @default 1
+   */
+  readonly edgeWeight?: Channel<E, number> | undefined
+  /**
+   * Whether an edge counts in the layer assignment, a field name or a function of its item.
+   * `false` leaves the edge out of the layer assignment and the cycle breaking; it is still drawn
+   * and counts in the order. Ignored with `rank`.
+   * @default true
+   */
+  readonly edgeLayers?: Channel<E, boolean> | undefined
+  /**
+   * Nodes forced onto the last layer of their component, a key or a list of keys, the pendant of
+   * `root`. Edges out of them are turned around, and edges between two of them are left out. A node
+   * in both `root` and `last` goes on the first layer. Ignored with `rank`.
+   */
+  readonly last?: Key | KeyList | undefined
+}
+
+function spanOf(value: unknown): number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : 1
+}
+
+function weightOf(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 1
 }
 
 function gapOf(value: number | undefined, fallback: number): number {
@@ -67,16 +104,21 @@ function gapOf(value: number | undefined, fallback: number): number {
 function pinnedOf(
   graph: LayoutGraph,
   indices: readonly number[],
-  root: LayersOptions['root'],
-): Uint8Array {
+  root: Key | KeyList | undefined,
+  last: Key | KeyList | undefined,
+): { pinned: Uint8Array; lasted: Uint8Array } {
   const pinned = new Uint8Array(indices.length)
-  if (root === undefined) return pinned
-  const keys = new Set<Key>(rootKeys(root))
+  const lasted = new Uint8Array(indices.length)
+  if (root === undefined && last === undefined) return { pinned, lasted }
+  const roots = new Set<Key>(rootKeys(root))
+  const lasts = new Set<Key>(rootKeys(last))
   indices.forEach((index, at) => {
     const key = graph.keys[index]
-    if (key !== undefined && keys.has(key)) pinned[at] = 1
+    if (key === undefined) return
+    if (roots.has(key)) pinned[at] = 1
+    else if (lasts.has(key)) lasted[at] = 1
   })
-  return pinned
+  return { pinned, lasted }
 }
 
 const rowGrowth = 1.25
@@ -152,10 +194,10 @@ function lowerBound(values: readonly number[], value: number): number {
   return low
 }
 
-function arrange<T>(
+function arrange<T, E>(
   graph: LayoutGraph,
   indices: readonly number[],
-  options: LayersOptions<T>,
+  options: LayersOptions<T, E>,
 ): Arranged {
   const count = indices.length
   const local = new Int32Array(graph.capacity).fill(-1)
@@ -176,15 +218,38 @@ function arrange<T>(
   const nodeSpacing = gapOf(options.nodeSpacing, Math.max(largest, 8))
   const layerSpacing = gapOf(options.layerSpacing, Math.max(largest * 2, largest + 24))
   const ranked = options.rank === undefined ? null : rankedLayers(graph, indices, options.rank)
-  const pinned = ranked ? new Uint8Array(indices.length) : pinnedOf(graph, indices, options.root)
-  const from = new Int32Array(graph.edges.length / 2)
-  const to = new Int32Array(graph.edges.length / 2)
+  const { pinned, lasted } = ranked
+    ? { pinned: new Uint8Array(indices.length), lasted: new Uint8Array(indices.length) }
+    : pinnedOf(graph, indices, options.root, options.last)
+  const spanRead =
+    options.edgeSpan === undefined
+      ? null
+      : toAccessor<E, unknown>(options.edgeSpan as string | ((datum: E) => unknown))
+  const weightRead =
+    options.edgeWeight === undefined
+      ? null
+      : toAccessor<E, unknown>(options.edgeWeight as string | ((datum: E) => unknown))
+  const drawnRead =
+    options.edgeLayers === undefined || ranked !== null
+      ? null
+      : toAccessor<E, unknown>(options.edgeLayers as string | ((datum: E) => unknown))
+  const edgeTotal = graph.edges.length / 2
+  const from = new Int32Array(edgeTotal)
+  const to = new Int32Array(edgeTotal)
+  const spans = spanRead ? new Int32Array(edgeTotal) : null
+  const weights = weightRead ? new Float64Array(edgeTotal) : null
+  const drawn = drawnRead ? new Uint8Array(edgeTotal).fill(1) : null
+  const edgeDatum = graph.edgeDatum
   let edgeCount = 0
   for (let at = 0; at + 1 < graph.edges.length; at += 2) {
     const source = local[graph.edges[at] ?? 0] ?? -1
     const target = local[graph.edges[at + 1] ?? 0] ?? -1
     if (source < 0 || target < 0 || source === target) continue
-    if (pinned[source] === 1 && pinned[target] === 1) continue
+    if (
+      (pinned[source] === 1 && pinned[target] === 1) ||
+      (lasted[source] === 1 && lasted[target] === 1)
+    )
+      continue
     if (ranked) {
       const a = ranked[source] ?? 0
       const b = ranked[target] ?? 0
@@ -195,50 +260,157 @@ function arrange<T>(
       from[edgeCount] = source
       to[edgeCount] = target
     }
+    if (spanRead || weightRead || drawnRead) {
+      const datum = edgeDatum?.(at >> 1) as E | undefined
+      if (spans && spanRead) spans[edgeCount] = spanOf(spanRead(datum as E))
+      if (weights && weightRead) weights[edgeCount] = weightOf(weightRead(datum as E))
+      if (drawn && drawnRead) drawn[edgeCount] = drawnRead(datum as E) === false ? 0 : 1
+    }
     edgeCount++
   }
   if (ranked) {
-    const successors = distinct(count, from, to, edgeCount)
+    const successors = distinctEdges(count, from, to, edgeCount, null, weights)
     const clusters = clustersOf(graph, indices, sidesOf[options.direction ?? 'down'])
     const component = new Int32Array(count)
     if (dev) warnLongEdges(ranked, from, to, edgeCount, count)
     if (clusters) {
-      const { layered, nest } = expandNested(count, ranked, component, successors, radius, clusters)
+      const { layered, nest } = expandNested(
+        count,
+        ranked,
+        component,
+        successors,
+        radius,
+        clusters,
+        successors.weights,
+      )
       return placeNested(layered, nest, nodeSpacing, layerSpacing, depth, clusters)
     }
-    const layered = expand(count, ranked, component, successors, radius)
+    const layered = expand(count, ranked, component, successors, radius, successors.weights)
     return placeFlat(layered, nodeSpacing, layerSpacing, depth)
   }
-  const roots = Int32Array.from(indices.keys()).filter((at) => pinned[at] === 1)
-  const rank = acyclicRanks(count, from.subarray(0, edgeCount), to.subarray(0, edgeCount), roots)
+  const layoutFrom = new Int32Array(edgeCount)
+  const layoutTo = new Int32Array(edgeCount)
+  const layoutSpans = spans ? new Int32Array(edgeCount) : null
+  const layoutWeights = weights ? new Float64Array(edgeCount) : null
+  const edgeAt = new Int32Array(edgeCount)
+  let layoutCount = 0
   for (let edge = 0; edge < edgeCount; edge++) {
-    const source = from[edge] ?? 0
-    const target = to[edge] ?? 0
+    if (drawn && drawn[edge] === 0) continue
+    edgeAt[layoutCount] = edge
+    layoutFrom[layoutCount] = from[edge] ?? 0
+    layoutTo[layoutCount] = to[edge] ?? 0
+    if (layoutSpans) layoutSpans[layoutCount] = spans?.[edge] ?? 1
+    if (layoutWeights) layoutWeights[layoutCount] = weights?.[edge] ?? 1
+    layoutCount++
+  }
+  const roots = Int32Array.from(indices.keys()).filter((at) => pinned[at] === 1)
+  const lasts = Int32Array.from(indices.keys()).filter((at) => lasted[at] === 1)
+  const rank = acyclicRanks(
+    count,
+    layoutFrom.subarray(0, layoutCount),
+    layoutTo.subarray(0, layoutCount),
+    roots,
+    lasts,
+    layoutWeights,
+  )
+  for (let edge = 0; edge < layoutCount; edge++) {
+    const source = layoutFrom[edge] ?? 0
+    const target = layoutTo[edge] ?? 0
     if ((rank[source] ?? 0) > (rank[target] ?? 0)) {
-      from[edge] = target
-      to[edge] = source
+      layoutFrom[edge] = target
+      layoutTo[edge] = source
     }
   }
-  const successors = distinct(count, from, to, edgeCount)
+  for (let edge = 0; edge < layoutCount; edge++) {
+    const at = edgeAt[edge] ?? 0
+    from[at] = layoutFrom[edge] ?? 0
+    to[at] = layoutTo[edge] ?? 0
+  }
+  const successors = distinctEdges(
+    count,
+    layoutFrom,
+    layoutTo,
+    layoutCount,
+    layoutSpans,
+    layoutWeights,
+  )
   const topological = new Int32Array(count)
   for (let node = 0; node < count; node++) topological[rank[node] ?? 0] = node
   const clusters = clustersOf(graph, indices, sidesOf[options.direction ?? 'down'])
   if (clusters) {
-    const nested = nestedLayers(count, successors, topological, pinned, clusters)
+    const nested = nestedLayers(
+      count,
+      successors,
+      topological,
+      pinned,
+      clusters,
+      lasted,
+      successors.spans,
+      successors.weights,
+    )
+    const drawnAll = structureEdges(count, from, to, edgeCount, drawn, nested.layer, weights)
     const { layered, nest } = expandNested(
       count,
       nested.layer,
       nested.component,
-      successors,
+      drawnAll,
       radius,
       clusters,
+      drawnAll.weights,
     )
     return placeNested(layered, nest, nodeSpacing, layerSpacing, depth, clusters)
   }
   const component = components(count, successors)
-  const layer = layerNodes(count, successors, topological, component, pinned)
-  const layered = expand(count, layer, component, successors, radius)
+  const layer = layerNodes(
+    count,
+    successors,
+    topological,
+    component,
+    pinned,
+    lasted,
+    successors.spans,
+    successors.weights,
+  )
+  const drawnAll = structureEdges(count, from, to, edgeCount, drawn, layer, weights)
+  const layered = expand(
+    count,
+    layer,
+    components(count, drawnAll),
+    drawnAll,
+    radius,
+    drawnAll.weights,
+  )
   return placeFlat(layered, nodeSpacing, layerSpacing, depth)
+}
+
+function structureEdges(
+  count: number,
+  from: Int32Array,
+  to: Int32Array,
+  edgeCount: number,
+  drawn: Uint8Array | null,
+  layer: Int32Array,
+  weights: Float64Array | null,
+): ReturnType<typeof distinctEdges> {
+  const sFrom = new Int32Array(edgeCount)
+  const sTo = new Int32Array(edgeCount)
+  const sWeights = weights ? new Float64Array(edgeCount) : null
+  let sCount = 0
+  for (let edge = 0; edge < edgeCount; edge++) {
+    let a = from[edge] ?? 0
+    let b = to[edge] ?? 0
+    if (drawn && drawn[edge] === 0 && (layer[a] ?? 0) > (layer[b] ?? 0)) {
+      const swap = a
+      a = b
+      b = swap
+    }
+    if ((layer[a] ?? 0) === (layer[b] ?? 0)) continue
+    sFrom[sCount] = a
+    sTo[sCount] = b
+    if (sWeights) sWeights[sCount] = weights?.[edge] ?? 1
+    sCount++
+  }
+  return distinctEdges(count, sFrom, sTo, sCount, null, sWeights)
 }
 
 function placeFlat(
@@ -392,7 +564,7 @@ function pack(
  * layer to a later one. It ends at once, and nodes glide to their place. Fixed nodes stay put and
  * push moving nodes aside across the layers; where they leave too little room, overlaps may remain.
  */
-export function layers<T = unknown>(options: LayersOptions<T> = {}): Layout<T> {
+export function layers<T = unknown, E = unknown>(options: LayersOptions<T, E> = {}): Layout<T> {
   return instant(
     'layers',
     options,

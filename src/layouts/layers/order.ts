@@ -69,7 +69,7 @@ function sortSlot(
   span: number,
   precision: number,
 ): void {
-  const { order, position } = graph
+  const { order, position, segWeight } = graph
   const lists = downward ? graph.up : graph.down
   const ends = downward ? graph.upper : graph.lower
   const start = graph.slots[slot] ?? 0
@@ -81,8 +81,15 @@ function sortSlot(
     const b = lists.start[node + 1] ?? 0
     if (a === b) continue
     let sum = 0
-    for (let k = a; k < b; k++) sum += position[ends[lists.items[k] ?? 0] ?? 0] ?? 0
-    packed[size++] = Math.floor((sum / (b - a)) * precision) * span + (at - start)
+    let total = 0
+    for (let k = a; k < b; k++) {
+      const segment = lists.items[k] ?? 0
+      const weight = segWeight[segment] ?? 1
+      sum += weight * (position[ends[segment] ?? 0] ?? 0)
+      total += weight
+    }
+    if (total <= 0) continue
+    packed[size++] = Math.floor((sum / total) * precision) * span + (at - start)
   }
   if (size < 2) return
   packed.subarray(0, size).sort()

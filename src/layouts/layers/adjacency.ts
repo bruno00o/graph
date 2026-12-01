@@ -52,6 +52,59 @@ export function distinct(
   return { start, items: items.slice(0, size) }
 }
 
+export interface DistinctEdges extends Adjacency {
+  readonly spans: Int32Array | null
+  readonly weights: Float64Array | null
+}
+
+export function distinctEdges(
+  count: number,
+  from: Int32Array,
+  to: Int32Array,
+  length: number,
+  spans: Int32Array | null = null,
+  weights: Float64Array | null = null,
+): DistinctEdges {
+  const ids = Int32Array.from({ length }, (_, at) => at)
+  const all = adjacency(count, from, to, length)
+  const allIds = adjacency(count, from, ids, length)
+  const start = new Int32Array(count + 1)
+  const items = new Int32Array(all.items.length)
+  const pairSpans = spans ? new Int32Array(all.items.length) : null
+  const pairWeights = weights ? new Float64Array(all.items.length) : null
+  const seen = new Int32Array(count).fill(-1)
+  const slot = new Int32Array(count).fill(-1)
+  let size = 0
+  for (let node = 0; node < count; node++) {
+    start[node] = size
+    for (let at = all.start[node] ?? 0; at < (all.start[node + 1] ?? 0); at++) {
+      const target = all.items[at] ?? 0
+      const id = allIds.items[at] ?? 0
+      const span = spans ? (spans[id] ?? 1) : 1
+      const weight = weights ? (weights[id] ?? 1) : 1
+      if (seen[target] === node) {
+        const kept = slot[target] ?? 0
+        if (pairSpans && span > (pairSpans[kept] ?? 1)) pairSpans[kept] = span
+        if (pairWeights) pairWeights[kept] = (pairWeights[kept] ?? 1) + weight
+        continue
+      }
+      seen[target] = node
+      slot[target] = size
+      items[size] = target
+      if (pairSpans) pairSpans[size] = span
+      if (pairWeights) pairWeights[size] = weight
+      size++
+    }
+  }
+  start[count] = size
+  return {
+    start,
+    items: items.slice(0, size),
+    spans: pairSpans ? pairSpans.slice(0, size) : null,
+    weights: pairWeights ? pairWeights.slice(0, size) : null,
+  }
+}
+
 export function degree(graph: Adjacency, node: number): number {
   return (graph.start[node + 1] ?? 0) - (graph.start[node] ?? 0)
 }
