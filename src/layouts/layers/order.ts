@@ -82,14 +82,17 @@ function sortSlot(
     if (a === b) continue
     let sum = 0
     let total = 0
+    let plain = 0
     for (let k = a; k < b; k++) {
       const segment = lists.items[k] ?? 0
       const weight = segWeight[segment] ?? 1
-      sum += weight * (position[ends[segment] ?? 0] ?? 0)
+      const place = position[ends[segment] ?? 0] ?? 0
+      sum += weight * place
       total += weight
+      plain += place
     }
-    if (total <= 0) continue
-    packed[size++] = Math.floor((sum / total) * precision) * span + (at - start)
+    const mean = total > 0 ? sum / total : plain / (b - a)
+    packed[size++] = Math.floor(mean * precision) * span + (at - start)
   }
   if (size < 2) return
   packed.subarray(0, size).sort()

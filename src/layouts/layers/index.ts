@@ -4,7 +4,7 @@ import { groupTree } from '../../core/group-tree'
 import { dev } from '../../dev'
 import type { Channel, Key, KeyList, Layout, LayoutGraph } from '../../types'
 import { centroid, instant, isPlain, movers, rootKeys } from '../shared'
-import { components, distinctEdges } from './adjacency'
+import { adjacency, components, distinctEdges } from './adjacency'
 import { acyclicRanks } from './cycles'
 import { orderNested } from './nested-order'
 import {
@@ -70,7 +70,8 @@ export interface LayersOptions<T = unknown, E = unknown> {
   /**
    * Weight of an edge, a field name or a function of its item. The layers minimize the sum of
    * weight times length over the edges, and the order and the placement keep heavy edges straighter.
-   * `0` is allowed; a negative or non-finite value falls back to the default.
+   * `0` is allowed; a negative or non-finite value falls back to the default. Weights that are not
+   * all integers count to about a millionth of the largest one.
    * @default 1
    */
   readonly edgeWeight?: Channel<E, number> | undefined
@@ -371,16 +372,22 @@ function arrange<T, E>(
     successors.spans,
     successors.weights,
   )
+  const packing = components(count, adjacency(count, from, to, edgeCount))
+  if (lasts.length > 0) raiseLasts(layer, lasted, packing)
   const drawnAll = structureEdges(count, from, to, edgeCount, drawn, layer, weights)
-  const layered = expand(
-    count,
-    layer,
-    components(count, drawnAll),
-    drawnAll,
-    radius,
-    drawnAll.weights,
-  )
+  const layered = expand(count, layer, packing, drawnAll, radius, drawnAll.weights)
   return placeFlat(layered, nodeSpacing, layerSpacing, depth)
+}
+
+function raiseLasts(layer: Int32Array, lasted: Uint8Array, component: Int32Array): void {
+  const high = new Int32Array(layer.length)
+  for (let node = 0; node < layer.length; node++) {
+    const c = component[node] ?? 0
+    high[c] = Math.max(high[c] ?? 0, layer[node] ?? 0)
+  }
+  for (let node = 0; node < layer.length; node++) {
+    if (lasted[node] === 1) layer[node] = high[component[node] ?? 0] ?? 0
+  }
 }
 
 function structureEdges(

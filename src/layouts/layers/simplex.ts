@@ -710,6 +710,22 @@ function tighten(
   }
 }
 
+const weightBits = 2 ** 20
+
+function integral(weights: Float64Array): Float64Array {
+  let top = 0
+  let sum = 0
+  let whole = true
+  for (const weight of weights) {
+    top = Math.max(top, weight)
+    sum += weight
+    if (!Number.isInteger(weight)) whole = false
+  }
+  if (whole && sum <= Number.MAX_SAFE_INTEGER) return weights
+  const scale = weightBits / top
+  return weights.map((weight) => Math.round(weight * scale))
+}
+
 export function simplex(
   count: number,
   successors: Adjacency,
@@ -722,7 +738,7 @@ export function simplex(
     count,
     successors,
     lengths,
-    weights,
+    weights ? integral(weights) : null,
   )
   const reducedCount = kept.length
   const order = new Int32Array(reducedCount)
@@ -741,17 +757,6 @@ export function simplex(
   for (let step = removed.length - 1; step >= 0; step--) {
     const node = removed[step] ?? 0
     layer[node] = (layer[anchor[node] ?? 0] ?? 0) + (offset[node] ?? 0)
-  }
-  if (weights !== null) {
-    for (let node = 0; node < count; node++) layer[node] = Math.round(layer[node] ?? 0)
-    for (const node of topological) {
-      const base = layer[node] ?? 0
-      for (let k = successors.start[node] ?? 0; k < (successors.start[node + 1] ?? 0); k++) {
-        const target = successors.items[k] ?? 0
-        const need = base + (lengths ? (lengths[k] ?? 1) : 1)
-        if ((layer[target] ?? 0) < need) layer[target] = need
-      }
-    }
   }
   return layer
 }
