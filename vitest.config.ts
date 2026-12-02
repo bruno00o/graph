@@ -70,6 +70,10 @@ export default defineConfig({
               replacement: resolve(import.meta.dirname, 'src/ways/index.ts'),
             },
             {
+              find: /^@bruno00o\/graph\/clusters$/,
+              replacement: resolve(import.meta.dirname, 'src/clusters/index.ts'),
+            },
+            {
               find: /^@bruno00o\/graph\/layouts$/,
               replacement: resolve(import.meta.dirname, 'src/layouts/index.ts'),
             },

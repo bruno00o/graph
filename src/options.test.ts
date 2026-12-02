@@ -1,5 +1,7 @@
 import { describe, expectTypeOf, it } from 'vitest'
+import type { AnalysisOptions, ComponentsOptions, NodeRankOptions } from './analysis'
 import type { DensityBundlingOptions } from './bundling'
+import type { ZoomClusterEdgeOptions, ZoomClusterOptions } from './clusters'
 import type { CypherOptions } from './cypher'
 import type {
   PersistPositionsOptions,
@@ -188,6 +190,7 @@ type Refused<T> = T extends object
 
 interface Inputs {
   AggregateEdgeOptions: AggregateEdgeOptions<Link>
+  AnalysisOptions: AnalysisOptions<Marks>
   AnchorEdgeTarget: AnchorEdgeTarget<'muted'>
   AnchorNodesTarget: AnchorNodesTarget<'muted'>
   AnchorNodeTarget: AnchorNodeTarget<'muted'>
@@ -206,6 +209,7 @@ interface Inputs {
   Badges: NonNullable<NodeOptions<Item>['badges']>
   BridgeOptions: BridgeOptions
   ColorScale: ColorScale
+  ComponentsOptions: ComponentsOptions<Marks>
   ContainerOptions: ContainerOptions<Item>
   CsvReadOptions: CsvReadOptions
   CsvTables: CsvTables
@@ -285,6 +289,7 @@ interface Inputs {
   NodeFields: NodeFields<Item>
   NodeImage: NodeImage
   NodeOptions: NodeOptions<Item>
+  NodeRankOptions: NodeRankOptions<Marks>
   NodeScalesOptions: NodeScalesOptions
   NumberScale: NumberScale
   OrthogonalRoutingOptions: OrthogonalRoutingOptions
@@ -341,6 +346,8 @@ interface Inputs {
   ViewOptions: ViewOptions
   WriteOptions: WriteOptions<Item, Link>
   Zoom: Exclude<InteractionOptions['zoom'], boolean | undefined>
+  ZoomClusterEdgeOptions: ZoomClusterEdgeOptions<Item, Link>
+  ZoomClusterOptions: ZoomClusterOptions<Item>
 }
 
 describe('input types', () => {

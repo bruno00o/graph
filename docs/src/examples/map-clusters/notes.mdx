@@ -1,0 +1,12 @@
+## How it works
+
+- `zoomClusters(places, links, { longitude, latitude, source, target })` runs once on the data and returns the groups, the merged edges and, for each place, the zoom from which it shows alone.
+- Four marks draw the result: the merged edges, the links, the groups and the places. Each one reads its `minZoom` and `maxZoom` from the result, so nothing moves with the zoom: the groups fade out as their places fade in, where they always were.
+- The size of a group and the width of a merged edge grow with the logarithm of their `count`, drawn as given by `raw()`.
+- A click on a group calls `graph.view.fit({ nodes })` with its `members`, and the map moves to them.
+
+## Try it
+
+- Zoom in slowly on a group: at the limit of each level, the group fades out while its places, or finer groups, fade in.
+- Groups and places cross-fade by default: at each limit, one of the two levels is always fully drawn, and a place may show twice for a quarter of a zoom doubling.
+- Press **Cross-fade** to turn it off and zoom across a limit: both levels fade at once, and the map is nearly empty at the limit.

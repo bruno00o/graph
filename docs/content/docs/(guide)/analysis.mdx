@@ -1,0 +1,98 @@
+---
+title: Measures
+description: Connected components, k-cores and node rank on a graph or a path finder, from `@bruno00o/graph/analysis`.
+---
+
+`components`, `cores` and `nodeRank` measure the shape of a graph: which nodes are joined, how deeply each one sits in its neighborhood, and how much rank the edges hand it. They run on a mounted graph, on a graph without a page ([`createGraph`](/docs/api/create-graph)) and on a `PathFinder` of [`createPathFinder`](/docs/api/paths#createpathfinder): pass the graph or the finder as the first argument. They read the same adjacency the graph draws from, so a measure needs no copy of your data.
+
+<LiveExample slug="graph-measures" />
+
+```ts
+import { components, cores, nodeRank } from '@bruno00o/graph/analysis'
+```
+
+Each function takes the same `nodes`, `edges` and `visible` options as [the path queries](/docs/paths#keep-to-some-nodes-and-edges), and returns a frozen result: the same object comes back while the data and the options do not change. On a destroyed graph or finder, the empty frozen result.
+
+## Components
+
+```ts
+const found = components(graph)
+found.count // 3
+found.groups // [['a', 'b', 'c'], ['d', 'e'], ['f']]
+found.of('b') // 0
+```
+
+`components` groups the nodes joined by edges. `groups` lists the keys of each component, the largest first, then by order of arrival of their first node; the keys of one component come in order of arrival. `of(key)` gives the index of a node's component in `groups`, or -1 for an unknown or left-out key.
+
+By default the direction of the edges is ignored. With `direction: 'forward'`, edges are followed from source to target and the components are the strongly connected ones: every node of a group reaches every other.
+
+## Cores
+
+```ts
+const k = cores(graph)
+k.max // 3
+k.of('a') // 2
+k.keys(2) // ['a', 'b', 'c']
+```
+
+`cores` decomposes the graph into k-cores: the core number of a node is the largest `k` such that the node belongs to a group where every node has at least `k` neighbors. The direction of the edges is ignored. `of(key)` gives the core number of a node, or -1 for an unknown or left-out key, and `keys(k)` lists the nodes whose core number is `k` or more, in order of arrival.
+
+A loop counts for nothing, and two parallel edges count for two.
+
+## Node rank
+
+```ts
+const rank = nodeRank(graph)
+rank.of('a') // 0.031
+rank.top(10) // the ten highest-ranked keys
+rank.iterations // 24
+rank.converged // true
+```
+
+`nodeRank` spreads a whole of 1 over the nodes: every node passes its rank on to the nodes its edges lead to, split by their weights, and keeps none for itself. A node without an exit spreads its rank over every node instead. The ranks sum to 1 over the taken nodes, so `of(key)` reads as a share, and `top(n)` lists the `n` highest, ties in order of arrival.
+
+- `direction` sets which way the rank flows: `'forward'` (the default), `'backward'`, or `'any'` both ways.
+- `damping` (0.85) is the share passed on at each step, greater than 0 and less than 1, or a `RangeError`.
+- `weight` is a field of the edge items, or a function of an item, as in [`shortest`](/docs/paths#weights-and-direction). An edge without a finite weight is left out, and a negative weight throws a `RangeError`, as in the path queries. Without it, every edge weighs 1.
+- The iteration stops when the sum of the absolute changes falls under `tolerance` (1e-6), or after `maxIterations` (100): `iterations` says how many ran, and `converged` whether the tolerance was reached.
+
+## Color, size and groups
+
+The results read like any [accessor](/docs/marks), so a measure colors or sizes the graph directly:
+
+```ts
+const found = components(finder)
+const rank = nodeRank(finder)
+
+nodes(items, {
+  fill: (item) => `var(--graph-cat-${(found.of(item.id) % 8) + 1})`,
+  size: (item) => rank.of(item.id),
+})
+```
+
+To fold each component into a group, write the component index on the data and group by it with [`groups()`](/docs/transformations#group-items-by-a-field):
+
+```ts
+const withComponent = items.map((item) => ({ ...item, component: found.of(item.id) }))
+const parts = groups(withComponent, { by: 'component', name: 'parts' })
+```
+
+With `visible: true`, the measures run on the graph as drawn: a folded group stands for the nodes it hides, and hidden nodes and edges are left out, as in [the path queries](/docs/paths#groups).
+
+## Costs
+
+Node, first call on a `createPathFinder` (reading the data included), then a cached call:
+
+| Graph | `components` | `components` forward | `cores` | `nodeRank` |
+| --- | --- | --- | --- | --- |
+| 100 000 nodes, 200 000 edges | 77 ms, then 0 ms | 22 ms | 33 ms | 54 ms |
+| 500 000 nodes, 1 000 000 edges | 459 ms, then 0 ms | 103 ms | 116 ms | 280 ms |
+
+A cached call returns the same object without recomputing. With `visible: true`, the result is not cached and each call recomputes.
+
+## Errors
+
+- `TypeError` when the target is neither a graph of this package nor a path finder, or when `direction` is unknown.
+- `RangeError` when `damping` is not between 0 and 1, `tolerance` is not a number of 0 or more, or `maxIterations` is not an integer of 0 or more.
+
+`of` and `keys` never throw: a key that is not a key (not a string, not a finite number) reads as unknown.
