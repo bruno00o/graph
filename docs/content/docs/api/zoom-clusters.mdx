@@ -1,0 +1,51 @@
+---
+title: zoomClusters
+description: Groups of nodes and merged edges by level of zoom, to draw with marks, from `@bruno00o/graph/clusters`.
+---
+
+```ts
+import { zoomClusters } from '@bruno00o/graph/clusters'
+
+function zoomClusters<N>(nodes: Iterable<N>, options?: ZoomClusterOptions<N>): ZoomClusters
+
+function zoomClusters<N, E>(
+  nodes: Iterable<N>,
+  edges: Iterable<E>,
+  options: ZoomClusterEdgeOptions<N, E>,
+): ZoomClusters
+```
+
+`zoomClusters` reads the positions of the data once and returns plain data: no graph is needed, and the result goes to marks of [`nodes()`](/docs/api/nodes) and [`edges()`](/docs/api/edges) whose `minZoom` and `maxZoom` read it. Run it again when the positions change. See [Group nodes by zoom](/docs/zoom#group-nodes-by-zoom).
+
+## Options
+
+<api-table path="clusters/index.ts" name="ZoomClusterOptions" />
+
+### With edges
+
+<api-table path="clusters/index.ts" name="ZoomClusterEdgeOptions" />
+
+## ZoomClusters
+
+<api-table path="clusters/index.ts" name="ZoomClusters" />
+
+### ClusterNode
+
+<api-table path="clusters/index.ts" name="ClusterNode" />
+
+### ClusterEdge
+
+<api-table path="clusters/index.ts" name="ClusterEdge" />
+
+## Rules
+
+- Outside the bands of `crossFade`, a quarter of a zoom doubling on each side of each limit, each node with a finite position shows once, alone or in one group, and two shown elements are farther apart on screen than `radius`, at any zoom from the first level up. Within the bands, a node may show twice, alone and in its group. With `crossFade: false`, this holds at any zoom, but both levels fade at once at each limit.
+- An edge of the data shows only when both its ends show alone. Each merged edge counts the edges between two shown elements, one of them at least a group; an edge whose two ends fall in the same group is not drawn.
+- Nodes without a finite position, edges whose ends are missing, and loops are never grouped nor merged: such a node always shows alone, and its edges to groups merge like those of any node alone.
+- Positions in degrees are not wrapped around the antimeridian: two nodes on either side of longitude 180 never join one group.
+- Keys of groups and merged edges start with a private use character, so they never meet a key of the data. They come back the same for the same data and options.
+
+## Errors
+
+- `RangeError` when `radius`, `minZoom` or `maxZoom` is not a finite number above 0, or when `minZoom` is not below `maxZoom`.
+- `TypeError` when `crossFade` or `directed` is not a boolean, or when edges come without `source` and `target`.

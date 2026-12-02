@@ -81,7 +81,7 @@ defineGraph({
 })
 ```
 
-See the [groups that open with the zoom](/examples/zoom-clusters) example.
+See the [groups that open with the zoom](/examples/zoom-clusters) example, and [Group nodes by zoom](#group-nodes-by-zoom) below to make the groups from the positions.
 
 Groups do not fold by themselves with the zoom: folding changes the drawn nodes, their positions and the layout, so it stays your call. Fold and unfold them on `viewchange`, with two thresholds so that a zoom near one of them does not fold and unfold in turn:
 
@@ -97,6 +97,79 @@ graph.on('viewchange', ({ view }) => {
 ```
 
 With a controlled `folded` option, set your own state there instead of calling `graph.groups`.
+
+## Group nodes by zoom
+
+[`zoomClusters`](/docs/api/zoom-clusters) of `@bruno00o/graph/clusters` groups nodes that are close on screen, level by level of zoom, and merges the edges between groups. It returns plain data, read once from the positions of the nodes: draw it with two more marks, and give the nodes of the data the zoom from which each one shows alone.
+
+```ts
+import { defineGraph, edges, nodes, raw } from '@bruno00o/graph'
+import { zoomClusters } from '@bruno00o/graph/clusters'
+
+type Place = { id: string; x: number; y: number }
+type Link = { id: string; from: string; to: string }
+
+declare const places: Place[]
+declare const links: Link[]
+
+const clusters = zoomClusters(places, links, { source: 'from', target: 'to', radius: 60 })
+
+const definition = defineGraph({
+  marks: [
+    edges(clusters.edges, {
+      key: 'key',
+      source: 'source',
+      target: 'target',
+      width: raw((edge) => Math.min(8, 1 + Math.log2(edge.count))),
+      minZoom: (edge) => edge.minZoom,
+      maxZoom: (edge) => edge.maxZoom,
+    }),
+    edges(links, { source: 'from', target: 'to' }),
+    nodes(clusters.nodes, {
+      name: 'groups',
+      key: 'key',
+      x: 'x',
+      y: 'y',
+      units: 'screen',
+      size: raw((group) => Math.min(56, 12 + 4.5 * Math.log2(group.count))),
+      label: { text: (group) => String(group.count), placement: 'center' },
+      minZoom: (group) => group.minZoom,
+      maxZoom: (group) => group.maxZoom,
+    }),
+    nodes(places, { x: 'x', y: 'y', minZoom: (place) => clusters.minZoomOf(place.id) }),
+  ],
+})
+```
+
+The groups take `units: 'screen'`, so that their size, from their `count`, stays in pixels whatever the zoom. Each level is one zoom doubling. At each level, the nodes within `radius` pixels of each other join one group, drawn at the mean of their positions, and the groups of a level gather those of the finer one. Nothing moves when the zoom changes: the elements fade out and in at the limits of their ranges. The marks keep everything else: a group, a merged edge or a node keeps one range over the levels where it stays the same, and an edge of the data shows only when both its ends show alone, since it hides with a hidden end.
+
+By default, every range widens by the length of the fade, a quarter of a zoom doubling, on each side, as in the hand-over above: at each limit, one of the two levels is always fully drawn. Outside these bands, each node shows once, alone or in one group; within them, it may show twice, alone and in its group. With `crossFade: false`, the ranges of two levels meet at their limit and each node shows once at any zoom, but both levels fade at once: the view is nearly empty at each limit.
+
+To frame the members of a group on click:
+
+```ts
+graph.on('click', ({ target }) => {
+  if (target?.kind === 'node' && target.mark === 'groups') {
+    graph.view.fit({ nodes: target.datum.members, duration: 600 })
+  }
+})
+```
+
+Nodes with `longitude` and `latitude` are grouped on the world of 512 units of the [map](/docs/map), where the zoom of the graph is 2 to the power of the zoom of the map. They are not wrapped around the antimeridian: two nodes on either side of longitude 180 never join one group. Nodes without a finite position are never grouped, and stay alone at every zoom. When the positions change, after a layout or new data, run `zoomClusters` again and pass new arrays to the marks.
+
+Measured in Node on a laptop, with nodes around 40 centers and most edges between close nodes:
+
+| Nodes | Edges | Time | Groups | Merged edges |
+| --- | --- | --- | --- | --- |
+| 10,000 | none | 20 to 30 ms | 5,973 | |
+| 10,000 | 20,000 | 33 to 38 ms | 5,973 | 32,397 |
+| 100,000 | none | 255 to 275 ms | 59,857 | |
+| 100,000 | 200,000 | 405 to 430 ms | 59,857 | 334,771 |
+| 500,000 | 1,000,000 | 3.2 to 3.7 s | 299,220 | 1,701,033 |
+
+Merged edges add up, since each pair of groups at each level makes one: about 1.7 merged edges per edge of the data when edges link close nodes, as above, and about 5 when they link far nodes, all held in memory and on the GPU with the edges of the data. With 100,000 nodes and 200,000 edges between random nodes of the same area, `zoomClusters` makes 967,262 merged edges in 0.57 to 0.62 s: in Chrome, the first frame comes in 1.2 s instead of 0.25 s, panning over the whole graph takes 10 ms per frame instead of 12, and panning up close 15 ms instead of 5.
+
+See the [places grouped by zoom on a map](/examples/map-clusters) example.
 
 ## Large graphs from afar
 

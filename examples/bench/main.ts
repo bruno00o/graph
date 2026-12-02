@@ -6,10 +6,12 @@ import {
   type LiveSource,
   mountGraph,
   nodes,
+  raw,
   type ShapeGeometry,
   type ShapeOptions,
   type SourceChange,
 } from '@bruno00o/graph'
+import { zoomClusters } from '@bruno00o/graph/clusters'
 import { createShapeEditor, mountShapeEditor, type ShapeEdit } from '@bruno00o/graph/editor'
 import { historyFrom } from '@bruno00o/graph/history'
 import { type ForceEngine, force } from '@bruno00o/graph/layouts/force'
@@ -66,6 +68,7 @@ const hullCount = Number(params.get('hulls') ?? 0)
 const hullLabels = params.has('hulllabels')
 const shrinking = params.has('shrink')
 const elastic = params.has('elastic')
+const clustered = params.has('clusters')
 const icon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="black"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7z" fill="black"/></svg>')}`
 
 const rankOf = (item: Item | TimedItem) => (item as { rank?: number }).rank ?? 0
@@ -97,6 +100,8 @@ const pins = Array.from({ length: Math.min(pinCount, items.length) }, (_, index)
 }))
 const journal = journalOf(items, journalSize)
 const generated = performance.now()
+const clusters = clustered ? zoomClusters(items, links, { source: 'from', target: 'to' }) : null
+const grouped = performance.now()
 
 function journalOf(list: readonly (Item | TimedItem)[], count: number) {
   let seed = 41
@@ -311,6 +316,7 @@ const define = (nodeData: readonly (Item | TimedItem)[], zoneData: typeof zones 
     ...(nodeHistory ? { history: nodeHistory } : {}),
     ...(boxed ? { shape: 'box' as const } : {}),
     ...(ordering === 'rank' ? { order: rankOf } : {}),
+    ...(clusters ? { minZoom: (item: Item) => clusters.minZoomOf(item.id) } : {}),
     ...(badgeKind === 'image'
       ? { badges: { topRight: () => ({ image: { src: icon, color: 'white' } }) } }
       : badgeKind === 'dot'
@@ -367,6 +373,28 @@ const define = (nodeData: readonly (Item | TimedItem)[], zoneData: typeof zones 
           : {}),
       }),
       nodeMark,
+      ...(clusters
+        ? [
+            edges(clusters.edges, {
+              key: 'key',
+              source: 'source',
+              target: 'target',
+              width: raw((edge) => Math.min(8, 1 + Math.log2(edge.count))),
+              minZoom: (edge) => edge.minZoom,
+              maxZoom: (edge) => edge.maxZoom,
+            }),
+            nodes(clusters.nodes, {
+              key: 'key',
+              x: 'x',
+              y: 'y',
+              units: 'screen',
+              size: raw((group) => Math.min(56, 12 + 4.5 * Math.log2(group.count))),
+              label: { text: (group) => String(group.count), placement: 'center' },
+              minZoom: (group) => group.minZoom,
+              maxZoom: (group) => group.maxZoom,
+            }),
+          ]
+        : []),
       ...(stack > 0
         ? [
             groups(nodeData.slice(0, stack), {
@@ -477,7 +505,8 @@ Object.assign(window, {
     timings: {
       timeline: timelineReady - firstFrame,
       generate: generated - started,
-      mount: mounted - generated,
+      clusters: grouped - generated,
+      mount: mounted - grouped,
       firstFrame: firstFrame - mounted,
       shown: firstFrame,
     },
