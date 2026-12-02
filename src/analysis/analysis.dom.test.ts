@@ -1,0 +1,101 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { defineGraph } from '../define-graph'
+import { createGraphHost, type GraphInstance, type MountGraphOptions } from '../host/mount-graph'
+import { edges, nodes } from '../marks'
+import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import type { GraphDefinition } from '../types'
+import { components, cores, nodeRank } from './index'
+
+interface Item {
+  readonly id: string
+  readonly parent?: string
+}
+
+interface Link {
+  readonly id: string
+  readonly from: string
+  readonly to: string
+}
+
+const items: Item[] = [
+  { id: 'g' },
+  { id: 'a', parent: 'g' },
+  { id: 'b', parent: 'g' },
+  { id: 'c' },
+  { id: 'e1' },
+  { id: 'e2' },
+]
+
+const links: Link[] = [
+  { id: 'ac', from: 'a', to: 'c' },
+  { id: 'bc', from: 'b', to: 'c' },
+  { id: 'ce1', from: 'c', to: 'e1' },
+  { id: 'ce2', from: 'c', to: 'e2' },
+]
+
+function definition(): GraphDefinition {
+  return defineGraph({
+    marks: [
+      edges<Link>(links, { source: 'from', target: 'to' }),
+      nodes<Item>(items, { parent: 'parent' }),
+    ],
+    transitions: { layout: 0 },
+  })
+}
+
+let dom: FakeDom
+
+function mount(options: Partial<MountGraphOptions> = {}): GraphInstance {
+  const container = document.createElement('div')
+  document.body.append(container)
+  const graph = createGraphHost(
+    container,
+    { definition: definition(), ariaLabel: 'graphe', ...options },
+    () => fakeRenderer(),
+  )
+  dom.flushFrames()
+  return graph
+}
+
+describe('components, cores and node rank on a mounted graph', () => {
+  beforeEach(() => {
+    dom = installDom()
+  })
+  afterEach(() => {
+    dom.restore()
+  })
+
+  it('measures the data, or the graph as drawn with visible', () => {
+    const graph = mount({ initialFolded: ['g'] })
+    const onData = components(graph)
+    expect(onData.groups).toEqual([['a', 'b', 'c', 'e1', 'e2'], ['g']])
+    const drawn = components(graph, { visible: true })
+    expect(drawn.groups).toEqual([['g', 'c', 'e1', 'e2']])
+    expect(drawn.of('a')).toBe(-1)
+    expect(drawn.of('g')).toBe(0)
+    const k = cores(graph, { visible: true })
+    expect([k.of('g'), k.of('c'), k.of('e1'), k.max]).toEqual([2, 2, 1, 2])
+    expect(k.keys(2)).toEqual(['g', 'c'])
+    const rank = nodeRank(graph, { visible: true })
+    expect(rank.of('a')).toBe(0)
+    expect(rank.of('g')).toBeGreaterThan(0)
+    expect(rank.top(4).length).toBe(4)
+    graph.groups.unfold(['g'])
+    dom.flushFrames()
+    expect(components(graph, { visible: true }).groups).toEqual([
+      ['a', 'b', 'c', 'e1', 'e2'],
+      ['g'],
+    ])
+    graph.destroy()
+  })
+
+  it('empties after destroy', () => {
+    const graph = mount()
+    graph.destroy()
+    const found = components(graph)
+    expect(found.count).toBe(0)
+    expect(Object.isFrozen(found)).toBe(true)
+    expect(cores(graph).of('a')).toBe(-1)
+    expect(nodeRank(graph).of('a')).toBe(0)
+  })
+})
