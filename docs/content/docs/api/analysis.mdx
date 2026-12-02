@@ -1,0 +1,58 @@
+---
+title: components, cores and nodeRank
+description: Connected components, k-cores and node rank of a graph, from `@bruno00o/graph/analysis`.
+---
+
+```ts
+import { components, cores, nodeRank } from '@bruno00o/graph/analysis'
+
+function components<S extends string, M extends Mark>(
+  target: GraphCore<S, M> | PathFinder<M>,
+  options?: ComponentsOptions<M>,
+): GraphComponents
+
+function cores<S extends string, M extends Mark>(
+  target: GraphCore<S, M> | PathFinder<M>,
+  options?: AnalysisOptions<M>,
+): GraphCores
+
+function nodeRank<S extends string, M extends Mark>(
+  target: GraphCore<S, M> | PathFinder<M>,
+  options?: NodeRankOptions<M>,
+): GraphNodeRank
+```
+
+The three functions run on a graph made by [`mountGraph`](/docs/api/mount-graph) or [`createGraph`](/docs/api/create-graph), or on a `PathFinder` of [`createPathFinder`](/docs/api/paths#createpathfinder): the first argument is the graph or the finder. `M` is the union of the marks: it types the fields and the items that the options read. See [Measures](/docs/analysis).
+
+## components options
+
+<api-table path="analysis/index.ts" name="ComponentsOptions" />
+
+## cores options
+
+<api-table path="analysis/index.ts" name="AnalysisOptions" />
+
+## nodeRank options
+
+<api-table path="analysis/index.ts" name="NodeRankOptions" />
+
+## GraphComponents
+
+<api-table path="analysis/index.ts" name="GraphComponents" />
+
+## GraphCores
+
+<api-table path="analysis/index.ts" name="GraphCores" />
+
+## GraphNodeRank
+
+<api-table path="analysis/index.ts" name="GraphNodeRank" />
+
+The results are frozen, and the same object comes back while the data and the options do not change (except with `visible: true`, which recomputes on every call).
+
+## Errors
+
+- `TypeError` when the target is neither a graph of this package nor a path finder, or when `direction` is unknown.
+- `RangeError` when `damping` is not between 0 and 1, `tolerance` is not a number of 0 or more, or `maxIterations` is not an integer of 0 or more.
+
+On a destroyed graph or finder, each function returns the empty frozen result.

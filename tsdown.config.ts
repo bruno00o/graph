@@ -43,6 +43,7 @@ export default defineConfig({
     query: 'src/query/index.ts',
     ways: 'src/ways/index.ts',
     clusters: 'src/clusters/index.ts',
+    analysis: 'src/analysis/index.ts',
     cypher: 'src/cypher/index.ts',
     formats: 'src/formats/index.ts',
     layouts: 'src/layouts/index.ts',

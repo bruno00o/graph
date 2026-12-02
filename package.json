@@ -49,6 +49,10 @@
       "types": "./dist/clusters.d.ts",
       "import": "./dist/clusters.js"
     },
+    "./analysis": {
+      "types": "./dist/analysis.d.ts",
+      "import": "./dist/analysis.js"
+    },
     "./cypher": {
       "types": "./dist/cypher.d.ts",
       "import": "./dist/cypher.js"
