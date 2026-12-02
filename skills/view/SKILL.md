@@ -7,7 +7,8 @@ description: >
   limiting the zoom and the area people can reach, keeping the view in application
   state, converting between screen pixels and world units to place overlays or
   drop nodes, and showing nodes, edges and shapes only within a range of zoom (level of
-  detail, clusters that give way to members). Gesture options such as the wheel
+  detail, clusters that give way to members, nodes grouped by screen distance
+  with zoomClusters). Gesture options such as the wheel
   belong to the interaction skill; a graph on a MapLibre map does not use this
   skill's view limits, and the view of a graph that moves between its canvas and
   a map is covered by the map skill.
@@ -16,7 +17,7 @@ metadata:
     The camera of a @bruno00o/graph graph: the view as a center and a zoom,
     fit and its options, the first view and automatic framing, view limits,
     the controlled view, screen and world coordinates, and the minZoom and
-    maxZoom ranges of nodes, edges and shapes.
+    maxZoom ranges of nodes, edges and shapes, and groups made by zoom level.
   type: sub-skill
   library: '@bruno00o/graph'
 sources:
@@ -31,6 +32,8 @@ sources:
   - docs/content/docs/(guide)/zoom.mdx
   - docs/content/docs/api/graph-instance.mdx
   - docs/content/docs/api/define-graph.mdx
+  - src/clusters/index.ts
+  - docs/content/docs/api/zoom-clusters.mdx
 requires:
   - core
 ---
@@ -256,6 +259,20 @@ graph.on('viewchange', ({ view }) => {
 
 - A size in screen pixels as a floor: to show a node once it is at least 6 pixels wide, set `minZoom: (item) => 6 / item.diameter` and draw its diameter as given with `size: raw((item) => item.diameter)`.
 
+### Group nodes by zoom
+
+```ts
+import { zoomClusters } from '@bruno00o/graph/clusters'
+
+type Place = { id: string; x: number; y: number }
+declare const places: Place[]
+
+const clusters = zoomClusters(places, { radius: 60 })
+console.log(clusters.nodes.length, clusters.levels, clusters.minZoomOf('a'))
+```
+
+`zoomClusters` groups the nodes within `radius` screen pixels of each other, one level per zoom doubling, and merges the edges between groups when given the edges with `source` and `target`. It returns plain data read once from the positions: draw `clusters.nodes` and `clusters.edges` with two more marks whose `minZoom` and `maxZoom` come from each element, and give the nodes of the data `minZoom: (item) => clusters.minZoomOf(item.id)`. Run it again when positions change. The marks, the click to frame a group, map coordinates and costs: [group nodes by zoom](references/zoom-clusters.md).
+
 ## Common Mistakes
 
 ### HIGH Passing a list of keys to `view.fit`
@@ -349,5 +366,5 @@ The task is done when:
 Every page has a Markdown version: add `.md` to its URL.
 
 - [View and camera](https://bruno00o.github.io/graph/docs/view), [Zoom and level of detail](https://bruno00o.github.io/graph/docs/zoom), [GraphInstance](https://bruno00o.github.io/graph/docs/api/graph-instance), [defineGraph](https://bruno00o.github.io/graph/docs/api/define-graph)
-- Examples: [view controls](https://bruno00o.github.io/graph/examples/view-controls), [click to zoom](https://bruno00o.github.io/graph/examples/click-to-zoom), [controlled view](https://bruno00o.github.io/graph/examples/controlled-view), [edges by zoom](https://bruno00o.github.io/graph/examples/edges-by-zoom), [groups that open with the zoom](https://bruno00o.github.io/graph/examples/zoom-clusters)
+- Examples: [view controls](https://bruno00o.github.io/graph/examples/view-controls), [click to zoom](https://bruno00o.github.io/graph/examples/click-to-zoom), [controlled view](https://bruno00o.github.io/graph/examples/controlled-view), [edges by zoom](https://bruno00o.github.io/graph/examples/edges-by-zoom), [groups that open with the zoom](https://bruno00o.github.io/graph/examples/zoom-clusters), [places grouped by zoom on a map](https://bruno00o.github.io/graph/examples/map-clusters), [zoomClusters API](https://bruno00o.github.io/graph/docs/api/zoom-clusters)
 - Wheel, pinch and keyboard zoom are options of the interaction skill.

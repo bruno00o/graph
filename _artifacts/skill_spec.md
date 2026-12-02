@@ -230,7 +230,7 @@ Scope decisions:
 
 #### Failure mode inventory
 
-##### layouts (15)
+##### layouts (17)
 
 | #   | Mistake                                              | Priority | Source                            | Cross-skill |
 | --- | ---------------------------------------------------- | -------- | --------------------------------- | ----------- |
@@ -249,6 +249,8 @@ Scope decisions:
 | 13  | Awaiting `layout.run()` with nothing to run          | MEDIUM   | `layout-session.ts`               |             |
 | 14  | Importing `chains` from the layouts entry point      | HIGH     | chains API                        |             |
 | 15  | Expecting arcs from exits that do not link           | MEDIUM   | layout and paths guides           | paths       |
+| 16  | Field names on `layers` without the edge type        | MEDIUM   | layouts API                       |             |
+| 17  | Expecting `edgeSpan` or `last` to act with `rank`    | MEDIUM   | layout guide                      |             |
 
 ##### edges (12)
 
@@ -328,7 +330,7 @@ Failure mode inventory:
 
 | Skill       | Mistakes | HIGH | Notes                                                                                                    |
 | ----------- | -------- | ---- | -------------------------------------------------------------------------------------------------------- |
-| view        | 10       | 3    | `fit` with a list, uncontrolled `update({ view })`, unanswered controlled view                           |
+| view        | 13       | 4    | `fit` with a list, uncontrolled `update({ view })`, unanswered controlled view, stale `zoomClusters`     |
 | interaction | 13       | 2    | lasso needs two options, unanswered controlled selection, per-node drag, elastic drag without `follow`   |
 | map         | 15       | 3    | layout on a map, teardown order, view options on a map graph, snapshots, `spread`, Tailwind v4 utilities |
 | time        | 18       | 5    | string times, exclusive ends, an empty list of periods, a history built in render                        |
@@ -351,13 +353,13 @@ Gaps: `exportMapPng` is documented in `map` only; the `export` skill (batch D) s
 
 Written: `tanstack-db`, `tanstack-query`, `cypher`, `file-formats`, `paths`, all requiring `core`.
 
-| Skill          | Lines | Failure modes | Typechecked failures                                           |
-| -------------- | ----- | ------------- | -------------------------------------------------------------- |
-| tanstack-db    | 473   | 10            | key option on a live mark, wrong field in where                |
-| tanstack-query | 425   | 7             | types not inferred from a plain object                         |
-| cypher         | 264   | 6             | untyped properties, edge mark without ends                     |
-| file-formats   | 342   | 10            | color literal, a Response instead of text                      |
-| paths          | 319   | 9             | unknown direction, misspelled weight, ways from the main entry |
+| Skill          | Lines | Failure modes | Typechecked failures                                                                         |
+| -------------- | ----- | ------------- | -------------------------------------------------------------------------------------------- |
+| tanstack-db    | 473   | 10            | key option on a live mark, wrong field in where                                              |
+| tanstack-query | 425   | 7             | types not inferred from a plain object                                                       |
+| cypher         | 264   | 6             | untyped properties, edge mark without ends                                                   |
+| file-formats   | 342   | 10            | color literal, a Response instead of text                                                    |
+| paths          | 344   | 12            | unknown direction, misspelled weight, ways from the main entry, measures from the main entry |
 
 Decisions:
 
