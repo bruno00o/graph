@@ -104,6 +104,7 @@ export interface NestedGraph {
   readonly count: number
   readonly successors: Adjacency
   readonly lengths: Int32Array
+  readonly weights: Float64Array
   readonly topological: Int32Array
 }
 
@@ -112,6 +113,8 @@ export function nestingGraph(
   successors: Adjacency,
   topological: Int32Array,
   clusters: Clusters,
+  lengths: Int32Array | null = null,
+  weights: Float64Array | null = null,
 ): NestedGraph {
   const { count: clusterCount, parent, owner } = clusters
   const count = real + clusterCount * 2
@@ -131,17 +134,24 @@ export function nestingGraph(
   for (let node = 0; node < count; node++)
     start[node + 1] = (start[node + 1] ?? 0) + (start[node] ?? 0)
   const items = new Int32Array(start[count] ?? 0)
-  const lengths = new Int32Array(items.length)
+  const spanOf = new Int32Array(items.length)
+  const loadOf = new Float64Array(items.length).fill(1)
   const fill = start.slice(0, count)
-  const push = (from: number, to: number, length: number) => {
+  const push = (from: number, to: number, length: number, weight = 1) => {
     const at = fill[from] ?? 0
     items[at] = to
-    lengths[at] = length
+    spanOf[at] = length
+    loadOf[at] = weight
     fill[from] = at + 1
   }
   for (let node = 0; node < real; node++) {
     for (let k = successors.start[node] ?? 0; k < (successors.start[node + 1] ?? 0); k++) {
-      push(node, successors.items[k] ?? 0, 1)
+      push(
+        node,
+        successors.items[k] ?? 0,
+        lengths ? (lengths[k] ?? 1) : 1,
+        weights ? (weights[k] ?? 1) : 1,
+      )
     }
     const c = owner[node] ?? -1
     if (c >= 0) {
@@ -161,7 +171,13 @@ export function nestingGraph(
     order[real + clusterCount + c] = real + clusterCount * 2 - 1 - c
   }
   order.set(topological, clusterCount)
-  return { count, successors: { start, items }, lengths, topological: order }
+  return {
+    count,
+    successors: { start, items },
+    lengths: spanOf,
+    weights: loadOf,
+    topological: order,
+  }
 }
 
 function rangesOf(
@@ -227,6 +243,7 @@ export function expandNested(
   successors: Adjacency,
   radius: Float64Array,
   clusters: Clusters,
+  weights: Float64Array | null = null,
 ): { layered: Layered; nest: Nesting } {
   const { top, bottom, part } = rangesOf(real, layer, component, clusters)
   const clusterCount = clusters.count
@@ -257,6 +274,7 @@ export function expandNested(
   owner.set(clusters.owner.subarray(0, real))
   const upper = new Int32Array(segments)
   const lower = new Int32Array(segments)
+  const segWeight = new Float64Array(segments).fill(1)
   let next = real
   let segment = 0
   for (let node = 0; node < real; node++) {
@@ -265,6 +283,7 @@ export function expandNested(
     for (let k = successors.start[node] ?? 0; k < (successors.start[node + 1] ?? 0); k++) {
       const target = successors.items[k] ?? 0
       const into = clusters.owner[target] ?? -1
+      const weight = weights ? (weights[k] ?? 1) : 1
       let previous = node
       for (let level = from + 1; level < (layer[target] ?? 0); level++) {
         layers[next] = level
@@ -272,11 +291,13 @@ export function expandNested(
         owner[next] = holderAt(level, source, into, clusters, top, bottom)
         upper[segment] = previous
         lower[segment] = next
+        segWeight[segment] = weight
         segment++
         previous = next++
       }
       upper[segment] = previous
       lower[segment] = target
+      segWeight[segment] = weight
       segment++
     }
   }
@@ -300,9 +321,11 @@ export function expandNested(
         below[previous] = left
         below[previous + 1] = right
         upper[segment] = previous
-        lower[segment++] = left
+        lower[segment] = left
+        segWeight[segment++] = 1
         upper[segment] = previous + 1
-        lower[segment++] = right
+        lower[segment] = right
+        segWeight[segment++] = 1
       }
       previous = left
     }
@@ -323,6 +346,7 @@ export function expandNested(
     half,
     upper,
     lower,
+    segWeight,
     up: adjacency(count, lower, ids),
     down: adjacency(count, upper, ids),
     slots,

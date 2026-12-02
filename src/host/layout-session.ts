@@ -330,6 +330,7 @@ export class LayoutHost {
           ? !keep.has(index) && motion.owned(index) === 0
           : keep.has(index) || motion.owned(index) === 0),
       (key) => model.node(key)?.datum,
+      (index) => projection.aggregateAt(index) ?? model.edgeAt(index)?.datum,
       {
         indices: projection.containers,
         hierarchy: projection.hierarchy,
@@ -704,6 +705,7 @@ export class LayoutHost {
       this.#source.state().view.zoom,
       (index) => movable(index) && !dragged?.has(index) && !spread.owns(index),
       (key) => model.node(key)?.datum,
+      (index) => projection.aggregateAt(index) ?? model.edgeAt(index)?.datum,
       projection.active
         ? {
             indices: projection.containers,

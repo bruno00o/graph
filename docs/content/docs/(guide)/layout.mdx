@@ -74,6 +74,29 @@ layers<Item>({ rank: 'level', direction: 'right' })
 - `root` is ignored with `rank`.
 
 Example: [layers fixed by the data](/examples/ranked-layers).
+
+## Layer edges
+
+`layers` reads the edges themselves through four options, each a field name or a function of the edge item: `edgeSpan`, `edgeWeight`, `edgeLayers` and `last`. An edge merged with others by [`merge`](/docs/transformations#merge-parallel-edges) is read as one edge, and its item is the `AggregateEdge`.
+
+```ts
+layers<Item, Link>({
+  direction: 'right',
+  edgeSpan: 'hop',       // at least this many layers between the two ends
+  edgeWeight: 'weight',  // heavier edges stay straighter
+  edgeLayers: (link) => !link.optional, // false: left out of the layer assignment
+  last: ['done', 'failed'],             // forced onto the last layer
+})
+```
+
+- **Skipped layers.** `edgeSpan` is the minimum number of layers between the source and the target of an edge, `1` by default. `0` lets both ends share a layer: the edge is then left out of the order and drawn straight along the layer. A value that is not a non-negative integer falls back to `1`.
+- **Weights.** The layers minimize the sum of weight times length over the edges, and the order and the placement keep heavy edges straighter. `0` is allowed; a negative or non-finite value falls back to `1`. Weights that are not all integers count to about a millionth of the largest one.
+- **Out of the assignment.** With `edgeLayers: false`, an edge does not count in the layer assignment nor in the cycle breaking: it is still drawn, and counts in the order. An edge that would close a cycle is then drawn pointing back, as a turned-around edge is.
+- **Last layer.** `last` puts nodes on the last layer of their component, edges left out of the assignment included, the pendant of `root`; edges out of them are turned around. A node in both `root` and `last` goes on the first layer.
+- With [`rank`](#layers-by-rank), the layers come from the data: `edgeSpan`, `edgeLayers` and `last` are ignored, and only the effect of `edgeWeight` on the order and the placement remains.
+
+Example: [layer edge constraints](/examples/layer-constraints).
+
 ## Grid, rings and radial
 
 The other layouts of `@bruno00o/graph/layouts` take no account of edge direction, and lay out thousands of nodes in a few milliseconds.

@@ -6,28 +6,36 @@ interface Reduction {
   readonly tail: Int32Array
   readonly head: Int32Array
   readonly length: Int32Array
+  readonly weight: Float64Array
   readonly removed: Int32Array
   readonly anchor: Int32Array
   readonly offset: Int32Array
 }
 
-function reduce(count: number, successors: Adjacency, lengths: Int32Array | null): Reduction {
+function reduce(
+  count: number,
+  successors: Adjacency,
+  lengths: Int32Array | null,
+  weights: Float64Array | null,
+): Reduction {
   const edgeCount = successors.items.length
   const capacity = edgeCount + count
   const tail = new Int32Array(capacity)
   const head = new Int32Array(capacity)
   const span = new Int32Array(capacity)
+  const load = new Float64Array(capacity)
   const alive = new Uint8Array(capacity)
   const first = new Int32Array(count).fill(-1)
   const next = new Int32Array(capacity * 2)
   const ins = new Int32Array(count)
   const outs = new Int32Array(count)
   let arcs = 0
-  const link = (from: number, to: number, length: number) => {
+  const link = (from: number, to: number, length: number, weight: number) => {
     const arc = arcs++
     tail[arc] = from
     head[arc] = to
     span[arc] = length
+    load[arc] = weight
     alive[arc] = 1
     next[arc * 2] = first[from] ?? -1
     first[from] = arc * 2
@@ -52,7 +60,9 @@ function reduce(count: number, successors: Adjacency, lengths: Int32Array | null
   for (let node = 0; node < count; node++) {
     for (let k = successors.start[node] ?? 0; k < (successors.start[node + 1] ?? 0); k++) {
       const target = successors.items[k] ?? 0
-      if (target !== node) link(node, target, lengths ? (lengths[k] ?? 1) : 1)
+      if (target !== node) {
+        link(node, target, lengths ? (lengths[k] ?? 1) : 1, weights ? (weights[k] ?? 1) : 1)
+      }
     }
   }
   const stack = new Int32Array(count)
@@ -92,13 +102,14 @@ function reduce(count: number, successors: Adjacency, lengths: Int32Array | null
         if ((end & 1) === 0) out = arc
         else into = arc
       }
+      if (weights !== null && (load[into] ?? 1) !== (load[out] ?? 1)) continue
       anchor[node] = tail[into] ?? 0
       offset[node] = span[into] ?? 0
       drop(into)
       drop(out)
       gone[node] = 1
       removed[removedCount++] = node
-      link(tail[into] ?? 0, head[out] ?? 0, (span[into] ?? 0) + (span[out] ?? 0))
+      link(tail[into] ?? 0, head[out] ?? 0, (span[into] ?? 0) + (span[out] ?? 0), load[into] ?? 1)
     }
   }
   const local = new Int32Array(count).fill(-1)
@@ -114,12 +125,14 @@ function reduce(count: number, successors: Adjacency, lengths: Int32Array | null
   const reducedTail = new Int32Array(arcCount)
   const reducedHead = new Int32Array(arcCount)
   const reducedLength = new Int32Array(arcCount)
+  const reducedWeight = new Float64Array(arcCount)
   let at = 0
   for (let arc = 0; arc < arcs; arc++) {
     if (alive[arc] === 0) continue
     reducedTail[at] = local[tail[arc] ?? 0] ?? 0
     reducedHead[at] = local[head[arc] ?? 0] ?? 0
     reducedLength[at] = span[arc] ?? 0
+    reducedWeight[at] = load[arc] ?? 1
     at++
   }
   return {
@@ -128,6 +141,7 @@ function reduce(count: number, successors: Adjacency, lengths: Int32Array | null
     tail: reducedTail,
     head: reducedHead,
     length: reducedLength,
+    weight: reducedWeight,
     removed: removed.subarray(0, removedCount),
     anchor,
     offset,
@@ -141,7 +155,8 @@ interface FlowTree {
   readonly source: Int32Array
   readonly target: Int32Array
   readonly length: Float64Array
-  readonly flow: Int32Array
+  readonly load: Float64Array
+  readonly flow: Float64Array
   readonly potential: Float64Array
   readonly parent: Int32Array
   readonly parentArc: Int32Array
@@ -155,7 +170,13 @@ interface FlowTree {
   readonly pathAfter: Int32Array
 }
 
-function flowTree(count: number, tail: Int32Array, head: Int32Array, span: Int32Array): FlowTree {
+function flowTree(
+  count: number,
+  tail: Int32Array,
+  head: Int32Array,
+  span: Int32Array,
+  load: Float64Array,
+): FlowTree {
   const arcCount = tail.length
   const component = components(count, adjacency(count, tail, head))
   let groups = 0
@@ -164,9 +185,11 @@ function flowTree(count: number, tail: Int32Array, head: Int32Array, span: Int32
   const source = new Int32Array(arcCount + count)
   const target = new Int32Array(arcCount + count)
   const length = new Float64Array(arcCount + count)
+  const loadOf = new Float64Array(arcCount + count)
   source.set(tail)
   target.set(head)
   length.set(span)
+  loadOf.set(load)
   return {
     count,
     arcCount,
@@ -174,7 +197,8 @@ function flowTree(count: number, tail: Int32Array, head: Int32Array, span: Int32
     source,
     target,
     length,
-    flow: new Int32Array(arcCount + count),
+    load: loadOf,
+    flow: new Float64Array(arcCount + count),
     potential: new Float64Array(total),
     parent: new Int32Array(total).fill(-1),
     parentArc: new Int32Array(total).fill(-1),
@@ -212,7 +236,12 @@ function shift(tree: FlowTree, start: number, skip: number, amount: number): voi
   }
 }
 
-function place(tree: FlowTree, order: Int32Array, incident: Adjacency, balance: Int32Array): void {
+function place(
+  tree: FlowTree,
+  order: Int32Array,
+  incident: Adjacency,
+  balance: Float64Array,
+): void {
   const { source, target, length, potential } = tree
   for (const node of order) {
     const base = potential[node] ?? 0
@@ -282,15 +311,16 @@ function discover(
 }
 
 function plant(tree: FlowTree, order: Int32Array): void {
-  const { count, arcCount, source, target, length, flow, potential, size } = tree
-  const balance = new Int32Array(count)
+  const { count, arcCount, source, target, length, load, flow, potential, size } = tree
+  const balance = new Float64Array(count)
   const ends = new Int32Array(arcCount * 2)
   const ids = new Int32Array(arcCount * 2)
   for (let arc = 0; arc < arcCount; arc++) {
     const from = source[arc] ?? 0
     const to = target[arc] ?? 0
-    balance[from] = (balance[from] ?? 0) + 1
-    balance[to] = (balance[to] ?? 0) - 1
+    const weight = load[arc] ?? 1
+    balance[from] = (balance[from] ?? 0) + weight
+    balance[to] = (balance[to] ?? 0) - weight
     ends[arc] = from
     ends[arc + arcCount] = to
     ids[arc] = arc
@@ -482,10 +512,11 @@ function solve(
   tail: Int32Array,
   head: Int32Array,
   span: Int32Array,
+  load: Float64Array,
   order: Int32Array,
   budget: number,
 ): { potential: Float64Array; optimal: boolean } {
-  const tree = flowTree(count, tail, head, span)
+  const tree = flowTree(count, tail, head, span, load)
   const { potential, length, arcCount } = tree
   plant(tree, order)
   const block = Math.max(64, Math.ceil(3 * Math.sqrt(arcCount)))
@@ -679,17 +710,35 @@ function tighten(
   }
 }
 
+const weightBits = 2 ** 20
+
+function integral(weights: Float64Array): Float64Array {
+  let top = 0
+  let sum = 0
+  let whole = true
+  for (const weight of weights) {
+    top = Math.max(top, weight)
+    sum += weight
+    if (!Number.isInteger(weight)) whole = false
+  }
+  if (whole && sum <= Number.MAX_SAFE_INTEGER) return weights
+  const scale = weightBits / top
+  return weights.map((weight) => Math.round(weight * scale))
+}
+
 export function simplex(
   count: number,
   successors: Adjacency,
   topological: Int32Array,
   budget: number,
   lengths: Int32Array | null = null,
+  weights: Float64Array | null = null,
 ): Int32Array {
-  const { kept, local, tail, head, length, removed, anchor, offset } = reduce(
+  const { kept, local, tail, head, length, weight, removed, anchor, offset } = reduce(
     count,
     successors,
     lengths,
+    weights ? integral(weights) : null,
   )
   const reducedCount = kept.length
   const order = new Int32Array(reducedCount)
@@ -698,7 +747,7 @@ export function simplex(
     const index = local[node] ?? -1
     if (index >= 0) order[at++] = index
   }
-  const { potential, optimal } = solve(reducedCount, tail, head, length, order, budget)
+  const { potential, optimal } = solve(reducedCount, tail, head, length, weight, order, budget)
   if (!optimal) repair(reducedCount, tail, head, length, order, potential)
   tighten(reducedCount, tail, head, length, order, potential)
   const layer = new Int32Array(count)

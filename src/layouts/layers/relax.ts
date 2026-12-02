@@ -6,7 +6,8 @@ const mixedWeight = 2
 const virtualWeight = 8
 
 export function relaxNodes(graph: Layered, spacing: number): Float64Array {
-  const { count, slots, order, half, real, up, down, upper, lower, componentSlots } = graph
+  const { count, slots, order, half, real, up, down, upper, lower, segWeight, componentSlots } =
+    graph
   const x = new Float64Array(count)
   const offset = new Float64Array(count)
   const target = new Float64Array(count)
@@ -42,14 +43,16 @@ export function relaxNodes(graph: Layered, spacing: number): Float64Array {
       let sum = 0
       let total = 0
       for (let k = up.start[node] ?? 0; k < (up.start[node + 1] ?? 0); k++) {
-        const other = upper[up.items[k] ?? 0] ?? 0
-        const w = pull(node, other)
+        const segment = up.items[k] ?? 0
+        const other = upper[segment] ?? 0
+        const w = pull(node, other) * (segWeight[segment] ?? 1)
         sum += w * (x[other] ?? 0)
         total += w
       }
       for (let k = down.start[node] ?? 0; k < (down.start[node + 1] ?? 0); k++) {
-        const other = lower[down.items[k] ?? 0] ?? 0
-        const w = pull(node, other)
+        const segment = down.items[k] ?? 0
+        const other = lower[segment] ?? 0
+        const w = pull(node, other) * (segWeight[segment] ?? 1)
         sum += w * (x[other] ?? 0)
         total += w
       }
