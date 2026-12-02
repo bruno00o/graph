@@ -1,0 +1,11 @@
+## How it works
+
+- The nodes carry `x` and `y`. `zoomClusters(spots, links, { source, target, radius })` runs once on them and returns the groups, the merged edges and, for each node, the zoom from which it shows alone.
+- Four marks draw the result: the merged edges, the links, the groups and the nodes. Each one reads its `minZoom` and `maxZoom` from the result, so nothing moves with the zoom.
+- The groups take `units: 'screen'`: their size, from the logarithm of their `count`, stays in pixels like the clustering radius.
+- A click on a group calls `graph.view.fit({ nodes })` with its `members`.
+
+## Try it
+
+- Zoom in on a disc: at each zoom doubling, it splits into finer discs, then into its nodes.
+- Press **Radius 30 px** or **Radius 120 px**: `zoomClusters` runs again and the definition is replaced. A smaller radius gives more, smaller groups and shows the nodes sooner.
