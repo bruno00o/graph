@@ -1,0 +1,74 @@
+# Group nodes by zoom
+
+`zoomClusters`, from `@bruno00o/graph/clusters`, groups the nodes that are close on screen, level by level of zoom, and merges the edges between groups. It reads the positions of the nodes once and returns plain data: two arrays to draw with two more marks, and the zoom from which each node of the data shows alone. Nothing moves when the zoom changes; the marks hide and fade the elements by their `minZoom` and `maxZoom`.
+
+```ts
+import { defineGraph, edges, mountGraph, nodes, raw } from '@bruno00o/graph'
+import { zoomClusters } from '@bruno00o/graph/clusters'
+
+type Place = { id: string; x: number; y: number }
+type Link = { id: string; from: string; to: string }
+
+declare const places: Place[]
+declare const links: Link[]
+
+const clusters = zoomClusters(places, links, { source: 'from', target: 'to', radius: 60 })
+
+const graph = mountGraph(document.body, {
+  definition: defineGraph({
+    marks: [
+      edges(clusters.edges, {
+        key: 'key',
+        source: 'source',
+        target: 'target',
+        width: raw((edge) => Math.min(8, 1 + Math.log2(edge.count))),
+        minZoom: (edge) => edge.minZoom,
+        maxZoom: (edge) => edge.maxZoom,
+      }),
+      edges(links, { source: 'from', target: 'to' }),
+      nodes(clusters.nodes, {
+        name: 'groups',
+        key: 'key',
+        x: 'x',
+        y: 'y',
+        units: 'screen',
+        size: raw((group) => Math.min(56, 12 + 4.5 * Math.log2(group.count))),
+        label: { text: (group) => String(group.count), placement: 'center' },
+        minZoom: (group) => group.minZoom,
+        maxZoom: (group) => group.maxZoom,
+      }),
+      nodes(places, { x: 'x', y: 'y', minZoom: (place) => clusters.minZoomOf(place.id) }),
+    ],
+  }),
+  ariaLabel: 'Places grouped by zoom',
+})
+
+graph.on('click', ({ target }) => {
+  if (target?.kind === 'node' && target.mark === 'groups') {
+    graph.view.fit({ nodes: target.datum.members, duration: 600 })
+  }
+})
+```
+
+- `zoomClusters(nodes, options)` groups nodes alone; `zoomClusters(nodes, edges, options)` also merges edges and needs `source` and `target`, or it throws a `TypeError`. `key`, `x`, `y`, `longitude`, `latitude`, `edgeKey` read the items as `nodes()` and `edges()` do; items without a key, or whose key comes again, are left out.
+- Each level is one zoom doubling. At each level the nodes within `radius` screen pixels (60) of each other join one group, at the mean of their positions, and the groups of a level gather those of the finer one. `minZoom` and `maxZoom` bound the levels; by default they follow the data, at most 24 doublings apart. `levels` lists where each level starts, `maxZoom` where grouping stops.
+- A `ClusterNode` has `key`, `count`, `members`, `x`, `y` (and `longitude`, `latitude` for nodes placed in degrees), `minZoom`, `maxZoom`. A `ClusterEdge` has `key`, `source`, `target` (a group or a node of the data), `count`, `members`, `minZoom`, `maxZoom`. Keys never meet a key of the data and come back the same for the same data.
+- `minZoomOf(key)` is the `minZoom` of a node of the data: `null` for a node never grouped, without a finite position or unknown. An edge of the data shows only when both its ends show alone, since an edge hides with a hidden end.
+- `crossFade` (default `true`) widens every range by the fade, a quarter of a zoom doubling, on each side: at each limit one level is always fully drawn, and within the band a node may show twice, alone and in its group. With `false`, each node shows once at any zoom, but the view is nearly empty at each limit.
+- `directed: true` keeps the two directions between two groups apart; by default they merge into one edge whose `source` and `target` follow no direction.
+- Nodes placed by `longitude` and `latitude` are grouped on the world of 512 units of the map (map skill), where the zoom of the graph is 2 to the power of the map zoom. Nothing wraps at the antimeridian.
+- Merged edges add up: about 1.7 per edge of the data when edges link close nodes, about 5 when they link far ones, all drawn on the GPU. In Node, 100,000 nodes and 200,000 edges take 0.4 s; 500,000 nodes and 1,000,000 edges 3.2 to 3.7 s.
+
+## Mistakes
+
+### HIGH Clusters made once and positions that change after
+
+`zoomClusters` reads positions when it runs. After a layout, a drag that ends or new data, the groups sit at the old places. Run it again on the new positions (on `layoutend`, or with your data) and pass the new arrays to the marks. Nodes without coordinates are never grouped: lay them out first (`graph.layout.compute`) and cluster the result.
+
+### MEDIUM Groups sized in world units
+
+Without `units: 'screen'`, a group sized from its `count` grows and shrinks with the zoom, while the clustering radius is in screen pixels. Draw the groups in screen units.
+
+### MEDIUM Folding groups of `parent` or `groups()` by zoom instead
+
+`zoomClusters` changes nothing in the data, the layout or the folds: it hides and shows by zoom. Folding real groups on `viewchange` changes the drawn nodes and runs layouts again. Use `zoomClusters` for groups that follow the screen distance, folds for groups that follow the data.

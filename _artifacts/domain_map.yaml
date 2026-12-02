@@ -338,6 +338,11 @@ skills:
       - initialPositions
       - container.layout and arrangement at unfolding
       - saving a whole arrangement
+      - edgeSpan
+      - edgeWeight
+      - edgeLayers
+      - last
+      - edgeDatum
     tasks:
       - Place nodes without coordinates with a force layout
       - Lay out a hierarchy in layers, in a chosen direction
@@ -351,6 +356,7 @@ skills:
       - Lay out a graph that arrives in batches from a live source once, on the complete data
       - Give each group a layout of its own and arrange a group as it unfolds
       - Save a whole arrangement as one record and replay it
+      - Lay out layers with edges that skip layers, weigh more or stay out, and last-layer nodes
     failure_modes:
       - mistake: Importing force from the layouts entry point
         mechanism: force has its own entry point so graphs without it ship none of its code; the layouts entry does not export it.
@@ -477,6 +483,20 @@ skills:
       - mistake: Expecting arcs from exits that do not link
         mechanism: "Only nodes on a path between two exits, or on a cycle back to one exit, form chains; trees hanging off the exits and components without an exit are drawn as fans."
         source: docs/content/docs/(guide)/layout.mdx, docs/content/docs/(guide)/paths.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Field names on layers without the edge type
+        mechanism: Without the type arguments the edge item is unknown, so a misspelled edgeSpan field compiles, reads nothing and every edge spans one layer.
+        wrong_pattern: |
+          layers({ edgeSpan: 'hpo' })
+        correct_pattern: |
+          layers<Step, Link>({ edgeSpan: 'hop' })
+        source: src/layouts/layers/index.ts
+        priority: MEDIUM
+        status: active
+      - mistake: Expecting edgeSpan or last to act with rank
+        mechanism: With rank the layers come from the data, so edgeSpan, edgeLayers and last are ignored and only edgeWeight still straightens heavy edges.
+        source: docs/content/docs/(guide)/layout.mdx
         priority: MEDIUM
         status: active
   - name: edges
@@ -844,6 +864,7 @@ skills:
       - view padding
       - level of detail by zoom
       - requests of a controlled view during a wheel glide
+      - zoomClusters
     tasks:
       - Fit the view to some nodes or edges
       - Zoom and pan from code with animation
@@ -853,6 +874,7 @@ skills:
       - Show nodes and edges only within a range of zoom
       - Choose what the graph frames on its own with autoFit
       - Frame the complete data of a live source that loads in batches
+      - Group nodes close on screen by zoom level and merge their edges
     failure_modes:
       - mistake: Passing a list of keys to view.fit
         mechanism: fit takes an options object, so a list does not compile and untyped code throws a TypeError.
@@ -944,6 +966,25 @@ skills:
         correct_pattern: |
           graph.on('viewchange', () => saveSoon(graph.view.get()))
         source: src/host/view-control.ts, docs/content/docs/(guide)/interaction.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Clusters made once and positions that change after
+        mechanism: zoomClusters reads positions when it runs, so after a layout, a drag or new data the groups sit at the old places until it runs again; nodes without coordinates are never grouped.
+        source: src/clusters/index.ts, docs/content/docs/(guide)/zoom.mdx
+        priority: HIGH
+        status: active
+      - mistake: Groups sized in world units
+        mechanism: The clustering radius is in screen pixels, so groups drawn in world units grow and shrink with the zoom against it.
+        wrong_pattern: |
+          nodes(clusters.nodes, { key: 'key', size: raw((group) => 12 + group.count) })
+        correct_pattern: |
+          nodes(clusters.nodes, { key: 'key', units: 'screen', size: raw((group) => 12 + group.count) })
+        source: docs/content/docs/(guide)/zoom.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Folding groups of parent or groups() by zoom instead
+        mechanism: Folding real groups on viewchange changes the drawn nodes and runs layouts again, while zoomClusters only hides and shows by zoom.
+        source: docs/content/docs/(guide)/zoom.mdx
         priority: MEDIUM
         status: active
   - name: interaction
@@ -1838,6 +1879,9 @@ skills:
       - "highlighting"
       - "ways"
       - "pair"
+      - "components"
+      - "cores"
+      - "nodeRank"
     tasks:
       - "Find and highlight the shortest path between two nodes"
       - "Find every node within reach of a node"
@@ -1845,6 +1889,7 @@ skills:
       - "Search the graph as drawn"
       - "Search paths without mounting a graph"
       - "Find the nodes with two ways out to two exits and the chains between exits"
+      - "Measure components, k-cores and node rank to color, size or group nodes"
     failure_modes:
       - mistake: "Weights that are missing or negative"
         mechanism: "An edge whose weight is missing, not a number or infinite cannot be crossed, so the path detours or is null, and a negative weight throws a RangeError."
@@ -1906,6 +1951,25 @@ skills:
           const isExit = (item: Item) => item.exit
           graph.on('click', () => ways(graph, { exits: isExit }))
         source: "src/ways/index.ts"
+        priority: MEDIUM
+        status: active
+      - mistake: "Importing the measures from the main entry point"
+        mechanism: "components, cores and nodeRank live only in the analysis subpath, so graphs that do not measure carry none of them."
+        wrong_pattern: |
+          import { components } from '@bruno00o/graph'
+        correct_pattern: |
+          import { components } from '@bruno00o/graph/analysis'
+        source: "docs/content/docs/api/analysis.mdx"
+        priority: HIGH
+        status: active
+      - mistake: "Reading a rank as a score of 0 to 1 per node"
+        mechanism: "The ranks sum to 1 over the taken nodes, so a typical rank on a large graph is tiny; compare ranks with each other or scale them."
+        source: "docs/content/docs/(guide)/analysis.mdx"
+        priority: MEDIUM
+        status: active
+      - mistake: "Keeping a result after the data changed"
+        mechanism: "A result describes the graph at the time of the call, and accessors that read it keep the old values until the measure runs again and a new definition is passed."
+        source: "src/analysis/index.ts"
         priority: MEDIUM
         status: active
   - name: styling

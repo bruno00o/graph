@@ -8,14 +8,15 @@ description: >
   drawn with folded groups, highlighting the result with a state, framing it,
   or running path queries with no mounted graph on a server, in a worker or in
   a test, or finding which nodes have two ways out to two exits, the chains
-  between exits and the weak points.
+  between exits and the weak points, or measuring connected and strongly
+  connected components, k-cores and node rank to color, size or group nodes.
 metadata:
   purpose: >
     The path queries of @bruno00o/graph: shortest and reach on a mounted graph
     or on marks alone, their options (weight, direction, nodes, edges, visible,
     maxCost), their results, and how to highlight a result, the ways out to
-    exits of the ways subpath, with the mistakes that give no path, a thrown
-    error or a wrong cost.
+    exits of the ways subpath, the measures of the analysis subpath, with the
+    mistakes that give no path, a thrown error or a wrong cost.
   type: sub-skill
   library: '@bruno00o/graph'
 sources:
@@ -25,6 +26,9 @@ sources:
   - docs/content/docs/(guide)/paths.mdx
   - docs/content/docs/api/paths.mdx
   - docs/content/docs/api/ways.mdx
+  - src/analysis/index.ts
+  - docs/content/docs/(guide)/analysis.mdx
+  - docs/content/docs/api/analysis.mdx
 requires:
   - core
 ---
@@ -233,6 +237,20 @@ finder.destroy()
 - `pair(graph, from, options)` returns the two cheapest paths (`GraphPath`, as from `shortest`) to two distinct exits with no node in common (no edge or exit with `failure: 'edge'`), or `null`. `weight` works as in `shortest`.
 - The result is frozen and comes back as the same object while the data and the options do not change. Cost: 0.3 to 0.4 seconds on 500,000 nodes and 1,000,000 edges, `pair` about 12 milliseconds. To draw the chains, see the `chains` layout in the layouts skill.
 
+### Measure components, cores and node rank
+
+```ts
+import { components, cores, nodeRank } from '@bruno00o/graph/analysis'
+import type { GraphCore } from '@bruno00o/graph'
+
+declare const graph: GraphCore
+
+const parts = components(graph)
+console.log(parts.count, parts.of('a'), cores(graph).of('a'), nodeRank(graph).top(5))
+```
+
+`components` (connected, or strongly connected with `direction: 'forward'`), `cores` (k-cores) and `nodeRank` (a share of 1 passed along the edges) take a graph, a graph without a page or a finder, the same `nodes`, `edges` and `visible` options as the queries, and return a frozen result, the same object while nothing changes. Options, costs, the color, size and `groups()` recipes and their mistakes: [measures](references/analysis.md).
+
 ## Common Mistakes
 
 ### HIGH Weights that are missing or negative
@@ -321,5 +339,6 @@ The task is done when:
 Every page has a Markdown version: add `.md` to its URL.
 
 - [Paths guide](https://bruno00o.github.io/graph/docs/paths), [Paths API](https://bruno00o.github.io/graph/docs/api/paths)
+- [Measures guide](https://bruno00o.github.io/graph/docs/analysis), [analysis API](https://bruno00o.github.io/graph/docs/api/analysis), example [graph measures](https://bruno00o.github.io/graph/examples/graph-measures)
 - [Two ways out](https://bruno00o.github.io/graph/docs/paths#two-ways-out), [ways and pair API](https://bruno00o.github.io/graph/docs/api/ways), example [rings and branches](https://bruno00o.github.io/graph/examples/rings-and-branches)
 - Examples: [path costs](https://bruno00o.github.io/graph/examples/weighted-path), [upstream and downstream](https://bruno00o.github.io/graph/examples/upstream-downstream), [detour around blocked nodes](https://bruno00o.github.io/graph/examples/detour), [neighborhood by hops](https://bruno00o.github.io/graph/examples/k-hop-neighborhood), [within a cost budget](https://bruno00o.github.io/graph/examples/cost-budget), [connected components](https://bruno00o.github.io/graph/examples/connected-components), [path through waypoints](https://bruno00o.github.io/graph/examples/waypoints)
