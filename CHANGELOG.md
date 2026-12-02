@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.39.0](https://github.com/bruno00o/graph/compare/0.38.0...0.39.0) (2026-12-02)
+
+
+### Features
+
+* cluster nodes and edges by zoom level ([#305](https://github.com/bruno00o/graph/issues/305)) ([211ad2e](https://github.com/bruno00o/graph/commit/211ad2eb6519d191e42369c27bffe5ee0044c61c))
+* give layers edge spans, weights and last-layer nodes ([#306](https://github.com/bruno00o/graph/issues/306)) ([cadb08b](https://github.com/bruno00o/graph/commit/cadb08bbf00396291a5581df73ded017567e47b4))
+* measure components, cores and node rank ([#304](https://github.com/bruno00o/graph/issues/304)) ([8140dc8](https://github.com/bruno00o/graph/commit/8140dc83ebf92d5512b8db0d73180bfd2c8b24f4))
+
 ## [0.38.0](https://github.com/bruno00o/graph/compare/0.37.0...0.38.0) (2026-11-29)
 
 
