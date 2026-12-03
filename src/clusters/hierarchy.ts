@@ -129,55 +129,120 @@ function incidence(
   return { start, list }
 }
 
-export function buildHierarchy(input: HierarchyInput): Hierarchy {
-  const { nodes, zooms, radius, source, target, directed } = input
-  const placed = spatialOrder(input.placed, input.x, input.y)
-  const levels = zooms.length - 1
-  const capacity = Math.max(1, placed.length)
-  const nodeLevel = new Int32Array(nodes)
-  const groupLow = new Int32Array(capacity)
-  const groupHigh = new Int32Array(capacity)
-  const groupWeight = new Int32Array(capacity)
-  const groupX = new Float64Array(capacity)
-  const groupY = new Float64Array(capacity)
-  const parent = new Int32Array(nodes + capacity).fill(-1)
-  const { start: incidentStart, list: incident } = incidence(nodes, source, target)
-  const pairs = new PairTable()
-  const edgeState = new Uint8Array(source.length)
-  const active = new Int32Array(source.length)
-  let activeCount = 0
-  let groups = 0
+export class HierarchyBuild {
+  readonly #nodes: number
+  readonly #zooms: Float64Array
+  readonly #radius: number
+  readonly #source: Int32Array
+  readonly #target: Int32Array
+  readonly #directed: boolean
+  readonly #placed: Int32Array
+  readonly #nodeLevel: Int32Array
+  readonly #groupLow: Int32Array
+  readonly #groupHigh: Int32Array
+  readonly #groupWeight: Int32Array
+  readonly #groupX: Float64Array
+  readonly #groupY: Float64Array
+  readonly #parent: Int32Array
+  readonly #incident: Int32Array
+  readonly #incidentStart: Int32Array
+  readonly #pairs = new PairTable()
+  readonly #edgeState: Uint8Array
+  readonly #active: Int32Array
+  readonly #nodeRep: Int32Array
+  readonly #merger = new Merger()
+  readonly #of: Int32Array
+  readonly #children: Int32Array
+  readonly #first: Int32Array
+  readonly #grouped: number[] = []
+  #activeCount = 0
+  #groups = 0
+  #level: number
+  #reps: Points = emptyPoints()
+  #next: Points = emptyPoints()
+  #repElement: Int32Array
+  #nextElement: Int32Array
 
-  let reps: Points = emptyPoints()
-  let next: Points = emptyPoints()
-  reservePoints(reps, placed.length)
-  let repElement = new Int32Array(placed.length)
-  let nextElement = new Int32Array(placed.length)
-  const nodeRep = new Int32Array(nodes).fill(-1)
-  for (let at = 0; at < placed.length; at++) {
-    const node = placed[at] ?? 0
-    reps.x[at] = input.x[node] ?? 0
-    reps.y[at] = input.y[node] ?? 0
-    reps.weight[at] = 1
-    repElement[at] = node
-    nodeRep[node] = at
+  constructor(input: HierarchyInput) {
+    const { nodes, zooms, radius, source, target, directed } = input
+    this.#nodes = nodes
+    this.#zooms = zooms
+    this.#radius = radius
+    this.#source = source
+    this.#target = target
+    this.#directed = directed
+    const placed = spatialOrder(input.placed, input.x, input.y)
+    this.#placed = placed
+    this.#level = zooms.length - 2
+    const capacity = Math.max(1, placed.length)
+    this.#nodeLevel = new Int32Array(nodes)
+    this.#groupLow = new Int32Array(capacity)
+    this.#groupHigh = new Int32Array(capacity)
+    this.#groupWeight = new Int32Array(capacity)
+    this.#groupX = new Float64Array(capacity)
+    this.#groupY = new Float64Array(capacity)
+    this.#parent = new Int32Array(nodes + capacity).fill(-1)
+    const { start, list } = incidence(nodes, source, target)
+    this.#incidentStart = start
+    this.#incident = list
+    this.#edgeState = new Uint8Array(source.length)
+    this.#active = new Int32Array(source.length)
+    const reps = this.#reps
+    reservePoints(reps, placed.length)
+    const repElement = new Int32Array(placed.length)
+    this.#repElement = repElement
+    this.#nextElement = new Int32Array(placed.length)
+    const nodeRep = new Int32Array(nodes).fill(-1)
+    this.#nodeRep = nodeRep
+    for (let at = 0; at < placed.length; at++) {
+      const node = placed[at] ?? 0
+      reps.x[at] = input.x[node] ?? 0
+      reps.y[at] = input.y[node] ?? 0
+      reps.weight[at] = 1
+      repElement[at] = node
+      nodeRep[node] = at
+    }
+    reps.count = placed.length
+    this.#of = new Int32Array(placed.length)
+    this.#children = new Int32Array(placed.length)
+    this.#first = new Int32Array(placed.length)
   }
-  reps.count = placed.length
-  const merger = new Merger()
-  const of = new Int32Array(placed.length)
-  const children = new Int32Array(placed.length)
-  const first = new Int32Array(placed.length)
-  const grouped: number[] = []
 
-  for (let level = levels - 1; level >= 0; level--) {
+  step(): boolean {
+    const level = this.#level
+    if (level < 0) return true
+    this.#level = level - 1
+    const nodes = this.#nodes
+    const placed = this.#placed
+    const groupLow = this.#groupLow
+    const of = this.#of
+    const children = this.#children
+    const first = this.#first
+    const nodeRep = this.#nodeRep
+    const incidentStart = this.#incidentStart
+    const incident = this.#incident
+    const edgeState = this.#edgeState
+    const active = this.#active
+    const source = this.#source
+    const target = this.#target
+    const directed = this.#directed
+    const grouped = this.#grouped
+    const reps = this.#reps
+    const next = this.#next
+    const repElement = this.#repElement
+    const nextElement = this.#nextElement
+    let activeCount = this.#activeCount
     const before = reps.count
-    const made = merger.merge(reps, radius / (zooms[level] ?? 1), of, next)
+    const made = this.#merger.merge(reps, this.#radius / (this.#zooms[level] ?? 1), of, next)
+    let currentElement = repElement
     if (made === before) {
       for (let rep = 0; rep < before; rep++) {
         const element = repElement[rep] ?? 0
         if (element >= nodes) groupLow[element - nodes] = level
       }
     } else {
+      const parent = this.#parent
+      const nodeLevel = this.#nodeLevel
       children.fill(0, 0, made)
       for (let rep = 0; rep < before; rep++) {
         const group = of[rep] ?? 0
@@ -191,12 +256,12 @@ export function buildHierarchy(input: HierarchyInput): Hierarchy {
           nextElement[group] = element
           continue
         }
-        const id = groups++
+        const id = this.#groups++
         groupLow[id] = level
-        groupHigh[id] = level
-        groupWeight[id] = next.weight[group] ?? 0
-        groupX[id] = next.x[group] ?? 0
-        groupY[id] = next.y[group] ?? 0
+        this.#groupHigh[id] = level
+        this.#groupWeight[id] = next.weight[group] ?? 0
+        this.#groupX[id] = next.x[group] ?? 0
+        this.#groupY[id] = next.y[group] ?? 0
         nextElement[group] = nodes + id
       }
       grouped.length = 0
@@ -214,12 +279,11 @@ export function buildHierarchy(input: HierarchyInput): Hierarchy {
         const node = placed[at] ?? 0
         nodeRep[node] = of[nodeRep[node] ?? 0] ?? 0
       }
-      const swap = reps
-      reps = next
-      next = swap
-      const swapElements = repElement
-      repElement = nextElement
-      nextElement = swapElements
+      this.#reps = next
+      this.#next = reps
+      this.#repElement = nextElement
+      this.#nextElement = repElement
+      currentElement = nextElement
       for (const node of grouped) {
         const end = incidentStart[node + 1] ?? 0
         for (let at = incidentStart[node] ?? 0; at < end; at++) {
@@ -230,6 +294,7 @@ export function buildHierarchy(input: HierarchyInput): Hierarchy {
         }
       }
     }
+    const pairs = this.#pairs
     let at = 0
     while (at < activeCount) {
       const edge = active[at] ?? 0
@@ -237,8 +302,8 @@ export function buildHierarchy(input: HierarchyInput): Hierarchy {
       const to = target[edge] ?? 0
       const fromRep = nodeRep[from] ?? -1
       const toRep = nodeRep[to] ?? -1
-      let a = fromRep >= 0 ? (repElement[fromRep] ?? 0) : from
-      let b = toRep >= 0 ? (repElement[toRep] ?? 0) : to
+      let a = fromRep >= 0 ? (currentElement[fromRep] ?? 0) : from
+      let b = toRep >= 0 ? (currentElement[toRep] ?? 0) : to
       if (a === b) {
         edgeState[edge] = 2
         active[at] = active[--activeCount] ?? 0
@@ -252,64 +317,78 @@ export function buildHierarchy(input: HierarchyInput): Hierarchy {
       pairs.meet(a, b, level)
       at++
     }
+    this.#activeCount = activeCount
+    return this.#level < 0
   }
 
-  const total = nodes + groups
-  const childStart = new Int32Array(groups + 1)
-  for (let element = 0; element < total; element++) {
-    const owner = parent[element] ?? -1
-    if (owner >= 0) childStart[owner - nodes + 1] = (childStart[owner - nodes + 1] ?? 0) + 1
-  }
-  for (let group = 0; group < groups; group++) {
-    childStart[group + 1] = (childStart[group + 1] ?? 0) + (childStart[group] ?? 0)
-  }
-  const childList = new Int32Array(childStart[groups] ?? 0)
-  const fill = childStart.slice(0, groups)
-  for (let element = 0; element < total; element++) {
-    const owner = parent[element] ?? -1
-    if (owner < 0) continue
-    const group = owner - nodes
-    childList[fill[group] ?? 0] = element
-    fill[group] = (fill[group] ?? 0) + 1
-  }
-  const start = new Int32Array(total)
-  const sizeOf = (element: number): number =>
-    element < nodes ? 1 : (groupWeight[element - nodes] ?? 0)
-  let cursor = 0
-  for (let element = 0; element < total; element++) {
-    if ((parent[element] ?? -1) >= 0) continue
-    start[element] = cursor
-    cursor += sizeOf(element)
-  }
-  for (let group = groups - 1; group >= 0; group--) {
-    let offset = start[nodes + group] ?? 0
-    const end = childStart[group + 1] ?? 0
-    for (let at = childStart[group] ?? 0; at < end; at++) {
-      const child = childList[at] ?? 0
-      start[child] = offset
-      offset += sizeOf(child)
+  result(): Hierarchy {
+    const nodes = this.#nodes
+    const groups = this.#groups
+    const parent = this.#parent
+    const groupWeight = this.#groupWeight
+    const total = nodes + groups
+    const childStart = new Int32Array(groups + 1)
+    for (let element = 0; element < total; element++) {
+      const owner = parent[element] ?? -1
+      if (owner >= 0) childStart[owner - nodes + 1] = (childStart[owner - nodes + 1] ?? 0) + 1
+    }
+    for (let group = 0; group < groups; group++) {
+      childStart[group + 1] = (childStart[group + 1] ?? 0) + (childStart[group] ?? 0)
+    }
+    const childList = new Int32Array(childStart[groups] ?? 0)
+    const fill = childStart.slice(0, groups)
+    for (let element = 0; element < total; element++) {
+      const owner = parent[element] ?? -1
+      if (owner < 0) continue
+      const group = owner - nodes
+      childList[fill[group] ?? 0] = element
+      fill[group] = (fill[group] ?? 0) + 1
+    }
+    const start = new Int32Array(total)
+    const sizeOf = (element: number): number =>
+      element < nodes ? 1 : (groupWeight[element - nodes] ?? 0)
+    let cursor = 0
+    for (let element = 0; element < total; element++) {
+      if ((parent[element] ?? -1) >= 0) continue
+      start[element] = cursor
+      cursor += sizeOf(element)
+    }
+    for (let group = groups - 1; group >= 0; group--) {
+      let offset = start[nodes + group] ?? 0
+      const end = childStart[group + 1] ?? 0
+      for (let at = childStart[group] ?? 0; at < end; at++) {
+        const child = childList[at] ?? 0
+        start[child] = offset
+        offset += sizeOf(child)
+      }
+    }
+    const leaves = new Int32Array(nodes)
+    for (let node = 0; node < nodes; node++) leaves[start[node] ?? 0] = node
+    const pairs = this.#pairs
+    return {
+      nodeLevel: this.#nodeLevel,
+      groups,
+      groupLow: this.#groupLow,
+      groupHigh: this.#groupHigh,
+      groupWeight,
+      groupX: this.#groupX,
+      groupY: this.#groupY,
+      start,
+      leaves,
+      links: pairs.size,
+      linkA: pairs.a,
+      linkB: pairs.b,
+      linkCount: pairs.count,
+      linkLow: pairs.low,
+      linkHigh: pairs.high,
+      incident: this.#incident,
+      incidentStart: this.#incidentStart,
     }
   }
-  const leaves = new Int32Array(nodes)
-  for (let node = 0; node < nodes; node++) leaves[start[node] ?? 0] = node
+}
 
-  return {
-    nodeLevel,
-    groups,
-    groupLow,
-    groupHigh,
-    groupWeight,
-    groupX,
-    groupY,
-    start,
-    leaves,
-    links: pairs.size,
-    linkA: pairs.a,
-    linkB: pairs.b,
-    linkCount: pairs.count,
-    linkLow: pairs.low,
-    linkHigh: pairs.high,
-    incident,
-    incidentStart,
-  }
+export function buildHierarchy(input: HierarchyInput): Hierarchy {
+  const build = new HierarchyBuild(input)
+  while (!build.step()) {}
+  return build.result()
 }

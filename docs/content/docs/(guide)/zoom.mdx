@@ -234,14 +234,17 @@ const zoom = middles.filter((middle) => middle <= view.zoom).at(-1) ?? middles[0
 if (zoom !== undefined) graph.view.set({ ...view, zoom }, { duration: 300 })
 ```
 
-The groups are computed on the main thread, once per rest. Measured in Node on a laptop, with nodes around 40 centers and edges between nodes of the same center:
+The groups are computed once per rest, in a worker when the page can start one, and on the main thread in slices of a few milliseconds when it cannot. In a script with [`createGraph`](/docs/api/create-graph), they are computed at once. The graph then takes the groups that changed in short batches, so the page keeps drawing and answering input while they arrive. Measured in Chrome on a laptop, with nodes in clumps of 20 to 80 and edges within each clump, until the groups are up to date:
 
-| Nodes | Edges | First computation | After one node moved | Groups following their members, per frame |
-| --- | --- | --- | --- | --- |
-| 10,000 | 20,000 | 45 to 70 ms | 25 to 50 ms | 0.1 ms |
-| 100,000 | 200,000 | 0.85 to 0.95 s | 0.45 to 0.53 s | 1 ms |
+| Nodes | Edges | First computation | After one node moved | Longest task | Groups following their members, per frame |
+| --- | --- | --- | --- | --- | --- |
+| 10,000 | 12,800 | 0.13 s | 0.16 to 0.19 s | under 50 ms | 0.4 to 0.9 ms |
+| 100,000 | 128,000 | 0.85 to 0.87 s | 0.42 to 0.44 s | under 50 ms | 1.6 to 1.8 ms |
+| 500,000 | 640,000 | 4.9 to 5 s | 1.7 to 1.75 s | 80 ms the first time, then under 50 ms | 6.4 to 6.7 ms |
 
-After one node moved, a computation costs about what `zoomClusters` costs on the same data, and the graph reads again only what changes: 272 merged edges at 10,000 nodes, 1,189 at 100,000. See the [groups by zoom with forces](/examples/clusters-and-forces) example.
+On the main thread, the same computations took one task of 0.75 s at 100,000 nodes, and of 4.6 to 4.8 s at 500,000. Leaving the main thread costs a little time: at 100,000 nodes the groups are up to date 50 to 70 ms later than in one task. At 500,000 nodes, the first computation still has tasks of about 80 ms, when the graph grows its tables for 300,000 new groups.
+
+After one node moved, the graph reads again only the groups and merged edges that change, and the nodes whose `minZoom` changes. See the [groups by zoom with forces](/examples/clusters-and-forces) example.
 
 ## Large graphs from afar
 
