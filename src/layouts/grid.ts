@@ -60,6 +60,18 @@ export function grid<T = unknown>(options: GridOptions<T> = {}): Layout<T> {
       xy[index * 2] = left + (at % columns) * across
       xy[index * 2 + 1] = top + Math.floor(at / columns) * down
     })
+    let sumX = 0
+    let sumY = 0
+    for (const index of indices) {
+      sumX += xy[index * 2] ?? 0
+      sumY += xy[index * 2 + 1] ?? 0
+    }
+    const dx = x - sumX / indices.length
+    const dy = y - sumY / indices.length
+    indices.forEach((index) => {
+      xy[index * 2] = (xy[index * 2] ?? 0) + dx
+      xy[index * 2 + 1] = (xy[index * 2 + 1] ?? 0) + dy
+    })
     return xy
   })
 }
