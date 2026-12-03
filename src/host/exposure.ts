@@ -19,6 +19,7 @@ import { exposeInternals, type GraphWatcher } from './internals'
 import type { LayerControl } from './layer-control'
 import type { PaletteColors } from './palette-colors'
 import type { PointerTool } from './pointer-tool'
+import type { SpreadHost } from './spread'
 import type { StateRegistry } from './state-registry'
 import type { TimeControl } from './time-control'
 
@@ -31,6 +32,7 @@ export interface ExposureRatio {
 export interface ExposureSource {
   readonly scene: Scene
   readonly positions: Positions
+  readonly spread: SpreadHost
   readonly buffers: StateBuffers
   readonly registry: StateRegistry
   readonly projection: Projection
@@ -66,7 +68,7 @@ export interface ExposureSource {
 }
 
 export function exposeGraph(graph: object, source: ExposureSource): void {
-  const { scene, positions, buffers, projection, containers, palette, watchers } = source
+  const { scene, positions, spread, buffers, projection, containers, palette, watchers } = source
   exposeInternals(graph, {
     get onMap() {
       return source.surface().onMap
@@ -74,6 +76,15 @@ export function exposeGraph(graph: object, source: ExposureSource): void {
     surface: () => source.surface(),
     scene,
     positions,
+    baseX: (index) => {
+      const x = spread.baseX(index)
+      return Number.isNaN(x) ? positions.x(index) : x
+    },
+    baseY: (index) => {
+      const y = spread.baseY(index)
+      return Number.isNaN(y) ? positions.y(index) : y
+    },
+    spreads: (index) => spread.owns(index),
     definition: source.definition,
     containers: () => (projection.active ? containers : null),
     palette: () => palette.colors,

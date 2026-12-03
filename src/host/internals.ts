@@ -31,6 +31,9 @@ export interface GraphInternals {
   surface(): SurfaceCapabilities
   readonly scene: Scene
   readonly positions: Positions
+  baseX(index: number): number
+  baseY(index: number): number
+  spreads(index: number): boolean
   definition(): ResolvedDefinition
   containers(): ContainerFrame | null
   palette(): Uint8Array

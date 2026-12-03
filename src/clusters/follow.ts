@@ -844,14 +844,14 @@ export function createZoomClusters<N = unknown>(
       for (let at = 0; at < count; at++) {
         const index = leafIndex[leaves[at] ?? 0] ?? -1
         const usable = index >= 0 && positions.placed[index] === 1
-        sumX[at + 1] = (sumX[at] ?? 0) + (usable ? positions.x(index) : 0)
-        sumY[at + 1] = (sumY[at] ?? 0) + (usable ? positions.y(index) : 0)
+        sumX[at + 1] = (sumX[at] ?? 0) + (usable ? internals.baseX(index) : 0)
+        sumY[at + 1] = (sumY[at] ?? 0) + (usable ? internals.baseY(index) : 0)
       }
       for (let group = 0; group < groupIndex.length; group++) {
         const index = groupIndex[group] ?? -1
         if (index < 0) continue
         const key = (current.groups[group] as Group).key
-        if (held.has(key)) continue
+        if (held.has(key) || internals.spreads(index)) continue
         const from = start[count + group] ?? 0
         const weight = groupWeight[group] ?? 0
         if (weight <= 0) continue

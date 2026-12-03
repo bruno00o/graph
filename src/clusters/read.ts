@@ -76,8 +76,8 @@ export function* readScene(
       keys.push(key)
       index[leaf] = at
       const placed = positions.placed[at] === 1
-      x[leaf] = placed ? positions.x(at) : Number.NaN
-      y[leaf] = placed ? positions.y(at) : Number.NaN
+      x[leaf] = placed ? internals.baseX(at) : Number.NaN
+      y[leaf] = placed ? internals.baseY(at) : Number.NaN
     }
     yield
   }
