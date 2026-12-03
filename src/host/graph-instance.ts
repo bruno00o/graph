@@ -465,8 +465,9 @@ export interface GraphPositions {
   /**
    * Moves nodes, at once or over `duration`, pinned in a running layout until it ends, and emits
    * `positionchange` with the origin `'api'`. A folded group moves the nodes hidden inside it by the
-   * same amount, except those with an entry of their own, and the event lists them instead of the
-   * group. An entry whose `x` or `y` is not finite is skipped, with a warning in development.
+   * same amount, except those with an entry of their own, and the event lists them, with the group
+   * only when its data places it. An entry whose `x` or `y` is not finite is skipped, with a
+   * warning in development.
    */
   set(entries: Iterable<readonly [Key, Point]>, options?: ViewOptions): void
   /**

@@ -40,6 +40,13 @@ interface Spotted {
   readonly y: number
 }
 
+interface Nested {
+  readonly id: string
+  readonly parent?: string
+  readonly x: number
+  readonly y: number
+}
+
 interface Place {
   readonly id: string
   readonly x: number
@@ -367,6 +374,45 @@ describe('persistPositions', () => {
     ])
     expect(create).not.toHaveBeenCalled()
     expect(places.size).toBe(0)
+  })
+
+  it('writes the row of a folded group placed by its data, with the rows it carries', async () => {
+    const collection = createCollection(
+      localOnlyCollectionOptions({
+        id: `nested-${serial++}`,
+        getKey: (item: Nested) => item.id,
+        initialData: [
+          { id: 'g', x: 0, y: 0 },
+          { id: 'a', parent: 'g', x: -20, y: 0 },
+          { id: 'b', parent: 'g', x: 20, y: 0 },
+        ],
+      }),
+    )
+    const container = document.createElement('div')
+    document.body.append(container)
+    const graph = createGraphHost(
+      container,
+      {
+        definition: defineGraph({
+          marks: [nodes(collection, { x: 'x', y: 'y', parent: 'parent' })],
+          layout: null,
+        }),
+        ariaLabel: 'graphe',
+      },
+      fakeRenderer,
+    )
+    await vi.waitFor(() => {
+      dom.flushFrames()
+      expect(graph.positions.get('a')).toBeDefined()
+    })
+    graph.groups.fold(['g'])
+    dom.flushFrames()
+    const { stop } = persistPositions(graph, { collection })
+    graph.positions.set([['g', { x: 100, y: 50 }]])
+    stop()
+    await vi.waitFor(() => expect(collection.get('g')).toMatchObject({ x: 100, y: 50 }))
+    expect(collection.get('a')).toMatchObject({ x: 80, y: 50 })
+    expect(collection.get('b')).toMatchObject({ x: 120, y: 50 })
   })
 
   it('writes nothing when the positions of a snapshot are restored at mount', async () => {

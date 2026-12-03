@@ -159,8 +159,8 @@ export interface GraphDragEvent<M extends Mark = Mark> {
   readonly target: Extract<GraphTarget<M>, { readonly kind: 'node' }>
   /**
    * Every node the drag moves: the whole selection when the dragged node is selected, and the nodes
-   * inside a dragged group. A dragged folded group gives the nodes hidden inside it, not its own
-   * key.
+   * inside a dragged group. A dragged folded group gives the nodes hidden inside it, and its own
+   * key only when its data places it.
    */
   readonly keys: readonly Key[]
   /** Pointer position in screen pixels, relative to the graph element. */
@@ -291,7 +291,8 @@ export interface GraphPositionEvent {
   readonly origin: PositionOrigin
   /**
    * Target position of each moved node, in world units. A folded group moved by a drag or by
-   * `positions.set` gives the nodes hidden inside it, moved with it, not its own key.
+   * `positions.set` gives the nodes hidden inside it, moved with it, and its own key only when its
+   * data places it.
    */
   readonly positions: ReadonlyMap<Key, Point>
   /**

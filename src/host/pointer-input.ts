@@ -489,20 +489,24 @@ export class PointerInput {
   }
 
   #report(drag: NodeDrag): void {
-    const { model, hierarchy } = this.#source
+    const { model, folds } = this.#source
     const keys: Key[] = []
     const reported: number[] = []
     const add = (index: number) => {
       const key = model.nodeAt(index)?.key
-      if (key === undefined || (hierarchy.childCount[index] ?? 0) > 0) return
+      if (key === undefined) return
       keys.push(key)
       reported.push(index)
     }
-    const folds = new Map(drag.folds.map((fold) => [fold.group, fold]))
+    const folded = new Map(drag.folds.map((fold) => [fold.group, fold]))
     for (const index of drag.indices) {
-      const fold = folds.get(index)
-      if (fold) fold.members.forEach(add)
-      else add(index)
+      const fold = folded.get(index)
+      if (!fold) {
+        add(index)
+        continue
+      }
+      if (folds.reported(index)) add(index)
+      for (const member of fold.members) if (folds.reported(member)) add(member)
     }
     drag.keys = keys
     drag.reported = reported

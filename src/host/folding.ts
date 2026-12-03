@@ -1,6 +1,6 @@
 import { containerShape } from '../core/columns'
 import type { GraphChanges, GraphModel } from '../core/graph-model'
-import { groupingOf, groupKey } from '../core/group-index'
+import { groupingOf, groupKey, readGroupKey } from '../core/group-index'
 import { type StringCheck, stringCheck } from '../core/key-list'
 import { type ArrangedPlaces, scopeEngine, type UnfoldArranging } from '../core/layout-scopes'
 import {
@@ -80,6 +80,14 @@ export class FoldControl {
   folded(index: number): boolean {
     const hierarchy = this.#source.projection.hierarchy
     return hierarchy.folded[index] === 1 && (hierarchy.childCount[index] ?? 0) > 0
+  }
+
+  reported(index: number): boolean {
+    const { positions, projection } = this.#source
+    const hierarchy = projection.hierarchy
+    if ((hierarchy.childCount[index] ?? 0) === 0) return true
+    if (Number.isNaN(positions.source[index * 2] ?? Number.NaN)) return false
+    return readGroupKey(hierarchy.keys[index]) === null
   }
 
   members(group: number): number[] | null {

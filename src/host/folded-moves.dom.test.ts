@@ -292,6 +292,94 @@ describe('a folded group that moves', () => {
   })
 })
 
+describe('a folded group placed by its own data', () => {
+  const placedGroups: Member[] = [
+    { id: 'top', x: 0, y: 0 },
+    { id: 'inner', parent: 'top', x: 50, y: 0 },
+    { id: 'a', parent: 'inner', x: 40, y: 0 },
+    { id: 'b', parent: 'inner', x: 60, y: 0 },
+    { id: 'c', parent: 'top', x: -50, y: 0 },
+  ]
+
+  function placedGraph(): GraphInstance {
+    const graph = mount(
+      defineGraph({
+        marks: [nodes(placedGroups, { x: 'x', y: 'y', parent: 'parent', size: 10 })],
+        layout: null,
+        view: { autoFit: 'never' },
+      }),
+    )
+    graph.groups.fold(['inner'])
+    dom.flushFrames()
+    graph.groups.fold(['top'])
+    dom.flushFrames()
+    return graph
+  }
+
+  it('stays in a drag next to its members, as does a nested group placed by its data', () => {
+    const graph = placedGraph()
+    const moves: Map<Key, Point>[] = []
+    let ended: readonly Key[] = []
+    graph.on('positionchange', ({ positions }) => moves.push(new Map(positions)))
+    graph.on('dragend', ({ keys }) => {
+      ended = keys
+    })
+    const start = screenOf(graph, 'top')
+    expect(graph.pick(start)?.key).toBe('top')
+    drag(canvasOf(graph), start, { x: start.x + 60, y: start.y })
+    dom.flushFrames()
+    expect(ended).toEqual(['top', 'inner', 'a', 'b', 'c'])
+    expect([...(moves.at(-1)?.keys() ?? [])]).toEqual(['top', 'inner', 'a', 'b', 'c'])
+    expectPoint(moves.at(-1)?.get('top'), 60, 0)
+    expectPoint(moves.at(-1)?.get('inner'), 110, 0)
+    expectPoint(moves.at(-1)?.get('a'), 100, 0)
+    graph.destroy()
+  })
+
+  it('stays in positionchange when positions.set moves it', () => {
+    const graph = placedGraph()
+    let moved: ReadonlyMap<Key, Point> | undefined
+    graph.on('positionchange', ({ positions }) => {
+      moved = positions
+    })
+    graph.positions.set([['top', { x: 0, y: 100 }]])
+    expect([...(moved?.keys() ?? [])]).toEqual(['top', 'inner', 'a', 'b', 'c'])
+    expectPoint(moved?.get('top'), 0, 100)
+    expectPoint(moved?.get('c'), -50, 100)
+    graph.destroy()
+  })
+
+  it('never lists a group made by groups(), even one given coordinates', () => {
+    const graph = mount(
+      defineGraph({
+        marks: [
+          nodes(items, { x: 'x', y: 'y', name: 'items', size: 8 }),
+          groups(items, {
+            by: 'zone',
+            name: 'zones',
+            size: 30,
+            x: (group) => (group.value === 'north' ? 300 : -300),
+            y: () => -300,
+          }),
+        ],
+        layout: null,
+        view: { autoFit: 'never' },
+      }),
+    )
+    const north = graph.groups.keyOf('zones', 'north')
+    expectPoint(graph.positions.get(north), 300, -300)
+    const keys: Key[] = []
+    graph.on('positionchange', ({ positions }) => keys.push(...positions.keys()))
+    graph.on('dragend', ({ keys: dragged }) => keys.push(...dragged))
+    const start = screenOf(graph, north)
+    drag(canvasOf(graph), start, { x: start.x + 60, y: start.y })
+    dom.flushFrames()
+    graph.positions.set([[north, { x: 0, y: 0 }]])
+    expect(new Set(keys)).toEqual(new Set(['a', 'b']))
+    graph.destroy()
+  })
+})
+
 describe('a folded group that moves on a map', () => {
   it('reports its members in degrees', () => {
     const places: Place[] = [

@@ -1311,8 +1311,9 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
         indices.push(record.index)
         to.push(point.x, point.y)
         projection.markSeen(record.index)
-        if (folds.folded(record.index)) groups.push(indices.length - 1)
-        else moved.set(key, { x: point.x, y: point.y })
+        const folded = folds.folded(record.index)
+        if (folded) groups.push(indices.length - 1)
+        if (!folded || folds.reported(record.index)) moved.set(key, { x: point.x, y: point.y })
       }
       const carried: number[] = []
       if (groups.length > 0) {
@@ -1325,8 +1326,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
           folds.carry(group, dx, dy, given, reader, (index, x, y) => {
             carried.push(index, x, y)
             const key = hierarchy.keys[index]
-            if (key !== undefined && (hierarchy.childCount[index] ?? 0) === 0)
-              moved.set(key, { x, y })
+            if (key !== undefined && folds.reported(index)) moved.set(key, { x, y })
           })
         }
       }
