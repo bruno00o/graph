@@ -236,6 +236,7 @@ Give exactly one target:
 - `when` (a state name) shows the element only while its node or edge is in that state, such as `'hovered'` or `'selected'`: a tooltip. It is accepted with `node`, `nodes` and `edge`, not with `point` or `state`. A state given to `state` or `when` must be declared in the definition, or be `selected`, `hovered` or `focused`; otherwise `set` throws.
 - `side` is `'top'`, `'right'`, `'bottom'`, `'left'` or `'center'` (default), 4 pixels from the node edge and outline; `align` is `'start'`, `'center'` or `'end'` along that side; `offset` is a `{ x, y }` shift in screen pixels; `scale: true` makes the element grow with the zoom.
 - The element is hidden while its target is gone or off screen. It keeps its own size (read with a `ResizeObserver`).
+- The anchor layer clips what overflows the graph element. `keepInside: true` moves the element to the opposite side when its side lacks room (offset mirrored), then slides it along the side to stay in the frame; the wrapper (parent of the element) carries the side taken in `data-side` for a CSS arrow. Off by default: without it, a card above a node near the top is cut.
 - Pointer events go through to the graph unless `interactive: true`, for buttons and menus. The wheel still goes to the graph unless the element under it can scroll, and keys pressed inside do not reach the graph shortcuts.
 - Anchored elements are HTML over the canvas: no export draws them, and they stay above the lens.
 

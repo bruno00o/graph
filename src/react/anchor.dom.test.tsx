@@ -63,6 +63,16 @@ function Doubled() {
   )
 }
 
+function Inside() {
+  return (
+    <Graph definition={definition} ariaLabel="graph" initialView={{ x: 0, y: -300, zoom: 1 }}>
+      <Anchor node="a" side="bottom" keepInside>
+        <Content text="a" />
+      </Anchor>
+    </Graph>
+  )
+}
+
 function render(element: ReactNode): void {
   act(() => {
     root.render(element)
@@ -125,6 +135,13 @@ describe('<Anchor>', () => {
     render(<Doubled />)
     const wrapper = container.querySelector('.content')?.parentElement?.parentElement
     expect(wrapper?.style.transform).toBe('translate(400px,312px)')
+  })
+
+  it('keeps its children inside the graph on request', () => {
+    render(<Inside />)
+    const wrapper = container.querySelector('.content')?.parentElement?.parentElement
+    expect(wrapper?.style.transform).toBe('translate(400px,588px)')
+    expect(wrapper?.getAttribute('data-side')).toBe('top')
   })
 
   it('leaves the graph when unmounted', () => {

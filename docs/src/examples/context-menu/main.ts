@@ -67,7 +67,13 @@ export function mount(container: HTMLElement): GraphInstance {
       return button
     })
     menu.replaceChildren(heading, ...buttons)
-    graph.anchors.set(menu, { ...where, side: 'right', align: 'start', interactive: true })
+    graph.anchors.set(menu, {
+      ...where,
+      side: 'right',
+      align: 'start',
+      interactive: true,
+      keepInside: true,
+    })
   }
 
   function nodeMenu(key: Key, label: string): void {
