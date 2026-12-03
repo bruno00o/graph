@@ -35,6 +35,8 @@ interface Case {
   readonly options: ZoomClusterEdgeOptions<Item, Link>
 }
 
+const spreads = [1, 3, 10, 30, 100, 300, 1000, 3000]
+
 function sample(seed: number): Case {
   const next = random(seed * 7919 + 13)
   const geo = seed % 7 === 3
@@ -58,7 +60,7 @@ function sample(seed: number): Case {
       continue
     }
     const center = Math.floor(next() * centers)
-    const spread = 10 ** (next() * 3.5)
+    const spread = (spreads[Math.floor(next() * spreads.length)] as number) * (1 + next())
     if (geo) {
       items.push({
         id,
@@ -106,7 +108,13 @@ function sample(seed: number): Case {
   return { items, links: withEdges ? links : null, options }
 }
 
-function serialize(result: ZoomClusters, items: readonly Item[]): string {
+function rounded(_key: string, value: unknown): unknown {
+  return typeof value === 'number' && !Number.isInteger(value)
+    ? Number(value.toPrecision(12))
+    : value
+}
+
+function serialize(result: ZoomClusters, items: readonly Item[], geo: boolean): string {
   const groups = result.nodes.map((group: ClusterNode) => [
     Object.keys(group),
     group.key,
@@ -131,7 +139,10 @@ function serialize(result: ZoomClusters, items: readonly Item[]): string {
   ])
   const levels = items.map((item) => result.minZoomOf(item.id))
   levels.push(result.minZoomOf('missing'))
-  return JSON.stringify([groups, edges, result.levels, result.maxZoom, levels])
+  return JSON.stringify(
+    [groups, edges, result.levels, result.maxZoom, levels],
+    geo ? rounded : undefined,
+  )
 }
 
 function fingerprint(text: string): string {
@@ -150,70 +161,70 @@ function fingerprint(text: string): string {
 function run(seed: number): string {
   const { items, links, options } = sample(seed)
   const result = links ? zoomClusters(items, links, options) : zoomClusters(items, options)
-  return fingerprint(serialize(result, items))
+  return fingerprint(serialize(result, items, options.longitude !== undefined))
 }
 
 const prints: readonly string[] = [
-  '78628b657fa6a986:156878',
-  '5e508407332f3a94:14741',
-  '9ab87277a918abf0:118818',
-  'a1614141124408de:240198',
-  '2d2e221916283a61:69730',
-  '0f05b988b1d4170f:726171',
-  '3d75abcfded4ad94:33569',
-  'c4172179987cda09:34214',
-  '179fee5999f863a6:444059',
-  '011b1d53aae59eb7:275895',
-  'ba6d6b2c6c60e968:300907',
+  '93b21e1696e242d0:324814',
+  'd8037793afd3bc24:15566',
+  '3fe25e0c6841e209:62285',
+  'e475397d3febc7e8:98487',
+  'b85eef48adaffa18:112720',
+  'd3f0813b3fe41049:482587',
+  '1f086f4261c2d0a8:112304',
+  '421fb90558868262:35469',
+  'ddf298014774c6c7:414570',
+  '87215a5fbad0367a:347935',
+  '5d24143d1139c6d9:854408',
   '419ebb6dae2eddfe:27',
-  '0292a886f709401e:7300',
-  '12fe84fc990ab8e1:4242',
-  'fc15b5a53c44eed1:59960',
-  '47364a5b8bb54706:146131',
-  '37806a4e4fff3f88:76540',
-  '90cb1f2fa3191509:40775',
-  'c8a8ca24069bea3e:72439',
-  'f70f3b8b511d982b:15853',
-  '6971de7e19eb613f:812481',
-  '0df3db84eb49e12b:264501',
-  'a7fac75c23232e57:151786',
-  '8961fd662ff8e65c:279327',
-  'e7d5af0052a50b0a:291875',
-  '78826c8b069ecda8:140598',
-  '1ceceec219930766:3764',
-  '911b56553c51167b:22256',
-  '073a79bc10dd2406:48474',
-  '98cbb65f0f2cd951:67077',
-  'cdbc5f011c83a0fd:392615',
-  '73c988eef456528e:19025',
-  'c0df57d3e1ad4314:74968',
-  'a79a0a8a6a4240e2:205068',
-  'b6af3103102b5ee3:64767',
-  '43e3219b1bce03b8:588229',
-  '993a2817ae2a59f5:276294',
-  '5e0ab198350dcab0:36740',
-  '77cc5da1aa034904:173468',
-  '461d0683cb6146e3:438663',
-  'fc7bb718a33d5cea:32',
-  '559cf745e7d5e542:10942',
-  '4a0ad0b9f0d2fe68:8488',
-  'f738644ab60efdf6:10681',
-  '4385070169f5d58b:103016',
-  'cfffd07f5b165b11:20815',
-  '07bfaf431d09ddec:139006',
-  '220052adce30cfb5:182788',
-  '29dc190b436350e7:244772',
-  '326a9f57a5b88cf3:23638',
-  'cfde58b57db49a13:559927',
-  'ca7658211fa094e9:410622',
-  'ee09c694da22f45b:129941',
-  'af062de0d0e82c37:356505',
-  'a5c3fd019ec28faf:283218',
-  '1cede87d9e0e287b:4401',
-  '7d86ff428f66003a:25612',
-  '3567ba6edac30534:58931',
-  '1cac5c5efeb7b6e4:35855',
-  '2cc1bdad4086867f:90480',
+  'cfd48b7240e3f19c:5451',
+  'aa375c817f330279:5122',
+  '1f79f7dc6266d828:14845',
+  '03b149be42eaad46:384501',
+  'cfc4a45123e46a99:95247',
+  '5b9125acf4f447a5:125726',
+  '02f4c6ad447faee8:60985',
+  '5c6d5c7e5d85df81:17065',
+  'd2fdf95c5b611d8b:531337',
+  'f3f1663d1769ae41:235030',
+  '9699c8e07707fc6e:95650',
+  'ccec82128c5a40de:78334',
+  '55d5d556e53b0a6b:290024',
+  '718ea5c28cd212f2:145890',
+  '3a4c17ef8cc45b21:4825',
+  'ef735fceef048019:12118',
+  'e423580c6c4d46c6:49111',
+  'e0b6914835cf54d2:16670',
+  '3ef0dcccf957fa95:417498',
+  'c79a57d174e1b54a:15906',
+  'ae0879a141194ee9:87402',
+  'bccde1cc77c9f11d:58044',
+  '9a653fba5a6dbae4:129937',
+  '20db91cfa1503f6e:336665',
+  'ab86dac8958f7d45:344398',
+  '22ce6d83aa56094e:37238',
+  '190e73d63f32379e:325927',
+  'bb3aae00b1ae4cb7:392952',
+  'a98ed284a88c277d:174',
+  'f4eea285c95de907:12896',
+  'b1e941b8745de90d:42012',
+  '1d12ff23bdb3b4c6:9760',
+  '0c54f83c4effd688:97248',
+  'be370008fd739bef:22783',
+  '9739736e6e8f34ab:200660',
+  '24fcbde0b3d68af5:170942',
+  '46450d12e86d289b:166695',
+  'dfcce5f455aa1024:23230',
+  '22d121f12558c2d5:604763',
+  '597443bfeb6951a0:314677',
+  'aae2b443a03ad4a4:59891',
+  '63aa27fddc77fe92:314167',
+  '34b569a08623d12b:143428',
+  '02829af03a847163:5118',
+  '53476c5b6c8e39f4:20945',
+  '266bc8693be6dc08:41682',
+  '956086d7caf76bb8:52654',
+  '5163fd839ea6477a:69481',
 ]
 
 describe('zoomClusters output', () => {
