@@ -633,6 +633,13 @@ export interface NodeOptions<T, N extends MarkName = MarkName, L extends MarkLay
    */
   readonly drag?: Style<T, boolean> | undefined
   /**
+   * Whether `spread` of the definition, or `container.spread` of the parent, may move the node
+   * apart from the nodes at its place. With `false`, the node stays at its place and takes no
+   * room among them.
+   * @default true
+   */
+  readonly spread?: Style<T, boolean> | undefined
+  /**
    * Scales of this mark alone, each with its own extent and categories. A scale left out is the
    * one of the definition, shared with the other marks.
    */

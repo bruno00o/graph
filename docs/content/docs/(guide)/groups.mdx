@@ -93,6 +93,7 @@ groups(items, {
 ```
 
 - `spread` is on by default. `spread: false` leaves the children where their positions put them.
+- A child whose own mark has `spread: false`, or a `spread` function that returns `false` for its datum, stays at its place and takes no room in the pack of the others, while its siblings still move apart.
 - `gap` is the space between two spread children: 4 by default, in pixels for children sized with `units: 'screen'`, else in world units. Children in pixels keep their gap at every zoom; children in world units are spread once and never move as you zoom.
 - Spreading applies to the direct children of the group that are placed by their data, or by nothing when the definition has no layout and no group above them has a [layout of its own](/docs/layout#a-layout-per-group). A layout never moves a spread child, and layouts already keep their nodes apart.
 - A child you drag, or place with `graph.positions.set`, leaves its pack and stays where you put it; the others close ranks. It joins its pack again when its data moves or when the group folds.
