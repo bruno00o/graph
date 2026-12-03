@@ -193,6 +193,7 @@ const definition = defineGraph({
       latitude: 'latitude',
       minZoom: (group) => group.minZoom,
       maxZoom: (group) => group.maxZoom,
+      spread: false,
     }),
     nodes(places, {
       longitude: 'lng',
@@ -204,6 +205,7 @@ const definition = defineGraph({
 })
 ```
 
+- `spread: false` on the mark of the groups keeps them out of the ring. A group whose nodes all share one point sits at that point too, so without it the group takes a place on the ring: hidden past `maxZoom`, it leaves a gap among its nodes, and it is drawn off its place below `maxZoom`.
 - `spread` only counts the very same point, so nodes a metre apart are not set apart. The groups part them at the zoom where they are `radius` pixels apart, at most 24 zoom doublings above the coarsest level: one metre is about 13 pixels at zoom 20 of the map at the equator, 20 at latitude 49°, so places a metre apart stay in one group up to zoom 22 or 23, past the last zoom of many maps. Give `maxZoom` to stop grouping before.
 - `createZoomClusters` reads the positions before `spread` moves the nodes apart: zooming never computes the groups again.
 

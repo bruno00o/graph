@@ -34,7 +34,7 @@ import {
 } from '../core/visibility'
 import { dev } from '../dev'
 import type { ResolvedDefinition } from '../resolved-definition'
-import type { Key, KeyList, Layout, Mark, Point, View } from '../types'
+import type { Key, KeyList, Layout, Mark, NodeOptions, Point, View } from '../types'
 import type { AnchorHost } from './anchor-host'
 import { BridgeHost } from './bridges'
 import { BundleHost } from './bundles'
@@ -343,6 +343,23 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
   const support = new SupportIndex(model)
   const hierarchy = projection.hierarchy
   const containerBoxes = new ContainerBoxes()
+  let spreadRead: ResolvedDefinition | null = null
+  let spreadDeclared = false
+  const spreads = (index: number): boolean => {
+    if (spreadRead !== definition) {
+      spreadRead = definition
+      spreadDeclared = definition.marks.some(
+        (mark) =>
+          mark.type === 'nodes' &&
+          (mark as { readonly options?: NodeOptions<unknown> }).options?.spread !== undefined,
+      )
+    }
+    if (!spreadDeclared) return true
+    const record = model.nodeAt(index)
+    const style = record?.mark.options.spread
+    if (record === undefined || style === undefined) return true
+    return (typeof style === 'function' ? style(record.datum) : style) !== false
+  }
   const spread = new SpreadHost({
     nodes: scene.nodes,
     hierarchy,
@@ -352,6 +369,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     eligible: (index) =>
       !Number.isNaN(positions.source[index * 2] ?? Number.NaN) ||
       (definition.layout === null && positions.restored[index] !== 1 && !layouts.placedBy(index)),
+    spreads,
     settled: () => motion.settled(),
     claim: (index) => motion.free(index),
     camera: () => {

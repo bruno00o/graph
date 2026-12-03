@@ -60,6 +60,7 @@ const definition = defineGraph({
 - A node you drag, or place with `graph.positions.set`, leaves the others and stays where you put it; they close ranks. It joins them again when its data moves, or with `graph.positions.reset`.
 - Nodes glide out of their place over `transitions.layout`, or appear at once with reduced motion.
 - With [groups by zoom](/docs/zoom#nodes-at-one-place), nodes at the same point stay in one group up to `maxZoom` and spread apart past it.
+- `spread: false` on a mark, or a function of the datum that returns `false`, keeps its nodes out: they stay at their point and take no room on the ring of the others. The definition's `spread` and the `container.spread` of their group both leave them alone.
 
 ## Move nodes from code
 

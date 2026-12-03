@@ -370,7 +370,9 @@ graph.on('contextmenu', ({ target, world }) => {
 
 The element keeps its own size: the anchor reads it with a `ResizeObserver`. It is hidden with `visibility: hidden` while its target is missing, off screen, or out of the `when` state. A state given to `state` or `when` must be declared in the definition, or be `selected`, `hovered` or `focused`; otherwise `set` throws.
 
-Without `interactive`, the element lets every pointer event through to the graph. With it, the element takes clicks and drags, and the wheel still goes to the graph unless the element under the pointer can scroll. Keys pressed inside the element do not reach the graph shortcuts.
+With `keepInside`, the element moves to the opposite side of its target when its side lacks room, then slides along that side to stay inside `graph.element`; it is hidden while its target is off screen, and its wrapper (the parent of the element) carries the side taken in `data-side`. See [Edges of the graph](/docs/drawing-layers#edges-of-the-graph).
+
+Without `interactive`, the element lets every pointer event through to the graph. With it, the element takes clicks and drags, and the wheel still goes to the graph unless the element under the pointer can scroll or its content already used the wheel (`preventDefault`), such as a graph inside that zooms. Keys pressed inside the element do not reach the graph shortcuts.
 
 In React, use [`<Anchor>`](/docs/api/anchor).
 
