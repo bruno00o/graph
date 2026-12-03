@@ -135,6 +135,12 @@ mountGraph(element, {
 
 With `interaction.fold`, on by default, double-clicking a group, or pressing Enter on a focused group, folds or unfolds it. A `doubleclick` handler that calls `originalEvent.preventDefault()` keeps the group as it is.
 
+### Selected nodes inside a folded group
+
+A node hidden in a folded group can still be selected, from `graph.selection.set`, a controlled `selection`, or a view beside the graph that shows the members. The folded group then draws as selected: the look of the `selected` state, above the other nodes as `raise` says, picked first like a selected node, and not dimmed by the `others` of the selection. Only the selection shows this way: hovered, focused and free states of hidden members do not reach the group. With nested folded groups, the outermost one shows it.
+
+The selection itself does not change: `graph.selection.get()`, `selectionchange` and `onSelectionChange` list the hidden nodes, never the group, and the group key is not a member of `selected`. Unfold the group and its selected members show it themselves. Exports, the minimap and the agent bridge draw what the graph draws: the folded group as selected. When the `selected` state hides nodes (`hide: true`), the group stays as it is.
+
 ### Controlled folding
 
 Pass `folded` at mount to own the folded groups: every request, from a double-click, Enter or `graph.groups`, calls `onFoldChange`, and only `update({ folded })` changes what is drawn. As for the [selection](/docs/interaction#controlled-selection), each request starts from the last one not answered yet. In React, pass `folded` and `onFoldChange` to `<Graph>`.
