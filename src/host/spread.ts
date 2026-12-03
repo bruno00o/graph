@@ -35,6 +35,7 @@ export interface SpreadSource {
   readonly containers: ReadonlySet<number>
   placeGap(): number | null
   eligible(index: number): boolean
+  spreads(index: number): boolean
   settled(): PositionReader
   claim(index: number): void
   camera(): SpreadCamera
@@ -405,7 +406,8 @@ export class SpreadHost {
       (hierarchy.parent[index] ?? none) < 0 &&
       this.#detached[index] !== 1 &&
       !Number.isNaN(x) &&
-      !Number.isNaN(y)
+      !Number.isNaN(y) &&
+      this.#source.spreads(index)
     ) {
       this.#places.set(index, x, y)
     } else {
@@ -545,6 +547,7 @@ export class SpreadHost {
       ) {
         if (nodes.alive[child] !== 1 || nodes.shape[child] === containerShape) continue
         if (this.#detached[child] === 1 || !this.#source.eligible(child)) continue
+        if (!this.#source.spreads(child)) continue
         list.push(child)
         this.#seen[child] = stamp
         if (nodes.screenUnits[child] === 1) screen = true
