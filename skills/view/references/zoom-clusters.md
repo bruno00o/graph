@@ -59,11 +59,119 @@ graph.on('click', ({ target }) => {
 - Nodes placed by `longitude` and `latitude` are grouped on the world of 512 units of the map (map skill), where the zoom of the graph is 2 to the power of the map zoom. Nothing wraps at the antimeridian.
 - Merged edges add up: about 1.7 per edge of the data when edges link close nodes, about 5 when they link far ones, all drawn on the GPU. In Node, 100,000 nodes and 200,000 edges take 0.4 s; 500,000 nodes and 1,000,000 edges 3.2 to 3.7 s.
 
+## Keep the groups in step with a layout and drags
+
+`createZoomClusters(options)` makes the same groups as live sources and computes them again from the positions of a graph each time it rests: after a layout run, a drag, or nodes that arrive or leave.
+
+```ts
+import { defineGraph, edges, mountGraph, nodes, raw } from '@bruno00o/graph'
+import { createZoomClusters } from '@bruno00o/graph/clusters'
+import { force } from '@bruno00o/graph/layouts/force'
+
+type Item = { id: string }
+type Link = { id: string; from: string; to: string }
+
+declare const items: Item[]
+declare const links: Link[]
+
+const clusters = createZoomClusters<Item>({ radius: 60 })
+
+const graph = mountGraph(document.body, {
+  definition: defineGraph({
+    marks: [
+      edges(clusters.edges, {
+        source: 'source',
+        target: 'target',
+        minZoom: (edge) => edge.minZoom,
+        maxZoom: (edge) => edge.maxZoom,
+      }),
+      edges(links, { name: 'links', source: 'from', target: 'to' }),
+      nodes(clusters.nodes, {
+        name: 'groups',
+        x: 'x',
+        y: 'y',
+        units: 'screen',
+        size: raw((group) => Math.min(56, 12 + 4.5 * Math.log2(group.count))),
+        minZoom: (group) => group.minZoom,
+        maxZoom: (group) => group.maxZoom,
+      }),
+      nodes(items, { name: 'items', minZoom: clusters.minZoom }),
+    ],
+    layout: clusters.layout(force()),
+  }),
+  ariaLabel: 'Nodes grouped by zoom',
+})
+
+const stop = clusters.follow(graph, { nodes: 'items', edges: 'links' })
+await clusters.settled()
+```
+
+- Options are those of `zoomClusters` without the accessors of positions and edges: `key` (`'id'`) reads the key of an item for `clusters.minZoom`, and `radius`, `minZoom`, `maxZoom`, `crossFade`, `directed` work the same. Groups, merged edges, `minZoomOf`, `levels` and `maxZoom` equal those of `zoomClusters` on the positions where the graph rests.
+- `follow(graph, { nodes, edges })` takes mark names, typed from the definition: an unknown name does not compile, and throws a `TypeError` in untyped code, as does a second `follow` before `stop()`. Destroying the graph stops it too; the groups stay as they were.
+- Nothing is computed during a layout run, a glide, a wait for data or a drag. The groups show once the graph first rests. Between two computations each group is drawn at the mean of its members, one frame behind, with no `positionchange`. Dropping a group moves its members by the same distance.
+- Groups and merged edges that come back the same keep their objects, so the graph reads again only those that change, and refreshes only the nodes whose `minZoom` changes.
+- `clusters.layout(layout)` hides the groups and merged edges from the layout, and skips a run of a layout with `incremental: false` (`layers`, `grid`, `radial`) whose input has not changed. The same layout by name and options gives the same wrapped object. Not for `container.layout`.
+- Each computation costs what `zoomClusters` costs, on the main thread.
+
 ## Mistakes
 
 ### HIGH Clusters made once and positions that change after
 
-`zoomClusters` reads positions when it runs. After a layout, a drag that ends or new data, the groups sit at the old places. Run it again on the new positions (on `layoutend`, or with your data) and pass the new arrays to the marks. Nodes without coordinates are never grouped: lay them out first (`graph.layout.compute`) and cluster the result.
+`zoomClusters` reads positions when it runs. After a layout, a drag that ends or new data, the groups sit at the old places. Use `createZoomClusters` and `follow`, or run `zoomClusters` again on the new positions and pass the new arrays to the marks. Nodes without coordinates are never grouped: with `zoomClusters`, lay them out first (`graph.layout.compute`) and cluster the result.
+
+### HIGH A layout that sees the groups
+
+Wrong:
+
+```ts
+import { defineGraph, edges, nodes } from '@bruno00o/graph'
+import { createZoomClusters } from '@bruno00o/graph/clusters'
+import { force } from '@bruno00o/graph/layouts/force'
+
+type Item = { id: string }
+declare const items: Item[]
+
+const clusters = createZoomClusters<Item>()
+defineGraph({
+  marks: [
+    edges(clusters.edges, { source: 'source', target: 'target' }),
+    nodes(clusters.nodes, { x: 'x', y: 'y' }),
+    nodes(items, { name: 'items', minZoom: clusters.minZoom }),
+  ],
+  layout: force(),
+})
+```
+
+Correct:
+
+```ts
+import { defineGraph, edges, nodes } from '@bruno00o/graph'
+import { createZoomClusters } from '@bruno00o/graph/clusters'
+import { force } from '@bruno00o/graph/layouts/force'
+
+type Item = { id: string }
+declare const items: Item[]
+
+const clusters = createZoomClusters<Item>()
+defineGraph({
+  marks: [
+    edges(clusters.edges, { source: 'source', target: 'target' }),
+    nodes(clusters.nodes, { x: 'x', y: 'y' }),
+    nodes(items, { name: 'items', minZoom: clusters.minZoom }),
+  ],
+  layout: clusters.layout(force()),
+})
+```
+
+The groups are nodes and the merged edges are edges: a bare layout lets each group pull its members together and push the other nodes away, and a layout that places every node again (`layers`, `grid`, `radial`) runs again for each new set of groups. `clusters.layout` hides them and skips a run whose input did not change.
+
+### MEDIUM Wrapping `clusters.minZoom` in a new function
+
+`minZoom: (item) => clusters.minZoom(item)` written inside a function that builds the definition makes a new function at each update, and the graph restyles every node of the mark. Pass `clusters.minZoom` as it is: it is always the same function, and the follower refreshes the nodes whose zoom changes.
+
+### MEDIUM Reading the groups right after a change
+
+The groups wait for the graph to rest: right after `layout.run()`, a drag or new data they are those of the last rest. `await clusters.settled()` before reading them, `minZoomOf` or exporting.
 
 ### MEDIUM Groups sized in world units
 

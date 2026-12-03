@@ -1,10 +1,10 @@
 ---
 title: zoomClusters
-description: Groups of nodes and merged edges by level of zoom, to draw with marks, from `@bruno00o/graph/clusters`.
+description: Groups of nodes and merged edges by level of zoom, to draw with marks, read once or kept in step with a graph, from `@bruno00o/graph/clusters`.
 ---
 
 ```ts
-import { zoomClusters } from '@bruno00o/graph/clusters'
+import { createZoomClusters, zoomClusters } from '@bruno00o/graph/clusters'
 
 function zoomClusters<N>(nodes: Iterable<N>, options?: ZoomClusterOptions<N>): ZoomClusters
 
@@ -13,9 +13,11 @@ function zoomClusters<N, E>(
   edges: Iterable<E>,
   options: ZoomClusterEdgeOptions<N, E>,
 ): ZoomClusters
+
+function createZoomClusters<N>(options?: ZoomClusterFollowOptions<N>): FollowedZoomClusters<N>
 ```
 
-`zoomClusters` reads the positions of the data once and returns plain data: no graph is needed, and the result goes to marks of [`nodes()`](/docs/api/nodes) and [`edges()`](/docs/api/edges) whose `minZoom` and `maxZoom` read it. Run it again when the positions change. See [Group nodes by zoom](/docs/zoom#group-nodes-by-zoom).
+`zoomClusters` reads the positions of the data once and returns plain data: no graph is needed, and the result goes to marks of [`nodes()`](/docs/api/nodes) and [`edges()`](/docs/api/edges) whose `minZoom` and `maxZoom` read it. Run it again when the positions change, or use `createZoomClusters`, which keeps the groups in step with a graph. See [Group nodes by zoom](/docs/zoom#group-nodes-by-zoom).
 
 ## Options
 
@@ -37,6 +39,42 @@ function zoomClusters<N, E>(
 
 <api-table path="clusters/index.ts" name="ClusterEdge" />
 
+## createZoomClusters
+
+`createZoomClusters` makes the same groups and merged edges as live sources, computed again from the positions of a graph once it rests: after a layout run, a drag, or nodes that arrive or leave. See [With a layout or drags](/docs/zoom#with-a-layout-or-drags).
+
+<api-table path="clusters/index.ts" name="ZoomClusterFollowOptions" />
+
+### FollowedZoomClusters
+
+<api-table path="clusters/index.ts" name="FollowedZoomClusters" />
+
+### ZoomClusterMarks
+
+<api-table path="clusters/index.ts" name="ZoomClusterMarks" />
+
+`ClusterMarkName` keeps the names of the marks of one kind, so that a typed definition refuses an unknown name:
+
+```ts
+type ClusterMarkName<M extends Mark, K extends 'nodes' | 'edges'> = M extends {
+  readonly type: K
+  readonly name: infer N extends MarkName
+}
+  ? Exclude<N, undefined>
+  : M extends { readonly name: unknown }
+    ? never
+    : string
+```
+
+### What it computes and when
+
+- Groups, merged edges, `minZoomOf`, `levels` and `maxZoom` are those of `zoomClusters` on the positions of the nodes of the followed mark, read where the graph rests: the same groups with the same keys, and the same merged edges, keyed by their two ends instead of their place in the result, so that a merged edge keeps its key when other edges come or go. Nodes without a position are never grouped.
+- It computes nothing while a layout runs, positions glide, data waits or a node is dragged, and computes once when the graph rests with positions, nodes or edges that changed. Groups and merged edges that come back the same keep their objects, so the graph reads again only those that change, and only the nodes whose `minZoom` changes.
+- Between two computations, each group is drawn at the mean of the drawn positions of its members, with no `positionchange`: it moves with a layout run or a dragged member, one frame behind. Its members, levels and ranges stay those of the last computation until the graph rests.
+- A group dragged and dropped moves its members by the same distance, through `positions.set`; then it is computed again where they rest.
+- The layout wrapped by `layout()` sees neither the groups nor the merged edges. Without it, the groups pull their members toward each other and push the other nodes away. A layout that lays out every node again when nodes arrive (`incremental: false`, such as `layers`, `grid` or `radial`) skips a run whose input is the one of its last run: new group objects alone never lay the graph out again.
+- One `FollowedZoomClusters` follows one graph at a time. `follow` returns the function that stops; the groups stay as they were.
+
 ## Rules
 
 - Outside the bands of `crossFade`, a quarter of a zoom doubling on each side of each limit, each node with a finite position shows once, alone or in one group, and two shown elements are farther apart on screen than `radius`, at any zoom from the first level up. Within the bands, a node may show twice, alone and in its group. With `crossFade: false`, this holds at any zoom, but both levels fade at once at each limit.
@@ -49,3 +87,4 @@ function zoomClusters<N, E>(
 
 - `RangeError` when `radius`, `minZoom` or `maxZoom` is not a finite number above 0, or when `minZoom` is not below `maxZoom`.
 - `TypeError` when `crossFade` or `directed` is not a boolean, or when edges come without `source` and `target`.
+- `createZoomClusters` throws the same errors for its options. `follow` throws a `TypeError` when it already follows a graph, and when the graph has no node mark, or no edge mark, of the given name.

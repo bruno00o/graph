@@ -284,6 +284,7 @@ skills:
       - docs/content/docs/api/graph-instance.mdx
       - docs/content/docs/api/define-graph.mdx
       - src/clusters/index.ts
+      - src/clusters/follow.ts
       - docs/content/docs/api/zoom-clusters.mdx
     requires:
       - core
