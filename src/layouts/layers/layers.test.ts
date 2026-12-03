@@ -107,6 +107,18 @@ describe('layers', () => {
     }
   })
 
+  it('stays in place when it runs again on the nodes it just placed', async () => {
+    const edges = hierarchy(200, 120, 3)
+    const graph = graphOf({ count: 200, edges, points: [[40, -25]] })
+    const first = await run(graph)
+    const second = await run({ ...graph, xy: first })
+    let drift = 0
+    for (let at = 0; at < first.length; at++) {
+      drift = Math.max(drift, Math.abs((second[at] ?? 0) - (first[at] ?? 0)))
+    }
+    expect(drift).toBeLessThan(1e-2)
+  })
+
   it('keeps nodes of a layer apart by their radii and the node spacing', async () => {
     const graph = graphOf({ count: 300, edges: hierarchy(300, 200, 5), radius: 6 })
     const xy = await run(graph, { nodeSpacing: 10 })
