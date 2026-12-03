@@ -351,7 +351,7 @@ describe('edge constraints of layers', () => {
     })
     const xy = await run<EdgeItem>(graph, { layerSpacing: 10, edgeSpan: 'span' })
     expect(point(xy, 2)[1]).toBe(point(xy, 1)[1])
-    expect(point(xy, 1)[1] - point(xy, 0)[1]).toBe(20)
+    expect(point(xy, 1)[1] - point(xy, 0)[1]).toBeCloseTo(20, 3)
   })
 
   it('finds the least weighted length with weights that are not integers', async () => {
@@ -370,7 +370,7 @@ describe('edge constraints of layers', () => {
       edgeSpan: 'span',
       edgeWeight: 'weight',
     })
-    expect(point(xy, 2)[1] - point(xy, 0)[1]).toBe(30)
+    expect(point(xy, 2)[1] - point(xy, 0)[1]).toBeCloseTo(30, 3)
   })
 
   it('puts a last node reached only by an edge out of the layer assignment on the last layer', async () => {

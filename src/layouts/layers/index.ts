@@ -583,10 +583,6 @@ export function layers<T = unknown, E = unknown>(options: LayersOptions<T, E> = 
       const direction = options.direction ?? 'down'
       const sideways = direction === 'right' || direction === 'left'
       const flip = direction === 'up' || direction === 'left' ? -1 : 1
-      let minX = Number.POSITIVE_INFINITY
-      let minY = Number.POSITIVE_INFINITY
-      let maxX = Number.NEGATIVE_INFINITY
-      let maxY = Number.NEGATIVE_INFINITY
       for (let at = 0; at < indices.length; at++) {
         const across = placed[at * 2] ?? 0
         const along = (placed[at * 2 + 1] ?? 0) * flip
@@ -594,14 +590,16 @@ export function layers<T = unknown, E = unknown>(options: LayersOptions<T, E> = 
         const y = sideways ? across : along
         placed[at * 2] = x
         placed[at * 2 + 1] = y
-        minX = Math.min(minX, x)
-        minY = Math.min(minY, y)
-        maxX = Math.max(maxX, x)
-        maxY = Math.max(maxY, y)
       }
       const [cx, cy] = centroid(graph, indices)
-      const dx = cx - (minX + maxX) / 2
-      const dy = cy - (minY + maxY) / 2
+      let sumX = 0
+      let sumY = 0
+      for (let at = 0; at < indices.length; at++) {
+        sumX += placed[at * 2] ?? 0
+        sumY += placed[at * 2 + 1] ?? 0
+      }
+      const dx = cx - sumX / indices.length
+      const dy = cy - sumY / indices.length
       indices.forEach((index, at) => {
         xy[index * 2] = (placed[at * 2] ?? 0) + dx
         xy[index * 2 + 1] = (placed[at * 2 + 1] ?? 0) + dy
