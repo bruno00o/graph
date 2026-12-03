@@ -330,7 +330,7 @@ Failure mode inventory:
 
 | Skill       | Mistakes | HIGH | Notes                                                                                                                               |
 | ----------- | -------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| view        | 16       | 5    | `fit` with a list, uncontrolled `update({ view })`, unanswered controlled view, stale `zoomClusters`, a layout that sees the groups |
+| view        | 17       | 5    | `fit` with a list, uncontrolled `update({ view })`, unanswered controlled view, stale `zoomClusters`, a layout that sees the groups |
 | interaction | 13       | 2    | lasso needs two options, unanswered controlled selection, per-node drag, elastic drag without `follow`                              |
 | map         | 15       | 3    | layout on a map, teardown order, view options on a map graph, snapshots, `spread`, Tailwind v4 utilities                            |
 | time        | 18       | 5    | string times, exclusive ends, an empty list of periods, a history built in render                                                   |
@@ -473,6 +473,10 @@ A coding agent reads and drives a graph in development (`/agent`, `/agent/dev`, 
 ### Groups by zoom that follow a graph
 
 `createZoomClusters` keeps the groups of `zoomClusters` in step with a graph through layouts and drags (live sources, `follow`, `layout`, `settled`). Failure modes added: `view` (three, 13 to 16: a layout that sees the groups, `clusters.minZoom` wrapped in a new function, the groups read right after a change; the mode on clusters made once now points to `createZoomClusters`). `view` gained a section in `references/zoom-clusters.md` and `src/clusters/follow.ts` as a source.
+
+### Groups by zoom over stacks
+
+`createZoomClusters(...).follow` takes several node marks, and a followed mark of `groups()` makes each stack one element weighing its nodes; an unfolded stack stays one element and lends its zoom to its members. Failure modes added: `view` (one, 16 to 17: following the nodes without their stacks). `view` gained a paragraph and a mistake in `references/zoom-clusters.md`, and one clause in its entry point. No other skill changes.
 
 ## Coverage and batch history
 

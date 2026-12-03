@@ -1005,6 +1005,15 @@ skills:
         source: src/clusters/follow.ts
         priority: MEDIUM
         status: active
+      - mistake: Following the nodes without their stacks
+        mechanism: With nodes stacked by groups(), following only the mark of the nodes misses the members of folded stacks, which are hidden, and leaves the stacks without a zoom; following only the stacks leaves the nodes alone without one.
+        wrong_pattern: |
+          clusters.follow(graph, { nodes: 'spots' })
+        correct_pattern: |
+          clusters.follow(graph, { nodes: ['spots', 'stacks'] })
+        source: src/clusters/follow.ts, docs/content/docs/(guide)/zoom.mdx
+        priority: MEDIUM
+        status: active
       - mistake: Groups sized in world units
         mechanism: The clustering radius is in screen pixels, so groups drawn in world units grow and shrink with the zoom against it.
         wrong_pattern: |
