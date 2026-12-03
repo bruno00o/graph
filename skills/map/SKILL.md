@@ -146,7 +146,7 @@ const definition = defineGraph({
 - Off by default; `true` takes a `gap` of 4 (a negative or infinite one throws a `RangeError`). Nodes at one point sit on a ring around it, on a spiral past six, glide out over `transitions.layout`, and keep their gaps in pixels as the map zooms, flat or on the globe. Nodes in world units are spread once.
 - Only the exact same coordinates count: points a few meters apart overlap at low zooms and do not move.
 - Only the drawn position moves: the data keeps its coordinates, `graph.positions.get` gives the drawn place, no `positionchange` is emitted, so `persistPositions` never writes it, and layouts never move a spread node. A node dragged or placed with `positions.set` leaves the others; it joins them again when its data moves, or with `graph.positions.reset`.
-- It applies to nodes outside groups. The children of an unfolded group follow `container.spread` (groups skill). To gather the nodes of a place under one node the reader opens, group them by place with `groups()`.
+- It applies to nodes outside groups. `spread: false` on a mark, or a function of the datum that returns `false`, keeps its nodes at their point and off the ring of the others (the groups of `zoomClusters`, view skill). The children of an unfolded group follow `container.spread` (groups skill). To gather the nodes of a place under one node the reader opens, group them by place with `groups()`.
 
 ### Move one graph between its canvas and a map
 

@@ -4,9 +4,10 @@ import { geoToWorld } from '../core/geo'
 import { defineGraph } from '../define-graph'
 import { createGraph } from '../headless'
 import { createGraphHost, type GraphInstance } from '../host/mount-graph'
+import { grid } from '../layouts'
 import { groups, nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
-import type { Key } from '../types'
+import type { Key, Point } from '../types'
 import { persistPositions } from './index'
 
 interface Item {
@@ -30,6 +31,20 @@ interface Bare {
   readonly id: string
   readonly x?: number
   readonly y?: number
+}
+
+interface Spotted {
+  readonly id: string
+  readonly spot: string
+  readonly x: number
+  readonly y: number
+}
+
+interface Nested {
+  readonly id: string
+  readonly parent?: string
+  readonly x: number
+  readonly y: number
 }
 
 interface Place {
@@ -268,6 +283,136 @@ describe('persistPositions', () => {
     stop()
     expect(mutationFn).not.toHaveBeenCalled()
     for (const id of ['a', 'b', 'c']) expect(stacked.get(id)).toMatchObject({ x: 0, y: 0 })
+  })
+
+  it('writes the place of spread members dragged with their group, not the ring', async () => {
+    const stacked = createCollection(
+      localOnlyCollectionOptions({
+        id: `stacked-${serial++}`,
+        getKey: (item: Item) => item.id,
+        initialData: [
+          { id: 'a', x: 0, y: 0 },
+          { id: 'b', x: 0, y: 0 },
+          { id: 'c', x: 0, y: 0 },
+        ],
+      }),
+    )
+    const container = document.createElement('div')
+    document.body.append(container)
+    const graph = createGraphHost(
+      container,
+      {
+        definition: defineGraph({
+          marks: [
+            nodes(stacked, { x: 'x', y: 'y', units: 'screen', size: 10 }),
+            groups(stacked, { by: () => 'all', name: 'all', folded: false }),
+          ],
+          layout: null,
+          view: { autoFit: 'never' },
+        }),
+        ariaLabel: 'graphe',
+      },
+      fakeRenderer,
+    )
+    graph.view.set({ x: 0, y: 0, zoom: 1 })
+    await vi.waitFor(() => {
+      dom.flushFrames()
+      expect(graph.positions.get('a')?.y).toBeLessThan(0)
+    })
+    const { stop } = persistPositions(graph, { collection: stacked })
+    const group = graph.groups.keyOf('all', 'all')
+    const box = graph.view.toScreen(graph.positions.get(group) ?? { x: 0, y: 0 })
+    const canvas = graph.element.querySelector('canvas') as HTMLCanvasElement
+    const event = (type: string, y: number) =>
+      new PointerEvent(type, { clientX: box.x + 25, clientY: y, button: 0, pointerId: 1 })
+    canvas.dispatchEvent(event('pointerdown', box.y))
+    canvas.dispatchEvent(event('pointermove', box.y + 20))
+    canvas.dispatchEvent(event('pointermove', box.y + 40))
+    canvas.dispatchEvent(event('pointerup', box.y + 40))
+    stop()
+    for (const id of ['a', 'b', 'c']) {
+      expect(stacked.get(id)?.x).toBeCloseTo(0, 3)
+      expect(stacked.get(id)?.y).toBeCloseTo(40, 3)
+    }
+  })
+
+  it('never writes nor creates the rows of groups made by groups()', async () => {
+    const spotted: Spotted[] = [
+      { id: 'a', spot: 'here', x: 0, y: 0 },
+      { id: 'b', spot: 'here', x: 0, y: 0 },
+      { id: 'c', spot: 'there', x: 300, y: 0 },
+    ]
+    const container = document.createElement('div')
+    document.body.append(container)
+    const graph = createGraphHost(
+      container,
+      {
+        definition: defineGraph({
+          marks: [
+            nodes(spotted, { x: 'x', y: 'y', size: 10 }),
+            groups(spotted, { by: 'spot', name: 'spots' }),
+          ],
+          layout: null,
+        }),
+        ariaLabel: 'graphe',
+      },
+      fakeRenderer,
+    )
+    dom.flushFrames()
+    const places = createCollection(
+      localOnlyCollectionOptions({ id: `places-${serial++}`, getKey: (place: Place) => place.id }),
+    )
+    const keys: Key[] = []
+    graph.on('positionchange', ({ positions }) => keys.push(...positions.keys()))
+    const create = vi.fn((key: Key, point: Point) => ({ id: String(key), ...point }))
+    const { stop } = persistPositions(graph, { collection: places, key: String, create })
+    await graph.layout.run(grid({ spacing: 50 }), { duration: 0 })
+    stop()
+    expect(keys).toEqual([
+      graph.groups.keyOf('spots', 'here'),
+      graph.groups.keyOf('spots', 'there'),
+    ])
+    expect(create).not.toHaveBeenCalled()
+    expect(places.size).toBe(0)
+  })
+
+  it('writes the row of a folded group placed by its data, with the rows it carries', async () => {
+    const collection = createCollection(
+      localOnlyCollectionOptions({
+        id: `nested-${serial++}`,
+        getKey: (item: Nested) => item.id,
+        initialData: [
+          { id: 'g', x: 0, y: 0 },
+          { id: 'a', parent: 'g', x: -20, y: 0 },
+          { id: 'b', parent: 'g', x: 20, y: 0 },
+        ],
+      }),
+    )
+    const container = document.createElement('div')
+    document.body.append(container)
+    const graph = createGraphHost(
+      container,
+      {
+        definition: defineGraph({
+          marks: [nodes(collection, { x: 'x', y: 'y', parent: 'parent' })],
+          layout: null,
+        }),
+        ariaLabel: 'graphe',
+      },
+      fakeRenderer,
+    )
+    await vi.waitFor(() => {
+      dom.flushFrames()
+      expect(graph.positions.get('a')).toBeDefined()
+    })
+    graph.groups.fold(['g'])
+    dom.flushFrames()
+    const { stop } = persistPositions(graph, { collection })
+    graph.positions.set([['g', { x: 100, y: 50 }]])
+    stop()
+    await vi.waitFor(() => expect(collection.get('g')).toMatchObject({ x: 100, y: 50 }))
+    expect(collection.get('a')).toMatchObject({ x: 80, y: 50 })
+    expect(collection.get('b')).toMatchObject({ x: 120, y: 50 })
   })
 
   it('writes nothing when the positions of a snapshot are restored at mount', async () => {

@@ -30,6 +30,9 @@ Listens to `positionchange` and writes `x` and `y` into the collection, or the l
 - With `longitude` and `latitude`, the rows hold degrees, with the longitude from -180 up to 180, and `x` and `y` are written only when you name them too. Give both, or the call throws a `TypeError`. `create` receives the position in degrees as its third argument.
 - Each surface keeps its own positions. Only the moves made on the surfaces named by `surfaces` are written, by default the one the graph is on at the call: a graph moved onto a map and back writes its canvas moves, not its map ones. See [With and without a map](/docs/map#with-and-without-a-map).
 - Moves that come from the collection do not emit `positionchange`, so writes never echo.
+- The groups made by [`groups()`](/docs/transformations#group-items-by-a-field) have no row: their keys are skipped, never updated nor passed to `create`.
+- A child spread apart in an unfolded group is written at its place, never where the spread draws it: dragging the group writes the place of each child moved by the drag.
+- A folded group moved by a drag or `positions.set` writes the nodes hidden inside it, which move with it, and its own row only when its data places it.
 - Once written, layout results are data: nodes with `x` and `y` channels no longer move in later layout runs. See [Layouts](/docs/layout#save-the-result).
 
 See [TanStack DB](/docs/tanstack-db) for a walkthrough.

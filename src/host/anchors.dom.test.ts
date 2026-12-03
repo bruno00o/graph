@@ -183,6 +183,59 @@ describe('graph.anchors', () => {
     expect(graph.view.get().zoom).toBeGreaterThan(zoom)
   })
 
+  it('keeps the wheel inside an element whose content used it', () => {
+    const graph = mount()
+    const card = element(240, 160)
+    graph.anchors.set(card, { node: 'a', side: 'top', interactive: true })
+    dom.flushFrames()
+    const inner = createGraphHost(
+      card,
+      {
+        definition: define(),
+        ariaLabel: 'preview',
+        initialView: { x: 0, y: 0, zoom: 1 },
+      },
+      () => fakeRenderer(),
+    )
+    dom.flushFrames()
+    const canvas = inner.element.querySelector('canvas') as HTMLCanvasElement
+    const outer = graph.view.get().zoom
+    const before = inner.view.get().zoom
+    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true }))
+    dom.flushFrames()
+    expect(inner.view.get().zoom).toBeGreaterThan(before)
+    expect(graph.view.get().zoom).toBe(outer)
+    inner.destroy()
+  })
+
+  it('passes the wheel on when a graph inside leaves it to the page', () => {
+    const graph = mount()
+    const card = element(240, 160)
+    graph.anchors.set(card, { node: 'a', side: 'top', interactive: true })
+    dom.flushFrames()
+    const inner = createGraphHost(
+      card,
+      {
+        definition: defineGraph({
+          marks: [nodes<Item>(items, { x: 'x', y: 'y' })],
+          interaction: { wheel: 'page' },
+        }),
+        ariaLabel: 'preview',
+        initialView: { x: 0, y: 0, zoom: 1 },
+      },
+      () => fakeRenderer(),
+    )
+    dom.flushFrames()
+    const canvas = inner.element.querySelector('canvas') as HTMLCanvasElement
+    const outer = graph.view.get().zoom
+    const before = inner.view.get().zoom
+    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true }))
+    dom.flushFrames()
+    expect(inner.view.get().zoom).toBe(before)
+    expect(graph.view.get().zoom).toBeGreaterThan(outer)
+    inner.destroy()
+  })
+
   it('takes a single target in its types, and undefined options as absent', () => {
     const graph = mount()
     const tip = element(40, 20)
@@ -214,6 +267,136 @@ describe('graph.anchors', () => {
     expect(second.isConnected).toBe(true)
     graph.destroy()
     expect(second.isConnected).toBe(false)
+  })
+})
+
+describe('anchors kept inside the graph', () => {
+  it('leaves the placement and the wrapper as they were without the option', () => {
+    const graph = mount()
+    const card = element(240, 160)
+    graph.anchors.set(card, { node: 'a', side: 'top' })
+    graph.view.set({ x: 0, y: 280, zoom: 1 })
+    dom.flushFrames()
+    expect(wrapper(card).style.transform).toBe('translate(180px,-152px)')
+    expect(wrapper(card).hasAttribute('data-side')).toBe(false)
+  })
+
+  it('moves to the opposite side when its side lacks room', () => {
+    const graph = mount()
+    const card = element(240, 160)
+    graph.anchors.set(card, { node: 'a', side: 'top', keepInside: true })
+    dom.flushFrames()
+    expect(wrapper(card).style.transform).toBe('translate(180px,128px)')
+    expect(wrapper(card).getAttribute('data-side')).toBe('top')
+    graph.view.set({ x: 0, y: 280, zoom: 1 })
+    dom.flushFrames()
+    expect(wrapper(card).style.transform).toBe('translate(180px,32px)')
+    expect(wrapper(card).getAttribute('data-side')).toBe('bottom')
+  })
+
+  it('mirrors the offset away from the target on the opposite side', () => {
+    const graph = mount()
+    const card = element(240, 160)
+    graph.anchors.set(card, {
+      node: 'a',
+      side: 'top',
+      offset: { x: 5, y: -10 },
+      keepInside: true,
+    })
+    graph.view.set({ x: 0, y: 280, zoom: 1 })
+    dom.flushFrames()
+    expect(wrapper(card).style.transform).toBe('translate(185px,42px)')
+  })
+
+  it('moves from right to left near the right edge', () => {
+    const graph = mount()
+    const tip = element(100, 20)
+    graph.anchors.set(tip, { node: 'b', side: 'right', keepInside: true })
+    graph.view.set({ x: -290, y: 0, zoom: 1 })
+    dom.flushFrames()
+    expect(wrapper(tip).style.transform).toBe('translate(678px,290px)')
+    expect(wrapper(tip).getAttribute('data-side')).toBe('left')
+  })
+
+  it('slides along its side to stay in the frame', () => {
+    const graph = mount()
+    const card = element(240, 160)
+    graph.anchors.set(card, { node: 'a', side: 'top', keepInside: true })
+    graph.view.set({ x: 290, y: 0, zoom: 1 })
+    dom.flushFrames()
+    expect(wrapper(card).style.transform).toBe('translate(0px,128px)')
+    expect(wrapper(card).getAttribute('data-side')).toBe('top')
+  })
+
+  it('takes the side with more room when neither fits, inside the frame', () => {
+    const graph = mount()
+    const tall = element(100, 400)
+    graph.anchors.set(tall, { node: 'a', side: 'top', keepInside: true })
+    graph.view.set({ x: 0, y: 50, zoom: 1 })
+    dom.flushFrames()
+    expect(wrapper(tall).style.transform).toBe('translate(250px,200px)')
+    expect(wrapper(tall).getAttribute('data-side')).toBe('bottom')
+  })
+
+  it('hides the element while its target is off screen', () => {
+    const graph = mount()
+    const card = element(240, 160)
+    graph.anchors.set(card, { node: 'a', side: 'top', keepInside: true })
+    graph.view.set({ x: 0, y: 360, zoom: 1 })
+    dom.flushFrames()
+    expect(wrapper(card).style.visibility).toBe('hidden')
+    graph.view.set({ x: 0, y: 300, zoom: 1 })
+    dom.flushFrames()
+    expect(wrapper(card).style.visibility).toBe('')
+    expect(wrapper(card).style.transform).toBe('translate(180px,12px)')
+  })
+
+  it('drops the side when the option is turned off', () => {
+    const graph = mount()
+    const card = element(240, 160)
+    graph.anchors.set(card, { node: 'a', side: 'top', keepInside: true })
+    dom.flushFrames()
+    expect(wrapper(card).getAttribute('data-side')).toBe('top')
+    graph.anchors.set(card, { node: 'a', side: 'top' })
+    dom.flushFrames()
+    expect(wrapper(card).hasAttribute('data-side')).toBe(false)
+  })
+
+  it('places an element again as soon as its size is known', () => {
+    const observed: { callback: ResizeObserverCallback; targets: Element[] }[] = []
+    const Base = globalThis.ResizeObserver
+    vi.stubGlobal(
+      'ResizeObserver',
+      class extends Base {
+        constructor(callback: ResizeObserverCallback) {
+          super(callback)
+          observed.push({ callback, targets: [] })
+          const entry = observed[observed.length - 1] as { targets: Element[] }
+          const observe = this.observe.bind(this)
+          this.observe = (target: Element) => {
+            entry.targets.push(target)
+            observe(target)
+          }
+        }
+      },
+    )
+    const graph = mount()
+    graph.view.set({ x: 0, y: 280, zoom: 1 })
+    dom.flushFrames()
+    const card = element(0, 0)
+    graph.anchors.set(card, { node: 'a', side: 'top', keepInside: true })
+    dom.flushFrames()
+    expect(wrapper(card).getAttribute('data-side')).toBe('top')
+    card.setAttribute('data-width', '240')
+    card.setAttribute('data-height', '160')
+    const layer = observed.find((entry) => entry.targets.includes(wrapper(card)))
+    layer?.callback(
+      [{ target: wrapper(card) } as unknown as ResizeObserverEntry],
+      {} as ResizeObserver,
+    )
+    expect(wrapper(card).style.transform).toBe('translate(180px,32px)')
+    expect(wrapper(card).getAttribute('data-side')).toBe('bottom')
+    vi.unstubAllGlobals()
   })
 })
 

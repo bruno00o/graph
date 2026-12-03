@@ -395,6 +395,33 @@ describe('spreading the members of an unfolded group', () => {
     graph.destroy()
   })
 
+  it('reports the place of the spread members of a dragged container, not where they are drawn', () => {
+    const graph = mount(itemGraph(stacked))
+    const zone = unfold(graph, 'zones', 'z')
+    const moves: Map<Key, Point>[] = []
+    let ended: readonly Key[] = []
+    graph.on('positionchange', ({ positions }) => moves.push(new Map(positions)))
+    graph.on('dragend', ({ keys }) => {
+      ended = keys
+    })
+    const box = screenOf(graph, zone)
+    const from = { x: box.x + 30, y: box.y }
+    drag(canvasOf(graph), from, { x: from.x, y: from.y + 50 })
+    dom.flushFrames()
+    expect(ended).toEqual(['a', 'b', 'c', 'd'])
+    expect(moves).toHaveLength(2)
+    for (const [at, shift] of [25, 50].entries()) {
+      const moved = moves[at] as Map<Key, Point>
+      expect([...moved.keys()]).toEqual(['a', 'b', 'c', 'd'])
+      for (const [key, point] of moved) {
+        expect(point.x).toBeCloseTo(key === 'd' ? 400 : 0, 3)
+        expect(point.y).toBeCloseTo(shift, 3)
+      }
+    }
+    for (const gap of gaps(graph, ['a', 'b', 'c'])) expect(gap).toBeCloseTo(14, 3)
+    graph.destroy()
+  })
+
   it('leaves the members in place with spread: false and widens the gap with gap', () => {
     const still = mount(itemGraph(stacked, { spread: false }))
     unfold(still, 'zones', 'z')
@@ -501,7 +528,7 @@ describe('spreading the members of an unfolded group', () => {
     graph.destroy()
   })
 
-  it('spreads the members of a folded group that was dragged, around their data', () => {
+  it('spreads the members of a folded group that was dragged around their new place', () => {
     const graph = mount(itemGraph(stacked))
     const zone = graph.groups.keyOf('zones', 'z')
     const start = screenOf(graph, zone)
@@ -511,8 +538,10 @@ describe('spreading the members of an unfolded group', () => {
     const middle = ['a', 'b', 'c'].map((key) => graph.positions.get(key) as Point)
     const x = middle.reduce((sum, point) => sum + point.x, 0) / 3
     const y = middle.reduce((sum, point) => sum + point.y, 0) / 3
-    expect(x).toBeCloseTo(0, 3)
+    expect(x).toBeCloseTo(80, 3)
     expect(y).toBeCloseTo(0, 3)
+    for (const gap of gaps(graph, ['a', 'b', 'c'])) expect(gap).toBeCloseTo(14, 3)
+    expect(graph.positions.get('d')?.x).toBeCloseTo(480, 3)
     graph.destroy()
   })
 

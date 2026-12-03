@@ -103,7 +103,7 @@ describe('folded groups of nodes placed by their data', () => {
     graph.on('positionchange', ({ positions }) => moved.push(...positions.keys()))
     drag(canvas, start, { x: start.x + 60, y: start.y })
     render()
-    expect(moved).toContain(west)
+    expect(new Set(moved)).toEqual(new Set(['a', 'b']))
     expect(screenOf(graph, west).x).toBeCloseTo(start.x + 60, 3)
     expect(graph.positions.get(east)).toEqual(eastAt)
     const dropped = graph.positions.get(west)

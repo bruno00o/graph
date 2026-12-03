@@ -71,7 +71,7 @@ The mode is fixed at mount: a graph mounted with `selection` stays controlled fo
 
 ## Drag
 
-Drag a node to move it. The drag starts after 4 pixels and does not emit a click. Dragging a selected node moves the whole selection, and dragging a [group](/docs/groups) by its container moves every node inside it. `dragstart`, `drag` and `dragend` carry the moved keys, and `positionchange` reports the new positions on every move of the drag. A node that leaves the data during its drag ends the drag with `dragend`, and the rest of the press moves nothing; a node of a dragged selection that leaves drops out, and the others go on. During a layout run, a dragged node stays where you drop it and the others settle around it. See [Positions](/docs/positions).
+Drag a node to move it. The drag starts after 4 pixels and does not emit a click. Dragging a selected node moves the whole selection, dragging a [group](/docs/groups) by its container moves every node inside it, and dragging a folded group moves the nodes hidden inside it. `dragstart`, `drag` and `dragend` carry the moved keys, and `positionchange` reports the new positions on every move of the drag. A node that leaves the data during its drag ends the drag with `dragend`, and the rest of the press moves nothing; a node of a dragged selection that leaves drops out, and the others go on. During a layout run, a dragged node stays where you drop it and the others settle around it. See [Positions](/docs/positions).
 
 `drag: false` in `interaction` turns dragging off for every node. To pin some nodes only, give `drag` to their mark, a constant or a function of the item; `container.drag` does the same for the container of a group and defaults to the `drag` of its node.
 

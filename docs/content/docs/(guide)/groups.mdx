@@ -93,9 +93,11 @@ groups(items, {
 ```
 
 - `spread` is on by default. `spread: false` leaves the children where their positions put them.
+- A child whose own mark has `spread: false`, or a `spread` function that returns `false` for its datum, stays at its place and takes no room in the pack of the others, while its siblings still move apart.
 - `gap` is the space between two spread children: 4 by default, in pixels for children sized with `units: 'screen'`, else in world units. Children in pixels keep their gap at every zoom; children in world units are spread once and never move as you zoom.
 - Spreading applies to the direct children of the group that are placed by their data, or by nothing when the definition has no layout and no group above them has a [layout of its own](/docs/layout#a-layout-per-group). A layout never moves a spread child, and layouts already keep their nodes apart.
 - A child you drag, or place with `graph.positions.set`, leaves its pack and stays where you put it; the others close ranks. It joins its pack again when its data moves or when the group folds.
+- Dragging the unfolded group carries its pack along. `positionchange` then gives each spread child at its place plus the move of the drag, never where it is drawn, so `persistPositions` writes the place and not the spread.
 - A hidden child keeps its place in the pack, so the others do not move when it hides or shows.
 - Children glide out of their place over `transitions.layout`, or appear at once with reduced motion.
 - A pack never reaches past half the shorter side of the view. When crowded children would merge into a wider pack, as thousands of them do at an overview zoom, only the children at exactly the same place move apart, and children at nearby places overlap until you zoom in.
@@ -204,7 +206,7 @@ The option names the edges it governs, those between groups, and its values say 
 
 ## Positions and layouts
 
-- Dragging a container moves every node inside it. Dragging a folded group moves only the group.
+- Dragging a container moves every node inside it. Dragging a folded group, or moving it with `graph.positions.set`, moves the nodes hidden inside it by the same amount, those placed by their data included, so they come back there when it unfolds. `positionchange` and the `keys` of the drag events list these nodes, so [`persistPositions`](/docs/tanstack-db#write-positions-back) writes where they went. They list the group as well when it is placed by its own data, through the `x` and `y` channels or `longitude` and `latitude`, and never a group made by `groups()`. A layout moves a folded group alone: its hidden nodes follow it when it unfolds, except those placed by their data.
 - Hidden nodes keep their positions. When a group unfolds, its nodes come back where they were, shifted by how far the group moved while folded, and glide out of the group over `transitions.layout`. Nodes placed by their `x` and `y` channels stay where the data puts them.
 - A node that was never shown appears around its group when the group unfolds, then the layout of its group, or else of the definition, places it like any new node.
 - With a layout in the definition, or a layout of its own in any group, a group that unfolds makes room for itself: the free nodes and containers it would cover glide out of the way over `transitions.layout`, and so does the group when it is the smaller one. Nodes placed by the data and the node being dragged never move.
