@@ -708,7 +708,12 @@ export class PointerInput {
       const moved = new Map<Key, Point>()
       drag.keys.forEach((key, i) => {
         const index = drag.indices[i] ?? 0
-        moved.set(key, { x: positions.x(index), y: positions.y(index) })
+        moved.set(
+          key,
+          spread.owns(index)
+            ? { x: spread.baseX(index), y: spread.baseY(index) }
+            : { x: positions.x(index), y: positions.y(index) },
+        )
       })
       emitter.emit('positionchange', positionEvent('drag', moved, this.#source.surface()))
     }

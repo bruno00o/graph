@@ -6,6 +6,7 @@ import {
   throttleStrategy,
 } from '@tanstack/db'
 import { degreesOf } from '../core/geo'
+import { readGroupKey } from '../core/group-index'
 import type { GraphPositionEvent } from '../host/events'
 import type { GraphCore } from '../host/graph-instance'
 import type { FieldOf, FreeState, GeoPoint, Key, Point } from '../types'
@@ -94,8 +95,8 @@ export interface PositionPersistence {
 /**
  * Writes the positions of moved nodes to a TanStack DB collection, in world units or as degrees:
  * drags, `positions.set`, `positions.reset` and layout results, on the surfaces named by
- * `surfaces`. Takes a mounted graph or one made by `createGraph`. Throws when `pendingState` is
- * not a free state of the graph.
+ * `surfaces`. Skips the groups made by `groups()`, which have no row. Takes a mounted graph or one
+ * made by `createGraph`. Throws when `pendingState` is not a free state of the graph.
  */
 export function persistPositions<
   T extends object,
@@ -118,6 +119,12 @@ export function persistPositions<
   const keyOf = options.key ?? ((key: Key) => key as TKey)
   const marks = pendingMarks(graph, options.pendingState, 'nodes')
   const surfaces = new Set(options.surfaces ?? [graph.store.state.surface])
+  const moved = (event: GraphPositionEvent): Map<Key, Point> | null => {
+    if (!surfaces.has(event.surface)) return null
+    const kept = new Map<Key, Point>()
+    for (const [key, point] of event.positions) if (!readGroupKey(key)) kept.set(key, point)
+    return kept.size > 0 ? kept : null
+  }
 
   const write = (positions: ReadonlyMap<Key, Point>): Settling[] => {
     const keys: TKey[] = []
@@ -164,10 +171,11 @@ export function persistPositions<
     })
     const tracked = new WeakSet<object>()
     const off = graph.on('positionchange', (event: GraphPositionEvent) => {
-      if (!surfaces.has(event.surface)) return
-      const transaction = mutate(event.positions)
+      const positions = moved(event)
+      if (!positions) return
+      const transaction = mutate(positions)
       if (!marks) return
-      marks.hold(event.positions.keys(), transaction)
+      marks.hold(positions.keys(), transaction)
       if (tracked.has(transaction)) return
       tracked.add(transaction)
       marks.settle(transaction, [transaction])
@@ -187,9 +195,10 @@ export function persistPositions<
     }
   })
   const stop = graph.on('positionchange', (event: GraphPositionEvent) => {
-    if (!surfaces.has(event.surface)) return
-    for (const [key, point] of event.positions) pending.set(key, point)
-    marks?.hold(event.positions.keys(), pending)
+    const positions = moved(event)
+    if (!positions) return
+    for (const [key, point] of positions) pending.set(key, point)
+    marks?.hold(positions.keys(), pending)
     paced.call()
   })
   return {
