@@ -11,7 +11,7 @@ import { readWindow } from '../core/time-range'
 import { toScreen, toWorld } from '../core/view'
 import { dev } from '../dev'
 import type { ResolvedDefinition } from '../resolved-definition'
-import type { Key, Mark } from '../types'
+import type { Key, LayoutWork, Mark } from '../types'
 import { loadedData } from './data-status'
 import { emptyKeys, toKeys } from './element-keys'
 import type { ElementKeys } from './events'
@@ -49,6 +49,7 @@ const noShapeCount: GraphShapeCount = Object.freeze({
 export function nothing(): void {}
 
 const stillFrames = Object.freeze({ request: () => 0, cancel: nothing })
+const stillWork: LayoutWork = Object.freeze({ slice: 50, workers: false })
 
 export function destroyedReason(): DOMException {
   return new DOMException('graph: the graph was destroyed', 'AbortError')
@@ -227,6 +228,7 @@ export function coreStillborn<S extends string, M extends Mark, G extends object
     shape: () => null,
     globe: () => null,
     frames: stillFrames,
+    work: stillWork,
     idle: () => true,
     agent: (run) => run(),
     indexOf: () => -1,

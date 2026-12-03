@@ -5,7 +5,7 @@ import type { Scene } from '../core/scene'
 import type { ShapeShift } from '../core/shape-store'
 import type { Sight } from '../core/visibility'
 import type { ResolvedDefinition } from '../resolved-definition'
-import type { EdgeEnd, Key } from '../types'
+import type { EdgeEnd, Key, LayoutWork } from '../types'
 import type { FrameClock } from './environment'
 import type { SurfaceCapabilities } from './graph-instance'
 import type { PointerTool } from './pointer-tool'
@@ -45,6 +45,7 @@ export interface GraphInternals {
   shape(key: Key): ShapeRecord | null
   globe(): GlobeCamera | null
   readonly frames: FrameClock
+  readonly work: LayoutWork
   idle(): boolean
   agent<T>(run: () => T): T
   indexOf(kind: 'nodes' | 'edges', key: Key): number

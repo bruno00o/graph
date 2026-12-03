@@ -111,7 +111,7 @@ await clusters.settled()
 - Nothing is computed during a layout run, a glide, a wait for data or a drag. The groups show once the graph first rests. Between two computations each group is drawn at the mean of its members, one frame behind, with no `positionchange`. Dropping a group moves its members by the same distance.
 - Groups and merged edges that come back the same keep their objects, so the graph reads again only those that change, and refreshes only the nodes whose `minZoom` changes.
 - `clusters.layout(layout)` hides the groups and merged edges from the layout, and skips a run of a layout with `incremental: false` (`layers`, `grid`, `radial`) whose input has not changed. The same layout by name and options gives the same wrapped object. Not for `container.layout`.
-- Each computation costs what `zoomClusters` costs, on the main thread.
+- Each computation runs in a worker when the page can start one, on the main thread in slices of a few milliseconds when it cannot (no `Worker`, a CSP that refuses `blob:` workers, a worker that fails), and at once in a `/headless` script. All give the same groups and keys. Nodes that move during a computation drop it; it starts again at the next rest. Large changes reach the graph in short batches: read the groups after `await clusters.settled()`, never right after the first source change.
 - A view framed on its own can stop within the fade band of a level, where two levels show at once, one disc partly behind the other. After `await clusters.settled()`, set the zoom to the middle of a level, `level * Math.SQRT2` from `clusters.levels`.
 
 ## Mistakes

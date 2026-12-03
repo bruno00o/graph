@@ -36,7 +36,6 @@ export function flag(
 export interface Shared {
   readonly hierarchy: Hierarchy
   readonly nodeKeys: readonly Key[]
-  readonly leafKeys: readonly Key[]
   readonly edgeKeys: readonly Key[]
   readonly source: Int32Array
   readonly target: Int32Array
@@ -77,25 +76,15 @@ export class Group implements ClusterNode {
   }
 
   get members(): readonly Key[] {
-    this.#members ??= Object.freeze(
-      this.#shared.leafKeys.slice(this.#start, this.#start + this.count),
-    )
-    return this.#members
-  }
-
-  static sameMembers(
-    group: Group,
-    leafKeys: readonly Key[],
-    start: number,
-    count: number,
-  ): boolean {
-    if (group.count !== count) return false
-    const left = group.#shared.leafKeys
-    const from = group.#start
-    for (let at = 0; at < count; at++) {
-      if (left[from + at] !== leafKeys[start + at]) return false
+    if (this.#members === undefined) {
+      const { hierarchy, nodeKeys } = this.#shared
+      const { leaves } = hierarchy
+      const found: Key[] = []
+      const end = this.#start + this.count
+      for (let at = this.#start; at < end; at++) found.push(nodeKeys[leaves[at] ?? 0] as Key)
+      this.#members = Object.freeze(found)
     }
-    return true
+    return this.#members
   }
 
   static adopt(group: Group, shared: Shared, start: number): void {

@@ -6,7 +6,7 @@ import type { ShapeShift } from '../core/shape-store'
 import type { StateBuffers } from '../core/state-buffers'
 import { detailStep, type Sight } from '../core/visibility'
 import type { ResolvedDefinition } from '../resolved-definition'
-import type { Key } from '../types'
+import type { Key, LayoutWork } from '../types'
 import type { BridgeHost } from './bridges'
 import type { BundleHost } from './bundles'
 import type { HostCamera } from './camera'
@@ -47,6 +47,7 @@ export interface ExposureSource {
   readonly watchers: Set<GraphWatcher>
   readonly createRenderer: RendererFactory
   readonly frames: FrameClock
+  readonly work: LayoutWork
   surface(): SurfaceCapabilities
   definition(): ResolvedDefinition
   state(): GraphState
@@ -108,6 +109,7 @@ export function exposeGraph(graph: object, source: ExposureSource): void {
     shape: source.shape,
     globe: () => source.camera.sphere(),
     frames: source.frames,
+    work: source.work,
     idle: source.idle,
     agent: source.agent,
     indexOf: (kind, key) =>
