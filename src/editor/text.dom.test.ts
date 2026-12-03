@@ -314,6 +314,6 @@ function last(batches: readonly ShapeEdit[][]): ShapeEdit | undefined {
 
 function drafted(graph: GraphInstance, key: string): boolean {
   const internals = internalsOf(graph, 'test')
-  const record = internals.shape(key)
+  const record = internals.record('shapes', key)
   return record !== null && internals.scene.shapes.draft[record.index] === 1
 }

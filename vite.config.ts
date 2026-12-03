@@ -21,6 +21,11 @@ export default defineConfig({
         replacement: resolve(source, 'clusters/index.ts'),
       },
       {
+        find: /^@bruno00o\/graph\/preview\/react$/,
+        replacement: resolve(source, 'preview/react.tsx'),
+      },
+      { find: /^@bruno00o\/graph\/preview$/, replacement: resolve(source, 'preview/index.ts') },
+      {
         find: '@bruno00o/graph/layouts/force',
         replacement: resolve(source, 'layouts/force/index.ts'),
       },

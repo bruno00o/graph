@@ -666,7 +666,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
   }
 
   function entryOf(key: Key): Entry | null {
-    const record = internals.shape(key)
+    const record = internals.record('shapes', key)
     if (!record || !editable(record)) {
       entries.delete(key)
       return null

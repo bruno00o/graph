@@ -1,0 +1,144 @@
+---
+title: Previews
+description: Read the nodes behind a folded group and show them in a small graph next to it while the pointer rests there.
+---
+
+A folded group stands for nodes the graph does not draw. `@bruno00o/graph/preview` reads them with their links, without unfolding anything, and shows an element of your own next to the group under the pointer: often a second, small graph of what the group holds.
+
+## Read the subgraph of a group
+
+`readSubgraph(graph, keys)` returns the nodes behind the keys, the edges between them, and around them the nodes they link to, each with one edge that merges its links. A group stands for the nodes it holds at any depth, folded or not; the group node itself is left out. The result is plain data, in new arrays, ready for marks:
+
+```ts
+import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
+import { force } from '@bruno00o/graph/layouts/force'
+import { readSubgraph } from '@bruno00o/graph/preview'
+
+const sub = readSubgraph(graph, [graph.groups.keyOf('sites', 'Harbor')])
+
+const inner = mountGraph(box, {
+  ariaLabel: 'Inside the group',
+  definition: defineGraph({
+    marks: [
+      edges(sub.edges, { key: 'key', source: 'source', target: 'target' }),
+      nodes(sub.nodes, {
+        key: 'key',
+        label: (node) => (node.outside ? String(node.count) : String(node.key)),
+      }),
+    ],
+    layout: force(),
+  }),
+})
+```
+
+Each node tells whether it is `outside`, how many nodes of the data it stands for (`count`) and, outside, how many edges link it to the nodes inside (`links`). Each edge gives the edges of the data it stands for (`keys`, `count`). See [`readSubgraph`](/docs/api/preview#readsubgraph) for every field.
+
+### What stands outside
+
+`outside` chooses the nodes kept around:
+
+- `'groups'`, the default: what the graph draws for each linked node, the outermost folded group that holds it, or the node itself. Ten links to a folded group make one node with `links: 10`.
+- `'nodes'`: each linked node of the data, even inside a folded group.
+- `'none'`: nothing around, only the nodes behind the keys.
+
+`outsideOf` maps an outside node to a key of your own, such as the zoom group that draws it with [zoom clusters](/docs/zoom#group-nodes-by-zoom); return `undefined` to keep the key that `outside` gives.
+
+At most `limit` outside nodes are kept, 50 by default, those with the most links first; `more` counts those left out, for a "12 more" note. The nodes behind the keys are never limited.
+
+### What is visible
+
+By default, the subgraph leaves out what the graph keeps from drawing: nodes and edges outside the time window, on a hidden layer, or in a state with `hide`. Folding and the zoom never leave anything out, since the members of a folded group are the point of the preview. `visible: false` reads all the data.
+
+### Same keys as the graph
+
+The keys are those of the graph, so a node selected in the preview is a node of the graph: `graph.selection.set` takes them as they are, and so does a state. The keys of merged edges start with a private character and never meet a key of the data.
+
+Read the subgraph outside a React render, in an effect or a handler: it applies the changes the graph has not drawn yet, which updates its store.
+
+## Preview on hover
+
+`createHoverPreview(graph, { element })` moves `element` into the [anchors](/docs/drawing-layers#anchored-html) of the graph, hidden, and shows it next to a folded group once the pointer rests on it:
+
+```ts
+import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
+import { createHoverPreview, readSubgraph, type Subgraph } from '@bruno00o/graph/preview'
+
+function definitionOf(sub: Subgraph) {
+  return defineGraph({
+    marks: [
+      edges(sub.edges, { key: 'key', source: 'source', target: 'target' }),
+      nodes(sub.nodes, { key: 'key' }),
+    ],
+  })
+}
+
+const element = document.createElement('div')
+element.className = 'group-preview'
+const box = document.createElement('div')
+element.append(box)
+
+const inner = mountGraph(box, {
+  ariaLabel: 'Inside the group',
+  definition: definitionOf({ nodes: [], edges: [], more: 0 }),
+  suspended: true,
+  keepFrame: false,
+})
+
+const preview = createHoverPreview(graph, { element, inner })
+preview.store.subscribe(({ target }) => {
+  if (target) inner.update({ definition: definitionOf(readSubgraph(graph, [target.key])) })
+})
+```
+
+Give the element its size and look in CSS. It sits on `side` of the target (`'top'` by default) at `gap` pixels, moves to the other side when this one lacks room, and slides to stay inside the graph, as an anchor with `keepInside`. Its wrapper carries the side in `data-side`.
+
+### When it opens and closes
+
+- The pointer rests 350 ms on a target: the preview opens (`delay.open`).
+- The pointer leaves the target and the preview: it closes 300 ms later (`delay.close`). On the way from the target to the preview, the pointer can cross other groups without moving the preview there, as long as it heads to the preview.
+- While it is open, the pointer rests 100 ms on another target: the preview moves there (`delay.switch`).
+- A click or a tap opens it at once and pins it: it stays until a press elsewhere, Escape, or `close()`. A tap elsewhere closes it, which is the way out on a touch screen.
+- The keyboard focus on a target opens it after the same delay, pinned; Escape closes it wherever the focus is, before the graph sees the key, so the focus and the selection stay.
+- It closes when its target goes away: removed from the data, unfolded, hidden by the time window, a layer or a state, or off screen. It closes too when a drag, a lasso, a pan or a pinch starts, and does not open until the pointer is released.
+
+`accept` picks the targets: folded groups by default. Shapes never open a preview. `preview.open(element, { pin })` opens it from code on any node or edge the graph shows.
+
+### The graph inside
+
+`inner` is the graph drawn in the element. The preview suspends it while closed and resumes it when it opens, so it holds a WebGL context only while it shows (see [Suspension](/docs/vanilla#suspend)). After an opening, the element stays hidden until the inner graph has drawn a frame, so it never shows the content of the previous group: mount it with `keepFrame: false`. One inner graph serves every target: update its definition when the target changes, the store notifies before it resumes.
+
+The element takes the pointer: the inner graph can be hovered, selected and zoomed, and its wheel stays inside. Only one preview per graph: a second one throws until the first is destroyed. The destruction of the graph destroys the preview.
+
+### On a map
+
+The preview works the same on a graph drawn on a [map](/docs/map), with `mountMapGraph` or a [surface](/docs/map#one-graph-on-the-map-or-not); a pan or a pinch of the map closes it. The inner graph usually lives on its own canvas.
+
+## In React
+
+`useHoverPreview` creates the preview for the enclosing `<Graph>` or `<MapGraph>` and returns its state and its element, made by the hook: render the content into it with `createPortal`. Read the subgraph in a layout effect, never during the render:
+
+```tsx
+import { Graph, type GraphInstance } from '@bruno00o/graph/react'
+import { readSubgraph, type Subgraph } from '@bruno00o/graph/preview'
+import { useHoverPreview } from '@bruno00o/graph/preview/react'
+import { useLayoutEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+const empty: Subgraph = { nodes: [], edges: [], more: 0 }
+
+function GroupPreview({ graph }: { graph: GraphInstance }) {
+  const [inner, setInner] = useState<GraphInstance | null>(null)
+  const { state, element } = useHoverPreview({ inner })
+  const key = state.target?.key ?? null
+  const [definition, setDefinition] = useState(() => definitionOf(empty))
+  useLayoutEffect(() => {
+    setDefinition(definitionOf(key === null ? empty : readSubgraph(graph, [key])))
+  }, [graph, key])
+  return createPortal(
+    <Graph ref={setInner} definition={definition} ariaLabel="Inside the group" keepFrame={false} />,
+    element,
+  )
+}
+```
+
+Leave out the `suspended` prop of the inner `<Graph>`: the preview suspends and resumes it.

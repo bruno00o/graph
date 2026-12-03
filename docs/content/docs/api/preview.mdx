@@ -1,0 +1,79 @@
+---
+title: preview
+description: Read the nodes behind a group with their links, and show an element next to the node under the pointer, from `@bruno00o/graph/preview`.
+---
+
+```ts
+import { createHoverPreview, readSubgraph } from '@bruno00o/graph/preview'
+
+function readSubgraph<S extends string, M extends Mark>(
+  graph: GraphCore<S, M>,
+  keys: KeyList,
+  options?: SubgraphOptions,
+): Subgraph<NodeDatum<M>>
+
+function createHoverPreview<S extends string, M extends Mark>(
+  graph: GraphInstance<S, M>,
+  options: HoverPreviewOptions<M>,
+): HoverPreview<M>
+```
+
+See [Previews](/docs/previews) for a walkthrough.
+
+## readSubgraph
+
+`readSubgraph` reads the nodes behind the given keys: a group stands for the nodes it holds at any depth, folded or not, and a node stands for itself. It returns them with the edges between them and, around them, the nodes they link to, each with one merged edge per node inside. The members of a folded group are read from the data, so a group can be previewed without unfolding it. Keys are those of the graph: a selection made on the subgraph is a selection of the graph, but for merged edges, whose keys never meet one of the data. Call it outside a React render: it applies the changes the graph has not drawn yet.
+
+<api-table path="preview/index.ts" name="SubgraphOptions" />
+
+`OutsideNodes` lists what stands for a node outside the given keys:
+
+```ts
+type OutsideNodes = 'none' | 'nodes' | 'groups'
+```
+
+### Subgraph
+
+<api-table path="preview/index.ts" name="Subgraph" />
+
+### SubgraphNode
+
+<api-table path="preview/index.ts" name="SubgraphNode" />
+
+### SubgraphEdge
+
+<api-table path="preview/index.ts" name="SubgraphEdge" />
+
+## createHoverPreview
+
+`createHoverPreview` moves an element of the app into the [anchors](/docs/drawing-layers#anchored-html) of the graph and shows it next to the node or the edge under the pointer once the pointer rests there, by default a folded group. See [Preview on hover](/docs/previews#preview-on-hover) for the timing, touch and keyboard.
+
+<api-table path="preview/index.ts" name="HoverPreviewOptions" />
+
+### Delays
+
+<api-table path="preview/index.ts" name="HoverPreviewDelays" />
+
+`HoverPreviewSide` lists the sides of the target:
+
+```ts
+type HoverPreviewSide = 'top' | 'right' | 'bottom' | 'left'
+```
+
+### HoverPreview
+
+<api-table path="preview/index.ts" name="HoverPreview" />
+
+### HoverPreviewState
+
+<api-table path="preview/index.ts" name="HoverPreviewState" />
+
+### preview.open
+
+<api-table path="preview/index.ts" name="HoverPreviewOpenOptions" />
+
+### preview.update
+
+`update` takes the options of `createHoverPreview` but `element`:
+
+<api-table path="preview/index.ts" name="HoverPreviewSettings" />

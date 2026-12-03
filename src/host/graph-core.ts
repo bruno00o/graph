@@ -80,7 +80,7 @@ import type {
 } from './graph-instance'
 import { checkDuration, checkFactor, checkFit, checkView, finitePoint } from './inputs'
 import { type GraphInspection, type GraphProbe, registerGraph } from './inspect'
-import type { GraphWatcher } from './internals'
+import type { GraphInternals, GraphWatcher } from './internals'
 import { isolated, isolateSubscribers, report } from './isolate'
 import { LayerControl, type LayerListener } from './layer-control'
 import { LayoutHost } from './layout-session'
@@ -1696,11 +1696,17 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
       writeDrafts()
       request()
     },
-    shape: (key) => {
+    record: ((kind: 'nodes' | 'edges' | 'shapes', key: Key) => {
       if (destroyed) return null
       flushPending()
-      return model.shape(key) ?? null
-    },
+      return (
+        (kind === 'nodes'
+          ? model.node(key)
+          : kind === 'edges'
+            ? model.edge(key)
+            : model.shape(key)) ?? null
+      )
+    }) as GraphInternals['record'],
     title: () => page.title(),
     frames,
     work,

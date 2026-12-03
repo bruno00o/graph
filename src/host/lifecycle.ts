@@ -228,7 +228,7 @@ export function coreStillborn<S extends string, M extends Mark, G extends object
     },
     tool: () => false,
     draft: () => {},
-    shape: () => null,
+    record: () => null,
     globe: () => null,
     frames: stillFrames,
     work: stillWork,

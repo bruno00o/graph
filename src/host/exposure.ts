@@ -1,4 +1,3 @@
-import type { ShapeRecord } from '../core/graph-model'
 import type { Positions } from '../core/positions'
 import type { Projection } from '../core/projection'
 import type { Scene } from '../core/scene'
@@ -15,7 +14,7 @@ import type { Decorations } from './decorations'
 import type { ColorSource, FrameClock } from './environment'
 import { exposeSnapshot } from './export-source'
 import type { GraphState, RendererFactory, SurfaceCapabilities } from './graph-instance'
-import { exposeInternals, type GraphWatcher } from './internals'
+import { exposeInternals, type GraphInternals, type GraphWatcher } from './internals'
 import type { LayerControl } from './layer-control'
 import type { PaletteColors } from './palette-colors'
 import type { PointerTool } from './pointer-tool'
@@ -61,7 +60,7 @@ export interface ExposureSource {
   destroyed(): boolean
   tool(tool: PointerTool | null): boolean
   draft(keys: readonly Key[], shifts?: readonly ShapeShift[]): void
-  shape(key: Key): ShapeRecord | null
+  record: GraphInternals['record']
   title(): string | null
   idle(): boolean
   agent<T>(run: () => T): T
@@ -117,7 +116,7 @@ export function exposeGraph(graph: object, source: ExposureSource): void {
     },
     tool: source.tool,
     draft: source.draft,
-    shape: source.shape,
+    record: source.record,
     globe: () => source.camera.sphere(),
     frames: source.frames,
     work: source.work,

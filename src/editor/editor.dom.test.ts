@@ -161,13 +161,13 @@ function geometryOf(key: Key): unknown {
 
 function drafted(graph: GraphInstance, key: Key): boolean {
   const internals = internalsOf(graph, 'test')
-  const record = internals.shape(key)
+  const record = internals.record('shapes', key)
   return record !== null && (internals.scene.shapes.draft[record.index] ?? 0) > 0
 }
 
 function shiftOf(graph: GraphInstance, key: Key): readonly [number, number] | null {
   const internals = internalsOf(graph, 'test')
-  const record = internals.shape(key)
+  const record = internals.record('shapes', key)
   const shapes = internals.scene.shapes
   if (!record || (shapes.draft[record.index] ?? 0) < 2) return null
   return [shiftAt(shapes, record.index, 0), shiftAt(shapes, record.index, 1)]
@@ -175,7 +175,7 @@ function shiftOf(graph: GraphInstance, key: Key): readonly [number, number] | nu
 
 function slotOf(graph: GraphInstance, key: Key): number {
   const internals = internalsOf(graph, 'test')
-  const record = internals.shape(key)
+  const record = internals.record('shapes', key)
   return record ? (internals.scene.shapes.draft[record.index] ?? 0) : -1
 }
 

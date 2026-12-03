@@ -144,6 +144,14 @@ import type {
 import type { MapGraphOptions, MapPngOptions, MapSurfaceOptions } from './map'
 import type { MapGraphProps } from './map/react'
 import type { MinimapOptions } from './minimap'
+import type {
+  HoverPreviewDelays,
+  HoverPreviewOpenOptions,
+  HoverPreviewOptions,
+  HoverPreviewSettings,
+  SubgraphOptions,
+} from './preview'
+import type { UseHoverPreviewOptions } from './preview/react'
 import type { ExplorationOptions } from './query'
 import type {
   AnchorProps,
@@ -249,6 +257,10 @@ interface Inputs {
   HistoryEntry: HistoryEntry<HistoryValues<Item>>
   HistoryFromOptions: HistoryFromOptions<Item>
   HistoryValues: HistoryValues<Item>
+  HoverPreviewDelays: HoverPreviewDelays
+  HoverPreviewOpenOptions: HoverPreviewOpenOptions
+  HoverPreviewOptions: HoverPreviewOptions<Marks>
+  HoverPreviewSettings: HoverPreviewSettings<Marks>
   HullGroupOptions: HullGroupOptions<Item>
   HullKeysOptions: HullKeysOptions
   HullLabelOptions: HullLabelOptions<string, string>
@@ -337,8 +349,10 @@ interface Inputs {
   TimeSpan: TimeSpan
   TimeValue: TimeValue
   TimeWindowInput: TimeWindowInput
+  SubgraphOptions: SubgraphOptions
   TransitionOptions: TransitionOptions
   UseGraphStateOptions: UseGraphStateOptions<number>
+  UseHoverPreviewOptions: UseHoverPreviewOptions<'muted', Marks>
   UseLegendOptions: UseLegendOptions<'muted', Marks>
   UseShapeEditorOptions: UseShapeEditorOptions<'muted', Marks>
   UseTimelineOptions: UseTimelineOptions
