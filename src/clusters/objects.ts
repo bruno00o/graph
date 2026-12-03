@@ -53,12 +53,14 @@ export class Group implements ClusterNode {
   readonly maxZoom: number
   #shared: Shared
   #start: number
+  #size: number
   #members: readonly Key[] | undefined
 
   constructor(
     shared: Shared,
     key: string,
     start: number,
+    size: number,
     count: number,
     x: number,
     y: number,
@@ -67,6 +69,7 @@ export class Group implements ClusterNode {
   ) {
     this.#shared = shared
     this.#start = start
+    this.#size = size
     this.key = key
     this.count = count
     this.x = x
@@ -80,7 +83,7 @@ export class Group implements ClusterNode {
       const { hierarchy, nodeKeys } = this.#shared
       const { leaves } = hierarchy
       const found: Key[] = []
-      const end = this.#start + this.count
+      const end = this.#start + this.#size
       for (let at = this.#start; at < end; at++) found.push(nodeKeys[leaves[at] ?? 0] as Key)
       this.#members = Object.freeze(found)
     }
@@ -94,7 +97,7 @@ export class Group implements ClusterNode {
 }
 
 function spanOf(hierarchy: Hierarchy, nodes: number, element: number): number {
-  return element < nodes ? 1 : (hierarchy.groupWeight[element - nodes] ?? 0)
+  return element < nodes ? 1 : (hierarchy.groupSize[element - nodes] ?? 0)
 }
 
 function linkMembers(shared: Shared, a: number, b: number): readonly Key[] {

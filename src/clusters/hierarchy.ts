@@ -5,6 +5,7 @@ export interface HierarchyInput {
   readonly nodes: number
   readonly x: Float64Array
   readonly y: Float64Array
+  readonly weight: Float64Array | null
   readonly placed: Int32Array
   readonly zooms: Float64Array
   readonly radius: number
@@ -18,7 +19,8 @@ export interface Hierarchy {
   readonly groups: number
   readonly groupLow: Int32Array
   readonly groupHigh: Int32Array
-  readonly groupWeight: Int32Array
+  readonly groupSize: Int32Array
+  readonly groupWeight: Float64Array
   readonly groupX: Float64Array
   readonly groupY: Float64Array
   readonly start: Int32Array
@@ -140,7 +142,8 @@ export class HierarchyBuild {
   readonly #nodeLevel: Int32Array
   readonly #groupLow: Int32Array
   readonly #groupHigh: Int32Array
-  readonly #groupWeight: Int32Array
+  readonly #groupSize: Int32Array
+  readonly #groupWeight: Float64Array
   readonly #groupX: Float64Array
   readonly #groupY: Float64Array
   readonly #parent: Int32Array
@@ -178,7 +181,8 @@ export class HierarchyBuild {
     this.#nodeLevel = new Int32Array(nodes)
     this.#groupLow = new Int32Array(capacity)
     this.#groupHigh = new Int32Array(capacity)
-    this.#groupWeight = new Int32Array(capacity)
+    this.#groupSize = new Int32Array(capacity)
+    this.#groupWeight = new Float64Array(capacity)
     this.#groupX = new Float64Array(capacity)
     this.#groupY = new Float64Array(capacity)
     this.#parent = new Int32Array(nodes + capacity).fill(-1)
@@ -194,11 +198,12 @@ export class HierarchyBuild {
     this.#nextElement = new Int32Array(placed.length)
     const nodeRep = new Int32Array(nodes).fill(-1)
     this.#nodeRep = nodeRep
+    const weight = input.weight
     for (let at = 0; at < placed.length; at++) {
       const node = placed[at] ?? 0
       reps.x[at] = input.x[node] ?? 0
       reps.y[at] = input.y[node] ?? 0
-      reps.weight[at] = 1
+      reps.weight[at] = weight === null ? 1 : (weight[node] ?? 1)
       repElement[at] = node
       nodeRep[node] = at
     }
@@ -231,6 +236,7 @@ export class HierarchyBuild {
     const next = this.#next
     const repElement = this.#repElement
     const nextElement = this.#nextElement
+    const groupSize = this.#groupSize
     let activeCount = this.#activeCount
     const before = reps.count
     const made = this.#merger.merge(reps, this.#radius / (this.#zooms[level] ?? 1), of, next)
@@ -260,6 +266,7 @@ export class HierarchyBuild {
         groupLow[id] = level
         this.#groupHigh[id] = level
         this.#groupWeight[id] = next.weight[group] ?? 0
+        groupSize[id] = 0
         this.#groupX[id] = next.x[group] ?? 0
         this.#groupY[id] = next.y[group] ?? 0
         nextElement[group] = nodes + id
@@ -269,7 +276,10 @@ export class HierarchyBuild {
         const group = of[rep] ?? 0
         if ((children[group] ?? 0) < 2) continue
         const element = repElement[rep] ?? 0
-        parent[element] = nextElement[group] ?? -1
+        const owner = (nextElement[group] ?? 0) - nodes
+        parent[element] = nodes + owner
+        groupSize[owner] =
+          (groupSize[owner] ?? 0) + (element < nodes ? 1 : (groupSize[element - nodes] ?? 0))
         if (element < nodes) {
           nodeLevel[element] = level + 1
           grouped.push(element)
@@ -325,7 +335,7 @@ export class HierarchyBuild {
     const nodes = this.#nodes
     const groups = this.#groups
     const parent = this.#parent
-    const groupWeight = this.#groupWeight
+    const groupSize = this.#groupSize
     const total = nodes + groups
     const childStart = new Int32Array(groups + 1)
     for (let element = 0; element < total; element++) {
@@ -346,7 +356,7 @@ export class HierarchyBuild {
     }
     const start = new Int32Array(total)
     const sizeOf = (element: number): number =>
-      element < nodes ? 1 : (groupWeight[element - nodes] ?? 0)
+      element < nodes ? 1 : (groupSize[element - nodes] ?? 0)
     let cursor = 0
     for (let element = 0; element < total; element++) {
       if ((parent[element] ?? -1) >= 0) continue
@@ -370,7 +380,8 @@ export class HierarchyBuild {
       groups,
       groupLow: this.#groupLow,
       groupHigh: this.#groupHigh,
-      groupWeight,
+      groupSize,
+      groupWeight: this.#groupWeight,
       groupX: this.#groupX,
       groupY: this.#groupY,
       start,

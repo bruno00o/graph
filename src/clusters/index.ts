@@ -89,13 +89,25 @@ export interface ZoomClusterEdgeOptions<N = unknown, E = unknown> extends ZoomCl
 export interface ClusterNode {
   /** Key of the group. It never meets a key of the data, and comes back the same for the same data. */
   readonly key: string
-  /** Number of nodes in the group. */
+  /**
+   * Number of nodes in the group. With a followed mark of `groups()`, a group of that mark counts
+   * the nodes of the data it holds.
+   */
   readonly count: number
-  /** Keys of the nodes in the group, made on the first read. */
+  /**
+   * Keys of the nodes in the group, made on the first read: the keys shown, a group of `groups()`
+   * standing for its members.
+   */
   readonly members: readonly Key[]
-  /** Horizontal position of the group in world units: the mean of its members. */
+  /**
+   * Horizontal position of the group in world units: the mean of its members, each weighing its
+   * `count` share.
+   */
   readonly x: number
-  /** Vertical position of the group in world units: the mean of its members. */
+  /**
+   * Vertical position of the group in world units: the mean of its members, each weighing its
+   * `count` share.
+   */
   readonly y: number
   /** Longitude of the group in degrees, when the nodes are placed by `longitude` and `latitude`. */
   readonly longitude?: number
@@ -118,7 +130,10 @@ export interface ClusterEdge {
   readonly source: Key
   /** Key of the other end: a group of `nodes`, or a node of the data. */
   readonly target: Key
-  /** Number of edges merged. */
+  /**
+   * Number of edges merged. With `createZoomClusters`, the edges drawn: the edges toward a folded
+   * group of `groups()` count as the graph draws them.
+   */
   readonly count: number
   /** Keys of the edges merged, in the order of the data, made on the first read. */
   readonly members: readonly Key[]
@@ -302,6 +317,7 @@ export function zoomClusters<N, E>(
     nodes: nodeCount,
     x: table.x,
     y: table.y,
+    weight: null,
     placed: levels > 0 ? table.placed : new Int32Array(0),
     zooms,
     radius,
@@ -335,6 +351,7 @@ export function zoomClusters<N, E>(
       shared,
       key,
       start,
+      hierarchy.groupSize[group] ?? 0,
       hierarchy.groupWeight[group] ?? 0,
       x,
       y,

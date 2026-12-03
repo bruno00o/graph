@@ -1,4 +1,6 @@
 import { isKey, toAccessor } from '../core/accessor'
+import type { GroupIndex } from '../core/group-index'
+import { groupingOf, readGroupKey } from '../core/group-keys'
 import { dev } from '../dev'
 import type { GraphCore } from '../host/graph-instance'
 import { type GraphInternals, internalsOf } from '../host/internals'
@@ -10,6 +12,7 @@ import type {
   LiveSource,
   Mark,
   MarkName,
+  NodeGroup,
   SourceChange,
 } from '../types'
 import type { Hierarchy } from './hierarchy'
@@ -34,7 +37,15 @@ import {
   type Shared,
   tagged,
 } from './objects'
-import { type Reading, readScene, type Steps, sameKeys, sameReading } from './read'
+import {
+  type GroupReads,
+  type Reading,
+  type ReadPlan,
+  readScene,
+  type Steps,
+  sameKeys,
+  sameReading,
+} from './read'
 import { ClusterWorkers } from './workers'
 
 /**
@@ -43,8 +54,8 @@ import { ClusterWorkers } from './workers'
  */
 export interface ZoomClusterFollowOptions<N = unknown> {
   /**
-   * Key of an item of the followed node mark, read by the `minZoom` function: the same key as in
-   * `nodes()`.
+   * Key of an item of the followed node marks, read by the `minZoom` function: the same key as in
+   * `nodes()`. The `minZoom` function reads the key of a group of `groups()` on its own.
    * @default 'id'
    */
   readonly key?: KeyChannel<N> | undefined
@@ -92,8 +103,12 @@ export type ClusterMarkName<M extends Mark, K extends 'nodes' | 'edges'> = M ext
 
 /** Marks that `follow` groups, by name. `M` is the union of the marks of the graph. */
 export interface ZoomClusterMarks<M extends Mark = Mark> {
-  /** Name of the node mark whose nodes are grouped. */
-  readonly nodes: ClusterMarkName<M, 'nodes'>
+  /**
+   * Name of the node mark, or names of the node marks, whose nodes are grouped together. A group
+   * of a mark made by `groups()` stands for its members: folded, it weighs their number; unfolded,
+   * it stays one element at the mean of its members, and its members are never grouped apart.
+   */
+  readonly nodes: ClusterMarkName<M, 'nodes'> | readonly ClusterMarkName<M, 'nodes'>[]
   /** Name of the edge mark whose edges are merged. Defaults to no merged edges. */
   readonly edges?: ClusterMarkName<M, 'edges'> | undefined
 }
@@ -111,11 +126,13 @@ export interface FollowedZoomClusters<N = unknown> {
   /** The merged edges, as a live source for a mark of `edges()`, keyed by their two ends. */
   readonly edges: LiveSource<ClusterEdge>
   /**
-   * Zoom at and below which an item of the followed mark is hidden in a group, for the `minZoom`
-   * of that mark. Always the same function: pass it as it is, never inside another function.
-   * `null` before the first computation, for an item never grouped and an unknown key.
+   * Zoom at and below which an item of the followed marks is hidden in a group, for the `minZoom`
+   * of those marks. A member of a followed group of `groups()` takes the zoom of that group: give
+   * the function to the mark of the members too. Always the same function: pass it as it is, never
+   * inside another function. `null` before the first computation, for an item never grouped and an
+   * unknown key.
    */
-  readonly minZoom: (datum: N) => number | null
+  readonly minZoom: (datum: N | NodeGroup<N>) => number | null
   /** Same as `minZoom`, by key of the node. */
   minZoomOf(key: Key): number | null
   /** Zoom where each level starts, from the coarsest to the finest, after the last computation. */
@@ -130,12 +147,12 @@ export interface FollowedZoomClusters<N = unknown> {
    */
   layout<T>(inner: Layout<T>): Layout<T>
   /**
-   * Follows the positions of the nodes of the mark `marks.nodes` in `graph`, and merges the edges
+   * Follows the positions of the nodes of the marks `marks.nodes` in `graph`, and merges the edges
    * of `marks.edges`. The groups are computed again once the graph rests with nodes that moved,
    * arrived or left, never during a layout run nor a drag. In between, each group stays at the
    * mean of its members. Dropping a group moves its members along. Returns the function that
    * stops following; the destruction of the graph stops it too. Throws a `TypeError` when it
-   * already follows a graph, and when no mark has the name.
+   * already follows a graph, when no node mark is named, and when no mark has a name.
    */
   follow<S extends string, M extends Mark>(
     graph: GraphCore<S, M>,
@@ -162,6 +179,10 @@ interface Stamp {
 interface Applied {
   readonly keys: readonly Key[]
   readonly keyIndex: Map<Key, number>
+  readonly ownerIndex: Map<Key, number> | null
+  readonly innerStart: Int32Array | null
+  readonly innerKeys: readonly Key[]
+  readonly groupings: readonly GroupIndex<unknown>[]
   readonly edgeKeys: readonly Key[]
   edgeIndex: Map<Key, number> | null
   readonly source: Int32Array
@@ -172,6 +193,8 @@ interface Applied {
   readonly groups: readonly Group[]
   readonly links: readonly Link[]
 }
+
+type Lookup = Pick<Applied, 'keyIndex' | 'ownerIndex' | 'groupings' | 'levelZoom'>
 
 interface Mapping {
   readonly nodeOf: Int32Array | null
@@ -194,11 +217,23 @@ interface Structure {
   readonly keys: readonly Key[]
   readonly hierarchy: Hierarchy
   readonly groups: readonly Group[]
+  readonly weight: Float64Array | null
+  readonly innerStart: Int32Array | null
+  readonly innerKeys: readonly Key[]
+  readonly stacked: Uint8Array | null
+  readonly innerWeight: Float64Array
+  readonly pointX: Float64Array
+  readonly pointY: Float64Array
   scene: number
   leafIndex: Int32Array
+  innerIndex: Int32Array
   groupIndex: Int32Array
   sumX: Float64Array
   sumY: Float64Array
+}
+
+interface Plan extends ReadPlan {
+  readonly groupings: readonly GroupIndex<unknown>[]
 }
 
 const breath: unique symbol = Symbol('breath')
@@ -230,6 +265,57 @@ interface Attachment {
   settle(): 'busy' | 'done' | Promise<void>
 }
 
+function namesOf(given: unknown): readonly string[] {
+  if (typeof given === 'string') return [given]
+  if (Array.isArray(given)) return [...new Set(given as string[])]
+  return []
+}
+
+function planOf(
+  internals: GraphInternals,
+  names: readonly string[],
+  edgeSlot: number,
+): Plan | null {
+  const marks = internals.definition().marks
+  const count = marks.reduce((total, each) => total + (each.type === 'nodes' ? 1 : 0), 0)
+  const followed = new Uint8Array(count)
+  const stacked = new Uint8Array(count)
+  const groupings: GroupIndex<unknown>[] = []
+  let any = false
+  let slot = 0
+  for (const each of marks) {
+    if (each.type !== 'nodes') continue
+    const name = (each as { readonly name?: MarkName }).name
+    if (typeof name === 'string' && names.includes(name)) {
+      followed[slot] = 1
+      any = true
+      const grouping = groupingOf(each)
+      if (grouping !== undefined) {
+        stacked[slot] = 1
+        groupings.push(grouping.index)
+      }
+    }
+    slot++
+  }
+  if (!any) return null
+  return { followed, stacked, edgeSlot, stacks: groupings.length > 0, groupings }
+}
+
+function groupKeyOf(datum: unknown): string | undefined {
+  if (typeof datum !== 'object' || datum === null) return undefined
+  const key = (datum as { readonly key?: unknown }).key
+  return typeof key === 'string' && readGroupKey(key) !== null ? key : undefined
+}
+
+function ownersOf(reading: Reading): Map<Key, number> | null {
+  const { ownerKeys, ownerPoint } = reading
+  if (ownerKeys.length === 0) return null
+  const owners = new Map<Key, number>()
+  for (let at = 0; at < ownerKeys.length; at++)
+    owners.set(ownerKeys[at] as Key, ownerPoint[at] ?? 0)
+  return owners
+}
+
 function slotOf(internals: GraphInternals, kind: 'nodes' | 'edges', name: string): number {
   let slot = 0
   for (const each of internals.definition().marks) {
@@ -259,6 +345,7 @@ function previousOf(state: Applied): PreviousClusters {
     groups: hierarchy.groups,
     groupLow: hierarchy.groupLow,
     groupHigh: hierarchy.groupHigh,
+    groupSize: hierarchy.groupSize,
     groupWeight: hierarchy.groupWeight,
     groupX: hierarchy.groupX,
     groupY: hierarchy.groupY,
@@ -360,16 +447,38 @@ export function createZoomClusters<N = unknown>(
 
   const isCluster = (key: Key | undefined): boolean => key !== undefined && groupSource.has(key)
 
+  function pointOf(state: Lookup, key: Key): number | undefined {
+    const owned = state.ownerIndex?.get(key)
+    if (owned !== undefined) return owned
+    const at = state.keyIndex.get(key)
+    if (at !== undefined) return at
+    for (const grouping of state.groupings) {
+      const pile = grouping.groupOf(key)
+      const found = pile === undefined ? undefined : state.keyIndex.get(pile)
+      if (found !== undefined) return found
+    }
+    return undefined
+  }
+
   function minZoomOf(key: Key): number | null {
     if (!isKey(key) || applied === null) return null
-    const at = applied.keyIndex.get(key)
+    const at = pointOf(applied, key)
     return at === undefined ? null : nullable(applied.levelZoom[at] ?? Number.NaN)
+  }
+
+  function datumKey(datum: N | NodeGroup<N>): unknown {
+    if (applied !== null && applied.groupings.length > 0) {
+      const pile = groupKeyOf(datum)
+      if (pile !== undefined) return pile
+    }
+    return keyOf(datum as N)
   }
 
   function checkKey(internals: GraphInternals, reading: Reading): void {
     if (!dev || warned || reading.keys.length === 0) return
     const datum = internals.datum('nodes', reading.index[0] ?? 0)
     if (typeof datum !== 'object' || datum === null) return
+    if (groupKeyOf(datum) !== undefined) return
     const read = keyOf(datum as N)
     if (read === reading.keys[0]) return
     warned = true
@@ -378,7 +487,12 @@ export function createZoomClusters<N = unknown>(
     )
   }
 
-  function* build(result: ClusterResult, reading: Reading, previous: Applied | null): Steps<Built> {
+  function* build(
+    result: ClusterResult,
+    reading: Reading,
+    previous: Applied | null,
+    next: Lookup,
+  ): Steps<Built> {
     const { hierarchy, zooms, groupPrev, groupKeep, linkPrev, linkKeep } = result
     const count = reading.keys.length
     const shared: Shared = {
@@ -411,6 +525,7 @@ export function createZoomClusters<N = unknown>(
           shared,
           key,
           start,
+          hierarchy.groupSize[group] ?? 0,
           hierarchy.groupWeight[group] ?? 0,
           hierarchy.groupX[group] ?? 0,
           hierarchy.groupY[group] ?? 0,
@@ -462,7 +577,38 @@ export function createZoomClusters<N = unknown>(
       refresh.push(reading.keys[changed[at] ?? 0] as Key)
       if (at % stride === stride - 1) yield
     }
+    yield* refreshMembers(refresh, previous, next)
     return { groups, links, groupChanges, edgeChanges, refresh, groupDeletes, edgeDeletes }
+  }
+
+  function* refreshMembers(refresh: Key[], previous: Applied | null, next: Lookup): Steps<void> {
+    const before = previous?.ownerIndex ?? null
+    const after = next.ownerIndex
+    if (before === null && after === null) return
+    const listed = new Set(refresh)
+    const zoomIn = (state: Lookup, point: number | undefined): number =>
+      point === undefined ? Number.NaN : (state.levelZoom[point] ?? Number.NaN)
+    let seen = 0
+    for (const [key, point] of after ?? []) {
+      const was = before?.get(key)
+      if (
+        !listed.has(key) &&
+        (was === undefined || !Object.is(zoomIn(previous as Applied, was), zoomIn(next, point)))
+      ) {
+        listed.add(key)
+        refresh.push(key)
+      }
+      if (++seen % stride === 0) yield
+    }
+    if (before === null || previous === null) return
+    for (const [key, point] of before) {
+      if (after?.has(key) || listed.has(key)) continue
+      if (!Object.is(zoomIn(previous, point), zoomIn(next, pointOf(next, key)))) {
+        listed.add(key)
+        refresh.push(key)
+      }
+      if (++seen % stride === 0) yield
+    }
   }
 
   function follow<S extends string, M extends Mark>(
@@ -473,8 +619,12 @@ export function createZoomClusters<N = unknown>(
     const core = graph as unknown as GraphCore
     const internals = internalsOf(core, `${caller}.follow`)
     const names = marks as ZoomClusterMarks
-    if (!graph.destroyed && slotOf(internals, 'nodes', names.nodes) < 0) {
-      throw new TypeError(`${caller}: no node mark is named "${names.nodes}"`)
+    const nodeNames = namesOf(names.nodes)
+    if (nodeNames.length === 0) throw new TypeError(`${caller}: name at least one node mark`)
+    for (const name of nodeNames) {
+      if (!graph.destroyed && slotOf(internals, 'nodes', name) < 0) {
+        throw new TypeError(`${caller}: no node mark is named "${String(name)}"`)
+      }
     }
     if (
       !graph.destroyed &&
@@ -487,6 +637,10 @@ export function createZoomClusters<N = unknown>(
     const sync = !work.workers
     const aim = work.slice * 3
     const workers = new ClusterWorkers()
+    const groupReads: GroupReads = {
+      children: (key) => core.groups.children(key),
+      parent: (key) => core.groups.parent(key),
+    }
     let structure: Structure | null = null
     let last: Reading | null = null
     let task: Run | null = null
@@ -580,10 +734,10 @@ export function createZoomClusters<N = unknown>(
     }
 
     function* pass(run: Run): Generator<Signal, Outcome, ClusterResult | undefined> {
-      const nodeSlot = slotOf(internals, 'nodes', names.nodes)
-      if (nodeSlot < 0) return 'same'
       const edgeSlot = names.edges === undefined ? -1 : slotOf(internals, 'edges', names.edges)
-      const reading = yield* readScene(internals, nodeSlot, edgeSlot)
+      const plan = planOf(internals, nodeNames, edgeSlot)
+      if (plan === null) return 'same'
+      const reading = yield* readScene(internals, plan, groupReads)
       if (last !== null && (yield* sameReading(last, reading))) return 'same'
       checkKey(internals, reading)
       const previous = applied
@@ -591,6 +745,7 @@ export function createZoomClusters<N = unknown>(
       const job: ClusterJob = {
         x: reading.x,
         y: reading.y,
+        weight: reading.weight,
         source: reading.source,
         target: reading.target,
         radius,
@@ -619,11 +774,21 @@ export function createZoomClusters<N = unknown>(
       }
       run.committed = true
       structure = null
-      const built = yield* build(result, reading, previous)
+      const lookup: Lookup = {
+        keyIndex: mapping.keyIndex,
+        ownerIndex: ownersOf(reading),
+        groupings: plan.groupings,
+        levelZoom: result.levelZoom,
+      }
+      const built = yield* build(result, reading, previous, lookup)
       const levelCount = Math.max(0, result.zooms.length - 1)
       applied = {
         keys: reading.keys,
         keyIndex: mapping.keyIndex,
+        ownerIndex: lookup.ownerIndex,
+        innerStart: reading.innerStart,
+        innerKeys: reading.innerKeys,
+        groupings: plan.groupings,
         edgeKeys: reading.edgeKeys,
         edgeIndex: mapping.edgeIndex,
         source: reading.source,
@@ -643,8 +808,16 @@ export function createZoomClusters<N = unknown>(
         keys: reading.keys,
         hierarchy: result.hierarchy,
         groups: built.groups,
+        weight: reading.weight,
+        innerStart: reading.innerStart,
+        innerKeys: reading.innerKeys,
+        stacked: plan.stacks ? plan.stacked : null,
+        innerWeight: reading.innerWeight,
+        pointX: reading.x,
+        pointY: reading.y,
         scene: -1,
         leafIndex: reading.index.slice(),
+        innerIndex: reading.inner.slice(),
         groupIndex: new Int32Array(0),
         sumX: new Float64Array(count + 1),
         sumY: new Float64Array(count + 1),
@@ -818,13 +991,19 @@ export function createZoomClusters<N = unknown>(
     }
 
     function resolve(current: Structure, scene: number): void {
-      const { keys, hierarchy, groups } = current
+      const { keys, hierarchy, groups, innerKeys, innerIndex } = current
       const sceneKeys = internals.scene.nodes.keys
       const leafIndex = current.leafIndex
       for (let node = 0; node < keys.length; node++) {
         const key = keys[node] as Key
         if (sceneKeys[leafIndex[node] ?? -1] !== key) {
           leafIndex[node] = internals.indexOf('nodes', key)
+        }
+      }
+      for (let at = 0; at < innerKeys.length; at++) {
+        const key = innerKeys[at] as Key
+        if (sceneKeys[innerIndex[at] ?? -1] !== key) {
+          innerIndex[at] = internals.indexOf('nodes', key)
         }
       }
       const groupIndex = new Int32Array(hierarchy.groups)
@@ -837,15 +1016,52 @@ export function createZoomClusters<N = unknown>(
 
     function followMeans(current: Structure, scene: number): void {
       if (current.scene !== scene) resolve(current, scene)
-      const { hierarchy, leafIndex, groupIndex, sumX, sumY } = current
+      const { hierarchy, leafIndex, innerIndex, innerStart, weight, groupIndex, sumX, sumY } =
+        current
+      const { stacked, innerWeight, pointX, pointY } = current
+      const { container, slot } = internals.scene.nodes
       const positions = internals.positions
       const count = leafIndex.length
-      const { leaves, start, groupWeight } = hierarchy
+      const { leaves, start, groupSize, groupWeight } = hierarchy
       for (let at = 0; at < count; at++) {
-        const index = leafIndex[leaves[at] ?? 0] ?? -1
-        const usable = index >= 0 && positions.placed[index] === 1
-        sumX[at + 1] = (sumX[at] ?? 0) + (usable ? internals.baseX(index) : 0)
-        sumY[at + 1] = (sumY[at] ?? 0) + (usable ? internals.baseY(index) : 0)
+        const node = leaves[at] ?? 0
+        const first = innerStart === null ? 0 : (innerStart[node] ?? 0)
+        const last = innerStart === null ? 0 : (innerStart[node + 1] ?? 0)
+        let px = 0
+        let py = 0
+        let usable = false
+        if (last > first) {
+          let placed = 0
+          for (let inner = first; inner < last; inner++) {
+            const index = innerIndex[inner] ?? -1
+            if (index < 0 || positions.placed[index] !== 1) continue
+            const part = innerWeight[inner] ?? 1
+            px += internals.baseX(index) * part
+            py += internals.baseY(index) * part
+            placed += part
+          }
+          usable = placed > 0
+          if (usable) {
+            px /= placed
+            py /= placed
+          }
+        } else {
+          const index = leafIndex[node] ?? -1
+          if (stacked !== null && container[index] === 1 && stacked[slot[index] ?? 0] === 1) {
+            px = pointX[node] ?? Number.NaN
+            py = pointY[node] ?? Number.NaN
+            usable = Number.isFinite(px) && Number.isFinite(py)
+          } else {
+            usable = index >= 0 && positions.placed[index] === 1
+            if (usable) {
+              px = internals.baseX(index)
+              py = internals.baseY(index)
+            }
+          }
+        }
+        const mass = weight === null ? 1 : (weight[node] ?? 1)
+        sumX[at + 1] = (sumX[at] ?? 0) + (usable ? (weight === null ? px : px * mass) : 0)
+        sumY[at + 1] = (sumY[at] ?? 0) + (usable ? (weight === null ? py : py * mass) : 0)
       }
       for (let group = 0; group < groupIndex.length; group++) {
         const index = groupIndex[group] ?? -1
@@ -853,10 +1069,11 @@ export function createZoomClusters<N = unknown>(
         const key = (current.groups[group] as Group).key
         if (held.has(key) || internals.spreads(index)) continue
         const from = start[count + group] ?? 0
-        const weight = groupWeight[group] ?? 0
-        if (weight <= 0) continue
-        const x = ((sumX[from + weight] ?? 0) - (sumX[from] ?? 0)) / weight
-        const y = ((sumY[from + weight] ?? 0) - (sumY[from] ?? 0)) / weight
+        const size = groupSize[group] ?? 0
+        const mass = groupWeight[group] ?? 0
+        if (size <= 0 || mass <= 0) continue
+        const x = ((sumX[from + size] ?? 0) - (sumX[from] ?? 0)) / mass
+        const y = ((sumY[from + size] ?? 0) - (sumY[from] ?? 0)) / mass
         if (Number.isFinite(x) && Number.isFinite(y) && !positions.holds(index, x, y)) {
           positions.set(index, x, y)
         }
@@ -894,6 +1111,17 @@ export function createZoomClusters<N = unknown>(
       if (task === null && dirty(internals.stamp())) schedule()
     }
 
+    function movedBy(point: Key): readonly Key[] {
+      const state = applied
+      const innerStart = state?.innerStart ?? null
+      if (state === null || innerStart === null) return [point]
+      const at = state.keyIndex.get(point)
+      if (at === undefined) return [point]
+      const first = innerStart[at] ?? 0
+      const last = innerStart[at + 1] ?? 0
+      return last > first ? state.innerKeys.slice(first, last) : [point]
+    }
+
     function moveMembers(keys: readonly Key[]): void {
       const dropped = new Set(keys)
       const moves = new Map<Key, { x: number; y: number }>()
@@ -906,11 +1134,13 @@ export function createZoomClusters<N = unknown>(
         const dx = positions.x(index) - group.x
         const dy = positions.y(index) - group.y
         if (dx === 0 && dy === 0) continue
-        for (const member of group.members) {
-          if (dropped.has(member) || moves.has(member)) continue
-          const at = internals.indexOf('nodes', member)
-          if (at < 0 || positions.placed[at] !== 1) continue
-          moves.set(member, { x: positions.x(at) + dx, y: positions.y(at) + dy })
+        for (const point of group.members) {
+          for (const member of movedBy(point)) {
+            if (dropped.has(member) || moves.has(member)) continue
+            const at = internals.indexOf('nodes', member)
+            if (at < 0 || positions.placed[at] !== 1) continue
+            moves.set(member, { x: positions.x(at) + dx, y: positions.y(at) + dy })
+          }
         }
       }
       if (moves.size > 0) core.positions.set(moves, { duration: 0 })
@@ -966,8 +1196,8 @@ export function createZoomClusters<N = unknown>(
   return {
     nodes: groupSource,
     edges: edgeSource,
-    minZoom(datum: N): number | null {
-      const key = keyOf(datum)
+    minZoom(datum: N | NodeGroup<N>): number | null {
+      const key = datumKey(datum)
       return isKey(key) ? minZoomOf(key) : null
     },
     minZoomOf,

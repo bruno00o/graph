@@ -10,7 +10,8 @@ export interface PreviousClusters {
   readonly groups: number
   readonly groupLow: Int32Array
   readonly groupHigh: Int32Array
-  readonly groupWeight: Int32Array
+  readonly groupSize: Int32Array
+  readonly groupWeight: Float64Array
   readonly groupX: Float64Array
   readonly groupY: Float64Array
   readonly links: number
@@ -26,6 +27,7 @@ export interface PreviousClusters {
 export interface ClusterJob {
   readonly x: Float64Array
   readonly y: Float64Array
+  readonly weight: Float64Array | null
   readonly source: Int32Array
   readonly target: Int32Array
   readonly radius: number
@@ -200,7 +202,7 @@ export function matchClusters(
   const prevCount = previous.count
   const prevZooms = previous.zooms
   const touched = job.fresh ? null : touchedNodes(job, previous, count)
-  const { start, leaves, groupWeight, groupHigh, groupLow, groupX, groupY } = hierarchy
+  const { start, leaves, groupSize, groupWeight, groupHigh, groupLow, groupX, groupY } = hierarchy
   let before: Int32Array | null = null
   if (touched !== null) {
     before = new Int32Array(count + 1)
@@ -217,25 +219,26 @@ export function matchClusters(
   const steady = new Uint8Array(groups)
   for (let group = 0; group < groups; group++) {
     const from = start[count + group] ?? 0
-    const weight = groupWeight[group] ?? 0
+    const size = groupSize[group] ?? 0
     const top = groupHigh[group] ?? 0
     const first = mapped(leaves[from] ?? 0)
     const old = first >= 0 ? groupIndex.find(top, first) : none
     groupPrev[group] = old
     if (old < 0) continue
     matchedGroups[old] = 1
-    if ((previous.groupWeight[old] ?? 0) !== weight) continue
+    if ((previous.groupSize[old] ?? 0) !== size) continue
     const oldFrom = previous.start[prevCount + old] ?? 0
     let same = true
-    for (let at = 0; at < weight; at++) {
+    for (let at = 0; at < size; at++) {
       if ((previous.leaves[oldFrom + at] ?? 0) !== mapped(leaves[from + at] ?? 0)) {
         same = false
         break
       }
     }
     if (!same) continue
-    if (before === null || (before[from + weight] ?? 0) === (before[from] ?? 0)) steady[group] = 1
+    if (before === null || (before[from + size] ?? 0) === (before[from] ?? 0)) steady[group] = 1
     if (
+      previous.groupWeight[old] === groupWeight[group] &&
       previous.groupX[old] === groupX[group] &&
       previous.groupY[old] === groupY[group] &&
       sameZoom(
@@ -314,6 +317,7 @@ function trimmed(hierarchy: Hierarchy): Hierarchy {
     ...hierarchy,
     groupLow: hierarchy.groupLow.slice(0, groups),
     groupHigh: hierarchy.groupHigh.slice(0, groups),
+    groupSize: hierarchy.groupSize.slice(0, groups),
     groupWeight: hierarchy.groupWeight.slice(0, groups),
     groupX: hierarchy.groupX.slice(0, groups),
     groupY: hierarchy.groupY.slice(0, groups),
@@ -374,6 +378,7 @@ export class ClusterTask {
         nodes: this.#count,
         x: job.x,
         y: job.y,
+        weight: job.weight,
         placed: levels > 0 ? this.#placed : new Int32Array(0),
         zooms,
         radius: job.radius,
@@ -420,6 +425,7 @@ export function resultTransfers(result: ClusterResult): Transferable[] {
     hierarchy.nodeLevel.buffer,
     hierarchy.groupLow.buffer,
     hierarchy.groupHigh.buffer,
+    hierarchy.groupSize.buffer,
     hierarchy.groupWeight.buffer,
     hierarchy.groupX.buffer,
     hierarchy.groupY.buffer,

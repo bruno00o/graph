@@ -3,7 +3,7 @@ import { defineGraph } from '../define-graph'
 import { createGraph } from '../headless'
 import type { GraphCore } from '../host/graph-instance'
 import { createGraphHost } from '../host/mount-graph'
-import { edges, nodes } from '../marks'
+import { edges, groups, nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
 import type { Key, LiveSource } from '../types'
 import { createZoomClusters, type FollowedZoomClusters, zoomClusters } from './index'
@@ -76,6 +76,7 @@ interface Item {
   readonly id: string
   readonly x?: number
   readonly y?: number
+  readonly site?: string
 }
 
 interface Link {
@@ -116,6 +117,19 @@ function definitionOf(clusters: FollowedZoomClusters<Item>, items: Item[], links
   })
 }
 
+function stackedOf(clusters: FollowedZoomClusters<Item>, items: Item[], links: Link[]) {
+  return defineGraph({
+    marks: [
+      edges(clusters.edges, { name: 'merged', source: 'source', target: 'target' }),
+      edges(links, { name: 'links', source: 'from', target: 'to' }),
+      nodes(clusters.nodes, { name: 'groups', x: 'x', y: 'y' }),
+      groups(items, { by: 'site', name: 'sites', min: 2, minZoom: clusters.minZoom }),
+      nodes(items, { name: 'items', x: 'x', y: 'y', minZoom: clusters.minZoom }),
+    ],
+    layout: null,
+  })
+}
+
 function current<T>(source: LiveSource<T>): Map<Key, T> {
   const found = new Map<Key, T>()
   source
@@ -129,7 +143,7 @@ function current<T>(source: LiveSource<T>): Map<Key, T> {
   return found
 }
 
-type Open = (definition: ReturnType<typeof definitionOf>) => GraphCore
+type Open = (definition: Parameters<typeof createGraph>[0]['definition']) => GraphCore
 
 let dom: FakeDom
 let ticker: ReturnType<typeof setInterval> | undefined
@@ -242,6 +256,48 @@ async function scenario(open: Open, seed: number, size?: number): Promise<string
   return seen
 }
 
+async function stackedScenario(open: Open, seed: number): Promise<string[]> {
+  const next = random(seed)
+  const count = 60 + Math.floor(next() * 120)
+  const places = Array.from({ length: 12 }, () => ({ x: next() * 1600, y: next() * 1200 }))
+  let items: Item[] = Array.from({ length: count }, (_, at) => {
+    if (next() < 0.5) {
+      const place = Math.floor(next() * places.length)
+      const { x, y } = places[place] as { x: number; y: number }
+      return { id: `n${at}`, x, y, site: `s${place}` }
+    }
+    return { id: `n${at}`, x: next() * 1600, y: next() * 1200 }
+  })
+  const links: Link[] = Array.from({ length: count }, (_, at) => ({
+    id: `l${at}`,
+    from: `n${Math.floor(next() * count)}`,
+    to: `n${Math.floor(next() * count)}`,
+  }))
+  const clusters = createZoomClusters<Item>({ radius: 30 + next() * 60 })
+  const graph = open(stackedOf(clusters, items, links))
+  clusters.follow(graph, { nodes: ['items', 'sites'], edges: 'links' })
+  const seen: string[] = []
+  await clusters.settled()
+  const weighed = [...current(clusters.nodes).values()]
+  expect(weighed.some((group) => group.count > group.members.length)).toBe(true)
+  seen.push(describeState(clusters, items))
+  for (let step = 0; step < 4; step++) {
+    if (step % 2 === 0) {
+      const keys = places.map((_, place) => graph.groups.keyOf('sites', `s${place}`))
+      graph.groups.unfold(keys.filter(() => next() < 0.5))
+    } else {
+      items = items.map((item) =>
+        item.site !== undefined && next() < 0.1 ? { id: item.id, x: next() * 1600, y: 0 } : item,
+      )
+      items.push({ id: `m${step}`, ...places[0], site: 's0' })
+      graph.update({ definition: stackedOf(clusters, items, links) })
+    }
+    await clusters.settled()
+    seen.push(describeState(clusters, items))
+  }
+  return seen
+}
+
 describe('createZoomClusters off the main thread', () => {
   it('gives the same groups from a worker, without one, and in a script', async () => {
     for (let seed = 0; seed < 6; seed++) {
@@ -259,6 +315,20 @@ describe('createZoomClusters off the main thread', () => {
       expect(fromWorker).toEqual(inScript)
       expect(withoutWorker).toEqual(inScript)
       expect(afterError).toEqual(inScript)
+    }
+  })
+
+  it('gives the same groups of stacks from a worker, without one, and in a script', async () => {
+    for (let seed = 0; seed < 4; seed++) {
+      FakeWorker.mode = 'answer'
+      FakeWorker.posted = 0
+      const fromWorker = await stackedScenario(page, seed)
+      expect(FakeWorker.posted).toBeGreaterThan(0)
+      FakeWorker.mode = 'missing'
+      const withoutWorker = await stackedScenario(page, seed)
+      const inScript = await stackedScenario(direct, seed)
+      expect(fromWorker).toEqual(inScript)
+      expect(withoutWorker).toEqual(inScript)
     }
   })
 
