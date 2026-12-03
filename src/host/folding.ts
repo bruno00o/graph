@@ -6,6 +6,7 @@ import { type ArrangedPlaces, scopeEngine, type UnfoldArranging } from '../core/
 import {
   goldenAngle,
   type PlacementUnit,
+  type PositionReader,
   type Positions,
   placementSpacing,
 } from '../core/positions'
@@ -74,6 +75,53 @@ export class FoldControl {
     const { model, projection } = this.#source
     const index = model.node(key)?.index ?? -1
     return index >= 0 && (projection.hierarchy.childCount[index] ?? 0) > 0
+  }
+
+  folded(index: number): boolean {
+    const hierarchy = this.#source.projection.hierarchy
+    return hierarchy.folded[index] === 1 && (hierarchy.childCount[index] ?? 0) > 0
+  }
+
+  members(group: number): number[] | null {
+    const { positions, projection } = this.#source
+    if (!this.folded(group)) return null
+    const members: number[] = []
+    projection.hierarchy.forEachDescendant(group, (index) => {
+      if (projection.seen(index) || !Number.isNaN(positions.source[index * 2] ?? Number.NaN))
+        members.push(index)
+    })
+    return members
+  }
+
+  carry(
+    group: number,
+    dx: number,
+    dy: number,
+    given: ReadonlySet<number>,
+    reader: PositionReader,
+    visit: (index: number, x: number, y: number) => void,
+  ): void {
+    const hierarchy = this.#source.projection.hierarchy
+    const members = (this.members(group) ?? []).filter((member) => {
+      if (given.has(member)) return false
+      for (let at = hierarchy.parent[member] ?? -1; at >= 0 && at !== group; ) {
+        if (given.has(at) && this.folded(at)) return false
+        at = hierarchy.parent[at] ?? -1
+      }
+      return true
+    })
+    for (const member of members) visit(member, reader.x(member) + dx, reader.y(member) + dy)
+    this.shift(group, members, dx, dy)
+  }
+
+  shift(group: number, members: readonly number[], dx: number, dy: number): void {
+    const origins = this.#origins
+    const move = (index: number) => {
+      const origin = origins.get(index)
+      if (origin) origins.set(index, [origin[0] + dx, origin[1] + dy])
+    }
+    move(group)
+    members.forEach(move)
   }
 
   apply(next: Iterable<Key>): void {

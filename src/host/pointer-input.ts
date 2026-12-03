@@ -41,11 +41,23 @@ const autoPanLongestStep = 50
 const lassoStyle =
   'fill:color-mix(in srgb,var(--graph-accent,#c93700) 10%,transparent);stroke:var(--graph-accent,#c93700);stroke-width:1.5;stroke-dasharray:4 3;stroke-linejoin:round'
 
+interface FoldedDrag {
+  readonly group: number
+  members: number[]
+  from: number[]
+  readonly startX: number
+  readonly startY: number
+  x: number
+  y: number
+}
+
 interface NodeDrag {
   readonly target: GraphTarget & { readonly kind: 'node' }
   readonly index: number
   indices: readonly number[]
   keys: readonly Key[]
+  reported: readonly number[]
+  folds: readonly FoldedDrag[]
   offsets: Float32Array
   readonly carried: ReadonlySet<number>
   readonly inLens: boolean
@@ -410,7 +422,8 @@ export class PointerInput {
 
   #startDrag(hit: GraphTarget, point: Point): NodeDrag | null {
     if (hit.kind !== 'node' || !this.#source.definition().interaction.drag) return null
-    const { model, scene, hierarchy, positions, registry, motion, camera, lens } = this.#source
+    const { model, scene, hierarchy, positions, registry, motion, camera, lens, folds } =
+      this.#source
     const chosen = draggableMarks(this.#source.definition())
     const pressed = model.node(hit.key)?.index ?? -1
     if (chosen && pressed >= 0 && !this.#draggable(pressed)) return null
@@ -420,8 +433,8 @@ export class PointerInput {
     const shown = lens.shown
     const inLens = shown !== null && shown.follow === null && lensContains(shown, point)
     const world = camera.worldAt(point)
-    const keys: Key[] = []
     const indices: number[] = []
+    const folded: FoldedDrag[] = []
     const taken = new Set<number>()
     const carried = new Set<number>()
     const carry = (index: number) => {
@@ -437,8 +450,17 @@ export class PointerInput {
         hierarchy.forEachDescendant(index, carry)
         return
       }
-      keys.push(key)
       indices.push(index)
+      const members = folds.members(index)
+      if (!members) return
+      const from: number[] = []
+      for (const member of members) {
+        motion.free(member)
+        from.push(positions.x(member), positions.y(member))
+      }
+      const x = positions.x(index)
+      const y = positions.y(index)
+      folded.push({ group: index, members, from, startX: x, startY: y, x, y })
     }
     for (const key of group) {
       const record = model.node(key)
@@ -450,16 +472,40 @@ export class PointerInput {
       offsets[i * 2] = positions.x(index) - world.x
       offsets[i * 2 + 1] = positions.y(index) - world.y
     })
-    return {
+    const drag: NodeDrag = {
       target: { ...hit, kind: 'node' },
       index: pressed,
       indices,
-      keys,
+      keys: [],
+      reported: [],
+      folds: folded,
       offsets,
       carried,
       inLens,
       started: false,
     }
+    this.#report(drag)
+    return drag
+  }
+
+  #report(drag: NodeDrag): void {
+    const { model, hierarchy } = this.#source
+    const keys: Key[] = []
+    const reported: number[] = []
+    const add = (index: number) => {
+      const key = model.nodeAt(index)?.key
+      if (key === undefined || (hierarchy.childCount[index] ?? 0) > 0) return
+      keys.push(key)
+      reported.push(index)
+    }
+    const folds = new Map(drag.folds.map((fold) => [fold.group, fold]))
+    for (const index of drag.indices) {
+      const fold = folds.get(index)
+      if (fold) fold.members.forEach(add)
+      else add(index)
+    }
+    drag.keys = keys
+    drag.reported = reported
   }
 
   #dragEvent(drag: NodeDrag, event: PointerEvent) {
@@ -700,14 +746,26 @@ export class PointerInput {
       spread.carry(index, x - positions.x(index), y - positions.y(index))
       positions.set(index, x, y)
     })
+    for (const fold of drag.folds) {
+      const x = positions.x(fold.group)
+      const y = positions.y(fold.group)
+      const dx = x - fold.startX
+      const dy = y - fold.startY
+      fold.members.forEach((member, at) => {
+        positions.set(member, (fold.from[at * 2] ?? 0) + dx, (fold.from[at * 2 + 1] ?? 0) + dy)
+      })
+      this.#source.folds.shift(fold.group, fold.members, x - fold.x, y - fold.y)
+      fold.x = x
+      fold.y = y
+    }
     this.#source.layouts.pin(drag.indices)
     this.#source.follow.hold(drag.indices)
     emitter.emit('drag', this.#dragEvent(drag, event))
     if (this.#source.destroyed()) return
-    if (emitter.has('positionchange')) {
+    if (drag.keys.length > 0 && emitter.has('positionchange')) {
       const moved = new Map<Key, Point>()
       drag.keys.forEach((key, i) => {
-        const index = drag.indices[i] ?? 0
+        const index = drag.reported[i] ?? 0
         moved.set(
           key,
           spread.owns(index)
@@ -879,20 +937,31 @@ export class PointerInput {
       this.#source.emitter.emit('dragend', this.#dragEvent(drag, current.event))
       return
     }
-    if (!drag.indices.some((index) => gone.has(index))) return
+    const lost = (index: number) => gone.has(index)
+    if (!drag.indices.some(lost) && !drag.folds.some((fold) => fold.members.some(lost))) return
     const indices: number[] = []
-    const keys: Key[] = []
     const offsets: number[] = []
     drag.indices.forEach((index, i) => {
-      const key = drag.keys[i]
-      if (gone.has(index) || key === undefined) return
+      if (gone.has(index)) return
       indices.push(index)
-      keys.push(key)
       offsets.push(drag.offsets[i * 2] ?? 0, drag.offsets[i * 2 + 1] ?? 0)
     })
+    const folds = drag.folds.filter((fold) => !gone.has(fold.group))
+    for (const fold of folds) {
+      const members: number[] = []
+      const from: number[] = []
+      fold.members.forEach((member, at) => {
+        if (gone.has(member)) return
+        members.push(member)
+        from.push(fold.from[at * 2] ?? 0, fold.from[at * 2 + 1] ?? 0)
+      })
+      fold.members = members
+      fold.from = from
+    }
     drag.indices = indices
-    drag.keys = keys
+    drag.folds = folds
     drag.offsets = new Float32Array(offsets)
+    this.#report(drag)
   }
 
   #endGesture(event: PointerEvent, cancelled: boolean): void {

@@ -528,7 +528,7 @@ describe('spreading the members of an unfolded group', () => {
     graph.destroy()
   })
 
-  it('spreads the members of a folded group that was dragged, around their data', () => {
+  it('spreads the members of a folded group that was dragged around their new place', () => {
     const graph = mount(itemGraph(stacked))
     const zone = graph.groups.keyOf('zones', 'z')
     const start = screenOf(graph, zone)
@@ -538,8 +538,10 @@ describe('spreading the members of an unfolded group', () => {
     const middle = ['a', 'b', 'c'].map((key) => graph.positions.get(key) as Point)
     const x = middle.reduce((sum, point) => sum + point.x, 0) / 3
     const y = middle.reduce((sum, point) => sum + point.y, 0) / 3
-    expect(x).toBeCloseTo(0, 3)
+    expect(x).toBeCloseTo(80, 3)
     expect(y).toBeCloseTo(0, 3)
+    for (const gap of gaps(graph, ['a', 'b', 'c'])) expect(gap).toBeCloseTo(14, 3)
+    expect(graph.positions.get('d')?.x).toBeCloseTo(480, 3)
     graph.destroy()
   })
 
