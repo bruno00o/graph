@@ -1663,6 +1663,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     },
     title: () => page.title(),
     frames,
+    work,
     idle: () => {
       if (destroyed) return true
       flushPending()

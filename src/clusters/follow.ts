@@ -2,10 +2,25 @@ import { isKey, toAccessor } from '../core/accessor'
 import { dev } from '../dev'
 import type { GraphCore } from '../host/graph-instance'
 import { type GraphInternals, internalsOf } from '../host/internals'
-import type { Accessor, Key, KeyChannel, Layout, LiveSource, Mark, MarkName } from '../types'
-import { buildHierarchy, type Hierarchy } from './hierarchy'
+import type {
+  Accessor,
+  Key,
+  KeyChannel,
+  Layout,
+  LiveSource,
+  Mark,
+  MarkName,
+  SourceChange,
+} from '../types'
+import type { Hierarchy } from './hierarchy'
 import type { ClusterEdge, ClusterNode } from './index'
-import { KeyCache } from './key-cache'
+import {
+  type ClusterJob,
+  type ClusterResult,
+  ClusterTask,
+  type PreviousClusters,
+  runClusters,
+} from './job'
 import { clusterLayout, sameInner } from './layout'
 import { ClusterSource } from './live'
 import {
@@ -19,7 +34,8 @@ import {
   type Shared,
   tagged,
 } from './objects'
-import { levelZooms } from './zooms'
+import { type Reading, readScene, type Steps, sameKeys, sameReading } from './read'
+import { ClusterWorkers } from './workers'
 
 /**
  * Options of `createZoomClusters`. `N` is the type of the items of the node mark it follows, read
@@ -134,19 +150,48 @@ export interface FollowedZoomClusters<N = unknown> {
 
 const caller = 'createZoomClusters'
 const retry = 100
+const firstBatch = 2048
+const leastBatch = 256
+const stride = 4096
 
-interface Reading {
-  readonly keys: Key[]
-  readonly index: Int32Array
-  readonly x: Float64Array
-  readonly y: Float64Array
-  readonly edgeKeys: Key[]
+interface Stamp {
+  readonly scene: number
+  readonly positions: number
+}
+
+interface Applied {
+  readonly keys: readonly Key[]
+  readonly keyIndex: Map<Key, number>
+  readonly edgeKeys: readonly Key[]
+  edgeIndex: Map<Key, number> | null
   readonly source: Int32Array
   readonly target: Int32Array
+  readonly zooms: Float64Array
+  readonly hierarchy: Hierarchy
+  readonly levelZoom: Float64Array
+  readonly groups: readonly Group[]
+  readonly links: readonly Link[]
+}
+
+interface Mapping {
+  readonly nodeOf: Int32Array | null
+  readonly edgeOf: Int32Array | null
+  readonly keyIndex: Map<Key, number>
+  readonly edgeIndex: Map<Key, number> | null
+}
+
+interface Built {
+  readonly groups: Group[]
+  readonly links: Link[]
+  readonly groupChanges: SourceChange<ClusterNode>[]
+  readonly edgeChanges: SourceChange<ClusterEdge>[]
+  readonly refresh: Key[]
+  readonly groupDeletes: SourceChange<ClusterNode>[]
+  readonly edgeDeletes: SourceChange<ClusterEdge>[]
 }
 
 interface Structure {
-  readonly reading: Reading
+  readonly keys: readonly Key[]
   readonly hierarchy: Hierarchy
   readonly groups: readonly Group[]
   scene: number
@@ -156,37 +201,33 @@ interface Structure {
   sumY: Float64Array
 }
 
+const breath: unique symbol = Symbol('breath')
+
+interface Compute {
+  readonly job: ClusterJob
+}
+
+type Signal = undefined | Compute | typeof breath
+type Outcome = 'same' | 'stale' | 'applied' | 'gone'
+
+interface Run {
+  scene: number
+  positions: number
+  committed: boolean
+  sync: boolean
+  running: boolean
+  cancelled: boolean
+  waiting: boolean
+  local: ClusterTask | null
+  input: ClusterResult | undefined
+  gen: Generator<Signal, Outcome, ClusterResult | undefined> | null
+  readonly done: Promise<void>
+  readonly resolve: () => void
+}
+
 interface Attachment {
   readonly graph: GraphCore
-  readonly check: () => 'pushed' | 'busy' | 'done'
-}
-
-function sameNumbers(left: Float64Array | Int32Array, right: Float64Array | Int32Array): boolean {
-  if (left.length !== right.length) return false
-  for (let at = 0; at < left.length; at++) {
-    const a = left[at] ?? 0
-    const b = right[at] ?? 0
-    if (a !== b && !(Number.isNaN(a) && Number.isNaN(b))) return false
-  }
-  return true
-}
-
-function sameKeys(left: readonly Key[], right: readonly Key[]): boolean {
-  if (left.length !== right.length) return false
-  for (let at = 0; at < left.length; at++) if (left[at] !== right[at]) return false
-  return true
-}
-
-function sameReading(left: Reading, right: Reading): boolean {
-  return (
-    sameKeys(left.keys, right.keys) &&
-    sameNumbers(left.index, right.index) &&
-    sameNumbers(left.x, right.x) &&
-    sameNumbers(left.y, right.y) &&
-    sameKeys(left.edgeKeys, right.edgeKeys) &&
-    sameNumbers(left.source, right.source) &&
-    sameNumbers(left.target, right.target)
-  )
+  settle(): 'busy' | 'done' | Promise<void>
 }
 
 function slotOf(internals: GraphInternals, kind: 'nodes' | 'edges', name: string): number {
@@ -199,92 +240,93 @@ function slotOf(internals: GraphInternals, kind: 'nodes' | 'edges', name: string
   return -1
 }
 
-function read(internals: GraphInternals, marks: ZoomClusterMarks): Reading | null {
-  const nodeSlot = slotOf(internals, 'nodes', marks.nodes)
-  if (nodeSlot < 0) return null
-  const edgeSlot = marks.edges === undefined ? -1 : slotOf(internals, 'edges', marks.edges)
-  const { nodes, edges } = internals.scene
-  const positions = internals.positions
-  const leafOf = new Int32Array(nodes.capacity).fill(-1)
-  const keys: Key[] = []
-  const index: number[] = []
-  const xs: number[] = []
-  const ys: number[] = []
-  for (let at = 0; at < nodes.capacity; at++) {
-    if (nodes.alive[at] !== 1 || nodes.slot[at] !== nodeSlot || nodes.container[at] === 1) continue
-    const key = nodes.keys[at]
-    if (key === undefined) continue
-    leafOf[at] = keys.length
-    keys.push(key)
-    index.push(at)
-    const placed = positions.placed[at] === 1
-    xs.push(placed ? internals.baseX(at) : Number.NaN)
-    ys.push(placed ? internals.baseY(at) : Number.NaN)
-  }
-  const edgeKeys: Key[] = []
-  const sources: number[] = []
-  const targets: number[] = []
-  if (edgeSlot >= 0) {
-    for (let at = 0; at < edges.capacity; at++) {
-      if (edges.alive[at] !== 1 || edges.slot[at] !== edgeSlot) continue
-      const key = edges.keys[at]
-      const from = leafOf[edges.source[at] ?? 0] ?? -1
-      const to = leafOf[edges.target[at] ?? 0] ?? -1
-      if (key === undefined || from < 0 || to < 0) continue
-      edgeKeys.push(key)
-      sources.push(from)
-      targets.push(to)
-    }
-  }
+function nullable(value: number): number | null {
+  return Number.isNaN(value) ? null : value
+}
+
+function part<T>(list: T[], from: number, to: number): T[] {
+  return from === 0 && to === list.length ? list : list.slice(from, to)
+}
+
+function previousOf(state: Applied): PreviousClusters {
+  const { hierarchy } = state
   return {
-    keys,
-    index: Int32Array.from(index),
-    x: Float64Array.from(xs),
-    y: Float64Array.from(ys),
-    edgeKeys,
-    source: Int32Array.from(sources),
-    target: Int32Array.from(targets),
+    count: state.keys.length,
+    zooms: state.zooms,
+    nodeLevel: hierarchy.nodeLevel,
+    start: hierarchy.start,
+    leaves: hierarchy.leaves,
+    groups: hierarchy.groups,
+    groupLow: hierarchy.groupLow,
+    groupHigh: hierarchy.groupHigh,
+    groupWeight: hierarchy.groupWeight,
+    groupX: hierarchy.groupX,
+    groupY: hierarchy.groupY,
+    links: hierarchy.links,
+    linkA: hierarchy.linkA,
+    linkB: hierarchy.linkB,
+    linkCount: hierarchy.linkCount,
+    linkLow: hierarchy.linkLow,
+    linkHigh: hierarchy.linkHigh,
+    source: state.source,
+    target: state.target,
   }
 }
 
-function touchedLeaves(before: Reading | null, after: Reading): ReadonlySet<Key> | null {
-  if (
-    before !== null &&
-    sameKeys(before.edgeKeys, after.edgeKeys) &&
-    sameKeys(before.keys, after.keys) &&
-    sameNumbers(before.source, after.source) &&
-    sameNumbers(before.target, after.target)
-  ) {
-    return null
+function* indexKeys(keys: readonly Key[]): Steps<Map<Key, number>> {
+  const index = new Map<Key, number>()
+  for (let at = 0; at < keys.length; at++) {
+    index.set(keys[at] as Key, at)
+    if (at % stride === stride - 1) yield
   }
-  const touched = new Set<Key>()
-  if (before === null) return touched
-  const ends = new Map<Key, readonly [Key, Key]>()
-  for (let edge = 0; edge < before.edgeKeys.length; edge++) {
-    ends.set(before.edgeKeys[edge] as Key, [
-      before.keys[before.source[edge] ?? 0] as Key,
-      before.keys[before.target[edge] ?? 0] as Key,
-    ])
+  return index
+}
+
+function* deletions<T extends { readonly key: Key }>(
+  source: ClusterSource<T>,
+  old: readonly T[],
+  gone: Int32Array,
+): Steps<SourceChange<T>[]> {
+  const changes: SourceChange<T>[] = []
+  if (gone.length === 0) return changes
+  const leaving = new Set<T>()
+  for (const at of gone) leaving.add(old[at] as T)
+  let seen = 0
+  for (const [key, value] of source.entries()) {
+    if (leaving.has(value)) changes.push({ type: 'delete', key, value })
+    if (++seen % stride === 0) yield
   }
-  for (let edge = 0; edge < after.edgeKeys.length; edge++) {
-    const key = after.edgeKeys[edge] as Key
-    const from = after.keys[after.source[edge] ?? 0] as Key
-    const to = after.keys[after.target[edge] ?? 0] as Key
-    const old = ends.get(key)
-    ends.delete(key)
-    if (old && old[0] === from && old[1] === to) continue
-    touched.add(from)
-    touched.add(to)
-    if (old) {
-      touched.add(old[0])
-      touched.add(old[1])
+  return changes
+}
+
+function* mapKeys(previous: Applied | null, reading: Reading): Steps<Mapping> {
+  const { keys, edgeKeys } = reading
+  if (previous === null) {
+    return { nodeOf: null, edgeOf: null, keyIndex: yield* indexKeys(keys), edgeIndex: null }
+  }
+  let keyIndex = previous.keyIndex
+  let nodeOf: Int32Array | null = null
+  if (!(yield* sameKeys(previous.keys, keys))) {
+    keyIndex = yield* indexKeys(keys)
+    nodeOf = new Int32Array(keys.length)
+    for (let at = 0; at < keys.length; at++) {
+      nodeOf[at] = previous.keyIndex.get(keys[at] as Key) ?? -1
+      if (at % stride === stride - 1) yield
     }
   }
-  for (const [from, to] of ends.values()) {
-    touched.add(from)
-    touched.add(to)
+  let edgeIndex = previous.edgeIndex
+  let edgeOf: Int32Array | null = null
+  if (!(yield* sameKeys(previous.edgeKeys, edgeKeys))) {
+    const known = previous.edgeIndex ?? (yield* indexKeys(previous.edgeKeys))
+    previous.edgeIndex = known
+    edgeOf = new Int32Array(edgeKeys.length)
+    for (let at = 0; at < edgeKeys.length; at++) {
+      edgeOf[at] = known.get(edgeKeys[at] as Key) ?? -1
+      if (at % stride === stride - 1) yield
+    }
+    edgeIndex = null
   }
-  return touched
+  return { nodeOf, edgeOf, keyIndex, edgeIndex }
 }
 
 /**
@@ -310,9 +352,7 @@ export function createZoomClusters<N = unknown>(
   const groupSource = new ClusterSource<ClusterNode>()
   const edgeSource = new ClusterSource<ClusterEdge>()
   const wrappers: { inner: Layout<never>; wrapper: Layout<never> }[] = []
-  const groupKeyCache = new KeyCache()
-  const linkKeyCache = new KeyCache()
-  let levelOf = new Map<Key, number>()
+  let applied: Applied | null = null
   let levels: readonly number[] = Object.freeze([])
   let finest: number | null = null
   let attached: Attachment | null = null
@@ -321,7 +361,9 @@ export function createZoomClusters<N = unknown>(
   const isCluster = (key: Key | undefined): boolean => key !== undefined && groupSource.has(key)
 
   function minZoomOf(key: Key): number | null {
-    return isKey(key) ? (levelOf.get(key) ?? null) : null
+    if (!isKey(key) || applied === null) return null
+    const at = applied.keyIndex.get(key)
+    return at === undefined ? null : nullable(applied.levelZoom[at] ?? Number.NaN)
   }
 
   function checkKey(internals: GraphInternals, reading: Reading): void {
@@ -336,151 +378,91 @@ export function createZoomClusters<N = unknown>(
     )
   }
 
-  function compute(graph: GraphCore, reading: Reading, before: Reading | null): Structure {
+  function* build(result: ClusterResult, reading: Reading, previous: Applied | null): Steps<Built> {
+    const { hierarchy, zooms, groupPrev, groupKeep, linkPrev, linkKeep } = result
     const count = reading.keys.length
-    const placedList: number[] = []
-    for (let node = 0; node < count; node++) {
-      if (
-        !Number.isNaN(reading.x[node] ?? Number.NaN) &&
-        !Number.isNaN(reading.y[node] ?? Number.NaN)
-      ) {
-        placedList.push(node)
-      }
-    }
-    const placed = Int32Array.from(placedList)
-    const zooms = levelZooms(placed, reading.x, reading.y, radius, { minZoom, maxZoom })
-    const levelCount = Math.max(0, zooms.length - 1)
-    const hierarchy = buildHierarchy({
-      nodes: count,
-      x: reading.x,
-      y: reading.y,
-      placed: levelCount > 0 ? placed : new Int32Array(0),
-      zooms,
-      radius,
-      source: reading.source,
-      target: reading.target,
-      directed,
-    })
-    const lowZoom = (level: number): number | null =>
-      level <= 0 ? null : (zooms[level] ?? 0) * low
-    const highZoom = (level: number): number => (zooms[level + 1] ?? 0) * high
-    const leafKeys = Array.from(hierarchy.leaves, (node) => reading.keys[node] as Key)
     const shared: Shared = {
       hierarchy,
       nodeKeys: reading.keys,
-      leafKeys,
       edgeKeys: reading.edgeKeys,
       source: reading.source,
       target: reading.target,
       directed,
     }
-    const touched = touchedLeaves(before, reading)
-    let touchedBefore: Int32Array | null = null
-    if (touched !== null && touched.size > 0) {
-      touchedBefore = new Int32Array(count + 1)
-      for (let at = 0; at < count; at++) {
-        const hit = touched.has(leafKeys[at] as Key) ? 1 : 0
-        touchedBefore[at + 1] = (touchedBefore[at] ?? 0) + hit
-      }
-    }
-    const steady = new Uint8Array(hierarchy.groups)
+    const lowZoom = (level: number): number | null =>
+      level <= 0 ? null : (zooms[level] ?? 0) * low
+    const highZoom = (level: number): number => (zooms[level + 1] ?? 0) * high
+    const oldGroups = previous?.groups ?? []
+    const oldLinks = previous?.links ?? []
     const groups: Group[] = []
-    const groupKeys: string[] = []
-    groupSource.begin()
-    groupKeyCache.begin()
+    const groupChanges: SourceChange<ClusterNode>[] = []
     for (let group = 0; group < hierarchy.groups; group++) {
       const start = hierarchy.start[count + group] ?? 0
-      const weight = hierarchy.groupWeight[group] ?? 0
-      const top = hierarchy.groupHigh[group] ?? 0
-      const first = leafKeys[start] as Key
-      const key = groupKeyCache.get(first, top, () => `${mark}${top}${mark}${tagged(first)}`)
-      groupKeys.push(key)
-      const x = hierarchy.groupX[group] ?? 0
-      const y = hierarchy.groupY[group] ?? 0
-      const low = lowZoom(hierarchy.groupLow[group] ?? 0)
-      const high = highZoom(top)
-      const slot = groupSource.find(key)
-      const old = slot?.value
-      let item: Group | null = null
-      if (old instanceof Group && Group.sameMembers(old, leafKeys, start, weight)) {
-        const clean =
-          touchedBefore === null ||
-          (touchedBefore[start + weight] ?? 0) === (touchedBefore[start] ?? 0)
-        if (clean) steady[group] = 1
-        if (old.x === x && old.y === y && old.minZoom === low && old.maxZoom === high) {
-          Group.adopt(old, shared, start)
-          item = old
-        }
+      const old = oldGroups[groupPrev[group] ?? -1]
+      let item: Group
+      if (old !== undefined && groupKeep[group] === 1) {
+        Group.adopt(old, shared, start)
+        item = old
+      } else {
+        const top = hierarchy.groupHigh[group] ?? 0
+        const first = reading.keys[hierarchy.leaves[start] ?? 0] as Key
+        const key = old?.key ?? `${mark}${top}${mark}${tagged(first)}`
+        item = new Group(
+          shared,
+          key,
+          start,
+          hierarchy.groupWeight[group] ?? 0,
+          hierarchy.groupX[group] ?? 0,
+          hierarchy.groupY[group] ?? 0,
+          lowZoom(hierarchy.groupLow[group] ?? 0),
+          highZoom(top),
+        )
+        groupChanges.push({ type: old === undefined ? 'insert' : 'update', key, value: item })
       }
-      item ??= new Group(shared, key, start, weight, x, y, low, high)
-      groupSource.put(key, slot, item)
       groups.push(item)
+      if (group % stride === stride - 1) yield
     }
+    const groupDeletes = yield* deletions(groupSource, oldGroups, result.goneGroups)
     const keyAt = (element: number): Key =>
-      element < count ? (reading.keys[element] as Key) : (groupKeys[element - count] as Key)
-    const cleanEnd = (element: number): boolean => {
-      if (element >= count) return steady[element - count] === 1
-      return touched === null || !touched.has(reading.keys[element] as Key)
-    }
-    groupKeyCache.end()
-    edgeSource.begin()
-    linkKeyCache.begin()
+      element < count ? (reading.keys[element] as Key) : (groups[element - count] as Group).key
+    const links: Link[] = []
+    const edgeChanges: SourceChange<ClusterEdge>[] = []
     for (let link = 0; link < hierarchy.links; link++) {
       const a = hierarchy.linkA[link] ?? 0
       const b = hierarchy.linkB[link] ?? 0
-      const source = keyAt(a)
-      const target = keyAt(b)
-      const key = linkKeyCache.get(
-        source,
-        target,
-        () => `${mark}${JSON.stringify([source, target])}`,
-      )
-      const weight = hierarchy.linkCount[link] ?? 0
-      const low = lowZoom(hierarchy.linkLow[link] ?? 0)
-      const high = highZoom(hierarchy.linkHigh[link] ?? 0)
-      const slot = edgeSource.find(key)
-      const old = slot?.value
+      const old = oldLinks[linkPrev[link] ?? -1]
       let item: Link
-      if (
-        old instanceof Link &&
-        old.count === weight &&
-        old.minZoom === low &&
-        old.maxZoom === high &&
-        cleanEnd(a) &&
-        cleanEnd(b)
-      ) {
+      if (old !== undefined && linkKeep[link] === 1) {
         Link.adopt(old, shared, a, b)
         item = old
       } else {
-        item = new Link(shared, a, b, key, source, target, weight, low, high)
+        const source = keyAt(a)
+        const target = keyAt(b)
+        const key = old?.key ?? `${mark}${JSON.stringify([source, target])}`
+        item = new Link(
+          shared,
+          a,
+          b,
+          key,
+          source,
+          target,
+          hierarchy.linkCount[link] ?? 0,
+          lowZoom(hierarchy.linkLow[link] ?? 0),
+          highZoom(hierarchy.linkHigh[link] ?? 0),
+        )
+        edgeChanges.push({ type: old === undefined ? 'insert' : 'update', key, value: item })
       }
-      edgeSource.put(key, slot, item)
+      links.push(item)
+      if (link % stride === stride - 1) yield
     }
-    linkKeyCache.end()
-    const nextLevels = new Map<Key, number>()
-    const changed: Key[] = []
-    for (let node = 0; node < count; node++) {
-      const key = reading.keys[node] as Key
-      const level = lowZoom(hierarchy.nodeLevel[node] ?? 0)
-      if (level !== null) nextLevels.set(key, level)
-      if ((levelOf.get(key) ?? null) !== level) changed.push(key)
+    const edgeDeletes = yield* deletions(edgeSource, oldLinks, result.goneLinks)
+    const refresh: Key[] = []
+    const { changed } = result
+    for (let at = 0; at < changed.length; at++) {
+      refresh.push(reading.keys[changed[at] ?? 0] as Key)
+      if (at % stride === stride - 1) yield
     }
-    levelOf = nextLevels
-    levels = Object.freeze(Array.from(zooms.subarray(0, levelCount)))
-    finest = levelCount > 0 ? (zooms[levelCount] ?? null) : null
-    groupSource.commit()
-    edgeSource.commit()
-    if (changed.length > 0) graph.refresh({ nodes: changed })
-    return {
-      reading,
-      hierarchy,
-      groups,
-      scene: -1,
-      leafIndex: reading.index.slice(),
-      groupIndex: new Int32Array(0),
-      sumX: new Float64Array(count + 1),
-      sumY: new Float64Array(count + 1),
-    }
+    return { groups, links, groupChanges, edgeChanges, refresh, groupDeletes, edgeDeletes }
   }
 
   function follow<S extends string, M extends Mark>(
@@ -501,51 +483,349 @@ export function createZoomClusters<N = unknown>(
     ) {
       throw new TypeError(`${caller}: no edge mark is named "${names.edges}"`)
     }
+    const work = internals.work
+    const sync = !work.workers
+    const aim = work.slice * 3
+    const workers = new ClusterWorkers()
     let structure: Structure | null = null
     let last: Reading | null = null
+    let task: Run | null = null
+    let checked: Stamp | null = null
+    let forced = false
     let stopped = false
-    let timer: ReturnType<typeof setTimeout> | undefined
-    let pending = true
+    let checkTimer: ReturnType<typeof setTimeout> | undefined
+    let pumpTimer: ReturnType<typeof setTimeout> | undefined
     let dragging = false
     let held: ReadonlySet<Key> = new Set()
-    let seenScene = -1
-    let seenPositions = -1
     let meansAt = -1
 
-    function check(): 'pushed' | 'busy' | 'done' {
-      pending = false
-      if (stopped) return 'done'
-      if (dragging) return 'done'
-      if (!internals.idle()) {
-        pending = true
-        return 'busy'
-      }
-      const reading = read(internals, names)
-      if (reading === null || (last !== null && sameReading(last, reading))) return 'done'
-      checkKey(internals, reading)
-      structure = compute(core, reading, last)
-      last = reading
-      meansAt = -1
-      return 'pushed'
+    function dirty(stamp: Stamp): boolean {
+      return (
+        forced ||
+        checked === null ||
+        stamp.scene !== checked.scene ||
+        stamp.positions !== checked.positions
+      )
     }
 
-    function run(): void {
-      timer = undefined
-      if (stopped || dragging) return
-      if (check() === 'busy') timer = setTimeout(run, retry)
+    function* deliver(run: Run, built: Built): Generator<Signal, boolean, unknown> {
+      const { groupChanges, edgeChanges, refresh, groupDeletes, edgeDeletes } = built
+      const total =
+        groupChanges.length +
+        edgeChanges.length +
+        refresh.length +
+        groupDeletes.length +
+        edgeDeletes.length
+      if (run.sync || total <= firstBatch) {
+        const now = internals.stamp()
+        const foreign = now.scene !== run.scene || now.positions !== run.positions
+        groupSource.apply(
+          groupDeletes.length > 0 ? groupChanges.concat(groupDeletes) : groupChanges,
+        )
+        edgeSource.apply(edgeDeletes.length > 0 ? edgeChanges.concat(edgeDeletes) : edgeChanges)
+        if (refresh.length > 0) core.refresh({ nodes: refresh })
+        internals.idle()
+        if (!foreign) checked = internals.stamp()
+        return foreign
+      }
+      const parts: readonly (readonly [number, (from: number, to: number) => void])[] = [
+        [groupChanges.length, (from, to) => groupSource.apply(part(groupChanges, from, to))],
+        [edgeChanges.length, (from, to) => edgeSource.apply(part(edgeChanges, from, to))],
+        [refresh.length, (from, to) => core.refresh({ nodes: part(refresh, from, to) })],
+        [edgeDeletes.length, (from, to) => edgeSource.apply(part(edgeDeletes, from, to))],
+        [groupDeletes.length, (from, to) => groupSource.apply(part(groupDeletes, from, to))],
+      ]
+      yield breath
+      const rates = parts.map(() => aim / firstBatch)
+      const done = parts.map(() => 0)
+      let expected: Stamp = { scene: run.scene, positions: run.positions }
+      let foreign = false
+      let kind = 0
+      while (kind < parts.length) {
+        const now = internals.stamp()
+        if (now.scene !== expected.scene || now.positions !== expected.positions) foreign = true
+        const begin = performance.now()
+        let budget = aim
+        let used = 0
+        const touched: number[] = []
+        while (kind < parts.length && (run.sync || budget > 0)) {
+          const [length, apply] = parts[kind] as (typeof parts)[number]
+          const from = done[kind] ?? 0
+          const left = length - from
+          if (left <= 0) {
+            kind++
+            continue
+          }
+          const rate = rates[kind] ?? 1
+          const count = run.sync
+            ? left
+            : Math.min(left, Math.max(leastBatch, Math.floor(budget / rate)))
+          apply(from, from + count)
+          done[kind] = from + count
+          budget -= count * rate
+          used += count * rate
+          touched.push(kind)
+          if (count < left) break
+          kind++
+        }
+        internals.idle()
+        expected = internals.stamp()
+        const spent = performance.now() - begin
+        const factor = Math.min(8, Math.max(0.5, spent / Math.max(used, 1e-3)))
+        for (const each of touched) rates[each] = (rates[each] ?? 1) * factor
+        if (kind < parts.length) yield breath
+      }
+      if (!foreign) checked = internals.stamp()
+      return foreign
+    }
+
+    function* pass(run: Run): Generator<Signal, Outcome, ClusterResult | undefined> {
+      const nodeSlot = slotOf(internals, 'nodes', names.nodes)
+      if (nodeSlot < 0) return 'same'
+      const edgeSlot = names.edges === undefined ? -1 : slotOf(internals, 'edges', names.edges)
+      const reading = yield* readScene(internals, nodeSlot, edgeSlot)
+      if (last !== null && (yield* sameReading(last, reading))) return 'same'
+      checkKey(internals, reading)
+      const previous = applied
+      const mapping = yield* mapKeys(previous, reading)
+      const job: ClusterJob = {
+        x: reading.x,
+        y: reading.y,
+        source: reading.source,
+        target: reading.target,
+        radius,
+        minZoom,
+        maxZoom,
+        directed,
+        low,
+        high,
+        previous: previous === null ? null : previousOf(previous),
+        nodeOf: mapping.nodeOf,
+        edgeOf: mapping.edgeOf,
+        fresh: last === null,
+      }
+      const result = yield { job }
+      if (result === undefined) return 'gone'
+      const quiet = internals.idle()
+      const stamp = internals.stamp()
+      if (
+        run.cancelled ||
+        !quiet ||
+        dragging ||
+        stamp.scene !== run.scene ||
+        stamp.positions !== run.positions
+      ) {
+        return 'stale'
+      }
+      run.committed = true
+      structure = null
+      const built = yield* build(result, reading, previous)
+      const levelCount = Math.max(0, result.zooms.length - 1)
+      applied = {
+        keys: reading.keys,
+        keyIndex: mapping.keyIndex,
+        edgeKeys: reading.edgeKeys,
+        edgeIndex: mapping.edgeIndex,
+        source: reading.source,
+        target: reading.target,
+        zooms: result.zooms,
+        hierarchy: result.hierarchy,
+        levelZoom: result.levelZoom,
+        groups: built.groups,
+        links: built.links,
+      }
+      levels = Object.freeze(Array.from(result.zooms.subarray(0, levelCount)))
+      finest = levelCount > 0 ? (result.zooms[levelCount] ?? null) : null
+      last = reading
+      const foreign = yield* deliver(run, built)
+      const count = reading.keys.length
+      structure = {
+        keys: reading.keys,
+        hierarchy: result.hierarchy,
+        groups: built.groups,
+        scene: -1,
+        leafIndex: reading.index.slice(),
+        groupIndex: new Int32Array(0),
+        sumX: new Float64Array(count + 1),
+        sumY: new Float64Array(count + 1),
+      }
+      meansAt = foreign ? -1 : internals.stamp().positions
+      return 'applied'
+    }
+
+    function begin(): Run {
+      const stamp = internals.stamp()
+      forced = false
+      let resolve: () => void = () => {}
+      const done = new Promise<void>((settle) => {
+        resolve = settle
+      })
+      const run: Run = {
+        scene: stamp.scene,
+        positions: stamp.positions,
+        committed: false,
+        sync,
+        running: false,
+        cancelled: false,
+        waiting: false,
+        local: null,
+        input: undefined,
+        gen: null,
+        done,
+        resolve,
+      }
+      run.gen = pass(run)
+      task = run
+      if (sync) advance(run)
+      else pump()
+      return run
+    }
+
+    function advance(run: Run): 'more' | 'wait' | 'done' {
+      const gen = run.gen as Generator<Signal, Outcome, ClusterResult | undefined>
+      const until = performance.now() + work.slice
+      run.running = true
+      try {
+        for (;;) {
+          const local = run.local
+          if (local !== null) {
+            if (!local.step()) {
+              if (!run.sync && performance.now() >= until) return 'more'
+              continue
+            }
+            run.input = local.result()
+            run.local = null
+          }
+          const input = run.input
+          run.input = undefined
+          const next = gen.next(input)
+          if (run.cancelled) {
+            run.running = false
+            end(run, 'gone')
+            return 'done'
+          }
+          if (next.done) {
+            run.running = false
+            end(run, next.value)
+            return 'done'
+          }
+          const signal = next.value
+          if (signal === breath) {
+            if (run.sync) continue
+            return 'more'
+          }
+          if (signal !== undefined) {
+            const { job } = signal
+            if (run.sync) {
+              run.input = runClusters(job)
+              continue
+            }
+            const waits = workers.run(
+              job,
+              (result) => resume(run, result),
+              () => fallback(run, job),
+            )
+            if (waits) {
+              run.waiting = true
+              return 'wait'
+            }
+            run.local = new ClusterTask(job)
+            continue
+          }
+          if (!run.sync && performance.now() >= until) return 'more'
+        }
+      } finally {
+        run.running = false
+      }
+    }
+
+    function pump(): void {
+      clearTimeout(pumpTimer)
+      pumpTimer = undefined
+      const run = task
+      if (run === null || run.waiting || run.running) return
+      if (advance(run) === 'more' && task === run) pumpTimer = setTimeout(pump, 0)
+    }
+
+    function resume(run: Run, result: ClusterResult): void {
+      if (task !== run) return
+      run.waiting = false
+      run.input = result
+      pump()
+    }
+
+    function fallback(run: Run, job: ClusterJob): void {
+      if (task !== run) return
+      run.waiting = false
+      run.local = new ClusterTask(job)
+      pump()
+    }
+
+    function end(run: Run, outcome: Outcome): void {
+      if (task === run) {
+        task = null
+        clearTimeout(pumpTimer)
+        pumpTimer = undefined
+      }
+      if (run.waiting) workers.cancel()
+      run.waiting = false
+      run.local = null
+      run.gen?.return('gone')
+      if (outcome === 'same' && !run.cancelled) {
+        checked = { scene: run.scene, positions: run.positions }
+      }
+      run.resolve()
+      if (!stopped && !dragging && task === null && dirty(internals.stamp())) schedule()
+    }
+
+    function abandon(run: Run): void {
+      if (task !== run || run.committed) return
+      run.cancelled = true
+      if (run.running) return
+      end(run, 'gone')
+    }
+
+    function check(): void {
+      checkTimer = undefined
+      if (stopped || dragging || task !== null) return
+      const quiet = internals.idle()
+      if (stopped || dragging || task !== null) return
+      if (!dirty(internals.stamp())) return
+      if (!quiet) {
+        checkTimer = setTimeout(check, retry)
+        return
+      }
+      begin()
     }
 
     function schedule(): void {
-      if (timer === undefined && !stopped && !dragging) timer = setTimeout(run, 0)
+      if (checkTimer === undefined && !stopped && !dragging && task === null) {
+        checkTimer = setTimeout(check, 0)
+      }
+    }
+
+    function settle(): 'busy' | 'done' | Promise<void> {
+      if (stopped || dragging) return 'done'
+      if (task !== null) return task.done
+      const quiet = internals.idle()
+      if (stopped || dragging) return 'done'
+      const running = task as Run | null
+      if (running !== null) return running.done
+      if (!dirty(internals.stamp())) return 'done'
+      if (!quiet) return 'busy'
+      const run = begin()
+      return sync ? 'busy' : run.done
     }
 
     function resolve(current: Structure, scene: number): void {
-      const { reading, hierarchy, groups } = current
-      const keys = internals.scene.nodes.keys
+      const { keys, hierarchy, groups } = current
+      const sceneKeys = internals.scene.nodes.keys
       const leafIndex = current.leafIndex
-      for (let node = 0; node < reading.keys.length; node++) {
-        const key = reading.keys[node] as Key
-        if (keys[leafIndex[node] ?? -1] !== key) leafIndex[node] = internals.indexOf('nodes', key)
+      for (let node = 0; node < keys.length; node++) {
+        const key = keys[node] as Key
+        if (sceneKeys[leafIndex[node] ?? -1] !== key) {
+          leafIndex[node] = internals.indexOf('nodes', key)
+        }
       }
       const groupIndex = new Int32Array(hierarchy.groups)
       for (let group = 0; group < groups.length; group++) {
@@ -586,17 +866,32 @@ export function createZoomClusters<N = unknown>(
     function frame(): void {
       if (stopped) return
       const stamp = internals.stamp()
+      const run = task
+      if (
+        run !== null &&
+        !run.committed &&
+        (stamp.scene !== run.scene || stamp.positions !== run.positions)
+      ) {
+        abandon(run)
+      }
       if (structure !== null && stamp.positions !== meansAt) {
         followMeans(structure, stamp.scene)
-        meansAt = internals.stamp().positions
+        const after = internals.stamp().positions
+        meansAt = after
+        if (after !== stamp.positions) {
+          if (task !== null && !task.committed && task.positions === stamp.positions) {
+            task.positions = after
+          }
+          if (
+            checked !== null &&
+            checked.scene === stamp.scene &&
+            checked.positions === stamp.positions
+          ) {
+            checked = { scene: stamp.scene, positions: after }
+          }
+        }
       }
-      const now = internals.stamp()
-      if (now.scene !== seenScene || now.positions !== seenPositions) {
-        seenScene = now.scene
-        seenPositions = now.positions
-        pending = true
-      }
-      if (pending) schedule()
+      if (task === null && dirty(internals.stamp())) schedule()
     }
 
     function moveMembers(keys: readonly Key[]): void {
@@ -624,13 +919,14 @@ export function createZoomClusters<N = unknown>(
     const offStart = core.on('dragstart', (event) => {
       dragging = true
       held = new Set(event.keys)
+      if (task !== null) abandon(task)
     })
     const offEnd = core.on('dragend', (event) => {
       dragging = false
       held = new Set()
       if (stopped) return
       moveMembers(event.keys)
-      pending = true
+      forced = true
       schedule()
     })
 
@@ -639,14 +935,28 @@ export function createZoomClusters<N = unknown>(
     function stop(): void {
       if (stopped) return
       stopped = true
-      clearTimeout(timer)
+      clearTimeout(checkTimer)
+      checkTimer = undefined
       offStart()
       offEnd()
       unwatch?.()
+      const run = task
+      if (run !== null) {
+        if (!run.committed) abandon(run)
+        else {
+          run.sync = true
+          if (!run.running) {
+            clearTimeout(pumpTimer)
+            pumpTimer = undefined
+            advance(run)
+          }
+        }
+      }
+      workers.close()
       if (attached === attachment) attached = null
     }
 
-    const attachment: Attachment = { graph: core, check }
+    const attachment: Attachment = { graph: core, settle }
     attached = attachment
     unwatch = internals.watch({ frame, destroy: stop })
     if (!stopped) schedule()
@@ -658,7 +968,7 @@ export function createZoomClusters<N = unknown>(
     edges: edgeSource,
     minZoom(datum: N): number | null {
       const key = keyOf(datum)
-      return isKey(key) ? (levelOf.get(key) ?? null) : null
+      return isKey(key) ? minZoomOf(key) : null
     },
     minZoomOf,
     get levels(): readonly number[] {
@@ -682,8 +992,9 @@ export function createZoomClusters<N = unknown>(
         if (current === null) return
         await current.graph.settled()
         if (attached !== current) return
-        const result = current.check()
+        const result = current.settle()
         if (result === 'done') return
+        if (result !== 'busy') await result
       }
     },
   }

@@ -313,11 +313,9 @@ export function zoomClusters<N, E>(
   const high = crossFade ? fade : 1
   const lowZoom = (level: number): number | null => (level <= 0 ? null : (zooms[level] ?? 0) * low)
   const highZoom = (level: number): number => (zooms[level + 1] ?? 0) * high
-  const leafKeys = Array.from(hierarchy.leaves, (node) => table.keys[node] as Key)
   const shared: Shared = {
     hierarchy,
     nodeKeys: table.keys,
-    leafKeys,
     edgeKeys: links.keys,
     source: links.source,
     target: links.target,
@@ -328,7 +326,8 @@ export function zoomClusters<N, E>(
   for (let group = 0; group < hierarchy.groups; group++) {
     const start = hierarchy.start[nodeCount + group] ?? 0
     const finest = hierarchy.groupHigh[group] ?? 0
-    const key = `${mark}${finest}${mark}${tagged(leafKeys[start] as Key)}`
+    const first = table.keys[hierarchy.leaves[start] ?? 0] as Key
+    const key = `${mark}${finest}${mark}${tagged(first)}`
     groupKeys.push(key)
     const x = hierarchy.groupX[group] ?? 0
     const y = hierarchy.groupY[group] ?? 0

@@ -47,6 +47,7 @@ vi.mock('../webgl/renderer', async (original) => ({
   createSharedRenderer: () => fakeRenderer(),
 }))
 vi.mock('../shapes/fill-worker?worker&inline', () => ({ default: FakeWorker }))
+vi.mock('../clusters/worker?worker&inline', () => ({ default: FakeWorker }))
 
 const { mountMinimap } = await import('../minimap')
 const { mapSurface } = await import('../map')
@@ -511,6 +512,44 @@ describe('global resources', () => {
       const stop = clusters.follow(graph, { nodes: 'items', edges: 'links' })
       flush(2)
       await new Promise((resolve) => setTimeout(resolve, 0))
+      if (round % 2 === 0) stop()
+      graph.destroy()
+      container.remove()
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    flush()
+    expect(snapshot()).toEqual(baseline)
+  })
+
+  it('frees the worker of zoom clusters in the middle of a computation', async () => {
+    const baseline = snapshot()
+    for (let round = 0; round < 20; round++) {
+      const clusters = createZoomClusters<Item>()
+      const container = document.createElement('div')
+      document.body.append(container)
+      const graph = createGraphHost(
+        container,
+        {
+          definition: defineGraph({
+            marks: [
+              edges(clusters.edges, { source: 'source', target: 'target' }),
+              edges<Link>(links, { name: 'links', source: 'from', target: 'to' }),
+              nodes(clusters.nodes, { x: 'x', y: 'y' }),
+              nodes<Item>(items, { name: 'items', minZoom: clusters.minZoom }),
+            ],
+            layout: null,
+          }),
+          ariaLabel: 'g',
+        },
+        fakeRenderer,
+      )
+      const stop = clusters.follow(graph, { nodes: 'items', edges: 'links' })
+      const live = FakeWorker.live
+      for (let tick = 0; tick < 40 && FakeWorker.live === live; tick++) {
+        flush(2)
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      }
+      expect(FakeWorker.live).toBe(live + 1)
       if (round % 2 === 0) stop()
       graph.destroy()
       container.remove()
