@@ -224,6 +224,15 @@ const stop = clusters.follow(graph, { nodes: 'items', edges: 'links' })
 - No group shows until the graph first rests. Then the groups are computed again each time it rests after nodes moved, arrived or left: never during a layout run nor a drag. In between, each group follows the mean of its members on screen, one frame behind, so that it does not stay behind while a layout runs.
 - Dropping a group moves its members along by the same distance.
 - `await clusters.settled()` waits until the graph rests and the groups match its positions, before reading the groups or exporting.
+- A view framed on its own can stop within the fade band of a level, where the groups of two levels show at once, one partly behind the other. To start on one level, set the zoom to the middle of a level once the groups are there:
+
+```ts
+await clusters.settled()
+const view = graph.view.get()
+const middles = clusters.levels.map((level) => level * Math.SQRT2)
+const zoom = middles.filter((middle) => middle <= view.zoom).at(-1) ?? middles[0]
+if (zoom !== undefined) graph.view.set({ ...view, zoom }, { duration: 300 })
+```
 
 The groups are computed on the main thread, once per rest. Measured in Node on a laptop, with nodes around 40 centers and edges between nodes of the same center:
 

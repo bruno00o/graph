@@ -71,7 +71,8 @@ function definitionOf(clusters: FollowedZoomClusters<Item>) {
       }),
       nodes(items, {
         name: 'items',
-        size: 12,
+        size: 8,
+        units: 'screen',
         color: 'team',
         minZoom: clusters.minZoom,
       }),
@@ -92,6 +93,21 @@ export function mount(container: HTMLElement): GraphInstance {
     ariaLabel: messages.graphLabel(items.length, links.length),
   })
   clusters.follow(graph, { nodes: 'items', edges: 'links' })
+
+  let moved = false
+  const offView = graph.on('viewchange', ({ origin }) => {
+    if (origin === 'user') moved = true
+  })
+  clusters
+    .settled()
+    .then(() => {
+      offView()
+      const middles = clusters.levels.map((level) => level * Math.SQRT2)
+      const view = graph.view.get()
+      const zoom = middles.filter((middle) => middle <= view.zoom).at(-1) ?? middles[0]
+      if (!moved && zoom !== undefined) graph.view.set({ ...view, zoom }, { duration: 300 })
+    })
+    .catch(() => {})
 
   const status = document.createElement('output')
   status.className = 'example-status'

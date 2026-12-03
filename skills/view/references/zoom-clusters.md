@@ -112,6 +112,7 @@ await clusters.settled()
 - Groups and merged edges that come back the same keep their objects, so the graph reads again only those that change, and refreshes only the nodes whose `minZoom` changes.
 - `clusters.layout(layout)` hides the groups and merged edges from the layout, and skips a run of a layout with `incremental: false` (`layers`, `grid`, `radial`) whose input has not changed. The same layout by name and options gives the same wrapped object. Not for `container.layout`.
 - Each computation costs what `zoomClusters` costs, on the main thread.
+- A view framed on its own can stop within the fade band of a level, where two levels show at once, one disc partly behind the other. After `await clusters.settled()`, set the zoom to the middle of a level, `level * Math.SQRT2` from `clusters.levels`.
 
 ## Mistakes
 
