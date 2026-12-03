@@ -145,6 +145,16 @@ export class SpreadHost {
     return (this.#slotOf[index] ?? none) >= 0
   }
 
+  baseX(index: number): number {
+    const slot = this.#slotOf[index] ?? none
+    return slot < 0 ? Number.NaN : (this.#baseX[slot] ?? Number.NaN)
+  }
+
+  baseY(index: number): number {
+    const slot = this.#slotOf[index] ?? none
+    return slot < 0 ? Number.NaN : (this.#baseY[slot] ?? Number.NaN)
+  }
+
   release(groups: readonly number[]): void {
     for (const group of groups) {
       const slot = this.#slotOf[group] ?? none

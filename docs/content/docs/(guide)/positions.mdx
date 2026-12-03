@@ -59,6 +59,7 @@ const definition = defineGraph({
 - It applies to the nodes outside groups that are placed by their data. The children of an unfolded group follow the `spread` of their [container](/docs/groups#spread-children) instead.
 - A node you drag, or place with `graph.positions.set`, leaves the others and stays where you put it; they close ranks. It joins them again when its data moves, or with `graph.positions.reset`.
 - Nodes glide out of their place over `transitions.layout`, or appear at once with reduced motion.
+- With [groups by zoom](/docs/zoom#nodes-at-one-place), nodes at the same point stay in one group up to `maxZoom` and spread apart past it.
 
 ## Move nodes from code
 
