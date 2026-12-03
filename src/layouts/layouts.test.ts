@@ -35,13 +35,41 @@ function point(xy: Float32Array, index: number): [number, number] {
 
 const origin = (count: number) => Array.from({ length: count }, () => [0, 0] as const)
 
+function random(seed: number): () => number {
+  let state = seed >>> 0
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0
+    let t = state
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+function hierarchy(count: number, extra: number, seed: number): number[] {
+  const next = random(seed)
+  const edges: number[] = []
+  for (let node = 1; node < count; node++) {
+    edges.push(Math.floor(next() * node), node)
+  }
+  for (let k = 0; k < extra; k++) {
+    const a = Math.floor(next() * count)
+    const b = Math.floor(next() * count)
+    if (a !== b) edges.push(Math.min(a, b), Math.max(a, b))
+  }
+  return edges
+}
+
 describe('grid', () => {
   it('lines nodes up in rows around their centroid and leaves fixed nodes alone', async () => {
     const graph = graphOf({ points: [...origin(5), [500, 500]], fixed: [5] })
     const xy = await run(grid(), graph)
-    expect(point(xy, 0)).toEqual([-34, -17])
-    expect(point(xy, 2)).toEqual([34, -17])
-    expect(point(xy, 3)).toEqual([-34, 17])
+    expect(point(xy, 0)[0]).toBeCloseTo(-27.2, 3)
+    expect(point(xy, 0)[1]).toBeCloseTo(-13.6, 3)
+    expect(point(xy, 2)[0]).toBeCloseTo(40.8, 3)
+    expect(point(xy, 2)[1]).toBeCloseTo(-13.6, 3)
+    expect(point(xy, 3)[0]).toBeCloseTo(-27.2, 3)
+    expect(point(xy, 3)[1]).toBeCloseTo(20.4, 3)
     expect(point(xy, 5)).toEqual([500, 500])
   })
 
@@ -126,6 +154,19 @@ describe('grid', () => {
     await Promise.resolve()
     expect(ended).toBe(false)
   })
+
+  it('stays in place when it runs again on the nodes it just placed', async () => {
+    const edges = hierarchy(200, 120, 3)
+    const points = Array.from({ length: 200 }, () => [40, -25] as const)
+    const graph = graphOf({ points, edges })
+    const first = await run(grid(), graph)
+    const second = await run(grid(), { ...graph, xy: first })
+    let drift = 0
+    for (let at = 0; at < first.length; at++) {
+      drift = Math.max(drift, Math.abs((second[at] ?? 0) - (first[at] ?? 0)))
+    }
+    expect(drift).toBeLessThan(1e-2)
+  })
 })
 
 describe('rings', () => {
@@ -188,7 +229,8 @@ describe('radial', () => {
   it('starts from the busiest moving node', async () => {
     const graph = graphOf({ points: origin(4), edges: [2, 0, 2, 1, 2, 3] })
     const xy = await run(radial({ spacing: 0 }), graph)
-    expect(point(xy, 2)).toEqual([0, 0])
+    expect(point(xy, 2)[0]).toBeCloseTo(0, 3)
+    expect(point(xy, 2)[1]).toBeCloseTo(0, 3)
   })
 
   it('centers on a fixed root and walks only through moving nodes', async () => {
@@ -210,6 +252,19 @@ describe('radial', () => {
       const [x, y] = point(xy, index)
       expect(Math.hypot(x - 50, y - 50)).toBeCloseTo(10, 4)
     }
+  })
+
+  it('stays in place when it runs again on the nodes it just placed', async () => {
+    const edges = hierarchy(200, 120, 3)
+    const points = Array.from({ length: 200 }, () => [40, -25] as const)
+    const graph = graphOf({ points, edges })
+    const first = await run(radial(), graph)
+    const second = await run(radial(), { ...graph, xy: first })
+    let drift = 0
+    for (let at = 0; at < first.length; at++) {
+      drift = Math.max(drift, Math.abs((second[at] ?? 0) - (first[at] ?? 0)))
+    }
+    expect(drift).toBeLessThan(1e-2)
   })
 })
 

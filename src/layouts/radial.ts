@@ -137,7 +137,8 @@ export function radial(options: RadialOptions = {}): Layout {
       const tree = breadthFirst(graph, roots)
       let [x, y] = centroid(graph, indices)
       const lone = roots.length === 1 ? (roots[0] ?? -1) : -1
-      if (lone >= 0 && graph.movable[lone] !== 1) {
+      const centered = lone < 0 || graph.movable[lone] === 1
+      if (!centered) {
         x = graph.xy[lone * 2] ?? 0
         y = graph.xy[lone * 2 + 1] ?? 0
       }
@@ -196,6 +197,20 @@ export function radial(options: RadialOptions = {}): Layout {
           const theta = -Math.PI / 2 + (2 * Math.PI * at) / strays.length
           xy[index * 2] = x + Math.cos(theta) * outer
           xy[index * 2 + 1] = y + Math.sin(theta) * outer
+        })
+      }
+      if (centered) {
+        let sumX = 0
+        let sumY = 0
+        for (const index of indices) {
+          sumX += xy[index * 2] ?? 0
+          sumY += xy[index * 2 + 1] ?? 0
+        }
+        const dx = x - sumX / indices.length
+        const dy = y - sumY / indices.length
+        indices.forEach((index) => {
+          xy[index * 2] = (xy[index * 2] ?? 0) + dx
+          xy[index * 2 + 1] = (xy[index * 2 + 1] ?? 0) + dy
         })
       }
       return xy
