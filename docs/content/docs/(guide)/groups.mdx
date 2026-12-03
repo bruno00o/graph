@@ -96,6 +96,7 @@ groups(items, {
 - `gap` is the space between two spread children: 4 by default, in pixels for children sized with `units: 'screen'`, else in world units. Children in pixels keep their gap at every zoom; children in world units are spread once and never move as you zoom.
 - Spreading applies to the direct children of the group that are placed by their data, or by nothing when the definition has no layout and no group above them has a [layout of its own](/docs/layout#a-layout-per-group). A layout never moves a spread child, and layouts already keep their nodes apart.
 - A child you drag, or place with `graph.positions.set`, leaves its pack and stays where you put it; the others close ranks. It joins its pack again when its data moves or when the group folds.
+- Dragging the unfolded group carries its pack along. `positionchange` then gives each spread child at its place plus the move of the drag, never where it is drawn, so `persistPositions` writes the place and not the spread.
 - A hidden child keeps its place in the pack, so the others do not move when it hides or shows.
 - Children glide out of their place over `transitions.layout`, or appear at once with reduced motion.
 - A pack never reaches past half the shorter side of the view. When crowded children would merge into a wider pack, as thousands of them do at an overview zoom, only the children at exactly the same place move apart, and children at nearby places overlap until you zoom in.
