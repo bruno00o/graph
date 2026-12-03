@@ -1317,6 +1317,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
       const indices: number[] = []
       const to: number[] = []
       const moved = new Map<Key, Point>()
+      const groups: number[] = []
       let skipped = 0
       for (const [key, point] of entries) {
         const record = model.node(key)
@@ -1327,8 +1328,25 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
         }
         indices.push(record.index)
         to.push(point.x, point.y)
-        moved.set(key, { x: point.x, y: point.y })
         projection.markSeen(record.index)
+        const folded = folds.folded(record.index)
+        if (folded) groups.push(indices.length - 1)
+        if (!folded || folds.reported(record.index)) moved.set(key, { x: point.x, y: point.y })
+      }
+      const carried: number[] = []
+      if (groups.length > 0) {
+        const given = new Set(indices)
+        const reader = motion.settled()
+        for (const at of groups) {
+          const group = indices[at] ?? 0
+          const dx = (to[at * 2] ?? 0) - reader.x(group)
+          const dy = (to[at * 2 + 1] ?? 0) - reader.y(group)
+          folds.carry(group, dx, dy, given, reader, (index, x, y) => {
+            carried.push(index, x, y)
+            const key = hierarchy.keys[index]
+            if (key !== undefined && folds.reported(index)) moved.set(key, { x, y })
+          })
+        }
       }
       for (const index of indices) spread.detach(index)
       spread.settle(performance.now())
@@ -1339,6 +1357,10 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
       }
       if (dev && skipped > 0) {
         console.warn(`graph: positions.set skipped ${skipped} node(s) without a finite x and y`)
+      }
+      for (let at = 0; at < carried.length; at += 3) {
+        indices.push(carried[at] ?? 0)
+        to.push(carried[at + 1] ?? 0, carried[at + 2] ?? 0)
       }
       motion.move(indices, to, positionOptions.duration ?? 0)
       if (moved.size > 0) {

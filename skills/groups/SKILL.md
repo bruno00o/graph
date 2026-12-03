@@ -143,7 +143,7 @@ export function control(graph: GraphInstance) {
 - Pass an array of keys, never a string: the types refuse `fold('group-1')` (`KeyList` takes a list), and in plain JavaScript it folds `'g'`, `'r'`, `'o'`... and warns once in development.
 - A folded group hides its children and draws as a node. Edges into hidden children draw to the outermost folded group; edges inside one folded group disappear. Unfolding brings everything back as it was.
 - `interaction.fold` (on by default): double-click a group, or Enter on a focused group, toggles it. A `doubleclick` handler that calls `event.originalEvent.preventDefault()` keeps the group as it is. Turn it off with `interaction: { fold: false }`.
-- Dragging an unfolded container moves its descendants; dragging a folded group moves only the group. A folded group needs no position: it starts at the center of its members.
+- Dragging an unfolded container moves its descendants. Dragging a folded group, or `positions.set` on its key, moves its hidden members by the same amount (data-placed ones too), and `positionchange` and the drag `keys` list those members, plus the group key only when its own data places it (`parent` groups with `x`/`y` or `longitude`/`latitude`, never `groups()` groups); a layout run moves the group alone. A folded group needs no position: it starts at the center of its members.
 
 ### Control folding from state
 

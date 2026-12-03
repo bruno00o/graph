@@ -230,7 +230,7 @@ See [With and without a map](/docs/map#with-and-without-a-map) for nodes placed 
 
 ## Listen to moves
 
-`positionchange` fires when nodes are moved by a drag, by `positions.set`, or by a layout run that ended, with their target positions. Its `origin` is `'drag'`, `'api'`, `'layout'` or `'agent'`. Moves that come from your data do not emit it, so writing the positions back to the data never loops.
+`positionchange` fires when nodes are moved by a drag, by `positions.set`, or by a layout run that ended, with their target positions. A folded group moved by a drag or `positions.set` carries the nodes hidden inside it, and the event lists them, plus the group itself only when its own data places it. Its `origin` is `'drag'`, `'api'`, `'layout'` or `'agent'`. Moves that come from your data do not emit it, so writing the positions back to the data never loops.
 
 During a drag, it fires on every move of the pointer. To save once per drag, listen to `dragend` instead, or pace your writes.
 

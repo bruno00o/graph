@@ -5,6 +5,27 @@ description: What changes in your code from one version to the next.
 
 Versions before 1.0 may break the API in a minor release. Each change is listed here with what to do, and [Versioning](/docs/versioning) says what 1.0 promises. The full list of changes is in the [changelog](https://github.com/bruno00o/graph/blob/main/CHANGELOG.md).
 
+## 0.40.0
+
+### A folded group moves the nodes hidden inside it
+
+Dragging a folded group, or moving it with `positions.set`, now moves the nodes hidden inside it by the same amount, those placed by their data included, so they come back there when it unfolds. `positionchange` and the `keys` of `dragstart`, `drag` and `dragend` list these nodes, with `geo` on a map, and no longer the key of the group, unless its own data places it: a group made with the `parent` channel that has `x` and `y`, or `longitude` and `latitude`, stays listed next to its nodes, while a group made by `groups()` never is. A handler that looked for the key of a group without a place of its own reads the nodes inside it instead: [`graph.groups.parent`](/docs/groups#fold-and-unfold) gives the group of each one. [`persistPositions`](/docs/tanstack-db#write-positions-back) now writes the rows of these nodes as well. A layout run still gives the key of a folded group it moves.
+
+```ts
+// before
+graph.on('positionchange', ({ positions }) => {
+  const place = positions.get(group)
+  if (place) saveGroup(place)
+})
+
+// after
+graph.on('positionchange', ({ positions }) => {
+  for (const [key, place] of positions) {
+    if (graph.groups.parent(key) === group) saveMember(key, place)
+  }
+})
+```
+
 ## 0.38.0
 
 ### `GraphFormat` has `'dot'`
