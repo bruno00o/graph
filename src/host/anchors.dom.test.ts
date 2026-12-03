@@ -183,6 +183,59 @@ describe('graph.anchors', () => {
     expect(graph.view.get().zoom).toBeGreaterThan(zoom)
   })
 
+  it('keeps the wheel inside an element whose content used it', () => {
+    const graph = mount()
+    const card = element(240, 160)
+    graph.anchors.set(card, { node: 'a', side: 'top', interactive: true })
+    dom.flushFrames()
+    const inner = createGraphHost(
+      card,
+      {
+        definition: define(),
+        ariaLabel: 'preview',
+        initialView: { x: 0, y: 0, zoom: 1 },
+      },
+      () => fakeRenderer(),
+    )
+    dom.flushFrames()
+    const canvas = inner.element.querySelector('canvas') as HTMLCanvasElement
+    const outer = graph.view.get().zoom
+    const before = inner.view.get().zoom
+    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true }))
+    dom.flushFrames()
+    expect(inner.view.get().zoom).toBeGreaterThan(before)
+    expect(graph.view.get().zoom).toBe(outer)
+    inner.destroy()
+  })
+
+  it('passes the wheel on when a graph inside leaves it to the page', () => {
+    const graph = mount()
+    const card = element(240, 160)
+    graph.anchors.set(card, { node: 'a', side: 'top', interactive: true })
+    dom.flushFrames()
+    const inner = createGraphHost(
+      card,
+      {
+        definition: defineGraph({
+          marks: [nodes<Item>(items, { x: 'x', y: 'y' })],
+          interaction: { wheel: 'page' },
+        }),
+        ariaLabel: 'preview',
+        initialView: { x: 0, y: 0, zoom: 1 },
+      },
+      () => fakeRenderer(),
+    )
+    dom.flushFrames()
+    const canvas = inner.element.querySelector('canvas') as HTMLCanvasElement
+    const outer = graph.view.get().zoom
+    const before = inner.view.get().zoom
+    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true }))
+    dom.flushFrames()
+    expect(inner.view.get().zoom).toBe(before)
+    expect(graph.view.get().zoom).toBeGreaterThan(outer)
+    inner.destroy()
+  })
+
   it('takes a single target in its types, and undefined options as absent', () => {
     const graph = mount()
     const tip = element(40, 20)

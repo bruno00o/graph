@@ -138,7 +138,7 @@ Without `keepInside`, nothing changes: the element sits on its side, cut by the 
 
 ### Pointer
 
-By default, an anchored element lets every pointer event through: hovering, clicking or dragging over a label still acts on the graph. `interactive: true` lets it take clicks, for buttons and menus. The wheel over an interactive element still goes to the graph, unless the element under the pointer can scroll.
+By default, an anchored element lets every pointer event through: hovering, clicking or dragging over a label still acts on the graph. `interactive: true` lets it take clicks, for buttons and menus. The wheel over an interactive element still goes to the graph, unless the element under the pointer can scroll or its content already used the wheel (it called `preventDefault`), such as a second graph inside that zooms. A graph inside with `interaction.wheel: 'page'` leaves the wheel alone, so it goes to the graph around it.
 
 ### In React
 

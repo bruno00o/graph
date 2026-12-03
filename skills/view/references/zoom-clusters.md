@@ -56,6 +56,7 @@ graph.on('click', ({ target }) => {
 - `minZoomOf(key)` is the `minZoom` of a node of the data: `null` for a node never grouped, without a finite position or unknown. An edge of the data shows only when both its ends show alone, since an edge hides with a hidden end.
 - `crossFade` (default `true`) widens every range by the fade, a quarter of a zoom doubling, on each side: at each limit one level is always fully drawn, and within the band a node may show twice, alone and in its group. With `false`, each node shows once at any zoom, but the view is nearly empty at each limit.
 - `directed: true` keeps the two directions between two groups apart; by default they merge into one edge whose `source` and `target` follow no direction.
+- Nodes at the very same point stay in one group up to `maxZoom`. With `spread` in the definition (map skill) they move apart past it, but a group at that point takes a seat on their ring too: drawn off its place below `maxZoom`, it leaves a gap among them past it. Give the mark of the groups `spread: false`.
 - Nodes placed by `longitude` and `latitude` are grouped on the world of 512 units of the map (map skill), where the zoom of the graph is 2 to the power of the map zoom. Nothing wraps at the antimeridian.
 - Merged edges add up: about 1.7 per edge of the data when edges link close nodes, about 5 when they link far ones, all drawn on the GPU. In Node, 100,000 nodes and 200,000 edges take 0.4 s; 500,000 nodes and 1,000,000 edges 3.2 to 3.7 s.
 

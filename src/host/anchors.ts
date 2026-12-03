@@ -39,7 +39,8 @@ export interface AnchorPlacement {
   readonly scale?: boolean | undefined
   /**
    * Lets the element take the pointer. Otherwise clicks and drags go through to the graph. The
-   * wheel always goes to the graph, unless the element under the pointer can scroll.
+   * wheel goes to the graph, unless the element under the pointer can scroll or its content used
+   * the wheel (calls `preventDefault`), such as a graph inside that zooms.
    * @default false
    */
   readonly interactive?: boolean | undefined
@@ -239,7 +240,7 @@ export class AnchorLayer {
     this.layer.addEventListener(
       'wheel',
       (event) => {
-        if (scrollable(event.target, this.layer, event)) return
+        if (event.defaultPrevented || scrollable(event.target, this.layer, event)) return
         const copy = new WheelEvent('wheel', event)
         target().dispatchEvent(copy)
         if (copy.defaultPrevented) event.preventDefault()
