@@ -113,6 +113,7 @@ await clusters.settled()
 - Groups and merged edges that come back the same keep their objects, so the graph reads again only those that change, and refreshes only the nodes whose `minZoom` changes.
 - `clusters.layout(layout)` hides the groups and merged edges from the layout, and skips a run of a layout with `incremental: false` (`layers`, `grid`, `radial`) whose input has not changed. The same layout by name and options gives the same wrapped object. Not for `container.layout`.
 - Each computation runs in a worker when the page can start one, on the main thread in slices of a few milliseconds when it cannot (no `Worker`, a CSP that refuses `blob:` workers, a worker that fails), and at once in a `/headless` script. All give the same groups and keys. Nodes that move during a computation drop it; it starts again at the next rest. Large changes reach the graph in short batches: read the groups after `await clusters.settled()`, never right after the first source change.
+- `nodes` takes a name or a list of names. The nodes of the listed marks are grouped together, as one mark holding them all. A listed mark of `groups()` makes each of its groups one element: folded, it weighs its `count`, so a group of zoom sits at the weighted mean of its elements and its `count` is the number of data nodes it holds, while its `members` are the keys shown (stacks and nodes alone). Unfolded, a stack stays one element of the same weight at the mean of its members before `spread`; its members are never elements of their own and take the zoom of the stack from `clusters.minZoom`, which reads the key of a `NodeGroup` on its own. A node that its data moves out of a stack becomes an element of its own at the next computation. Dropping a group moves the members of its unfolded stacks, and its folded stacks as single nodes. Merged edges count the edges drawn: the edges toward a folded stack count once.
 - A view framed on its own can stop within the fade band of a level, where two levels show at once, one disc partly behind the other. After `await clusters.settled()`, set the zoom to the middle of a level, `level * Math.SQRT2` from `clusters.levels`.
 
 ## Mistakes
@@ -174,6 +175,10 @@ The groups are nodes and the merged edges are edges: a bare layout lets each gro
 ### MEDIUM Reading the groups right after a change
 
 The groups wait for the graph to rest: right after `layout.run()`, a drag or new data they are those of the last rest. `await clusters.settled()` before reading them, `minZoomOf` or exporting.
+
+### MEDIUM Following the nodes without their stacks
+
+With nodes stacked by `groups()`, `follow(graph, { nodes: 'spots' })` reads only the nodes shown alone: the members of a folded stack are hidden, so they are absent, and the stacks get no zoom and show at every zoom. Following the stacks alone leaves the nodes alone without a zoom. Name both marks, `follow(graph, { nodes: ['spots', 'stacks'] })`, and give `clusters.minZoom` to the `minZoom` of both, so that the members of an unfolded stack hide with it.
 
 ### MEDIUM Groups sized in world units
 

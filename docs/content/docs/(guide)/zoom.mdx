@@ -284,6 +284,60 @@ On the main thread, the same computations took one task of 0.75 s at 100,000 nod
 
 After one node moved, the graph reads again only the groups and merged edges that change, and the nodes whose `minZoom` changes. See the [groups by zoom with forces](/examples/clusters-and-forces) example.
 
+### Stacks of `groups()`
+
+Nodes at one place often go into a stack made by [`groups()`](/docs/api/groups), folded until people open it. Name the mark of the stacks with the mark of the nodes in `follow`, and give `clusters.minZoom` to both:
+
+```ts
+import { defineGraph, edges, groups, mountGraph, nodes } from '@bruno00o/graph'
+import { createZoomClusters } from '@bruno00o/graph/clusters'
+
+type Spot = { id: string; place: string; x: number; y: number }
+type Link = { id: string; from: string; to: string }
+
+declare const spots: Spot[]
+declare const links: Link[]
+declare const container: HTMLElement
+
+const clusters = createZoomClusters<Spot>({ radius: 60 })
+
+const graph = mountGraph(container, {
+  ariaLabel: 'Places grouped by zoom',
+  definition: defineGraph({
+    marks: [
+      edges(clusters.edges, {
+        source: 'source',
+        target: 'target',
+        minZoom: (edge) => edge.minZoom,
+        maxZoom: (edge) => edge.maxZoom,
+      }),
+      edges(links, { name: 'links', source: 'from', target: 'to' }),
+      nodes(clusters.nodes, {
+        name: 'zones',
+        x: 'x',
+        y: 'y',
+        units: 'screen',
+        minZoom: (group) => group.minZoom,
+        maxZoom: (group) => group.maxZoom,
+      }),
+      groups(spots, { name: 'stacks', by: 'place', min: 2, minZoom: clusters.minZoom }),
+      nodes(spots, { name: 'spots', x: 'x', y: 'y', minZoom: clusters.minZoom }),
+    ],
+    layout: null,
+  }),
+})
+
+clusters.follow(graph, { nodes: ['spots', 'stacks'], edges: 'links' })
+```
+
+- Each node shown is one element of the groups: a node alone, or a stack. A folded stack weighs the number of its nodes, so a stack of 30 pulls its group toward it 30 times as much as a node alone. The `count` of a group counts the nodes of the data in it, and its `members` are the keys shown: stacks and nodes alone.
+- An unfolded stack stays one element at the place of its members before `spread` moves them apart, with the same weight. Its members never join a group on their own, and take the `minZoom` of their stack, so they hide with it when people zoom out. Without `clusters.minZoom` on the mark of the members, they stay shown at every zoom.
+- A node that its data takes out of a stack becomes an element of its own at the next computation, and a node that joins a stack leaves its own.
+- Dropping a group moves the members of its unfolded stacks along, and its folded stacks as single nodes.
+- The marks of `follow` are grouped together, whatever their kind: several marks of plain nodes give the same groups as one mark holding all their nodes.
+- A merged edge counts the edges drawn: the edges toward a folded stack count as the one edge the graph draws in their place.
+- A stack nested in another, through the `parent` of `groups()`, goes with the outermost unfolded stack around it.
+
 ## Large graphs from afar
 
 Seen from afar, hundreds of thousands of edges cross every pixel. Without any option, the renderer:
