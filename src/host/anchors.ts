@@ -44,6 +44,14 @@ export interface AnchorPlacement {
    * @default false
    */
   readonly interactive?: boolean | undefined
+  /**
+   * Keeps the element inside the graph element: it moves to the opposite side of its target when
+   * its side lacks room, then slides along that side to stay in the frame. The element is then
+   * hidden while its target is off screen, and its wrapper, the parent of the element, carries the
+   * side it takes in `data-side`, to point an arrow from CSS.
+   * @default false
+   */
+  readonly keepInside?: boolean | undefined
 }
 
 interface AnchorTargets {
@@ -156,6 +164,7 @@ interface Anchor {
   height: number
   transform: string
   hidden: boolean
+  side: AnchorSide | null
 }
 
 const gap = 4
@@ -172,6 +181,38 @@ function scrollable(target: EventTarget | null, stop: Element, event: WheelEvent
     element = element.parentElement
   }
   return false
+}
+
+function along(align: AnchorAlign, start: number, end: number, size: number): number {
+  return align === 'start' ? start : align === 'end' ? end - size : (start + end - size) / 2
+}
+
+const opposite = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' } as const
+
+let flipped = false
+
+function across(
+  low: number,
+  high: number,
+  size: number,
+  limit: number,
+  shift: number,
+  first: boolean,
+): number {
+  const before = low - gap - size + (first ? shift : -shift)
+  const after = high + gap + (first ? -shift : shift)
+  const fitsBefore = before >= 0
+  const fitsAfter = after + size <= limit
+  const room = limit - high
+  const takesBefore = fitsBefore
+    ? first || !fitsAfter
+    : !fitsAfter && (first ? low >= room : low > room)
+  flipped = takesBefore !== first
+  return takesBefore ? before : after
+}
+
+function within(value: number, limit: number): number {
+  return Math.max(0, Math.min(value, limit))
 }
 
 export class AnchorLayer {
@@ -210,12 +251,15 @@ export class AnchorLayer {
     this.#observer =
       typeof ResizeObserver === 'function'
         ? new ResizeObserver((entries) => {
+            let inside = false
             for (const entry of entries) {
               const anchor = entry.target ? this.#wrappers.get(entry.target) : undefined
               if (!anchor) continue
               anchor.width = (entry.target as HTMLElement).offsetWidth
               anchor.height = (entry.target as HTMLElement).offsetHeight
+              inside ||= anchor.options.keepInside === true
             }
+            if (inside) this.update()
             this.#request()
           })
         : null
@@ -242,6 +286,7 @@ export class AnchorLayer {
         height: wrapper.offsetHeight,
         transform: '',
         hidden: true,
+        side: null,
       }
       this.#anchors.set(element, anchor)
       this.#wrappers.set(wrapper, anchor)
@@ -251,6 +296,10 @@ export class AnchorLayer {
     this.#check(options.nodes, 'anchors.set(element, { nodes })')
     anchor.keys = options.nodes ? [...options.nodes] : null
     anchor.wrapper.style.pointerEvents = options.interactive ? 'auto' : 'none'
+    if (!options.keepInside && anchor.side !== null) {
+      anchor.side = null
+      anchor.wrapper.removeAttribute('data-side')
+    }
     this.#request()
     return () => this.remove(element)
   }
@@ -273,7 +322,11 @@ export class AnchorLayer {
       const scale = anchor.options.scale ? box.scale : 1
       const w = anchor.width * scale
       const h = anchor.height * scale
-      const position = shown ? this.#place(anchor.options, box, w, h) : null
+      const position = !shown
+        ? null
+        : anchor.options.keepInside
+          ? this.#inside(anchor, box, w, h, width, height)
+          : this.#place(anchor.options, box, w, h)
       const visible =
         position !== null &&
         position.x < width &&
@@ -338,19 +391,50 @@ export class AnchorLayer {
     return true
   }
 
+  #inside(
+    anchor: Anchor,
+    box: AnchorBox,
+    w: number,
+    h: number,
+    width: number,
+    height: number,
+  ): Point | null {
+    if (box.x1 < 0 || box.y1 < 0 || box.x0 > width || box.y0 > height) return null
+    const options = anchor.options
+    const wanted = options.side ?? 'center'
+    const align = options.align ?? 'center'
+    const dx = options.offset?.x ?? 0
+    const dy = options.offset?.y ?? 0
+    let x = along(align, box.x0, box.x1, w) + dx
+    let y = along(align, box.y0, box.y1, h) + dy
+    flipped = false
+    if (wanted === 'top' || wanted === 'bottom') {
+      y = across(box.y0, box.y1, h, height, dy, wanted === 'top')
+    } else if (wanted === 'left' || wanted === 'right') {
+      x = across(box.x0, box.x1, w, width, dx, wanted === 'left')
+    } else {
+      x = (box.x0 + box.x1 - w) / 2 + dx
+      y = (box.y0 + box.y1 - h) / 2 + dy
+    }
+    const side = flipped && wanted !== 'center' ? opposite[wanted] : wanted
+    if (side !== anchor.side) {
+      anchor.side = side
+      anchor.wrapper.setAttribute('data-side', side)
+    }
+    return { x: within(x, width - w), y: within(y, height - h) }
+  }
+
   #place(options: AnchorOptions, box: AnchorBox, w: number, h: number): Point {
     const side = options.side ?? 'center'
     const align = options.align ?? 'center'
-    const along = (start: number, end: number, size: number) =>
-      align === 'start' ? start : align === 'end' ? end - size : (start + end - size) / 2
     let x: number
     let y: number
     if (side === 'top' || side === 'bottom') {
-      x = along(box.x0, box.x1, w)
+      x = along(align, box.x0, box.x1, w)
       y = side === 'top' ? box.y0 - gap - h : box.y1 + gap
     } else if (side === 'left' || side === 'right') {
       x = side === 'left' ? box.x0 - gap - w : box.x1 + gap
-      y = along(box.y0, box.y1, h)
+      y = along(align, box.y0, box.y1, h)
     } else {
       x = (box.x0 + box.x1 - w) / 2
       y = (box.y0 + box.y1 - h) / 2

@@ -122,6 +122,20 @@ Examples: [context menu](/examples/context-menu) anchors an interactive menu to 
 
 An element is hidden while its target is gone or off screen. `when` hides it too while its node or edge is not in a state: `when: 'hovered'` makes a tooltip, `when: 'selected'` a menu that shows on selection. An anchor on `state: 'selected'` shows one toolbar for the whole selection, and hides while nothing is selected.
 
+### Edges of the graph
+
+The anchor layer clips what overflows `graph.element`: a card above a node near the top is cut. `keepInside: true` keeps the element inside. When its side lacks room, it moves to the opposite side of its target (`top` and `bottom`, `left` and `right`), with `offset` mirrored away from the target; then it slides along the side to stay in the frame. When neither side has room, it takes the one with more room and stays in the frame, over its target if it must. The element is hidden while its target is off screen, instead of stopping at the edge.
+
+The wrapper of the element, its parent, carries the side taken in `data-side`, so an arrow can point at the target from CSS:
+
+```css
+[data-graph-anchor][data-side='bottom'] .card::before {
+  top: -6px;
+}
+```
+
+Without `keepInside`, nothing changes: the element sits on its side, cut by the edge. The side is chosen with the size of the element read so far; when that size changes, the element is placed again before the next paint, so a card whose content arrives late does not show on the wrong side.
+
 ### Pointer
 
 By default, an anchored element lets every pointer event through: hovering, clicking or dragging over a label still acts on the graph. `interactive: true` lets it take clicks, for buttons and menus. The wheel over an interactive element still goes to the graph, unless the element under the pointer can scroll or its content already used the wheel (it called `preventDefault`), such as a second graph inside that zooms. A graph inside with `interaction.wheel: 'page'` leaves the wheel alone, so it goes to the graph around it.
