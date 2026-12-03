@@ -1,6 +1,7 @@
 import { createCollection, localOnlyCollectionOptions } from '@tanstack/db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { densityBundling } from '../bundling'
+import { createZoomClusters } from '../clusters'
 import { showPresence } from '../db'
 import { defineGraph } from '../define-graph'
 import { GraphDevtoolsCore } from '../devtools/core'
@@ -480,6 +481,40 @@ describe('global resources', () => {
     editorView.destroy()
     editor.destroy()
     destroy()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    flush()
+    expect(snapshot()).toEqual(baseline)
+  })
+
+  it('holds nothing more after 20 graphs followed by zoom clusters', async () => {
+    const baseline = snapshot()
+    for (let round = 0; round < 20; round++) {
+      const clusters = createZoomClusters<Item>()
+      const container = document.createElement('div')
+      document.body.append(container)
+      const graph = createGraphHost(
+        container,
+        {
+          definition: defineGraph({
+            marks: [
+              edges(clusters.edges, { source: 'source', target: 'target' }),
+              edges<Link>(links, { name: 'links', source: 'from', target: 'to' }),
+              nodes(clusters.nodes, { x: 'x', y: 'y' }),
+              nodes<Item>(items, { name: 'items', minZoom: clusters.minZoom }),
+            ],
+            layout: clusters.layout(force({ engine: 'cpu' })),
+          }),
+          ariaLabel: 'g',
+        },
+        fakeRenderer,
+      )
+      const stop = clusters.follow(graph, { nodes: 'items', edges: 'links' })
+      flush(2)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      if (round % 2 === 0) stop()
+      graph.destroy()
+      container.remove()
+    }
     await new Promise((resolve) => setTimeout(resolve, 0))
     flush()
     expect(snapshot()).toEqual(baseline)

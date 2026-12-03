@@ -1,7 +1,18 @@
 import { isKey, toAccessor } from '../core/accessor'
 import { geoToWorld, worldToGeo } from '../core/geo'
 import type { Accessor, Channel, Key, KeyChannel } from '../types'
-import { buildHierarchy, type Hierarchy } from './hierarchy'
+import { buildHierarchy } from './hierarchy'
+import {
+  defaultRadius,
+  fade,
+  flag,
+  Group,
+  Link,
+  mark,
+  positive,
+  type Shared,
+  tagged,
+} from './objects'
 import { levelZooms } from './zooms'
 
 /** Options of `zoomClusters` for nodes alone. `N` is the type of the node items. */
@@ -137,158 +148,10 @@ export interface ZoomClusters {
   minZoomOf(key: Key): number | null
 }
 
-const mark = ''
-const fade = 2 ** 0.25
-const defaultRadius = 60
-
-function tagged(value: Key): string {
-  return typeof value === 'number' ? `n${value}` : `s${value}`
-}
-
-function positive(name: string, value: number | undefined): number | undefined {
-  if (value === undefined) return undefined
-  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
-    throw new RangeError(`zoomClusters: ${name} must be a finite number above 0`)
-  }
-  return value
-}
-
-function flag(name: string, value: boolean | undefined, fallback: boolean): boolean {
-  if (value === undefined) return fallback
-  if (typeof value !== 'boolean') throw new TypeError(`zoomClusters: ${name} must be a boolean`)
-  return value
-}
+const caller = 'zoomClusters'
 
 function finite(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : Number.NaN
-}
-
-interface Shared {
-  readonly hierarchy: Hierarchy
-  readonly nodeKeys: readonly Key[]
-  readonly leafKeys: readonly Key[]
-  readonly edgeKeys: readonly Key[]
-  readonly source: Int32Array
-  readonly target: Int32Array
-  readonly directed: boolean
-}
-
-class Group implements ClusterNode {
-  readonly key: string
-  readonly count: number
-  readonly x: number
-  readonly y: number
-  declare readonly longitude?: number
-  declare readonly latitude?: number
-  readonly minZoom: number | null
-  readonly maxZoom: number
-  readonly #shared: Shared
-  readonly #start: number
-  #members: readonly Key[] | undefined
-
-  constructor(
-    shared: Shared,
-    key: string,
-    start: number,
-    count: number,
-    x: number,
-    y: number,
-    minZoom: number | null,
-    maxZoom: number,
-  ) {
-    this.#shared = shared
-    this.#start = start
-    this.key = key
-    this.count = count
-    this.x = x
-    this.y = y
-    this.minZoom = minZoom
-    this.maxZoom = maxZoom
-  }
-
-  get members(): readonly Key[] {
-    this.#members ??= Object.freeze(
-      this.#shared.leafKeys.slice(this.#start, this.#start + this.count),
-    )
-    return this.#members
-  }
-}
-
-function spanOf(hierarchy: Hierarchy, nodes: number, element: number): number {
-  return element < nodes ? 1 : (hierarchy.groupWeight[element - nodes] ?? 0)
-}
-
-function linkMembers(shared: Shared, a: number, b: number): readonly Key[] {
-  const { hierarchy, source, target, directed, edgeKeys } = shared
-  const nodes = shared.nodeKeys.length
-  const { start, leaves, incident, incidentStart } = hierarchy
-  const fromA = start[a] ?? 0
-  const toA = fromA + spanOf(hierarchy, nodes, a)
-  const fromB = start[b] ?? 0
-  const toB = fromB + spanOf(hierarchy, nodes, b)
-  const smallA = toA - fromA <= toB - fromB
-  const walkFrom = smallA ? fromA : fromB
-  const walkTo = smallA ? toA : toB
-  const otherFrom = smallA ? fromB : fromA
-  const otherTo = smallA ? toB : toA
-  const found: number[] = []
-  for (let at = walkFrom; at < walkTo; at++) {
-    const node = leaves[at] ?? 0
-    const end = incidentStart[node + 1] ?? 0
-    for (let slot = incidentStart[node] ?? 0; slot < end; slot++) {
-      const edge = incident[slot] ?? 0
-      const from = source[edge] ?? 0
-      const other = from === node ? (target[edge] ?? 0) : from
-      const place = start[other] ?? 0
-      if (place < otherFrom || place >= otherTo) continue
-      if (directed) {
-        const head = start[from] ?? 0
-        if (head < fromA || head >= toA) continue
-      }
-      found.push(edge)
-    }
-  }
-  found.sort((left, right) => left - right)
-  return Object.freeze(found.map((edge) => edgeKeys[edge] as Key))
-}
-
-class Link implements ClusterEdge {
-  readonly key: string
-  readonly source: Key
-  readonly target: Key
-  readonly count: number
-  readonly minZoom: number | null
-  readonly maxZoom: number
-  readonly #shared: Shared
-  readonly #a: number
-  readonly #b: number
-  #members: readonly Key[] | undefined
-
-  constructor(
-    shared: Shared,
-    a: number,
-    b: number,
-    source: Key,
-    target: Key,
-    count: number,
-    minZoom: number | null,
-    maxZoom: number,
-  ) {
-    this.#shared = shared
-    this.#a = a
-    this.#b = b
-    this.key = `${mark}${a}${mark}${b}`
-    this.source = source
-    this.target = target
-    this.count = count
-    this.minZoom = minZoom
-    this.maxZoom = maxZoom
-  }
-
-  get members(): readonly Key[] {
-    this.#members ??= linkMembers(this.#shared, this.#a, this.#b)
-    return this.#members
-  }
 }
 
 interface NodeTable {
@@ -416,14 +279,14 @@ export function zoomClusters<N, E>(
   const withEdges = iterable(second)
   const options = (withEdges ? third : second) as ZoomClusterEdgeOptions<N, E> | undefined
   const given: ZoomClusterOptions<N> = options ?? {}
-  const radius = positive('radius', given.radius) ?? defaultRadius
-  const minZoom = positive('minZoom', given.minZoom)
-  const maxZoom = positive('maxZoom', given.maxZoom)
+  const radius = positive(caller, 'radius', given.radius) ?? defaultRadius
+  const minZoom = positive(caller, 'minZoom', given.minZoom)
+  const maxZoom = positive(caller, 'maxZoom', given.maxZoom)
   if (minZoom !== undefined && maxZoom !== undefined && minZoom >= maxZoom) {
     throw new RangeError('zoomClusters: minZoom must be below maxZoom')
   }
-  const crossFade = flag('crossFade', given.crossFade, true)
-  const directed = flag('directed', options?.directed, false)
+  const crossFade = flag(caller, 'crossFade', given.crossFade, true)
+  const directed = flag(caller, 'directed', options?.directed, false)
   if (withEdges && (options?.source === undefined || options.target === undefined)) {
     throw new TypeError('zoomClusters: edges need the source and target options')
   }
@@ -497,6 +360,7 @@ export function zoomClusters<N, E>(
         shared,
         a,
         b,
+        `${mark}${a}${mark}${b}`,
         keyOf(a),
         keyOf(b),
         hierarchy.linkCount[link] ?? 0,
@@ -519,3 +383,11 @@ export function zoomClusters<N, E>(
     },
   })
 }
+
+export {
+  type ClusterMarkName,
+  createZoomClusters,
+  type FollowedZoomClusters,
+  type ZoomClusterFollowOptions,
+  type ZoomClusterMarks,
+} from './follow'

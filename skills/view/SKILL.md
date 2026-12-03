@@ -33,6 +33,7 @@ sources:
   - docs/content/docs/api/graph-instance.mdx
   - docs/content/docs/api/define-graph.mdx
   - src/clusters/index.ts
+  - src/clusters/follow.ts
   - docs/content/docs/api/zoom-clusters.mdx
 requires:
   - core
@@ -271,7 +272,7 @@ const clusters = zoomClusters(places, { radius: 60 })
 console.log(clusters.nodes.length, clusters.levels, clusters.minZoomOf('a'))
 ```
 
-`zoomClusters` groups the nodes within `radius` screen pixels of each other, one level per zoom doubling, and merges the edges between groups when given the edges with `source` and `target`. It returns plain data read once from the positions: draw `clusters.nodes` and `clusters.edges` with two more marks whose `minZoom` and `maxZoom` come from each element, and give the nodes of the data `minZoom: (item) => clusters.minZoomOf(item.id)`. Run it again when positions change. The marks, the click to frame a group, map coordinates and costs: [group nodes by zoom](references/zoom-clusters.md).
+`zoomClusters` groups the nodes within `radius` screen pixels of each other, one level per zoom doubling, and merges the edges between groups when given the edges with `source` and `target`. It returns plain data read once from the positions: draw `clusters.nodes` and `clusters.edges` with two more marks whose `minZoom` and `maxZoom` come from each element, and give the nodes of the data `minZoom: (item) => clusters.minZoomOf(item.id)`. Run it again when positions change, or use `createZoomClusters`, whose live sources follow a graph through layouts and drags once `follow(graph, { nodes, edges })` names its marks, with `layout: clusters.layout(force())` so that the layout never sees the groups. The marks, the click to frame a group, following a graph, map coordinates and costs: [group nodes by zoom](references/zoom-clusters.md).
 
 ## Common Mistakes
 
@@ -366,5 +367,5 @@ The task is done when:
 Every page has a Markdown version: add `.md` to its URL.
 
 - [View and camera](https://bruno00o.github.io/graph/docs/view), [Zoom and level of detail](https://bruno00o.github.io/graph/docs/zoom), [GraphInstance](https://bruno00o.github.io/graph/docs/api/graph-instance), [defineGraph](https://bruno00o.github.io/graph/docs/api/define-graph)
-- Examples: [view controls](https://bruno00o.github.io/graph/examples/view-controls), [click to zoom](https://bruno00o.github.io/graph/examples/click-to-zoom), [controlled view](https://bruno00o.github.io/graph/examples/controlled-view), [edges by zoom](https://bruno00o.github.io/graph/examples/edges-by-zoom), [groups that open with the zoom](https://bruno00o.github.io/graph/examples/zoom-clusters), [places grouped by zoom on a map](https://bruno00o.github.io/graph/examples/map-clusters), [zoomClusters API](https://bruno00o.github.io/graph/docs/api/zoom-clusters)
+- Examples: [view controls](https://bruno00o.github.io/graph/examples/view-controls), [click to zoom](https://bruno00o.github.io/graph/examples/click-to-zoom), [controlled view](https://bruno00o.github.io/graph/examples/controlled-view), [edges by zoom](https://bruno00o.github.io/graph/examples/edges-by-zoom), [groups that open with the zoom](https://bruno00o.github.io/graph/examples/zoom-clusters), [places grouped by zoom on a map](https://bruno00o.github.io/graph/examples/map-clusters), [groups by zoom with forces](https://bruno00o.github.io/graph/examples/clusters-and-forces), [zoomClusters API](https://bruno00o.github.io/graph/docs/api/zoom-clusters)
 - Wheel, pinch and keyboard zoom are options of the interaction skill.

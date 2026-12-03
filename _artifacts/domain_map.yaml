@@ -865,6 +865,7 @@ skills:
       - level of detail by zoom
       - requests of a controlled view during a wheel glide
       - zoomClusters
+      - createZoomClusters
     tasks:
       - Fit the view to some nodes or edges
       - Zoom and pan from code with animation
@@ -875,6 +876,7 @@ skills:
       - Choose what the graph frames on its own with autoFit
       - Frame the complete data of a live source that loads in batches
       - Group nodes close on screen by zoom level and merge their edges
+      - Keep groups by zoom in step with a layout and drags
     failure_modes:
       - mistake: Passing a list of keys to view.fit
         mechanism: fit takes an options object, so a list does not compile and untyped code throws a TypeError.
@@ -969,9 +971,39 @@ skills:
         priority: MEDIUM
         status: active
       - mistake: Clusters made once and positions that change after
-        mechanism: zoomClusters reads positions when it runs, so after a layout, a drag or new data the groups sit at the old places until it runs again; nodes without coordinates are never grouped.
-        source: src/clusters/index.ts, docs/content/docs/(guide)/zoom.mdx
+        mechanism: zoomClusters reads positions when it runs, so after a layout, a drag or new data the groups sit at the old places until it runs again or createZoomClusters follows the graph; nodes without coordinates are never grouped by zoomClusters.
+        source: src/clusters/index.ts, src/clusters/follow.ts, docs/content/docs/(guide)/zoom.mdx
         priority: HIGH
+        status: active
+      - mistake: A layout that sees the groups
+        mechanism: The groups are nodes and the merged edges are edges, so a bare layout lets each group pull its members together and push other nodes away, and a layout that places every node again runs again for each new set of groups.
+        wrong_pattern: |
+          defineGraph({ marks, layout: force() })
+        correct_pattern: |
+          defineGraph({ marks, layout: clusters.layout(force()) })
+        source: src/clusters/follow.ts, src/clusters/layout.ts
+        priority: HIGH
+        status: active
+      - mistake: Wrapping clusters.minZoom in a new function
+        mechanism: A function written around clusters.minZoom inside a function that builds the definition is new at each update, so the graph restyles every node of the mark.
+        wrong_pattern: |
+          nodes(items, { minZoom: (item) => clusters.minZoom(item) })
+        correct_pattern: |
+          nodes(items, { minZoom: clusters.minZoom })
+        source: src/clusters/follow.ts, docs/content/docs/(guide)/zoom.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Reading the groups right after a change
+        mechanism: createZoomClusters computes again only once the graph rests, so right after a layout run, a drag or new data the groups are those of the last rest.
+        wrong_pattern: |
+          await graph.layout.run()
+          read(clusters.minZoomOf('a'))
+        correct_pattern: |
+          await graph.layout.run()
+          await clusters.settled()
+          read(clusters.minZoomOf('a'))
+        source: src/clusters/follow.ts
+        priority: MEDIUM
         status: active
       - mistake: Groups sized in world units
         mechanism: The clustering radius is in screen pixels, so groups drawn in world units grow and shrink with the zoom against it.

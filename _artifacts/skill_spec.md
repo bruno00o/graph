@@ -328,12 +328,12 @@ Decisions:
 
 Failure mode inventory:
 
-| Skill       | Mistakes | HIGH | Notes                                                                                                    |
-| ----------- | -------- | ---- | -------------------------------------------------------------------------------------------------------- |
-| view        | 13       | 4    | `fit` with a list, uncontrolled `update({ view })`, unanswered controlled view, stale `zoomClusters`     |
-| interaction | 13       | 2    | lasso needs two options, unanswered controlled selection, per-node drag, elastic drag without `follow`   |
-| map         | 15       | 3    | layout on a map, teardown order, view options on a map graph, snapshots, `spread`, Tailwind v4 utilities |
-| time        | 18       | 5    | string times, exclusive ends, an empty list of periods, a history built in render                        |
+| Skill       | Mistakes | HIGH | Notes                                                                                                                               |
+| ----------- | -------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| view        | 16       | 5    | `fit` with a list, uncontrolled `update({ view })`, unanswered controlled view, stale `zoomClusters`, a layout that sees the groups |
+| interaction | 13       | 2    | lasso needs two options, unanswered controlled selection, per-node drag, elastic drag without `follow`                              |
+| map         | 15       | 3    | layout on a map, teardown order, view options on a map graph, snapshots, `spread`, Tailwind v4 utilities                            |
+| time        | 18       | 5    | string times, exclusive ends, an empty list of periods, a history built in render                                                   |
 
 Cross-references proposed for the shared tables (the maintainer applies them after the batches merge):
 
@@ -469,6 +469,10 @@ Neighbors that follow a dragged node (`interaction.drag: 'elastic'`, the experim
 ### Agent bridge, 0.37.0
 
 A coding agent reads and drives a graph in development (`/agent`, `/agent/dev`, `/agent/vite`, the `graph-agent` command). Written: `agent` (12 failure modes, requires `core`; the entry is written by hand in `skill_tree.yaml`, then `maintainer sync`; one `expect-error=TS2322` fence for a `switch` over `ViewOrigin` without `'agent'`, one `no-check` fence for the client line of a TanStack Start app, which reads `import.meta.env`). No other skill changes: the origin `'agent'` is covered by `agent`, which `core` does not need to name.
+
+### Groups by zoom that follow a graph
+
+`createZoomClusters` keeps the groups of `zoomClusters` in step with a graph through layouts and drags (live sources, `follow`, `layout`, `settled`). Failure modes added: `view` (three, 13 to 16: a layout that sees the groups, `clusters.minZoom` wrapped in a new function, the groups read right after a change; the mode on clusters made once now points to `createZoomClusters`). `view` gained a section in `references/zoom-clusters.md` and `src/clusters/follow.ts` as a source.
 
 ## Coverage and batch history
 
