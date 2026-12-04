@@ -610,9 +610,9 @@ skills:
     description: >
       Use when adding companions to a @bruno00o/graph graph, such as a minimap,
       a legend that filters, a legend of entries declared by the application for
-      colors set by rules, a magnifying lens, HTML pinned to nodes, hulls around
-      sets of nodes with a label that names them, a background grid, or the
-      TanStack Devtools panel.
+      colors set by rules, a magnifying lens, HTML pinned to nodes, a preview of
+      a folded group on hover, hulls around sets of nodes with a label that
+      names them, a background grid, or the TanStack Devtools panel.
     sources:
       - src/minimap/index.ts
       - src/legend/index.ts
@@ -621,27 +621,34 @@ skills:
       - src/host/lens.ts
       - src/host/anchors.ts
       - src/hulls.ts
+      - src/preview/subgraph.ts
+      - src/preview/hover.ts
+      - src/preview/react.tsx
       - src/devtools/index.ts
       - src/devtools/react.tsx
       - docs/content/docs/(guide)/minimap-and-legend.mdx
       - docs/content/docs/(guide)/lens.mdx
       - docs/content/docs/(guide)/drawing-layers.mdx
+      - docs/content/docs/(guide)/previews.mdx
       - docs/content/docs/(guide)/devtools.mdx
       - docs/content/docs/api/minimap.mdx
       - docs/content/docs/api/legend.mdx
       - docs/content/docs/api/hull.mdx
       - docs/content/docs/api/devtools.mdx
       - docs/content/docs/api/anchor.mdx
+      - docs/content/docs/api/preview.mdx
+      - docs/content/docs/api/use-hover-preview.mdx
     requires:
       - core
     purpose: >
       The tools drawn beside or over a @bruno00o/graph graph: minimap, legend,
-      lens, anchored HTML, hulls, background grid and the devtools panel, how
-      each one is created and destroyed, what it reads, and where it does not
-      work.
+      lens, anchored HTML, previews of groups, hulls, background grid and the
+      devtools panel, how each one is created and destroyed, what it reads, and
+      where it does not work.
     references:
       - references/hulls.md
       - references/legend-entries.md
+      - references/previews.md
   - name: export
     slug: export
     domain: tools-and-output

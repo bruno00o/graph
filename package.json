@@ -49,6 +49,14 @@
       "types": "./dist/clusters.d.ts",
       "import": "./dist/clusters.js"
     },
+    "./preview": {
+      "types": "./dist/preview.d.ts",
+      "import": "./dist/preview.js"
+    },
+    "./preview/react": {
+      "types": "./dist/preview/react.d.ts",
+      "import": "./dist/preview/react.js"
+    },
     "./analysis": {
       "types": "./dist/analysis.d.ts",
       "import": "./dist/analysis.js"

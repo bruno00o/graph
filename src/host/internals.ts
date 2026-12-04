@@ -1,5 +1,5 @@
 import type { GlobeCamera } from '../core/globe'
-import type { GraphChanges, ShapeRecord } from '../core/graph-model'
+import type { EdgeRecord, GraphChanges, NodeRecord, ShapeRecord } from '../core/graph-model'
 import type { Positions } from '../core/positions'
 import type { Scene } from '../core/scene'
 import type { ShapeShift } from '../core/shape-store'
@@ -45,7 +45,9 @@ export interface GraphInternals {
   watch(watcher: GraphWatcher): () => void
   tool(tool: PointerTool | null): boolean
   draft(keys: readonly Key[], shifts?: readonly ShapeShift[]): void
-  shape(key: Key): ShapeRecord | null
+  record(kind: 'nodes', key: Key): NodeRecord | null
+  record(kind: 'edges', key: Key): EdgeRecord | null
+  record(kind: 'shapes', key: Key): ShapeRecord | null
   globe(): GlobeCamera | null
   readonly frames: FrameClock
   readonly work: LayoutWork

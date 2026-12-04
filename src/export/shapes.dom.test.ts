@@ -283,7 +283,7 @@ describe('exports with shapes', () => {
     created.update({ definition: definitionOf(-200, 160) })
     dom.flushFrames()
     const store = internals.scene.shapes
-    const hidden = internals.shape('hidden')?.index ?? -1
+    const hidden = internals.record('shapes', 'hidden')?.index ?? -1
     expect(store.geometry[hidden]?.triangles.length).toBe(0)
     await exportPng(created, { pixelRatio: 1 })
     const last = seen[seen.length - 1]
@@ -291,6 +291,6 @@ describe('exports with shapes', () => {
     expect(last?.filled).toEqual([true, true])
     expect(last?.left).toEqual([-200, 300])
     expect(store.draft[hidden]).toBe(1)
-    expect(store.draft[internals.shape('shifted')?.index ?? -1]).toBe(2)
+    expect(store.draft[internals.record('shapes', 'shifted')?.index ?? -1]).toBe(2)
   })
 })

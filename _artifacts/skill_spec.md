@@ -4,16 +4,16 @@
 
 ## Domains
 
-| Domain               | Description                                                                                                          | Skills                                            |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| graph-setup          | Data, keys, marks, definition, mounting, instance, states, events, updates                                           | core, react                                       |
-| appearance           | How nodes, labels and edges look                                                                                     | styling, edges                                    |
-| structure            | Groups, merged and hidden elements, layers, support, paths, free shapes                                              | groups, multilayer, paths, shapes, editor         |
-| placement            | Layouts and positions                                                                                                | layouts                                           |
-| navigation-and-input | View, zoom ranges, selection, gestures, keyboard, advanced states                                                    | view, interaction                                 |
-| geography-and-time   | Graphs in a MapLibre map, time windows and the timeline                                                              | map, time                                         |
-| data-integrations    | TanStack DB, TanStack Query, Cypher results, graph files                                                             | tanstack-db, tanstack-query, cypher, file-formats |
-| tools-and-output     | Minimap, legend, lens, anchors, hulls, grid, devtools, PNG, SVG, draw.io, Visio, graphs without a page, agent bridge | tools, export, headless, agent                    |
+| Domain               | Description                                                                                                                    | Skills                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| graph-setup          | Data, keys, marks, definition, mounting, instance, states, events, updates                                                     | core, react                                       |
+| appearance           | How nodes, labels and edges look                                                                                               | styling, edges                                    |
+| structure            | Groups, merged and hidden elements, layers, support, paths, free shapes                                                        | groups, multilayer, paths, shapes, editor         |
+| placement            | Layouts and positions                                                                                                          | layouts                                           |
+| navigation-and-input | View, zoom ranges, selection, gestures, keyboard, advanced states                                                              | view, interaction                                 |
+| geography-and-time   | Graphs in a MapLibre map, time windows and the timeline                                                                        | map, time                                         |
+| data-integrations    | TanStack DB, TanStack Query, Cypher results, graph files                                                                       | tanstack-db, tanstack-query, cypher, file-formats |
+| tools-and-output     | Minimap, legend, lens, anchors, previews, hulls, grid, devtools, PNG, SVG, draw.io, Visio, graphs without a page, agent bridge | tools, export, headless, agent                    |
 
 ## Skill plan
 
@@ -477,6 +477,10 @@ A coding agent reads and drives a graph in development (`/agent`, `/agent/dev`, 
 ### Groups by zoom over stacks
 
 `createZoomClusters(...).follow` takes several node marks, and a followed mark of `groups()` makes each stack one element weighing its nodes; an unfolded stack stays one element and lends its zoom to its members. Failure modes added: `view` (one, 16 to 17: following the nodes without their stacks). `view` gained a paragraph and a mistake in `references/zoom-clusters.md`, and one clause in its entry point. No other skill changes.
+
+### Previews of folded groups
+
+`/preview` reads the nodes behind a group with their links (`readSubgraph`) and shows an element of the app next to the folded group under the pointer (`createHoverPreview`, `useHoverPreview` from `/preview/react`). Failure modes added: `tools` (two, 15 to 17: a subgraph read during a React render, a `suspended` prop on the inner graph). `tools` gained `references/previews.md` (declared by hand in `skill_tree.yaml`), a short section in its patterns and one line of its completion list. No other skill changes.
 
 ## Coverage and batch history
 

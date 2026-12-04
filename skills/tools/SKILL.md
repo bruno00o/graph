@@ -3,14 +3,15 @@ name: tools
 description: >
   Use when adding companions to a @bruno00o/graph graph, such as a minimap, a
   legend that filters, a legend of entries declared by the application for
-  colors set by rules, a magnifying lens, HTML pinned to nodes, hulls around sets
-  of nodes with a label that names them, a background grid, or the TanStack
-  Devtools panel.
+  colors set by rules, a magnifying lens, HTML pinned to nodes, a preview of a
+  folded group on hover, hulls around sets of nodes with a label that names
+  them, a background grid, or the TanStack Devtools panel.
 metadata:
   purpose: >
     The tools drawn beside or over a @bruno00o/graph graph: minimap, legend,
-    lens, anchored HTML, hulls, background grid and the devtools panel, how each
-    one is created and destroyed, what it reads, and where it does not work.
+    lens, anchored HTML, previews of groups, hulls, background grid and the
+    devtools panel, how each one is created and destroyed, what it reads, and
+    where it does not work.
   type: sub-skill
   library: '@bruno00o/graph'
 sources:
@@ -21,17 +22,23 @@ sources:
   - src/host/lens.ts
   - src/host/anchors.ts
   - src/hulls.ts
+  - src/preview/subgraph.ts
+  - src/preview/hover.ts
+  - src/preview/react.tsx
   - src/devtools/index.ts
   - src/devtools/react.tsx
   - docs/content/docs/(guide)/minimap-and-legend.mdx
   - docs/content/docs/(guide)/lens.mdx
   - docs/content/docs/(guide)/drawing-layers.mdx
+  - docs/content/docs/(guide)/previews.mdx
   - docs/content/docs/(guide)/devtools.mdx
   - docs/content/docs/api/minimap.mdx
   - docs/content/docs/api/legend.mdx
   - docs/content/docs/api/hull.mdx
   - docs/content/docs/api/devtools.mdx
   - docs/content/docs/api/anchor.mdx
+  - docs/content/docs/api/preview.mdx
+  - docs/content/docs/api/use-hover-preview.mdx
 requires:
   - core
 ---
@@ -266,6 +273,10 @@ graph.on('contextmenu', ({ target, world, originalEvent }) => {
 
 `target.datum` is typed from the marks in `pointerenter` and `click` handlers (read `target.datum.name` instead of the key for a label). The anchor stays in place after the pointer leaves, hidden by `when`, so one element is reused for every hover. In React, use `<Anchor>` inside `<Graph>` (react skill). Examples: [context menu](https://bruno00o.github.io/graph/examples/context-menu), [path costs](https://bruno00o.github.io/graph/examples/weighted-path).
 
+### Previews of folded groups
+
+`readSubgraph(graph, keys)` (`/preview`) reads the nodes a group holds at any depth, folded or not, the edges between them, and the nodes around with one merged edge each, in new arrays for marks with `key: 'key'`; keys stay those of the graph. `createHoverPreview(graph, { element, inner })` shows `element` next to the folded group under the pointer after 350 ms, keeps it while the pointer heads to it, pins it on a click, a tap or the keyboard focus, closes it on Escape, a press elsewhere, a pan or when the group goes away, and suspends the inner graph while closed. `useHoverPreview` (`/preview/react`) returns the element to portal into. One preview per graph. Details and typed examples: [references/previews.md](references/previews.md).
+
 ### Hulls and the background grid
 
 A hull is a shape drawn under edges and nodes around a set of nodes: build it with `hull()` and list it in `hulls`. It encloses a list of keys, every node of a mark (`hull({ nodes: people })` with **the same mark object** listed in `marks`), the nodes of a mark grouped by a field (`by`, one hull per value) or the nodes in a state (`hull({ state })`). It follows its nodes through layouts, drags and transitions, may cover nodes of other sets, is drawn in exports, and takes `shape`, `padding`, `color`, `fill`, `stroke`, `strokeWidth` and a `label` that names it with text drawn by the graph. For an area with geometry of its own, use a `shapes()` mark (shapes skill); for structure the reader folds, use group containers (groups skill). Every option, the label and a typed example are in [references/hulls.md](references/hulls.md).
@@ -439,6 +450,14 @@ for (const look of legend.store.state.looks) {
 }
 ```
 
+### MEDIUM Reading a subgraph during a React render
+
+`readSubgraph` applies the changes the graph has not drawn yet, which updates its store: during a render React reports an update of another component. Read it in a layout effect keyed on the target, or in a store subscriber, and keep the result in state ([references/previews.md](references/previews.md)).
+
+### MEDIUM A `suspended` prop on the graph inside a preview
+
+The preview suspends the inner graph while closed and resumes it when it opens. A `suspended` prop on the inner `<Graph>` fights it and leaves the preview empty or awake. Leave the prop out, pass the graph by `inner`, and mount it with `keepFrame: false` so an opening never shows the previous group.
+
 ### MEDIUM The lens that never shows
 
 `interaction.lens` is off by default. Turn it on and hold Alt (Option on a Mac) over the graph, or call `graph.lens.set(...)`. The key does nothing while a text field has the focus.
@@ -456,6 +475,7 @@ The task is done when:
 - the states named by the legend, hulls and anchors are declared in `states`, and `hidden` has `hide: true` when it must filter;
 - colors set by rules of the app are explained by legend `entries` whose swatches use the values of the style, declared outside render;
 - hulls use the mark constants listed in `marks`, and a label function sits on a hull with `by`;
+- a preview of groups reads its subgraph outside the render and leaves the inner graph's suspension to the preview;
 - the graph element is not covered by anchored HTML that should let pointer events through (`interactive` only for buttons and menus);
 - `tsc` accepts the code with no cast.
 
@@ -463,6 +483,6 @@ The task is done when:
 
 Every page has a Markdown version: add `.md` to its URL.
 
-- Guides: [Minimap and legend](https://bruno00o.github.io/graph/docs/minimap-and-legend), [Lens](https://bruno00o.github.io/graph/docs/lens), [Drawing layers](https://bruno00o.github.io/graph/docs/drawing-layers) ([hull labels](https://bruno00o.github.io/graph/docs/drawing-layers#labels)), [TanStack Devtools](https://bruno00o.github.io/graph/docs/devtools)
-- API: [mountMinimap](https://bruno00o.github.io/graph/docs/api/minimap), [createLegend and mountLegend](https://bruno00o.github.io/graph/docs/api/legend), [hull](https://bruno00o.github.io/graph/docs/api/hull), [Devtools](https://bruno00o.github.io/graph/docs/api/devtools), [Anchor](https://bruno00o.github.io/graph/docs/api/anchor)
+- Guides: [Minimap and legend](https://bruno00o.github.io/graph/docs/minimap-and-legend), [Lens](https://bruno00o.github.io/graph/docs/lens), [Drawing layers](https://bruno00o.github.io/graph/docs/drawing-layers) ([hull labels](https://bruno00o.github.io/graph/docs/drawing-layers#labels)), [Previews](https://bruno00o.github.io/graph/docs/previews), [TanStack Devtools](https://bruno00o.github.io/graph/docs/devtools)
+- API: [mountMinimap](https://bruno00o.github.io/graph/docs/api/minimap), [createLegend and mountLegend](https://bruno00o.github.io/graph/docs/api/legend), [hull](https://bruno00o.github.io/graph/docs/api/hull), [Devtools](https://bruno00o.github.io/graph/docs/api/devtools), [Anchor](https://bruno00o.github.io/graph/docs/api/anchor), [preview](https://bruno00o.github.io/graph/docs/api/preview), [useHoverPreview](https://bruno00o.github.io/graph/docs/api/use-hover-preview)
 - The values a legend explains come from the scales: see the styling skill.

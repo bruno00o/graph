@@ -1,0 +1,22 @@
+---
+title: useHoverPreview
+description: The React hook that shows an element next to the node under the pointer, from `@bruno00o/graph/preview/react`.
+---
+
+```ts
+import { useHoverPreview } from '@bruno00o/graph/preview/react'
+
+function useHoverPreview<S extends string = string, M extends Mark = Mark>(
+  options?: UseHoverPreviewOptions<S, M>,
+): UseHoverPreviewResult<M>
+```
+
+Creates a [hover preview](/docs/api/preview#createhoverpreview) for the enclosing [`<Graph>`](/docs/api/graph-component) or [`<MapGraph>`](/docs/api/map-graph), or for `graph`, destroys it on unmount, and renders again when it opens, moves or closes. The hook makes the element of the preview itself: render the content into it with `createPortal` of `react-dom`. See [Previews](/docs/previews#in-react) for a walkthrough.
+
+## Options
+
+<api-table path="preview/react.tsx" name="UseHoverPreviewOptions" />
+
+## Result
+
+<api-table path="preview/react.tsx" name="UseHoverPreviewResult" />

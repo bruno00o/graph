@@ -74,6 +74,14 @@ export default defineConfig({
               replacement: resolve(import.meta.dirname, 'src/clusters/index.ts'),
             },
             {
+              find: /^@bruno00o\/graph\/preview\/react$/,
+              replacement: resolve(import.meta.dirname, 'src/preview/react.tsx'),
+            },
+            {
+              find: /^@bruno00o\/graph\/preview$/,
+              replacement: resolve(import.meta.dirname, 'src/preview/index.ts'),
+            },
+            {
               find: /^@bruno00o\/graph\/layouts$/,
               replacement: resolve(import.meta.dirname, 'src/layouts/index.ts'),
             },

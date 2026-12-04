@@ -2154,7 +2154,7 @@ skills:
     slug: tools
     domain: tools-and-output
     type: sub-skill
-    description: Add a minimap, a legend, a lens, anchored HTML, hulls, a background grid or the devtools panel.
+    description: Add a minimap, a legend, a lens, anchored HTML, a preview of a folded group, hulls, a background grid or the devtools panel.
     covers:
       - mountMinimap
       - Minimap
@@ -2168,6 +2168,9 @@ skills:
       - shapes in the legend and the minimap
       - legend entries declared by the application
       - devtools Rendering, Drawing and Pixel ratio lines
+      - readSubgraph
+      - createHoverPreview
+      - useHoverPreview
     tasks:
       - Add a minimap
       - Add a legend that highlights and filters
@@ -2176,6 +2179,7 @@ skills:
       - Draw hulls around sets of nodes and a background grid
       - Inspect graphs in the TanStack Devtools panel
       - Explain colors set by rules of the application with legend entries
+      - Preview the nodes of a folded group on hover
     failure_modes:
       - mistake: A minimap or a lens on a map
         mechanism: "The map owns the camera: while the graph is on a map the minimap is empty and graph.lens.set shows nothing; both come back when the graph moves back to its canvas."
@@ -2319,6 +2323,24 @@ skills:
           const state: LegendState = { ...rest, entries: [] }
         source: src/legend/index.ts
         priority: LOW
+        status: active
+      - mistake: Reading a subgraph during a React render
+        mechanism: readSubgraph applies the changes the graph has not drawn yet, which updates its store, so React reports an update of another component during the render.
+        wrong_pattern: |
+          const sub = readSubgraph(graph, [state.target.key])
+        correct_pattern: |
+          useLayoutEffect(() => setSub(key === null ? null : readSubgraph(graph, [key])), [graph, key])
+        source: src/preview/subgraph.ts, docs/content/docs/(guide)/previews.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: A suspended prop on the graph inside a preview
+        mechanism: The preview suspends the inner graph while closed and resumes it when it opens, so a suspended prop on the inner Graph fights it and leaves the preview empty or awake.
+        wrong_pattern: |
+          <Graph ref={setInner} definition={definition} ariaLabel="Inside" suspended={state.target === null} />
+        correct_pattern: |
+          <Graph ref={setInner} definition={definition} ariaLabel="Inside" keepFrame={false} />
+        source: src/preview/hover.ts, docs/content/docs/api/use-hover-preview.mdx
+        priority: MEDIUM
         status: active
   - name: export
     slug: export
