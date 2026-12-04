@@ -258,6 +258,18 @@ const stop = clusters.follow(graph, { nodes: 'items', edges: 'links' })
 ```
 
 - `clusters.layout(force())` hides the groups and the merged edges from the layout. Without it, each group would pull its members together and push the other nodes away, and a layout that places every node again, such as `layers`, would run again for each new set of groups.
+- On a map, each group also carries `longitude` and `latitude` in degrees, the `worldToGeo` of its position, so the mark of the groups can be placed by `longitude` and `latitude` like the nodes of the data (`x` and `y` stay in world units, off a map there are no degrees):
+
+```ts
+nodes(clusters.nodes, {
+  name: 'groups',
+  longitude: 'longitude',
+  latitude: 'latitude',
+  minZoom: (group) => group.minZoom,
+  maxZoom: (group) => group.maxZoom,
+})
+```
+
 - `clusters.minZoom` goes to the `minZoom` of the mark as it is: a function written around it would be a new function at each render and restyle every node.
 - No group shows until the graph first rests. Then the groups are computed again each time it rests after nodes moved, arrived or left: never during a layout run nor a drag. In between, each group follows the mean of its members on screen, one frame behind, so that it does not stay behind while a layout runs.
 - Dropping a group moves its members along by the same distance.

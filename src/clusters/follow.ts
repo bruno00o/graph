@@ -33,9 +33,11 @@ import {
   Group,
   Link,
   mark,
+  placeAt,
   positive,
   type Shared,
   tagged,
+  unplace,
 } from './objects'
 import {
   type GroupReads,
@@ -492,6 +494,7 @@ export function createZoomClusters<N = unknown>(
     reading: Reading,
     previous: Applied | null,
     next: Lookup,
+    geo: boolean,
   ): Steps<Built> {
     const { hierarchy, zooms, groupPrev, groupKeep, linkPrev, linkKeep } = result
     const count = reading.keys.length
@@ -534,6 +537,8 @@ export function createZoomClusters<N = unknown>(
         )
         groupChanges.push({ type: old === undefined ? 'insert' : 'update', key, value: item })
       }
+      if (geo) placeAt(item, hierarchy.groupX[group] ?? 0, hierarchy.groupY[group] ?? 0)
+      else unplace(item)
       groups.push(item)
       if (group % stride === stride - 1) yield
     }
@@ -780,7 +785,7 @@ export function createZoomClusters<N = unknown>(
         groupings: plan.groupings,
         levelZoom: result.levelZoom,
       }
-      const built = yield* build(result, reading, previous, lookup)
+      const built = yield* build(result, reading, previous, lookup, internals.onMap)
       const levelCount = Math.max(0, result.zooms.length - 1)
       applied = {
         keys: reading.keys,
@@ -1016,6 +1021,7 @@ export function createZoomClusters<N = unknown>(
 
     function followMeans(current: Structure, scene: number): void {
       if (current.scene !== scene) resolve(current, scene)
+      const geo = internals.onMap
       const { hierarchy, leafIndex, innerIndex, innerStart, weight, groupIndex, sumX, sumY } =
         current
       const { stacked, innerWeight, pointX, pointY } = current
@@ -1076,6 +1082,7 @@ export function createZoomClusters<N = unknown>(
         const y = ((sumY[from + size] ?? 0) - (sumY[from] ?? 0)) / mass
         if (Number.isFinite(x) && Number.isFinite(y) && !positions.holds(index, x, y)) {
           positions.set(index, x, y)
+          if (geo) placeAt(current.groups[group] as Group, x, y)
         }
       }
     }

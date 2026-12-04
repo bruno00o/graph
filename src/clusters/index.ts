@@ -109,9 +109,17 @@ export interface ClusterNode {
    * `count` share.
    */
   readonly y: number
-  /** Longitude of the group in degrees, when the nodes are placed by `longitude` and `latitude`. */
+  /**
+   * Longitude of the group in degrees, in -180 to 180: set by `zoomClusters` when its options place
+   * the nodes by `longitude` and `latitude`, and by `createZoomClusters` when the followed graph
+   * draws on a map.
+   */
   readonly longitude?: number
-  /** Latitude of the group in degrees, when the nodes are placed by `longitude` and `latitude`. */
+  /**
+   * Latitude of the group in degrees, in -85.05 to 85.05: set by `zoomClusters` when its options
+   * place the nodes by `longitude` and `latitude`, and by `createZoomClusters` when the followed
+   * graph draws on a map.
+   */
   readonly latitude?: number
   /** Zoom at and below which the group is hidden, for the `minZoom` of `nodes()`. `null`: no limit. */
   readonly minZoom: number | null

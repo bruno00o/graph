@@ -1,3 +1,4 @@
+import { worldToGeo } from '../core/geo'
 import type { Key } from '../types'
 import type { Hierarchy } from './hierarchy'
 import type { ClusterEdge, ClusterNode } from './index'
@@ -8,6 +9,26 @@ export const defaultRadius: number = 60
 
 export function tagged(value: Key): string {
   return typeof value === 'number' ? `n${value}` : `s${value}`
+}
+
+export function placeAt(group: Group, x: number, y: number): void {
+  const place = worldToGeo({ x, y })
+  Object.defineProperty(group, 'longitude', {
+    value: place.longitude,
+    enumerable: true,
+    configurable: true,
+  })
+  Object.defineProperty(group, 'latitude', {
+    value: place.latitude,
+    enumerable: true,
+    configurable: true,
+  })
+}
+
+export function unplace(group: Group): void {
+  const writable = group as { longitude?: number; latitude?: number }
+  if (Object.hasOwn(writable, 'longitude')) delete writable.longitude
+  if (Object.hasOwn(writable, 'latitude')) delete writable.latitude
 }
 
 export function positive(
