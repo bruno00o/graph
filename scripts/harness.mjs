@@ -147,6 +147,7 @@ export function install() {
         let best = null
         let area = 0
         for (const canvas of scope?.querySelectorAll('canvas') ?? []) {
+          if (canvas.closest('[data-graph-anchors]') !== null) continue
           const rect = canvas.getBoundingClientRect()
           if (rect.width * rect.height > area) {
             best = canvas

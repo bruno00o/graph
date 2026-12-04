@@ -139,8 +139,18 @@ const helpers = `
         top: sorted.slice(-6).reverse(),
       }
     },
+    canvas() {
+      const graph = window.bench.graph
+      const pick = (scope) => {
+        for (const canvas of scope?.querySelectorAll('canvas') ?? []) {
+          if (canvas.closest('[data-graph-anchors]') === null) return canvas
+        }
+        return null
+      }
+      return pick(graph.element) ?? pick(graph.element.parentElement)
+    },
     finish() {
-      const canvas = window.bench.graph.element.querySelector('canvas')
+      const canvas = window.__bench.canvas()
       const gl = canvas.getContext('webgl2')
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
     },
@@ -413,7 +423,7 @@ async function benchRender(page, out) {
 const editHelpers = `
   window.__edit = {
     send(type, x, y, buttons) {
-      const canvas = window.bench.graph.element.querySelector('canvas')
+      const canvas = window.__bench.canvas()
       const rect = canvas.getBoundingClientRect()
       canvas.dispatchEvent(new PointerEvent(type, {
         pointerId: 1,

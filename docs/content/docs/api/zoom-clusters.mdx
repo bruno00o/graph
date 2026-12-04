@@ -41,7 +41,7 @@ function createZoomClusters<N>(options?: ZoomClusterFollowOptions<N>): FollowedZ
 
 ## createZoomClusters
 
-`createZoomClusters` makes the same groups and merged edges as live sources, computed again from the positions of a graph once it rests: after a layout run, a drag, or nodes that arrive or leave. See [With a layout or drags](/docs/zoom#with-a-layout-or-drags).
+`createZoomClusters` makes the same groups and merged edges as live sources, computed again from the positions of a graph once it rests: after a layout run, a drag, or nodes that arrive or leave. On a map, each group also carries `longitude` and `latitude` in degrees, so its mark can be placed by them. See [With a layout or drags](/docs/zoom#with-a-layout-or-drags).
 
 <api-table path="clusters/index.ts" name="ZoomClusterFollowOptions" />
 
