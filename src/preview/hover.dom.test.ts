@@ -215,6 +215,13 @@ describe('createHoverPreview', () => {
       new PointerEvent('pointerdown', { clientX: 900, clientY: 700, bubbles: true }),
     )
     expect(preview.store.state.target).toBeNull()
+    tap(graph, screenOf(graph, 'g'))
+    const toolbar = document.createElement('button')
+    document.body.append(toolbar)
+    toolbar.dispatchEvent(
+      new PointerEvent('pointerdown', { clientX: 10, clientY: 10, bubbles: true }),
+    )
+    expect(preview.store.state.target).toBeNull()
   })
 
   it('closes when a pan, a lasso or a pinch starts, and keeps a press inside the preview', () => {

@@ -491,9 +491,19 @@ export function createHoverPreview<S extends string, M extends Mark>(
     return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom
   }
 
+  function onGraph(event: PointerEvent): boolean {
+    const node = event.target as Node | null
+    if (!node) return false
+    if (host.element.contains(node)) return true
+    return (
+      node instanceof HTMLCanvasElement &&
+      within(host.element.getBoundingClientRect(), event.clientX, event.clientY)
+    )
+  }
+
   const onPointerDown = (event: PointerEvent) => {
     if (element.contains(event.target as Node)) return
-    if (!within(host.element.getBoundingClientRect(), event.clientX, event.clientY)) {
+    if (!onGraph(event)) {
       close()
       return
     }
