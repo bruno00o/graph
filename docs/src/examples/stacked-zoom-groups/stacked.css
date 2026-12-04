@@ -1,0 +1,9 @@
+.stack-preview {
+  width: 320px;
+  height: 220px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--graph-ink) 13%, var(--graph-paper));
+  border-radius: 8px;
+  background: var(--graph-paper-raised);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.22);
+}
