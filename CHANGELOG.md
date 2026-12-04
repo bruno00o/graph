@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.40.0](https://github.com/bruno00o/graph/compare/0.39.0...0.40.0) (2026-12-04)
+
+
+### Features
+
+* group stacks of groups() by zoom ([#321](https://github.com/bruno00o/graph/issues/321)) ([94264dc](https://github.com/bruno00o/graph/commit/94264dc2f667bfb134333e37e9a3c3ff812dade2))
+* groups by zoom that follow layouts and drags ([#311](https://github.com/bruno00o/graph/issues/311)) ([4e4ddf6](https://github.com/bruno00o/graph/commit/4e4ddf649d1b1fea74c3a24a952c441c97c5d329))
+* keep an anchor inside the graph ([#319](https://github.com/bruno00o/graph/issues/319)) ([4ab74a7](https://github.com/bruno00o/graph/commit/4ab74a78db288bd0ecd6d2df0b8ad6aa09b56884))
+* let a mark or a node opt out of spread ([#316](https://github.com/bruno00o/graph/issues/316)) ([ade8f9a](https://github.com/bruno00o/graph/commit/ade8f9a095a0f569b813275429242773637b9ae9))
+* read the subgraph of a group and preview it on hover ([#323](https://github.com/bruno00o/graph/issues/323)) ([756203b](https://github.com/bruno00o/graph/commit/756203bfe2255f6f7682c22dbcee16e19b4de28d))
+* show the selection of hidden members on their folded group ([#322](https://github.com/bruno00o/graph/issues/322)) ([62a66d1](https://github.com/bruno00o/graph/commit/62a66d19eca96650908755fb95971635d009f386))
+
+
+### Bug Fixes
+
+* give groups followed on a map their longitude and latitude ([#325](https://github.com/bruno00o/graph/issues/325)) ([e968f62](https://github.com/bruno00o/graph/commit/e968f627bc3786514b60eac7778fda38efea036c))
+* group nodes by zoom from their place before spread moves them apart ([#315](https://github.com/bruno00o/graph/issues/315)) ([8f08fc1](https://github.com/bruno00o/graph/commit/8f08fc16aea830b67ab1f029c65d4210ba9070ae))
+* keep grid and radial in place when they run again on the same nodes ([#313](https://github.com/bruno00o/graph/issues/313)) ([45fcf4d](https://github.com/bruno00o/graph/commit/45fcf4d0f3d04b61d68ed95dab339da7ec51c43e))
+* keep layers in place when it runs again on the same nodes ([#310](https://github.com/bruno00o/graph/issues/310)) ([07a6dd9](https://github.com/bruno00o/graph/commit/07a6dd9b7438c10f0c69e61e016c197851baf097))
+* keep the wheel inside an anchor whose content used it ([#317](https://github.com/bruno00o/graph/issues/317)) ([e525293](https://github.com/bruno00o/graph/commit/e525293d30a7395f3988d733c45dae1d8de60a23))
+* move the members of a folded group with it ([#320](https://github.com/bruno00o/graph/issues/320)) ([8ba9b49](https://github.com/bruno00o/graph/commit/8ba9b494d89a6cbbe6201c3f45bab42735f8c65d))
+* write the data place of spread members and skip derived groups when positions persist ([#318](https://github.com/bruno00o/graph/issues/318)) ([e9e803b](https://github.com/bruno00o/graph/commit/e9e803b7e44e930231a40e2153289d43d31b7c54))
+
+
+### Performance Improvements
+
+* compute zoom clusters off the main thread ([#314](https://github.com/bruno00o/graph/issues/314)) ([97e16c1](https://github.com/bruno00o/graph/commit/97e16c1d98acfbe9d33ddb55cdc17ae73570be14))
+
 ## [0.39.0](https://github.com/bruno00o/graph/compare/0.38.0...0.39.0) (2026-12-02)
 
 
