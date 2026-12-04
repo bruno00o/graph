@@ -400,6 +400,10 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     },
     (kind, index) => layers.position(kind, index),
     (kind) => (kind === 'nodes' && scene.nodes.order.used ? scene.nodes.order : null),
+    {
+      folding: () => projection.active && projection.folded.size > 0,
+      holder: (index) => hierarchy.representative(index),
+    },
   )
   const palette = new PaletteColors(scene, colors, (shown, count) =>
     render.renderer?.setPalette(shown, count),

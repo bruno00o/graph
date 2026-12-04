@@ -28,6 +28,11 @@ export type RankOf = (
   kind: StateKind,
 ) => { readonly version: number; rankOf(index: number): number } | null
 
+export interface FoldedHolders {
+  folding(): boolean
+  holder(index: number): number
+}
+
 const kinds: readonly StateKind[] = ['nodes', 'edges', 'shapes']
 const elementKinds: readonly StateKind[] = ['nodes', 'edges']
 const scanShare = 16
@@ -43,6 +48,8 @@ export class StateRegistry {
   readonly #display: EdgeDisplay | null
   readonly #layerOf: LayerOf | null
   readonly #rankOf: RankOf | null
+  readonly #folds: FoldedHolders | null
+  readonly #carriers = new Set<number>()
   #names: readonly string[] = builtInStates
   #highlightDirty = true
   #watched: readonly number[] = []
@@ -55,12 +62,14 @@ export class StateRegistry {
     display: EdgeDisplay | null = null,
     layerOf: LayerOf | null = null,
     rankOf: RankOf | null = null,
+    folds: FoldedHolders | null = null,
   ) {
     this.#model = model
     this.#buffers = buffers
     this.#display = display
     this.#layerOf = layerOf
     this.#rankOf = rankOf
+    this.#folds = folds
     for (const name of builtInStates) this.#members.set(name, members())
   }
 
@@ -119,7 +128,7 @@ export class StateRegistry {
 
   set(name: string, input: ElementKeysInput): boolean {
     const entry = this.#entry(name)
-    return this.#batch(() => {
+    return this.#selecting(name, () => {
       let changed = false
       for (const kind of this.#kinds()) {
         const next = new Set(input[kind] ?? [])
@@ -134,7 +143,7 @@ export class StateRegistry {
 
   add(name: string, input: ElementKeysInput): boolean {
     this.#entry(name)
-    return this.#batch(() => {
+    return this.#selecting(name, () => {
       let changed = false
       for (const kind of this.#kinds()) {
         for (const key of input[kind] ?? [])
@@ -146,7 +155,7 @@ export class StateRegistry {
 
   remove(name: string, input: ElementKeysInput): boolean {
     this.#entry(name)
-    return this.#batch(() => {
+    return this.#selecting(name, () => {
       let changed = false
       for (const kind of this.#kinds()) {
         for (const key of input[kind] ?? [])
@@ -195,6 +204,7 @@ export class StateRegistry {
     learn('nodes', changes.nodes.added)
     learn('edges', changes.edges.added)
     learn('shapes', changes.shapes.added)
+    this.#carry()
     return { selection, hovered, focused }
   }
 
@@ -247,7 +257,8 @@ export class StateRegistry {
     this.#names.forEach((name, bit) => {
       if ((bits & (1 << bit)) !== 0) members += this.#members.get(name)?.[kind].size ?? 0
     })
-    if (members * scanShare < masks.length) {
+    const carried = kind === 'nodes' && (bits & 1) !== 0 ? this.#carriers : null
+    if ((members + (carried?.size ?? 0)) * scanShare < masks.length) {
       const seen = new Set<number>()
       this.#names.forEach((name, bit) => {
         if ((bits & (1 << bit)) === 0) return
@@ -256,6 +267,7 @@ export class StateRegistry {
           if (index >= 0 && ((masks[index] ?? 0) & bits) !== 0) seen.add(index)
         }
       })
+      if (carried) for (const index of carried) seen.add(index)
       return [...seen].sort((a, b) => a - b)
     }
     const found: number[] = []
@@ -307,6 +319,42 @@ export class StateRegistry {
     if (shown < 0) return
     if (this.#pending) this.#pending.add(shown)
     else this.#writeEdge(shown)
+  }
+
+  #selecting(name: string, run: () => boolean): boolean {
+    const changed = this.#batch(run)
+    if (changed && name === 'selected') this.#carry()
+    return changed
+  }
+
+  #carry(): void {
+    const carriers = this.#carriers
+    const folds = (this.#buffers.nodeHide & 1) === 0 && this.#folds?.folding() ? this.#folds : null
+    if (!folds && carriers.size === 0) return
+    const next = new Set<number>()
+    if (folds) {
+      for (const key of this.#members.get('selected')?.nodes ?? []) {
+        const index = this.#model.node(key)?.index ?? -1
+        if (index < 0) continue
+        const holder = folds.holder(index)
+        if (holder !== index) next.add(holder)
+      }
+    }
+    for (const index of carriers) {
+      if (next.has(index)) continue
+      carriers.delete(index)
+      this.#writeNode(index)
+    }
+    for (const index of next) {
+      if (carriers.has(index)) continue
+      carriers.add(index)
+      this.#writeNode(index)
+    }
+  }
+
+  #writeNode(index: number): void {
+    const key = this.#model.nodeAt(index)?.key
+    this.#setMask('nodes', index, key === undefined ? 0 : this.#maskOf('nodes', key))
   }
 
   #batch(run: () => boolean): boolean {
@@ -375,7 +423,9 @@ export class StateRegistry {
     return mask >>> 0
   }
 
-  #setMask(kind: StateKind, index: number, mask: number): void {
+  #setMask(kind: StateKind, index: number, given: number): void {
+    const mask =
+      kind === 'nodes' && this.#carriers.size > 0 && this.#carriers.has(index) ? given | 1 : given
     const current = this.#masks(kind)
     const watched = this.#buffers.raised(kind) | this.#buffers.always(kind)
     if ((((current[index] ?? 0) ^ mask) & watched) !== 0) this.#highlightDirty = true
