@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createGraphModel } from '../core/graph-model'
 import { StateBuffers } from '../core/state-buffers'
 import { edges, nodes } from '../marks'
@@ -123,5 +123,41 @@ describe('StateRegistry', () => {
     expect(buffers.nodeMask[model.node('a')?.index ?? -1]).toBe(0b1000)
     expect(() => registry.members('muted')).toThrow('unknown state')
     expect(registry.define(['pinned'])).toBe(false)
+  })
+
+  it('reads no holder while nothing is folded', () => {
+    const model = createGraphModel()
+    model.setMarks([nodes(['a', 'b', 'g'].map((id) => ({ id })))])
+    const changes = model.flush()
+    const buffers = new StateBuffers()
+    const folds = { folding: vi.fn(() => false), holder: vi.fn((index: number) => index) }
+    const registry = new StateRegistry(model, buffers, null, null, null, folds)
+    registry.apply(changes)
+    registry.set('selected', { nodes: ['a', 'b'] })
+    registry.set('hovered', { nodes: ['g'] })
+    expect(folds.holder).not.toHaveBeenCalled()
+    expect(folds.folding).toHaveBeenCalledTimes(2)
+  })
+
+  it('writes the selection of a hidden node on its holder, and only the selection', () => {
+    const model = createGraphModel()
+    model.setMarks([nodes(['a', 'b', 'g'].map((id) => ({ id })))])
+    const changes = model.flush()
+    const buffers = new StateBuffers()
+    const a = model.node('a')?.index ?? -1
+    const g = model.node('g')?.index ?? -1
+    let folding = true
+    const folds = { folding: () => folding, holder: (index: number) => (index === a ? g : index) }
+    const registry = new StateRegistry(model, buffers, null, null, null, folds)
+    registry.define(['muted'])
+    registry.apply(changes)
+    registry.set('selected', { nodes: ['a'] })
+    registry.set('muted', { nodes: ['a'] })
+    expect(buffers.nodeMask[g]).toBe(0b1)
+    registry.set('hovered', { nodes: ['g'] })
+    expect(buffers.nodeMask[g]).toBe(0b11)
+    folding = false
+    registry.apply(model.flush())
+    expect(buffers.nodeMask[g]).toBe(0b10)
   })
 })

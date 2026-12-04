@@ -26,6 +26,10 @@ graph.on('positionchange', ({ positions }) => {
 })
 ```
 
+### A folded group shows the selection of the nodes hidden inside it
+
+A folded group that holds a selected node now draws as selected: the look of the `selected` state, above the other nodes, picked first, and no longer dimmed by the `others` of the selection. The selection itself is unchanged: `graph.selection.get()` and `selectionchange` still list the hidden nodes and never the group. Code that drew its own mark on such groups can drop it. To keep a folded group as it was, clear the selection of its members when it folds, in a `foldchange` handler. See [Selected nodes inside a folded group](/docs/groups#selected-nodes-inside-a-folded-group).
+
 ## 0.38.0
 
 ### `GraphFormat` has `'dot'`
