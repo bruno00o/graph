@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { CrossingCount, crosses } from './crossings'
 import { type ForceGraph, forceDefaults } from './simulation'
 import { UntanglePass } from './untangle'
@@ -109,14 +109,30 @@ function overlaps(graph: ForceGraph, xy: Float32Array): number {
   return total
 }
 
-function untangled(
-  graph: ForceGraph,
-  slice = Number.POSITIVE_INFINITY,
-  budget = Number.POSITIVE_INFINITY,
-) {
-  const pass = new UntanglePass(graph, graph.xy, { ...forceDefaults, untangle: budget })
+interface Limits {
+  readonly untangle?: number
+  readonly untangleBudget?: number
+}
+
+function untangled(graph: ForceGraph, slice = Number.POSITIVE_INFINITY, limits: Limits = {}) {
+  const pass = new UntanglePass(graph, graph.xy, {
+    ...forceDefaults,
+    untangle: Number.POSITIVE_INFINITY,
+    ...limits,
+  })
   while (!pass.advance(slice === 0 ? 0 : performance.now() + slice)) {}
   return { pass, xy: pass.result() }
+}
+
+function shuffled(width: number, count: number, seed: number): ForceGraph {
+  const next = random(seed)
+  const swaps: [number, number][] = []
+  for (let at = 0; at < count; at++) {
+    const a = Math.floor(next() * width * width)
+    const near = a + 1 + Math.floor(next() * 3) * width
+    swaps.push([a, Math.min(width * width - 1, near)])
+  }
+  return grid(width, swaps)
 }
 
 const folded = grid(8, [
@@ -256,13 +272,61 @@ describe('UntanglePass', () => {
   })
 
   it('stops at its budget', () => {
-    const { pass } = untangled(folded, Number.POSITIVE_INFINITY, 0)
-    expect(pass.moved).toBe(false)
+    expect(untangled(folded, Number.POSITIVE_INFINITY, { untangleBudget: 0 }).pass.moved).toBe(
+      false,
+    )
+    expect(untangled(folded, Number.POSITIVE_INFINITY, { untangle: 0 }).pass.moved).toBe(false)
     const none = new UntanglePass(
       graphOf([0, 0, 10, 0], [0, 1]),
       Float32Array.of(0, 0, 10, 0),
       forceDefaults,
     )
     expect(none.advance(0)).toBe(true)
+  })
+  it('stops once it has done its work, at the same place in one go, in slices or on any clock', () => {
+    const graph = shuffled(24, 40, 9)
+    const whole = untangled(graph)
+    expect(whole.pass.moved).toBe(true)
+    const full = whole.pass.worked
+    const ticks = random(3)
+    let now = 0
+    for (const share of [0.01, 0.05, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95]) {
+      const limits = { untangle: Math.round(full * share) }
+      const one = untangled(graph, Number.POSITIVE_INFINITY, limits)
+      expect(one.pass.worked).toBeGreaterThanOrEqual(limits.untangle)
+      expect(one.pass.worked).toBeLessThan(full)
+      const steps = untangled(graph, 0, limits)
+      const clock = vi.spyOn(performance, 'now').mockImplementation(() => {
+        now += ticks() < 0.3 ? ticks() * 40 : ticks() * 0.5
+        return now
+      })
+      const irregular = new UntanglePass(graph, graph.xy, {
+        ...forceDefaults,
+        untangle: limits.untangle,
+      })
+      while (!irregular.advance(now + ticks() * 16)) {}
+      clock.mockRestore()
+      const bytes = Array.from(one.xy)
+      expect(Array.from(steps.xy)).toEqual(bytes)
+      expect(Array.from(irregular.result())).toEqual(bytes)
+      expect([steps.pass.worked, irregular.worked]).toEqual([one.pass.worked, one.pass.worked])
+    }
+  })
+
+  it('stops inside a count of crossings at the same place, however it is sliced', () => {
+    const sheet = grid(60, [
+      [610, 1830],
+      [2020, 2121],
+      [905, 2750],
+    ])
+    const count = counted(sheet)
+    count.advance(Number.POSITIVE_INFINITY)
+    for (const share of [0.1, 0.4, 0.7]) {
+      const limits = { untangle: Math.round(count.work * share) }
+      const one = untangled(sheet, Number.POSITIVE_INFINITY, limits)
+      const steps = untangled(sheet, 0, limits)
+      expect(one.pass.moved).toBe(false)
+      expect(steps.pass.worked).toBe(one.pass.worked)
+    }
   })
 })
