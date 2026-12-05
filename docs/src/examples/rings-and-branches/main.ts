@@ -10,7 +10,7 @@ import {
   raw,
 } from '@bruno00o/graph'
 import { chains } from '@bruno00o/graph/layouts/chains'
-import { pair, ways } from '@bruno00o/graph/ways'
+import { twoWays, ways } from '@bruno00o/graph/ways'
 import { messages } from './messages'
 import { createChains, type Link, type Spot } from './sample'
 import '../shared/overlays.css'
@@ -26,7 +26,7 @@ const finder = createPathFinder({
   ],
 })
 const found = ways(finder, { exits })
-const twoWays = new Set(found.two.map(String))
+const twoWayNodes = new Set(found.two.map(String))
 const joins = new Map(found.one.map((one) => [String(one.key), String(one.through)]))
 const sharedEdges = new Set(found.chains.flatMap((chain) => chain.edges.map(String)))
 
@@ -63,7 +63,7 @@ const colors = {
   one: 'color-mix(in srgb, var(--graph-cat-9) 35%, var(--graph-paper))',
 } as const
 const kindOf = (spot: Spot): keyof typeof colors =>
-  spot.base ? 'base' : twoWays.has(spot.id) ? 'two' : 'one'
+  spot.base ? 'base' : twoWayNodes.has(spot.id) ? 'two' : 'one'
 
 const way = (color: string) => ({
   nodes: { outline: color, outlineWidth: 3 },
@@ -147,7 +147,7 @@ export function mount(container: HTMLElement): GraphInstance {
       routeNodes.push(...path.nodes.map(String))
       routeEdges.push(...path.edges.map(String))
     }
-    const twoWaysOut = pair(finder, key, { exits })
+    const twoWaysOut = twoWays(finder, key, { exits })
     const join = joins.get(key)
     if (twoWaysOut) {
       const [first, second] = twoWaysOut
@@ -161,7 +161,7 @@ export function mount(container: HTMLElement): GraphInstance {
     } else if (join) {
       const single = graph.paths.shortest(key, join)
       if (single) mark('single', single)
-      const after = pair(finder, join, { exits })
+      const after = twoWays(finder, join, { exits })
       if (after) {
         mark('first', after[0])
         mark('second', after[1])

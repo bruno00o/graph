@@ -5,7 +5,7 @@ import { edges, nodes } from '../marks'
 import { createPathFinder } from '../paths'
 import type { GraphPath, Key } from '../types'
 import type { GraphWays } from './index'
-import { pair as pairOf, ways as waysOf } from './index'
+import { twoWays as twoWaysOf, ways as waysOf } from './index'
 
 interface Item {
   readonly id: string
@@ -307,7 +307,7 @@ function components(
   return roots.size
 }
 
-describe('ways and pair', () => {
+describe('ways and twoWays', () => {
   it('matches a brute-force oracle on random graphs', () => {
     const next = random(20261123)
     let mismatches = 0
@@ -447,23 +447,23 @@ describe('ways and pair', () => {
         for (let n = 0; n < count; n++) {
           if (exits.has(n)) continue
           const key = `n${n}`
-          const pair = pairOf(paths, key, {
+          const pair = twoWaysOf(paths, key, {
             exits: exitKeys,
             failure,
             weight: weighted ? 'length' : undefined,
           })
           if (twoWeighted.has(n)) {
             if (!pair) {
-              fail(`${tag}: pair(${key}) null but node is in two`)
+              fail(`${tag}: twoWays(${key}) null but node is in two`)
               continue
             }
             const total = checkPair(pair, links, exits, key, failure, weighted)
             const best = minPairCost(count, links, n, [...exits], weighted, failure)
             if (best !== null && !(Math.abs(total - best) < 1e-9)) {
-              fail(`${tag}: pair(${key}) cost ${total} want ${best}`)
+              fail(`${tag}: twoWays(${key}) cost ${total} want ${best}`)
             }
           } else if (pair) {
-            fail(`${tag}: pair(${key}) not null but node is not in two`)
+            fail(`${tag}: twoWays(${key}) not null but node is not in two`)
           }
         }
         const pairs: [string, unknown][] = []
@@ -471,7 +471,7 @@ describe('ways and pair', () => {
           if (exits.has(n)) continue
           pairs.push([
             `n${n}`,
-            pairOf(paths, `n${n}`, {
+            twoWaysOf(paths, `n${n}`, {
               exits: exitKeys,
               failure,
               weight: weighted ? 'length' : undefined,
@@ -491,7 +491,7 @@ describe('ways and pair', () => {
       const noiseExits = [0, Math.floor(noiseCount / 2), noiseCount - 1].map((i) => `n${i}`)
       const noise = finder(noiseItems, noiseLinks)
       waysOf(noise, { exits: noiseExits })
-      pairOf(noise, 'n1', { exits: noiseExits })
+      twoWaysOf(noise, 'n1', { exits: noiseExits })
       const again = finder(items, links)
       for (const failure of ['node', 'edge'] as const) {
         const fresh = waysOf(again, { exits: exitKeys, failure })
@@ -500,7 +500,7 @@ describe('ways and pair', () => {
           if (exits.has(n)) continue
           freshPairs.push([
             `n${n}`,
-            pairOf(again, `n${n}`, {
+            twoWaysOf(again, `n${n}`, {
               exits: exitKeys,
               failure,
               weight: weighted ? 'length' : undefined,
@@ -516,7 +516,7 @@ describe('ways and pair', () => {
         for (const [key, pair] of freshPairs) {
           const before = expected.pairs.find(([k]) => k === key)?.[1]
           if (JSON.stringify(pair) !== JSON.stringify(before)) {
-            fail(`round ${round}: pair(${key}, ${failure}) differs after another graph`)
+            fail(`round ${round}: twoWays(${key}, ${failure}) differs after another graph`)
           }
         }
       }
@@ -553,7 +553,7 @@ describe('ways and pair', () => {
       chains: [],
       weak: { nodes: [], edges: ['ab'] },
     })
-    expect(pairOf(paths, 'a', { exits: [] })).toBeNull()
+    expect(twoWaysOf(paths, 'a', { exits: [] })).toBeNull()
     expect(waysOf(paths, { exits: ['zz'] }).exits).toEqual([])
   })
 
@@ -567,7 +567,7 @@ describe('ways and pair', () => {
     expect(ways.two).toEqual([])
     expect(ways.one).toEqual([])
     expect(ways.none).toEqual(['a', 'b'])
-    expect(pairOf(paths, 'a', { exits: ['e'] })).toBeNull()
+    expect(twoWaysOf(paths, 'a', { exits: ['e'] })).toBeNull()
   })
 
   it('never covers a chain that returns to its own exit, in both modes', () => {
@@ -588,7 +588,7 @@ describe('ways and pair', () => {
       expect(ways.chains).toEqual([
         { nodes: ['a', 'b'], edges: ['ea', 'ab', 'be'], ends: ['e', 'e'], covered: false },
       ])
-      expect(pairOf(paths, 'a', { exits: ['e'], failure })).toBeNull()
+      expect(twoWaysOf(paths, 'a', { exits: ['e'], failure })).toBeNull()
     }
   })
 
@@ -611,7 +611,7 @@ describe('ways and pair', () => {
     ])
     expect(ways.weak.nodes).toEqual(['b'])
     expect(ways.weak.edges).toEqual(['bc'])
-    const pair = pairOf(paths, 'a', { exits: ['e1', 'e2'] })
+    const pair = twoWaysOf(paths, 'a', { exits: ['e1', 'e2'] })
     expect(pair?.map((p) => [p.nodes, p.cost])).toEqual([
       [['a', 'e1'], 1],
       [['a', 'b', 'e2'], 2],
@@ -644,8 +644,8 @@ describe('ways and pair', () => {
     const edgeMode = waysOf(finder(items, links), { exits, failure: 'edge' })
     expect(edgeMode.two).toEqual(['a', 'x', 'b', 'c', 'd'])
     expect(edgeMode.one).toEqual([])
-    expect(pairOf(finder(items, links), 'c', { exits, failure: 'edge' })).not.toBeNull()
-    expect(pairOf(finder(items, links), 'c', { exits, failure: 'node' })).toBeNull()
+    expect(twoWaysOf(finder(items, links), 'c', { exits, failure: 'edge' })).not.toBeNull()
+    expect(twoWaysOf(finder(items, links), 'c', { exits, failure: 'node' })).toBeNull()
   })
 
   it('handles exits linked to each other, as a one-node chain', () => {
@@ -843,7 +843,7 @@ describe('ways and pair', () => {
       { id: 'de2', from: 'd', to: 'e2', length: 5 },
     ]
     const paths = finder(items, links)
-    const pair = pairOf(paths, 'a', { exits: ['e1', 'e2'], weight: 'length' })
+    const pair = twoWaysOf(paths, 'a', { exits: ['e1', 'e2'], weight: 'length' })
     expect(pair?.map((p) => [p.nodes, p.cost])).toEqual([
       [['a', 'e1'], 1],
       [['a', 'b', 'e2'], 2],
@@ -852,7 +852,7 @@ describe('ways and pair', () => {
       items,
       links.map((l) => (l.id === 'ab' ? { ...l, length: -1 } : l)),
     )
-    expect(() => pairOf(negative, 'a', { exits: ['e1', 'e2'], weight: 'length' })).toThrow(
+    expect(() => twoWaysOf(negative, 'a', { exits: ['e1', 'e2'], weight: 'length' })).toThrow(
       RangeError,
     )
   })
@@ -873,7 +873,7 @@ describe('ways and pair', () => {
     expect(ways.one).toEqual([{ key: 'a', through: 'e1' }])
     expect(ways.none).toEqual([])
     expect(
-      pairOf(paths, 'a', { exits: ['e1', 'e2'], edges: (_l, key) => key !== 'be2' }),
+      twoWaysOf(paths, 'a', { exits: ['e1', 'e2'], edges: (_l, key) => key !== 'be2' }),
     ).toBeNull()
   })
 
@@ -916,16 +916,16 @@ describe('ways and pair', () => {
       weak: { nodes: [], edges: [] },
     })
     expect(Object.isFrozen(dead)).toBe(true)
-    expect(pairOf(paths, 'a', { exits: ['e'] })).toBeNull()
+    expect(twoWaysOf(paths, 'a', { exits: ['e'] })).toBeNull()
   })
 
   it('returns null for an unknown or non-key from, and refuses a bad failure', () => {
     const paths = finder([{ id: 'e' }, { id: 'a' }], [{ id: 'ea', from: 'e', to: 'a' }])
-    expect(pairOf(paths, 'zz', { exits: ['e'] })).toBeNull()
-    expect(pairOf(paths, undefined as unknown as Key, { exits: ['e'] })).toBeNull()
+    expect(twoWaysOf(paths, 'zz', { exits: ['e'] })).toBeNull()
+    expect(twoWaysOf(paths, undefined as unknown as Key, { exits: ['e'] })).toBeNull()
     const failure = 'both' as 'node'
     expect(() => waysOf(paths, { exits: ['e'], failure })).toThrow(TypeError)
-    expect(() => pairOf(paths, 'a', { exits: ['e'], failure })).toThrow(TypeError)
+    expect(() => twoWaysOf(paths, 'a', { exits: ['e'], failure })).toThrow(TypeError)
   })
 
   it('refuses a missing exits option or a string as the key list, and warns once', () => {
@@ -936,11 +936,11 @@ describe('ways and pair', () => {
     // @ts-expect-error
     waysOf(paths, { exits: 'ea' })
     // @ts-expect-error
-    pairOf(paths, 'a', { exits: 'ea' })
+    twoWaysOf(paths, 'a', { exits: 'ea' })
     expect(waysOf(paths, { exits: 'ea' as unknown as string[] }).exits).toEqual(['e', 'a'])
     expect(warn.mock.calls).toEqual([
       ['graph: ways({ exits }) takes a list of keys, not a string'],
-      ['graph: pair({ exits }) takes a list of keys, not a string'],
+      ['graph: twoWays({ exits }) takes a list of keys, not a string'],
     ])
     warn.mockRestore()
   })
@@ -1081,9 +1081,9 @@ describe('ways and pair', () => {
     expect(() => waysOf(stranger as never, { exits: ['e'] })).toThrow(
       'ways: needs a graph made by mountGraph or createGraph, or a path finder',
     )
-    expect(() => pairOf(stranger as never, 'a', { exits: ['e'] })).toThrow(TypeError)
-    expect(() => pairOf(stranger as never, 'a', { exits: ['e'] })).toThrow(
-      'pair: needs a graph made by mountGraph or createGraph, or a path finder',
+    expect(() => twoWaysOf(stranger as never, 'a', { exits: ['e'] })).toThrow(TypeError)
+    expect(() => twoWaysOf(stranger as never, 'a', { exits: ['e'] })).toThrow(
+      'twoWays: needs a graph made by mountGraph or createGraph, or a path finder',
     )
     expect(() => waysOf(null as unknown as never, { exits: ['e'] })).toThrow(TypeError)
   })
@@ -1105,8 +1105,8 @@ describe('ways and pair', () => {
     expect(other.none).toEqual([])
     expect(waysOf(one, { exits: ['e1', 'e2'] })).toBe(first)
     expect(waysOf(two, { exits: ['e'] })).toBe(other)
-    expect(pairOf(one, 'a', { exits: ['e1', 'e2'] })).not.toBeNull()
-    expect(pairOf(two, 'x', { exits: ['e'] })).toBeNull()
+    expect(twoWaysOf(one, 'a', { exits: ['e1', 'e2'] })).not.toBeNull()
+    expect(twoWaysOf(two, 'x', { exits: ['e'] })).toBeNull()
     one.destroy()
     two.destroy()
   })
@@ -1114,11 +1114,11 @@ describe('ways and pair', () => {
   it('types the items the options read', () => {
     const paths = finder([{ id: 'e' }, { id: 'a' }], [{ id: 'ea', from: 'e', to: 'a' }])
     waysOf(paths, { exits: (item) => item.base === true, nodes: (item) => item.id !== 'x' })
-    pairOf(paths, 'a', { exits: ['e'], weight: 'length', edges: (link) => link.from !== 'zz' })
+    twoWaysOf(paths, 'a', { exits: ['e'], weight: 'length', edges: (link) => link.from !== 'zz' })
     // @ts-expect-error
     waysOf(paths, { exits: (item) => item.missing })
     // @ts-expect-error
-    pairOf(paths, 'a', { exits: ['e'], weight: 'from' })
+    twoWaysOf(paths, 'a', { exits: ['e'], weight: 'from' })
     // @ts-expect-error
     waysOf(paths, { exits: ['e'], edges: (link) => link.missing })
   })

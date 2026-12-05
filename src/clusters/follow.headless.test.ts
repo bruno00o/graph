@@ -186,7 +186,7 @@ describe('createZoomClusters', () => {
     for (const item of items) expect(clusters.minZoomOf(item.id)).toBe(expected.minZoomOf(item.id))
     expect(clusters.minZoom(items[3] as Item)).toBe(expected.minZoomOf('n3'))
     expect(clusters.levels).toEqual(expected.levels)
-    expect(clusters.maxZoom).toBe(expected.maxZoom)
+    expect(clusters.finestZoom).toBe(expected.finestZoom)
   })
 
   it('keeps the groups and merged edges out of the layout', async () => {
@@ -353,7 +353,7 @@ describe('createZoomClusters', () => {
     const { items, links } = sample(100, 4)
     const clusters = createZoomClusters<Item>()
     const graph = open(definitionOf(clusters, items, links, force()))
-    const stop = clusters.follow(graph, { nodes: 'items', edges: 'links' })
+    const { stop } = clusters.follow(graph, { nodes: 'items', edges: 'links' })
     await clusters.settled()
     const pushes = batches(clusters.nodes)
     stop()
@@ -403,7 +403,7 @@ describe('createZoomClusters', () => {
 
   it('checks its options', () => {
     expect(() => createZoomClusters({ radius: 0 })).toThrow(RangeError)
-    expect(() => createZoomClusters({ minZoom: 4, maxZoom: 2 })).toThrow(RangeError)
+    expect(() => createZoomClusters({ coarsestZoom: 4, finestZoom: 2 })).toThrow(RangeError)
     expect(() => createZoomClusters({ crossFade: 1 as unknown as boolean })).toThrow(TypeError)
   })
 

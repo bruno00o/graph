@@ -509,7 +509,7 @@ describe('global resources', () => {
         },
         fakeRenderer,
       )
-      const stop = clusters.follow(graph, { nodes: 'items', edges: 'links' })
+      const { stop } = clusters.follow(graph, { nodes: 'items', edges: 'links' })
       flush(2)
       await new Promise((resolve) => setTimeout(resolve, 0))
       if (round % 2 === 0) stop()
@@ -543,7 +543,7 @@ describe('global resources', () => {
         },
         fakeRenderer,
       )
-      const stop = clusters.follow(graph, { nodes: 'items', edges: 'links' })
+      const { stop } = clusters.follow(graph, { nodes: 'items', edges: 'links' })
       const live = FakeWorker.live
       for (let tick = 0; tick < 40 && FakeWorker.live === live; tick++) {
         flush(2)

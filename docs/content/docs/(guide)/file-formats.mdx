@@ -212,6 +212,8 @@ const blob = new Blob([text], { type: 'application/xml' })
 | `writeJsonGraph`, `writeJsonGraphs` | version 2; fields in `metadata`; `indent` |
 | `writeCsv` | `{ nodes, edges }`; `separator`, `lineBreak`, `bom` for spreadsheets that need a byte order mark to read UTF-8. Text that would read back as a number or a boolean is quoted |
 
+There is no `writeDot`: DOT is read only.
+
 ## Size and speed
 
 The entry point weighs about 108 kB minified, 25 kB compressed with gzip, and imports nothing from the rest of the library. Reading a GraphML file of 100,000 nodes and 200,000 edges (58 MB) takes about half a second in Chromium, and the same graph in DOT (10 MB) about as long; JSON Graph Format and CSV take less than that.

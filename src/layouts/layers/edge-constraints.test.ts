@@ -204,13 +204,13 @@ describe('edge constraints of layers', () => {
     expect(mismatches).toBe(0)
   })
 
-  it('leaves an edge out of the layer assignment with edgeLayers false, even when it closes a cycle', async () => {
+  it('leaves an edge out of the layer assignment with edgeRanked false, even when it closes a cycle', async () => {
     const graph = graphOf({
       count: 3,
       edges: [0, 1, 1, 2, 2, 1],
       edgeData: [{}, {}, { counted: false }],
     })
-    const xy = await run<EdgeItem>(graph, { edgeLayers: (edge) => edge.counted !== false })
+    const xy = await run<EdgeItem>(graph, { edgeRanked: (edge) => edge.counted !== false })
     const [y0, y1, y2] = [point(xy, 0)[1], point(xy, 1)[1], point(xy, 2)[1]]
     expect(y0).toBeLessThan(y1)
     expect(y1).toBeLessThan(y2)
@@ -297,7 +297,7 @@ describe('edge constraints of layers', () => {
     expect(lean(xyHeavy)).toBeLessThan(lean(xyPlain))
   })
 
-  it('ignores edgeSpan, edgeLayers and last when rank gives the layers', async () => {
+  it('ignores edgeSpan, edgeRanked and last when rank gives the layers', async () => {
     const tiers = [0, 1, 2]
     const graph = {
       ...graphOf({
@@ -310,7 +310,7 @@ describe('edge constraints of layers', () => {
     const xy = await run<EdgeItem>(graph, {
       rank: (item: unknown) => (item as { tier: number }).tier,
       edgeSpan: 'span',
-      edgeLayers: (edge) => edge.counted !== false,
+      edgeRanked: (edge) => edge.counted !== false,
       last: 'n2',
     })
     const [y0, y1, y2] = [point(xy, 0)[1], point(xy, 1)[1], point(xy, 2)[1]]
@@ -336,7 +336,7 @@ describe('edge constraints of layers', () => {
       layerSpacing: 10,
       edgeSpan: 'span',
       edgeWeight: 'weight',
-      edgeLayers: 'counted',
+      edgeRanked: 'counted',
     })
     const layer = (index: number) => (point(xy, index)[1] - point(xy, 0)[1]) / 10
     expect([0, 1, 2, 3, 4].map(layer)).toEqual([0, 2, 2, 2, 3])
@@ -382,7 +382,7 @@ describe('edge constraints of layers', () => {
     })
     const xy = await run<EdgeItem>(graph, {
       layerSpacing: 10,
-      edgeLayers: 'counted',
+      edgeRanked: 'counted',
       last: 'n2',
     })
     expect(point(xy, 2)[1]).toBe(point(xy, 1)[1])
@@ -393,7 +393,7 @@ describe('edge constraints of layers', () => {
     layers<{ tier: number }, { span: number; name: string }>({
       edgeSpan: 'span',
       edgeWeight: 'span',
-      edgeLayers: (edge) => edge.name.length > 0,
+      edgeRanked: (edge) => edge.name.length > 0,
     })
     layers({ last: 'a' })
     layers({ last: ['a', 2] })

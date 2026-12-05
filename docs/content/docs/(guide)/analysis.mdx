@@ -11,7 +11,7 @@ description: Connected components, k-cores and node rank on a graph or a path fi
 import { components, cores, nodeRank } from '@bruno00o/graph/analysis'
 ```
 
-Each function takes the same `nodes`, `edges` and `visible` options as [the path queries](/docs/paths#keep-to-some-nodes-and-edges), and returns a frozen result: the same object comes back while the data and the options do not change. On a destroyed graph or finder, the empty frozen result.
+Each function takes the same `nodes`, `edges` and `visible` options as [the path queries](/docs/paths#keep-to-some-nodes-and-edges), and returns a frozen result. The same object comes back while the previous call on this graph had equal options and the data did not change; a function written inline in the options is never equal. On a destroyed graph or finder, the empty frozen result.
 
 ## Components
 
@@ -51,7 +51,7 @@ rank.converged // true
 
 `nodeRank` spreads a whole of 1 over the nodes: every node passes its rank on to the nodes its edges lead to, split by their weights, and keeps none for itself. A node without an exit spreads its rank over every node instead. The ranks sum to 1 over the taken nodes, so `of(key)` reads as a share, and `top(n)` lists the `n` highest, ties in order of arrival.
 
-- `direction` sets which way the rank flows: `'forward'` (the default), `'backward'`, or `'any'` both ways.
+- `direction` sets which way the rank flows: `'forward'` (the default), `'backward'`, or `'both'` both ways.
 - `damping` (0.85) is the share passed on at each step, greater than 0 and less than 1, or a `RangeError`.
 - `weight` is a field of the edge items, or a function of an item, as in [`shortest`](/docs/paths#weights-and-direction). An edge without a finite weight is left out, and a negative weight throws a `RangeError`, as in the path queries. Without it, every edge weighs 1.
 - The iteration stops when the sum of the absolute changes falls under `tolerance` (1e-6), or after `maxIterations` (100): `iterations` says how many ran, and `converged` whether the tolerance was reached.

@@ -24,8 +24,11 @@ A port is a shape you implement yourself, to give the graph your own layout, edg
 | Edge routing | `EdgeRouting`, `RouteGraph` |
 | Live data | `LiveSource`, `SourceSubscription`, `SourceChange`, `StatusListen` |
 | Agent bridge | `createGraphAgent`, `graphAgent`, the `graph-agent` command and every type of `@bruno00o/graph/agent` and `@bruno00o/graph/agent/vite` |
+| Zoom clusters following a graph | `createZoomClusters`, `FollowedZoomClusters`, `ZoomClusterFollowOptions`, `ZoomClusterMarks`, `ZoomClustersFollow` |
 
-The agent bridge is no port: it is a tool for development, kept outside the promise the same way.
+The agent bridge is no port: it is a tool for development, kept outside the promise the same way. It covers `@bruno00o/graph/agent`, `@bruno00o/graph/agent/vite` and the `@bruno00o/graph/agent/dev` side-effect module, the relay protocol it serves under `/__graph/` and guarded by the `x-graph-agent` header, the `.graph-agent/server.json` file the Vite plugin writes, and the JSON output and the exit codes (`0` on success, `1` when the page refuses, `2` without a server) of the `graph-agent` command. The value `'agent'` of `ViewOrigin` and `PositionOrigin` comes from it.
+
+The value `'elastic'` of `interaction.drag` is experimental too: it needs a layout that can follow a drag, as `force()` does, and its behavior may change in a minor version.
 
 A change of a port concerns the code that implements it or reads its fields. The layouts, bundling and routing of the package, such as `force()`, `grid()`, `densityBundling()` or `orthogonalRouting()`, follow it in the same version, and passing them to `defineGraph` stays covered by the promise.
 
@@ -33,7 +36,7 @@ A change of a port concerns the code that implements it or reads its fields. The
 
 ## Unions that grow
 
-A union of values the graph gives you may gain a member in a minor version: the kinds of [problems](/docs/api/graph-instance#issues) of `issues()`, the event names of `GraphEventName`, the origins `ViewOrigin` and `PositionOrigin`, and the like. Keep a `default` branch in a `switch` over one of them, or let it ignore what it does not know.
+A union of values the graph gives you may gain a member in a minor version: the kinds of [problems](/docs/api/graph-instance#issues) of `issues()`, the event names of `GraphEventName`, the origins `ViewOrigin` and `PositionOrigin`, the formats of `GraphFormat`, the `UnsupportedFeature` of a reader, and the like. Keep a `default` branch in a `switch` over one of them, or let it ignore what it does not know.
 
 A union you pass in only grows: a value that works keeps working.
 

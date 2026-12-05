@@ -20,7 +20,7 @@ import {
 import { untangling } from './untangle-stage'
 import ForceWorker from './worker?worker&inline'
 
-export type { ForceEngine, ForceOptions, ForceSettings, UntangleOptions } from './simulation'
+export type { ForceEngine, ForceOptions, UntangleOptions } from './simulation'
 
 const inlineBudget = 8
 

@@ -1,7 +1,13 @@
 import { describe, expectTypeOf, it } from 'vitest'
+import type { AgentQueryOptions, AgentSnapshotOptions, GraphAgentOptions } from './agent'
 import type { AnalysisOptions, ComponentsOptions, NodeRankOptions } from './analysis'
 import type { DensityBundlingOptions } from './bundling'
-import type { ZoomClusterEdgeOptions, ZoomClusterOptions } from './clusters'
+import type {
+  ZoomClusterEdgeOptions,
+  ZoomClusterFollowOptions,
+  ZoomClusterMarks,
+  ZoomClusterOptions,
+} from './clusters'
 import type { CypherOptions } from './cypher'
 import type {
   PersistPositionsOptions,
@@ -44,6 +50,7 @@ import type {
   SchemaInput,
   WriteOptions,
 } from './formats'
+import type { CreateGraphOptions, ReadFontOptions } from './headless'
 import type { HistoryEntry, HistoryFromOptions, HistoryValues } from './history'
 import type {
   AggregateEdgeOptions,
@@ -131,7 +138,7 @@ import type {
   RingsOptions,
 } from './layouts'
 import type { ChainsOptions } from './layouts/chains'
-import type { ForceOptions } from './layouts/force'
+import type { ForceOptions, UntangleOptions } from './layouts/force'
 import type {
   LegendEdgeSwatch,
   LegendEntry,
@@ -171,6 +178,7 @@ import type {
   TimelineOptions,
   TimelineViewOptions,
 } from './timeline'
+import type { TwoWaysOptions, WaysOptions } from './ways'
 
 interface Item {
   readonly id: string
@@ -198,6 +206,8 @@ type Refused<T> = T extends object
 
 interface Inputs {
   AggregateEdgeOptions: AggregateEdgeOptions<Link>
+  AgentQueryOptions: AgentQueryOptions
+  AgentSnapshotOptions: AgentSnapshotOptions
   AnalysisOptions: AnalysisOptions<Marks>
   AnchorEdgeTarget: AnchorEdgeTarget<'muted'>
   AnchorNodesTarget: AnchorNodesTarget<'muted'>
@@ -219,6 +229,7 @@ interface Inputs {
   ColorScale: ColorScale
   ComponentsOptions: ComponentsOptions<Marks>
   ContainerOptions: ContainerOptions<Item>
+  CreateGraphOptions: CreateGraphOptions<'muted', Marks>
   CsvReadOptions: CsvReadOptions
   CsvTables: CsvTables
   CsvTypes: CsvTypes
@@ -241,6 +252,7 @@ interface Inputs {
   FitPadding: FitPadding
   ForceOptions: ForceOptions
   GexfWriteOptions: GexfWriteOptions<Item, Link>
+  GraphAgentOptions: GraphAgentOptions
   GraphDefinitionOptions: GraphDefinitionOptions<'muted', Marks>
   GraphDevtoolsOptions: GraphDevtoolsOptions
   GraphDevtoolsPanelProps: GraphDevtoolsPanelProps
@@ -316,6 +328,7 @@ interface Inputs {
   PresenceSelection: PresenceSelection
   RadialOptions: RadialOptions
   ReachOptions: ReachOptions<Marks>
+  ReadFontOptions: ReadFontOptions
   ReadOptions: ReadOptions
   RingsOptions: RingsOptions<Item>
   ScalesOptions: ScalesOptions
@@ -351,6 +364,8 @@ interface Inputs {
   TimeWindowInput: TimeWindowInput
   SubgraphOptions: SubgraphOptions
   TransitionOptions: TransitionOptions
+  TwoWaysOptions: TwoWaysOptions<Marks>
+  UntangleOptions: UntangleOptions
   UseGraphStateOptions: UseGraphStateOptions<number>
   UseHoverPreviewOptions: UseHoverPreviewOptions<'muted', Marks>
   UseLegendOptions: UseLegendOptions<'muted', Marks>
@@ -358,9 +373,12 @@ interface Inputs {
   UseTimelineOptions: UseTimelineOptions
   ViewLimitOptions: ViewLimitOptions
   ViewOptions: ViewOptions
+  WaysOptions: WaysOptions<Marks>
   WriteOptions: WriteOptions<Item, Link>
   Zoom: Exclude<InteractionOptions['zoom'], boolean | undefined>
   ZoomClusterEdgeOptions: ZoomClusterEdgeOptions<Item, Link>
+  ZoomClusterFollowOptions: ZoomClusterFollowOptions<Item>
+  ZoomClusterMarks: ZoomClusterMarks<Marks>
   ZoomClusterOptions: ZoomClusterOptions<Item>
 }
 

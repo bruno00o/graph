@@ -421,7 +421,7 @@ describe('chains layout', () => {
     expect(overlap).toBe(false)
   })
 
-  describe('core', () => {
+  describe('heart', () => {
     const pairs: [number, number][] = [
       [0, 1],
       [1, 2],
@@ -438,7 +438,7 @@ describe('chains layout', () => {
       const seen: LayoutGraph[] = []
       const runs: LayoutRun[] = []
       const layout: Layout = {
-        name: 'core',
+        name: 'heart',
         options: {},
         start(graph, listener) {
           seen.push(graph)
@@ -462,7 +462,7 @@ describe('chains layout', () => {
       return { layout, seen, runs }
     }
 
-    it('runs the core on the heart exits alone, then places around', async () => {
+    it('heart: runs on the heart exits alone alone, then places around', async () => {
       const core = fakeCore((graph) => {
         const xy = Float32Array.from(graph.xy)
         xy[0] = 0
@@ -477,7 +477,7 @@ describe('chains layout', () => {
       })
       const graph = graphOf(5, pairs)
       const { xy, failed } = await runOf(
-        chains({ exits: ['n0', 'n1', 'n2', 'n3'], spacing: 10, core: core.layout }),
+        chains({ exits: ['n0', 'n1', 'n2', 'n3'], spacing: 10, heart: core.layout }),
         graph,
       )
       expect(failed).toBeUndefined()
@@ -493,12 +493,12 @@ describe('chains layout', () => {
       expect(Number.isFinite(xy[8])).toBe(true)
     })
 
-    it('stops the core run when the chains run stops', async () => {
+    it('stops the heart run when the chains run stops', async () => {
       const core = fakeCore(() => {
         throw new Error('never')
       })
       const graph = graphOf(5, pairs)
-      const layout = chains({ exits: ['n0', 'n1', 'n2', 'n3'], spacing: 10, core: core.layout })
+      const layout = chains({ exits: ['n0', 'n1', 'n2', 'n3'], spacing: 10, heart: core.layout })
       const events: string[] = []
       const run = layout.start(graph, {
         progress: () => {},
@@ -511,11 +511,11 @@ describe('chains layout', () => {
       expect(events).toEqual([])
     })
 
-    it('passes a core failure to the listener', async () => {
+    it('passes a heart failure to the listener', async () => {
       const core = fakeCore(() => 'fail')
       const graph = graphOf(5, pairs)
       const { failed } = await runOf(
-        chains({ exits: ['n0', 'n1', 'n2', 'n3'], spacing: 10, core: core.layout }),
+        chains({ exits: ['n0', 'n1', 'n2', 'n3'], spacing: 10, heart: core.layout }),
         graph,
       )
       expect(failed).toBeInstanceOf(Error)

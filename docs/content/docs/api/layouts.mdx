@@ -58,11 +58,11 @@ With `rank`, the layers come from the data instead of the edges, and the rest of
 
 ### Edge constraints
 
-`edgeSpan`, `edgeWeight`, `edgeLayers` and `last` read the edges, each as a field name or a function of the edge item. The pairs of `LayoutGraph.edges` come from the drawn scene: an edge merged with others by `merge` appears once, and its item is the `AggregateEdge`. With `rank`, `edgeSpan`, `edgeLayers` and `last` are ignored; `edgeWeight` still applies to the order and the placement.
+`edgeSpan`, `edgeWeight`, `edgeRanked` and `last` read the edges, each as a field name or a function of the edge item. The pairs of `LayoutGraph.edges` come from the drawn scene: an edge merged with others by `merge` appears once, and its item is the `AggregateEdge`. With `rank`, `edgeSpan`, `edgeRanked` and `last` are ignored; `edgeWeight` still applies to the order and the placement.
 
 - **`edgeSpan`.** Minimum number of layers between the source and the target of an edge. `0` lets both ends share a layer: the edge is then left out of the order and drawn straight along the layer, as an edge within a layer with `rank`.
 - **`edgeWeight`.** The layers minimize the sum of weight times length over the edges, and the order and the placement keep heavy edges straighter.
-- **`edgeLayers`.** `false` leaves the edge out of the layer assignment and the cycle breaking; it is still drawn and counts in the order.
+- **`edgeRanked`.** `false` leaves the edge out of the layer assignment and the cycle breaking; it is still drawn and counts in the order.
 - **`last`.** Nodes forced onto the last layer of their component, the pendant of `root`. Edges out of them are turned around, and edges between two of them are left out. A node in both `root` and `last` goes on the first layer.
 
 ## Order

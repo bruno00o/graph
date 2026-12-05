@@ -48,7 +48,8 @@ export interface AnchorPlacement {
    * Keeps the element inside the graph element: it moves to the opposite side of its target when
    * its side lacks room, then slides along that side to stay in the frame. The element is then
    * hidden while its target is off screen, and its wrapper, the parent of the element, carries the
-   * side it takes in `data-side`, to point an arrow from CSS.
+   * side it takes in `data-side`, to point an arrow from CSS. The side can be `'center'`, when the
+   * element sits on its target. Without `keepInside`, the wrapper carries no `data-side`.
    * @default false
    */
   readonly keepInside?: boolean | undefined

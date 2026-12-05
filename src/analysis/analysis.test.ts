@@ -162,7 +162,7 @@ function coresOracle(count: number, links: readonly Link[]): number[] {
 function rankOracle(
   count: number,
   links: readonly Link[],
-  direction: 'forward' | 'backward' | 'any',
+  direction: 'forward' | 'backward' | 'both',
   weighted: boolean,
   damping: number,
 ): Float64Array {
@@ -174,7 +174,7 @@ function rankOracle(
     if (a < 0 || a >= count || b < 0 || b >= count) continue
     if (weighted && !usable(link)) continue
     if (direction !== 'backward') exits[a]?.push({ to: b, w: weight(link) })
-    if (direction === 'backward' || (direction === 'any' && a !== b)) {
+    if (direction === 'backward' || (direction === 'both' && a !== b)) {
       exits[b]?.push({ to: a, w: weight(link) })
     }
   }
@@ -321,7 +321,7 @@ describe('components, cores and node rank on random graphs', () => {
   it('matches a dense power iteration for the node rank', () => {
     let mismatches = 0
     let first = ''
-    const directions = ['forward', 'backward', 'any'] as const
+    const directions = ['forward', 'backward', 'both'] as const
     for (let run = 0; run < 200; run++) {
       const next = random(120000 + run)
       const count = 1 + Math.floor(next() * 14)
@@ -344,7 +344,7 @@ describe('components, cores and node rank on random graphs', () => {
         links.push({ id: `e${at}`, from: `n${a}`, to: `n${b}`, w })
       }
       const paths = finder(items, links)
-      const direction = directions[run % 3] as 'forward' | 'backward' | 'any'
+      const direction = directions[run % 3] as 'forward' | 'backward' | 'both'
       const found = nodeRank(paths, {
         direction,
         weight: weighted ? 'w' : undefined,
@@ -498,7 +498,7 @@ describe('components, cores and node rank on explicit graphs', () => {
     const paths = finder([{ id: 'a' }, { id: 'b' }], [{ id: 'ab', from: 'a', to: 'b' }])
     expect(nodeRank(paths).top(1)).toEqual(['b'])
     expect(nodeRank(paths, { direction: 'backward' }).top(1)).toEqual(['a'])
-    const both = nodeRank(paths, { direction: 'any' })
+    const both = nodeRank(paths, { direction: 'both' })
     expect(Math.abs(both.of('a') - both.of('b'))).toBeLessThan(1e-9)
     paths.destroy()
   })
@@ -641,9 +641,9 @@ describe('components, cores and node rank on explicit graphs', () => {
     expect(() => components(stranger)).toThrow(TypeError)
     expect(() => cores(stranger)).toThrow(TypeError)
     expect(() => nodeRank(stranger)).toThrow(TypeError)
-    const bad = 'both' as 'any'
+    const bad = 'backward' as 'both'
     expect(() => components(paths, { direction: bad })).toThrow(TypeError)
-    const badRank = 'both' as 'forward'
+    const badRank = 'downstream' as 'forward'
     expect(() => nodeRank(paths, { direction: badRank })).toThrow(TypeError)
     expect(() => nodeRank(paths, { damping: 1 })).toThrow(RangeError)
     expect(() => nodeRank(paths, { damping: 0 })).toThrow(RangeError)

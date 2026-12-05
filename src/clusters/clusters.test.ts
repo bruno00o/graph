@@ -66,15 +66,15 @@ function placed(item: Item): boolean {
 }
 
 function probeZooms(result: ZoomClusters, next: () => number): number[] {
-  const { levels, maxZoom } = result
+  const { levels, finestZoom } = result
   const zooms: number[] = []
   for (let level = 0; level < levels.length; level++) {
     const start = levels[level] as number
-    const end = (levels[level + 1] ?? maxZoom) as number
+    const end = (levels[level + 1] ?? finestZoom) as number
     zooms.push(start * (end / start) ** (0.05 + next() * 0.9))
   }
   if (levels.length > 0) {
-    zooms.push((levels[0] as number) / 3, (maxZoom as number) * 3)
+    zooms.push((levels[0] as number) / 3, (finestZoom as number) * 3)
   }
   return zooms
 }
@@ -144,7 +144,11 @@ function check(
       if (shownAt(group.minZoom, group.maxZoom, zoom)) points.push(group)
     }
     const levels = result.levels
-    if (levels.length > 0 && zoom >= (levels[0] as number) && zoom < (result.maxZoom as number)) {
+    if (
+      levels.length > 0 &&
+      zoom >= (levels[0] as number) &&
+      zoom < (result.finestZoom as number)
+    ) {
       for (let a = 0; a < points.length; a++) {
         for (let b = a + 1; b < points.length; b++) {
           const pa = points[a] as { x: number; y: number }
@@ -231,12 +235,12 @@ describe('zoomClusters', () => {
       expect(result.nodes).toEqual([])
       expect(result.edges).toEqual([])
       expect(result.levels).toEqual([])
-      expect(result.maxZoom).toBeNull()
+      expect(result.finestZoom).toBeNull()
       expect(result.minZoomOf('a')).toBeNull()
     }
   })
 
-  it('groups nodes at the same place until maxZoom', () => {
+  it('groups nodes at the same place until the finest level', () => {
     const items: Item[] = [
       ...Array.from({ length: 5 }, (_, index) => ({ id: `s${index}`, x: 10, y: 10 })),
       { id: 'near', x: 13, y: 10 },
@@ -245,16 +249,16 @@ describe('zoomClusters', () => {
     const result = zoomClusters(items, { crossFade: false })
     const stack = result.nodes.find((group) => group.count === 5) as ClusterNode
     expect(stack.members).toEqual(['s0', 's1', 's2', 's3', 's4'])
-    expect(stack.maxZoom).toBe(result.maxZoom)
-    expect(result.minZoomOf('s3')).toBe(result.maxZoom)
+    expect(stack.maxZoom).toBe(result.finestZoom)
+    expect(result.minZoomOf('s3')).toBe(result.finestZoom)
     expect(result.minZoomOf('near')).toBe(stack.minZoom)
     expect(result.minZoomOf('far')).not.toBeNull()
     expect(stack.x).toBe(10)
   })
 
-  it('groups nodes at the same place up to a given maxZoom', () => {
+  it('groups nodes at the same place up to a given finestZoom', () => {
     const items = Array.from({ length: 3 }, (_, index) => ({ id: index, x: 0, y: 0 }))
-    const result = zoomClusters(items, { minZoom: 1, maxZoom: 16, crossFade: false })
+    const result = zoomClusters(items, { coarsestZoom: 1, finestZoom: 16, crossFade: false })
     expect(result.levels).toEqual([1, 2, 4, 8])
     expect(result.nodes).toHaveLength(1)
     expect(result.nodes[0]).toMatchObject({ count: 3, minZoom: null, maxZoom: 16 })
@@ -272,7 +276,7 @@ describe('zoomClusters', () => {
       { id: 'e2', from: 'a2', to: 'b2' },
       { id: 'e3', from: 'b1', to: 'a2' },
     ]
-    const options = { source: 'from', target: 'to', minZoom: 0.05, maxZoom: 1 } as const
+    const options = { source: 'from', target: 'to', coarsestZoom: 0.05, finestZoom: 1 } as const
     const merged = (directed: boolean): ClusterEdge[] =>
       zoomClusters(items, links, { ...options, directed }).edges.filter(
         (edge) => edge.minZoom !== null && edge.count > 0,
@@ -294,8 +298,8 @@ describe('zoomClusters', () => {
     const result = zoomClusters(places, {
       longitude: 'longitude',
       latitude: 'latitude',
-      minZoom: 1,
-      maxZoom: 1024,
+      coarsestZoom: 1,
+      finestZoom: 1024,
     })
     for (const group of result.nodes) {
       expect(group.members.includes('west') && group.members.includes('east')).toBe(false)
@@ -336,8 +340,8 @@ describe('zoomClusters', () => {
 
   it('refuses invalid options', () => {
     expect(() => zoomClusters([], { radius: 0 })).toThrow(RangeError)
-    expect(() => zoomClusters([], { minZoom: Number.NaN })).toThrow(RangeError)
-    expect(() => zoomClusters([], { minZoom: 4, maxZoom: 2 })).toThrow(RangeError)
+    expect(() => zoomClusters([], { coarsestZoom: Number.NaN })).toThrow(RangeError)
+    expect(() => zoomClusters([], { coarsestZoom: 4, finestZoom: 2 })).toThrow(RangeError)
     // @ts-expect-error
     expect(() => zoomClusters([], { crossFade: 'yes' })).toThrow(TypeError)
   })

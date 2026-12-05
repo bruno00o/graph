@@ -55,7 +55,7 @@ export interface LayersOptions<T = unknown, E = unknown> {
    * leave no empty layer. Nodes without a finite value go on one more layer after the last. Edges
    * within a layer are left out, edges against the order are laid out turned around, and `root`
    * is ignored. The cost grows with the number of layers an edge crosses: use few distinct
-   * values, and bin continuous ones first. `edgeSpan`, `edgeLayers` and `last` are ignored with
+   * values, and bin continuous ones first. `edgeSpan`, `edgeRanked` and `last` are ignored with
    * `rank`; `edgeWeight` still applies to the order and the placement.
    */
   readonly rank?: Channel<T, number> | undefined
@@ -69,9 +69,9 @@ export interface LayersOptions<T = unknown, E = unknown> {
   readonly edgeSpan?: Channel<E, number> | undefined
   /**
    * Weight of an edge, a field name or a function of its item. The layers minimize the sum of
-   * weight times length over the edges, and the order and the placement keep heavy edges straighter.
-   * `0` is allowed; a negative or non-finite value falls back to the default. Weights that are not
-   * all integers count to about a millionth of the largest one.
+   * weight times length over the edges, and the order and the placement keep heavy edges
+   * straighter. `0` is allowed; a negative or non-finite value falls back to the default. Weights
+   * that are not all integers count to about a millionth of the largest one.
    * @default 1
    */
   readonly edgeWeight?: Channel<E, number> | undefined
@@ -81,7 +81,7 @@ export interface LayersOptions<T = unknown, E = unknown> {
    * and counts in the order. Ignored with `rank`.
    * @default true
    */
-  readonly edgeLayers?: Channel<E, boolean> | undefined
+  readonly edgeRanked?: Channel<E, boolean> | undefined
   /**
    * Nodes forced onto the last layer of their component, a key or a list of keys, the pendant of
    * `root`. Edges out of them are turned around, and edges between two of them are left out. A node
@@ -231,9 +231,9 @@ function arrange<T, E>(
       ? null
       : toAccessor<E, unknown>(options.edgeWeight as string | ((datum: E) => unknown))
   const drawnRead =
-    options.edgeLayers === undefined || ranked !== null
+    options.edgeRanked === undefined || ranked !== null
       ? null
-      : toAccessor<E, unknown>(options.edgeLayers as string | ((datum: E) => unknown))
+      : toAccessor<E, unknown>(options.edgeRanked as string | ((datum: E) => unknown))
   const edgeTotal = graph.edges.length / 2
   const from = new Int32Array(edgeTotal)
   const to = new Int32Array(edgeTotal)
