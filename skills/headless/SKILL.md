@@ -140,7 +140,7 @@ console.log(graph.count().nodes, placed.size, hit?.kind)
 graph.destroy()
 ```
 
-`positions.snapshot()` passes as is to `initialPositions` of a graph mounted later in a page, which then shows the same layout without running it. The CPU force layout is deterministic: the same definition gives the same positions on every run.
+`positions.snapshot()` passes as is to `initialPositions` of a graph mounted later in a page, which then shows the same layout without running it. The CPU force layout is deterministic: the same definition gives the same positions on every run and every machine, since its untangle pass stops after a set amount of `work`. A time limit, `force({ untangle: { budget } })`, makes the result depend on the load of the machine.
 
 ### Fit the labels to a font
 
