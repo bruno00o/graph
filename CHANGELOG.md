@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.41.0](https://github.com/bruno00o/graph/compare/0.40.0...0.41.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* align the hover preview with the rest of the api ([#331](https://github.com/bruno00o/graph/issues/331))
+* align names and defaults of the api before 1.0 ([#329](https://github.com/bruno00o/graph/issues/329))
+* make the untangle pass of force give the same result on every machine ([#327](https://github.com/bruno00o/graph/issues/327))
+
+### Features
+
+* align names and defaults of the api before 1.0 ([#329](https://github.com/bruno00o/graph/issues/329)) ([9c8e25c](https://github.com/bruno00o/graph/commit/9c8e25c439a898eb2a9ac189139972074fc59646))
+* align the hover preview with the rest of the api ([#331](https://github.com/bruno00o/graph/issues/331)) ([89b9d25](https://github.com/bruno00o/graph/commit/89b9d25bea483f365904dd3f04497c7f9cc8d198))
+* make the untangle pass of force give the same result on every machine ([#327](https://github.com/bruno00o/graph/issues/327)) ([8ce9b8a](https://github.com/bruno00o/graph/commit/8ce9b8aa276e8fa062a072ad6d87b9bf33be8161))
+
+
+### Bug Fixes
+
+* correct the defects found by the 0.40 review ([#328](https://github.com/bruno00o/graph/issues/328)) ([b471ea0](https://github.com/bruno00o/graph/commit/b471ea08790bc7ded38c82924adeb18e9ec9606f))
+* keep nodes out of groups they are not in when layers skips edges in the ranks ([#330](https://github.com/bruno00o/graph/issues/330)) ([a18e3bc](https://github.com/bruno00o/graph/commit/a18e3bc88a306be38aca422855354de5823ff9bc))
+
 ## [0.40.0](https://github.com/bruno00o/graph/compare/0.39.0...0.40.0) (2026-12-04)
 
 
