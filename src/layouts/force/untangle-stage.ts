@@ -24,7 +24,12 @@ export interface UntangleStage {
 }
 
 export function untangles(graph: ForceGraph, settings: ForceSettings): boolean {
-  if (!(settings.untangle > 0) || (graph.groups?.order.length ?? 0) > 0) return false
+  if (
+    !(settings.untangle > 0) ||
+    !(settings.untangleBudget > 0) ||
+    (graph.groups?.order.length ?? 0) > 0
+  )
+    return false
   if (graph.edges.length < 4) return false
   for (let index = 0; index < graph.capacity; index++) {
     if (graph.alive[index] === 1 && graph.movable[index] === 1) return true

@@ -44,6 +44,7 @@ await writeFile('graph.png', png)
 ```
 
 - `settled()` resolves once the layout, the edge bundling or routing, the fills of large shapes and the hulls are done, so the export reads the final picture. Without a page, the graph works on the calling thread in slices of 50 ms and ends every animation at once.
+- The force layout gives the same positions on every machine and every run: its last pass, which [untangles crossed edges](/docs/layout#untangle-crossed-edges), stops after a set amount of work, not after a time. Give it no `budget`, or the result depends on the load of the server.
 - `region: 'graph'` frames every node with its labels, and `size` sets the image size in pixels: with the width alone, the height follows the shape of the graph. See [Exact size](/docs/export#exact-size).
 - Labels follow the rules of the screen: a label smaller than 8 pixels in the image is left out, so a large graph fitted into a small image may show none. `labels: 'all'` draws them all.
 - `exportPng` needs WebGL, and rejects a graph made by `createGraph` with a pointer to this guide.
