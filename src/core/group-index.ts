@@ -1,7 +1,8 @@
+import { dev } from '../dev'
 import type { Key, LiveSource, NodeGroup, SourceChange, SourceSubscription } from '../types'
 import { isKey } from './accessor'
 import type { Read } from './compile-mark'
-import { groupKey } from './group-keys'
+import { groupKey, hasGroupSeparator, readGroupKey } from './group-keys'
 import { sourceReadiness, watchReadiness } from './live-source'
 
 export {
@@ -35,6 +36,7 @@ export class GroupIndex<T> {
   readonly #groups = new Map<string, GroupEntry<T>>()
   readonly #moved = new Set<Key>()
   readonly #touched = new Set<GroupEntry<T>>()
+  #warned = false
 
   constructor(spec: GroupSpec) {
     this.#spec = spec
@@ -60,12 +62,17 @@ export class GroupIndex<T> {
 
   set(key: Key, datum: T): void {
     const value = this.#spec.by(datum)
-    if (!isKey(value)) {
+    const parentValue = this.#spec.parent?.(datum)
+    const parent = isKey(parentValue) ? parentValue : undefined
+    const refused =
+      hasGroupSeparator(this.#spec.name) ||
+      hasGroupSeparator(value) ||
+      (parent !== undefined && hasGroupSeparator(parent) && readGroupKey(parent) === null)
+    if (!isKey(value) || refused) {
+      if (refused) this.#warn()
       this.delete(key)
       return
     }
-    const parentValue = this.#spec.parent?.(datum)
-    const parent = isKey(parentValue) ? parentValue : undefined
     const target = groupKey(this.#spec.name, value, parent)
     const current = this.#memberOf.get(key)
     if (current?.key === target) {
@@ -138,6 +145,14 @@ export class GroupIndex<T> {
       if (item) items.push(item)
     }
     return items
+  }
+
+  #warn(): void {
+    if (this.#warned || !dev) return
+    this.#warned = true
+    console.warn(
+      'graph: groups() refuses a name, "by" value or parent containing "\\uE000": the item is not grouped',
+    )
   }
 
   #touch(entry: GroupEntry<T>): void {
