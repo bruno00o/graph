@@ -45,12 +45,12 @@ export interface ZoomClusterOptions<N = unknown> {
    * coarsest groups stay. Defaults to the zoom where all the nodes fit within `radius`, rounded
    * down to a power of two.
    */
-  readonly minZoom?: number | undefined
+  readonly coarsestZoom?: number | undefined
   /**
    * Zoom at and above which no node is grouped. Defaults to the zoom where no two nodes at
-   * distinct places are within `radius` any more, at most 24 zoom doublings above `minZoom`.
+   * distinct places are within `radius` any more, at most 24 zoom doublings above `coarsestZoom`.
    */
-  readonly maxZoom?: number | undefined
+  readonly finestZoom?: number | undefined
   /**
    * Widens every range of zoom by the length of its fade, a quarter of a zoom doubling, on each
    * side: at each level, the outgoing elements fade out while the incoming ones fade in, and one
@@ -77,7 +77,7 @@ export interface ZoomClusterEdgeOptions<N = unknown, E = unknown> extends ZoomCl
    * Keeps the two directions apart: the edges from a group to another one, and the edges back,
    * make two merged edges. Otherwise they make one, whose `source` and `target` follow no
    * direction.
-   * @default false
+   * @default true
    */
   readonly directed?: boolean | undefined
 }
@@ -87,7 +87,10 @@ export interface ZoomClusterEdgeOptions<N = unknown, E = unknown> extends ZoomCl
  * members.
  */
 export interface ClusterNode {
-  /** Key of the group. It never meets a key of the data, and comes back the same for the same data. */
+  /**
+   * Key of the group. It never meets a key of the data, and comes back the same for the same
+   * data.
+   */
   readonly key: string
   /**
    * Number of nodes in the group. With a followed mark of `groups()`, a group of that mark counts
@@ -121,7 +124,9 @@ export interface ClusterNode {
    * graph draws on a map.
    */
   readonly latitude?: number
-  /** Zoom at and below which the group is hidden, for the `minZoom` of `nodes()`. `null`: no limit. */
+  /**
+   * Zoom at and below which the group is hidden, for the `minZoom` of `nodes()`. `null`: no limit.
+   */
   readonly minZoom: number | null
   /** Zoom at and above which the group is hidden, for the `maxZoom` of `nodes()`. */
   readonly maxZoom: number
@@ -134,9 +139,9 @@ export interface ClusterNode {
 export interface ClusterEdge {
   /** Key of the merged edge. It never meets a key of the data. */
   readonly key: string
-  /** Key of one end: a group of `nodes`, or a node of the data. */
+  /** Key of the source end: a group of `nodes`, or a node of the data. */
   readonly source: Key
-  /** Key of the other end: a group of `nodes`, or a node of the data. */
+  /** Key of the target end: a group of `nodes`, or a node of the data. */
   readonly target: Key
   /**
    * Number of edges merged. With `createZoomClusters`, the edges drawn: the edges toward a folded
@@ -145,7 +150,9 @@ export interface ClusterEdge {
   readonly count: number
   /** Keys of the edges merged, in the order of the data, made on the first read. */
   readonly members: readonly Key[]
-  /** Zoom at and below which the edge is hidden, for the `minZoom` of `edges()`. `null`: no limit. */
+  /**
+   * Zoom at and below which the edge is hidden, for the `minZoom` of `edges()`. `null`: no limit.
+   */
   readonly minZoom: number | null
   /** Zoom at and above which the edge is hidden, for the `maxZoom` of `edges()`. */
   readonly maxZoom: number
@@ -163,7 +170,7 @@ export interface ZoomClusters {
    * Zoom of the limit of the finest level, or `null` without any level. Above it, no node is
    * grouped, once the fade of `crossFade` is over.
    */
-  readonly maxZoom: number | null
+  readonly finestZoom: number | null
   /**
    * Zoom at and below which a node of the data is hidden in a group, for the `minZoom` of its
    * mark. `null` for a node never grouped, a node without a finite position and an unknown key.
@@ -303,13 +310,13 @@ export function zoomClusters<N, E>(
   const options = (withEdges ? third : second) as ZoomClusterEdgeOptions<N, E> | undefined
   const given: ZoomClusterOptions<N> = options ?? {}
   const radius = positive(caller, 'radius', given.radius) ?? defaultRadius
-  const minZoom = positive(caller, 'minZoom', given.minZoom)
-  const maxZoom = positive(caller, 'maxZoom', given.maxZoom)
-  if (minZoom !== undefined && maxZoom !== undefined && minZoom >= maxZoom) {
-    throw new RangeError('zoomClusters: minZoom must be below maxZoom')
+  const coarsestZoom = positive(caller, 'coarsestZoom', given.coarsestZoom)
+  const finestZoom = positive(caller, 'finestZoom', given.finestZoom)
+  if (coarsestZoom !== undefined && finestZoom !== undefined && coarsestZoom >= finestZoom) {
+    throw new RangeError('zoomClusters: coarsestZoom must be below finestZoom')
   }
   const crossFade = flag(caller, 'crossFade', given.crossFade, true)
-  const directed = flag(caller, 'directed', options?.directed, false)
+  const directed = flag(caller, 'directed', options?.directed, true)
   if (withEdges && (options?.source === undefined || options.target === undefined)) {
     throw new TypeError('zoomClusters: edges need the source and target options')
   }
@@ -318,7 +325,10 @@ export function zoomClusters<N, E>(
     withEdges && options
       ? readEdges(second as Iterable<E>, options, table.index)
       : { keys: [], source: new Int32Array(0), target: new Int32Array(0) }
-  const zooms = levelZooms(table.placed, table.x, table.y, radius, { minZoom, maxZoom })
+  const zooms = levelZooms(table.placed, table.x, table.y, radius, {
+    minZoom: coarsestZoom,
+    maxZoom: finestZoom,
+  })
   const levels = Math.max(0, zooms.length - 1)
   const nodeCount = table.keys.length
   const hierarchy = buildHierarchy({
@@ -399,7 +409,7 @@ export function zoomClusters<N, E>(
     nodes: Object.freeze(groups),
     edges: Object.freeze(edges),
     levels: Object.freeze(Array.from(zooms.subarray(0, levels))),
-    maxZoom: levels > 0 ? (zooms[levels] ?? null) : null,
+    finestZoom: levels > 0 ? (zooms[levels] ?? null) : null,
     minZoomOf(key: Key): number | null {
       const node = isKey(key) ? index.get(key) : undefined
       if (node === undefined) return null
@@ -414,4 +424,5 @@ export {
   type FollowedZoomClusters,
   type ZoomClusterFollowOptions,
   type ZoomClusterMarks,
+  type ZoomClustersFollow,
 } from './follow'

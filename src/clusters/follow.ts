@@ -8,6 +8,7 @@ import type {
   Accessor,
   Key,
   KeyChannel,
+  KeyList,
   Layout,
   LiveSource,
   Mark,
@@ -53,6 +54,8 @@ import { ClusterWorkers } from './workers'
 /**
  * Options of `createZoomClusters`. `N` is the type of the items of the node mark it follows, read
  * by `key`.
+ *
+ * @experimental
  */
 export interface ZoomClusterFollowOptions<N = unknown> {
   /**
@@ -70,12 +73,12 @@ export interface ZoomClusterFollowOptions<N = unknown> {
    * Zoom of the coarsest level, in screen pixels per world unit. Defaults to the zoom where all the
    * nodes fit within `radius`, rounded down to a power of two, read again on each computation.
    */
-  readonly minZoom?: number | undefined
+  readonly coarsestZoom?: number | undefined
   /**
    * Zoom at and above which no node is grouped. Defaults to the zoom where no two nodes at
    * distinct places are within `radius` any more.
    */
-  readonly maxZoom?: number | undefined
+  readonly finestZoom?: number | undefined
   /**
    * Widens every range of zoom by a quarter of a zoom doubling on each side, so that the outgoing
    * and incoming elements fade at once, as in `zoomClusters`.
@@ -85,7 +88,7 @@ export interface ZoomClusterFollowOptions<N = unknown> {
   /**
    * Keeps the two directions apart: the edges from a group to another one, and the edges back,
    * make two merged edges.
-   * @default false
+   * @default true
    */
   readonly directed?: boolean | undefined
 }
@@ -103,21 +106,37 @@ export type ClusterMarkName<M extends Mark, K extends 'nodes' | 'edges'> = M ext
     ? never
     : string
 
-/** Marks that `follow` groups, by name. `M` is the union of the marks of the graph. */
+/**
+ * Marks that `follow` groups, by name. `M` is the union of the marks of the graph.
+ *
+ * @experimental
+ */
 export interface ZoomClusterMarks<M extends Mark = Mark> {
   /**
    * Name of the node mark, or names of the node marks, whose nodes are grouped together. A group
    * of a mark made by `groups()` stands for its members: folded, it weighs their number; unfolded,
    * it stays one element at the mean of its members, and its members are never grouped apart.
    */
-  readonly nodes: ClusterMarkName<M, 'nodes'> | readonly ClusterMarkName<M, 'nodes'>[]
+  readonly nodes: ClusterMarkName<M, 'nodes'> | KeyList<ClusterMarkName<M, 'nodes'>>
   /** Name of the edge mark whose edges are merged. Defaults to no merged edges. */
   readonly edges?: ClusterMarkName<M, 'edges'> | undefined
 }
 
 /**
+ * What `follow` gives back to stop following a graph.
+ *
+ * @experimental
+ */
+export interface ZoomClustersFollow {
+  /** Stops following the graph; the groups stay as they were. */
+  stop(): void
+}
+
+/**
  * Groups by level of zoom that follow the positions of a graph, made by `createZoomClusters`.
  * `N` is the type of the items of the followed node mark.
+ *
+ * @experimental
  */
 export interface FollowedZoomClusters<N = unknown> {
   /**
@@ -140,7 +159,7 @@ export interface FollowedZoomClusters<N = unknown> {
   /** Zoom where each level starts, from the coarsest to the finest, after the last computation. */
   readonly levels: readonly number[]
   /** Zoom of the limit of the finest level after the last computation, or `null` without levels. */
-  readonly maxZoom: number | null
+  readonly finestZoom: number | null
   /**
    * Wraps a layout so that it never sees the groups nor the merged edges: without it, they push
    * and pull the nodes they stand for. A layout that lays out every node again when nodes arrive
@@ -152,14 +171,14 @@ export interface FollowedZoomClusters<N = unknown> {
    * Follows the positions of the nodes of the marks `marks.nodes` in `graph`, and merges the edges
    * of `marks.edges`. The groups are computed again once the graph rests with nodes that moved,
    * arrived or left, never during a layout run nor a drag. In between, each group stays at the
-   * mean of its members. Dropping a group moves its members along. Returns the function that
-   * stops following; the destruction of the graph stops it too. Throws a `TypeError` when it
+   * mean of its members. Dropping a group moves its members along. Returns `{ stop }`: call `stop`
+   * to stop following; the destruction of the graph stops it too. Throws a `TypeError` when it
    * already follows a graph, when no node mark is named, and when no mark has a name.
    */
   follow<S extends string, M extends Mark>(
     graph: GraphCore<S, M>,
     marks: ZoomClusterMarks<M>,
-  ): () => void
+  ): ZoomClustersFollow
   /**
    * Resolves once the followed graph is settled and the groups match its positions, at once when
    * it follows none. Rejects as `graph.settled()` does once the graph is destroyed.
@@ -269,7 +288,13 @@ interface Attachment {
 
 function namesOf(given: unknown): readonly string[] {
   if (typeof given === 'string') return [given]
-  if (Array.isArray(given)) return [...new Set(given as string[])]
+  if (
+    typeof given === 'object' &&
+    given !== null &&
+    typeof (given as { [Symbol.iterator]?: unknown })[Symbol.iterator] === 'function'
+  ) {
+    return [...new Set(given as Iterable<string>)]
+  }
   return []
 }
 
@@ -423,18 +448,20 @@ function* mapKeys(previous: Applied | null, reading: Reading): Steps<Mapping> {
  * after a layout run, a drag or new data. Create it before the graph and draw `nodes` and `edges`
  * with marks of `nodes()` and `edges()`, give `minZoom` to the mark of the grouped nodes, wrap the
  * layout with `layout`, then call `follow` once the graph exists.
+ *
+ * @experimental
  */
 export function createZoomClusters<N = unknown>(
   options: ZoomClusterFollowOptions<N> = {},
 ): FollowedZoomClusters<N> {
   const radius = positive(caller, 'radius', options.radius) ?? defaultRadius
-  const minZoom = positive(caller, 'minZoom', options.minZoom)
-  const maxZoom = positive(caller, 'maxZoom', options.maxZoom)
+  const minZoom = positive(caller, 'coarsestZoom', options.coarsestZoom)
+  const maxZoom = positive(caller, 'finestZoom', options.finestZoom)
   if (minZoom !== undefined && maxZoom !== undefined && minZoom >= maxZoom) {
-    throw new RangeError(`${caller}: minZoom must be below maxZoom`)
+    throw new RangeError(`${caller}: coarsestZoom must be below finestZoom`)
   }
   const crossFade = flag(caller, 'crossFade', options.crossFade, true)
-  const directed = flag(caller, 'directed', options.directed, false)
+  const directed = flag(caller, 'directed', options.directed, true)
   const keyOf = toAccessor<N, unknown>((options.key ?? 'id') as string | Accessor<N, unknown>)
   const low = crossFade ? 1 / fade : 1
   const high = crossFade ? fade : 1
@@ -619,7 +646,7 @@ export function createZoomClusters<N = unknown>(
   function follow<S extends string, M extends Mark>(
     graph: GraphCore<S, M>,
     marks: ZoomClusterMarks<M>,
-  ): () => void {
+  ): ZoomClustersFollow {
     if (attached !== null) throw new TypeError(`${caller}: it already follows a graph`)
     const core = graph as unknown as GraphCore
     const internals = internalsOf(core, `${caller}.follow`)
@@ -1197,7 +1224,7 @@ export function createZoomClusters<N = unknown>(
     attached = attachment
     unwatch = internals.watch({ frame, destroy: stop })
     if (!stopped) schedule()
-    return stop
+    return Object.freeze({ stop })
   }
 
   return {
@@ -1211,7 +1238,7 @@ export function createZoomClusters<N = unknown>(
     get levels(): readonly number[] {
       return levels
     },
-    get maxZoom(): number | null {
+    get finestZoom(): number | null {
       return finest
     },
     layout<T>(inner: Layout<T>): Layout<T> {

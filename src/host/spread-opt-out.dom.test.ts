@@ -57,7 +57,7 @@ function at(graph: GraphInstance, key: Key): Point {
 }
 
 function clustered(groupSpread: boolean | undefined) {
-  const clusters = zoomClusters(places, { x: 'x', y: 'y', maxZoom: 4 })
+  const clusters = zoomClusters(places, { x: 'x', y: 'y', finestZoom: 4 })
   const definition = defineGraph({
     marks: [
       nodes(clusters.nodes, {

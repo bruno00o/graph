@@ -48,7 +48,7 @@ The three functions run on a graph made by [`mountGraph`](/docs/api/mount-graph)
 
 <api-table path="analysis/index.ts" name="GraphNodeRank" />
 
-The results are frozen, and the same object comes back while the data and the options do not change (except with `visible: true`, which recomputes on every call).
+The results are frozen. The same object comes back while the previous call on this graph had equal options and the data did not change; a function written inline in the options is never equal (except with `visible: true`, which recomputes on every call).
 
 ## Errors
 

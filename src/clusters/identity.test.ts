@@ -101,9 +101,9 @@ function sample(seed: number): Case {
     ...(geo ? { longitude: 'lon', latitude: 'lat' } : {}),
     ...(seed % 4 === 2 ? { radius: 20 + next() * 120 } : {}),
     ...(seed % 9 === 4 ? { crossFade: false } : {}),
-    ...(seed % 5 === 3 ? { directed: true } : {}),
-    ...(seed % 11 === 5 ? { minZoom: 2 ** -6 } : {}),
-    ...(seed % 13 === 6 ? { maxZoom: 3 } : {}),
+    directed: seed % 5 === 3,
+    ...(seed % 11 === 5 ? { coarsestZoom: 2 ** -6 } : {}),
+    ...(seed % 13 === 6 ? { finestZoom: 3 } : {}),
   }
   return { items, links: withEdges ? links : null, options }
 }
@@ -140,7 +140,7 @@ function serialize(result: ZoomClusters, items: readonly Item[], geo: boolean): 
   const levels = items.map((item) => result.minZoomOf(item.id))
   levels.push(result.minZoomOf('missing'))
   return JSON.stringify(
-    [groups, edges, result.levels, result.maxZoom, levels],
+    [groups, edges, result.levels, result.finestZoom, levels],
     geo ? rounded : undefined,
   )
 }

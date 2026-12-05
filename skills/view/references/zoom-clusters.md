@@ -51,12 +51,12 @@ graph.on('click', ({ target }) => {
 ```
 
 - `zoomClusters(nodes, options)` groups nodes alone; `zoomClusters(nodes, edges, options)` also merges edges and needs `source` and `target`, or it throws a `TypeError`. `key`, `x`, `y`, `longitude`, `latitude`, `edgeKey` read the items as `nodes()` and `edges()` do; items without a key, or whose key comes again, are left out.
-- Each level is one zoom doubling. At each level the nodes within `radius` screen pixels (60) of each other join one group, at the mean of their positions, and the groups of a level gather those of the finer one. `minZoom` and `maxZoom` bound the levels; by default they follow the data, at most 24 doublings apart. `levels` lists where each level starts, `maxZoom` where grouping stops.
+- Each level is one zoom doubling. At each level the nodes within `radius` screen pixels (60) of each other join one group, at the mean of their positions, and the groups of a level gather those of the finer one. `coarsestZoom` and `finestZoom` bound the levels; by default they follow the data, at most 24 doublings apart. `levels` lists where each level starts, `finestZoom` where grouping stops.
 - A `ClusterNode` has `key`, `count`, `members`, `x`, `y` (world units), `minZoom`, `maxZoom`, and `longitude`, `latitude` in degrees when the nodes are placed in degrees or the followed graph draws on a map: place the mark of the groups by `longitude`/`latitude` there, by `x`/`y` elsewhere. A `ClusterEdge` has `key`, `source`, `target` (a group or a node of the data), `count`, `members`, `minZoom`, `maxZoom`. Keys never meet a key of the data and come back the same for the same data.
 - `minZoomOf(key)` is the `minZoom` of a node of the data: `null` for a node never grouped, without a finite position or unknown. An edge of the data shows only when both its ends show alone, since an edge hides with a hidden end.
 - `crossFade` (default `true`) widens every range by the fade, a quarter of a zoom doubling, on each side: at each limit one level is always fully drawn, and within the band a node may show twice, alone and in its group. With `false`, each node shows once at any zoom, but the view is nearly empty at each limit.
-- `directed: true` keeps the two directions between two groups apart; by default they merge into one edge whose `source` and `target` follow no direction.
-- Nodes at the very same point stay in one group up to `maxZoom`. With `spread` in the definition (map skill) they move apart past it, but a group at that point takes a seat on their ring too: drawn off its place below `maxZoom`, it leaves a gap among them past it. Give the mark of the groups `spread: false`.
+- By default the two directions between two groups stay apart and make two merged edges; with `directed: false` they merge into one edge whose `source` and `target` follow no direction.
+- Nodes at the very same point stay in one group up to `finestZoom`. With `spread` in the definition (map skill) they move apart past it, but a group at that point takes a seat on their ring too: drawn off its place below `maxZoom`, it leaves a gap among them past it. Give the mark of the groups `spread: false`.
 - Nodes placed by `longitude` and `latitude` are grouped on the world of 512 units of the map (map skill), where the zoom of the graph is 2 to the power of the map zoom. Nothing wraps at the antimeridian.
 - Merged edges add up: about 1.7 per edge of the data when edges link close nodes, about 5 when they link far ones, all drawn on the GPU. In Node, 100,000 nodes and 200,000 edges take 0.4 s; 500,000 nodes and 1,000,000 edges 3.2 to 3.7 s.
 
@@ -103,11 +103,11 @@ const graph = mountGraph(document.body, {
   ariaLabel: 'Nodes grouped by zoom',
 })
 
-const stop = clusters.follow(graph, { nodes: 'items', edges: 'links' })
+const { stop } = clusters.follow(graph, { nodes: 'items', edges: 'links' })
 await clusters.settled()
 ```
 
-- Options are those of `zoomClusters` without the accessors of positions and edges: `key` (`'id'`) reads the key of an item for `clusters.minZoom`, and `radius`, `minZoom`, `maxZoom`, `crossFade`, `directed` work the same. Groups, merged edges, `minZoomOf`, `levels` and `maxZoom` equal those of `zoomClusters` on the positions where the graph rests.
+- Options are those of `zoomClusters` without the accessors of positions and edges: `key` (`'id'`) reads the key of an item for `clusters.minZoom`, and `radius`, `coarsestZoom`, `finestZoom`, `crossFade`, `directed` work the same. Groups, merged edges, `minZoomOf`, `levels` and `finestZoom` equal those of `zoomClusters` on the positions where the graph rests.
 - `follow(graph, { nodes, edges })` takes mark names, typed from the definition: an unknown name does not compile, and throws a `TypeError` in untyped code, as does a second `follow` before `stop()`. Destroying the graph stops it too; the groups stay as they were.
 - Nothing is computed during a layout run, a glide, a wait for data or a drag. The groups show once the graph first rests. Between two computations each group is drawn at the mean of its members, one frame behind, with no `positionchange`. Dropping a group moves its members by the same distance.
 - Groups and merged edges that come back the same keep their objects, so the graph reads again only those that change, and refreshes only the nodes whose `minZoom` changes.

@@ -173,7 +173,7 @@ See the [places grouped by zoom on a map](/examples/map-clusters) example.
 
 ### Nodes at one place
 
-Nodes that the data puts at the very same point stay in one group up to `maxZoom`. Past it, they show at that one point, on top of each other, and only the last one drawn can be seen. Give the definition [`spread`](/docs/positions#nodes-at-one-place) to set them apart around that point:
+Nodes that the data puts at the very same point stay in one group up to `finestZoom`. Past it, they show at that one point, on top of each other, and only the last one drawn can be seen. Give the definition [`spread`](/docs/positions#nodes-at-one-place) to set them apart around that point:
 
 ```ts
 import { defineGraph, nodes } from '@bruno00o/graph'
@@ -206,7 +206,7 @@ const definition = defineGraph({
 ```
 
 - `spread: false` on the mark of the groups keeps them out of the ring. A group whose nodes all share one point sits at that point too, so without it the group takes a place on the ring: hidden past `maxZoom`, it leaves a gap among its nodes, and it is drawn off its place below `maxZoom`.
-- `spread` only counts the very same point, so nodes a metre apart are not set apart. The groups part them at the zoom where they are `radius` pixels apart, at most 24 zoom doublings above the coarsest level: one metre is about 13 pixels at zoom 20 of the map at the equator, 20 at latitude 49°, so places a metre apart stay in one group up to zoom 22 or 23, past the last zoom of many maps. Give `maxZoom` to stop grouping before.
+- `spread` only counts the very same point, so nodes a metre apart are not set apart. The groups part them at the zoom where they are `radius` pixels apart, at most 24 zoom doublings above the coarsest level: one metre is about 13 pixels at zoom 20 of the map at the equator, 20 at latitude 49°, so places a metre apart stay in one group up to zoom 22 or 23, past the last zoom of many maps. Give `finestZoom` to stop grouping before.
 - `createZoomClusters` reads the positions before `spread` moves the nodes apart: zooming never computes the groups again.
 
 ### With a layout or drags
@@ -254,7 +254,7 @@ const graph = mountGraph(container, {
   }),
 })
 
-const stop = clusters.follow(graph, { nodes: 'items', edges: 'links' })
+const { stop } = clusters.follow(graph, { nodes: 'items', edges: 'links' })
 ```
 
 - `clusters.layout(force())` hides the groups and the merged edges from the layout. Without it, each group would pull its members together and push the other nodes away, and a layout that places every node again, such as `layers`, would run again for each new set of groups.

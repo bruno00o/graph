@@ -162,6 +162,7 @@ export function frameOf(
 
 export class CrossingCount {
   total = 0
+  work = 0
   exceeded = false
   done = false
   readonly perEdge: Uint32Array
@@ -197,7 +198,7 @@ export class CrossingCount {
     this.done = m < 2
   }
 
-  advance(until: number): boolean {
+  advance(until: number, allowance: number = Number.POSITIVE_INFINITY): boolean {
     const edges = this.#edges
     const px = this.#px
     const py = this.#py
@@ -213,6 +214,7 @@ export class CrossingCount {
         const bx = px[b] ?? 0
         const by = py[b] ?? 0
         const cells = traceCells(this.#frame, ax, ay, bx, by, trace)
+        this.work += cells
         if (this.#phase === 0) {
           for (let k = 0; k < cells; k++) {
             const cell = (trace.cells[k] ?? 0) + 1
@@ -235,6 +237,7 @@ export class CrossingCount {
       }
       this.#at = end
       if (end === m) this.#next()
+      if (this.work >= allowance) return true
       if (performance.now() >= until) break
     }
     return this.done
@@ -280,6 +283,7 @@ export class CrossingCount {
     for (let at = 0; at < cells; at++) {
       const cell = trace[at] ?? 0
       const last = start[cell + 1] ?? 0
+      this.work += last - (start[cell] ?? 0)
       for (let k = start[cell] ?? 0; k < last; k++) {
         const f = items[k] ?? 0
         if (f <= e || stamp[f] === e) continue

@@ -116,6 +116,7 @@ declare const rawValue: unique symbol
  */
 export interface RawAccessor<T, V> {
   (datum: T): V
+  /** Brand put by `raw()`: always `true`. */
   readonly [rawValue]: true
 }
 
@@ -1075,6 +1076,7 @@ export interface Mark {
  */
 export interface NodeMark<T, N extends MarkName = MarkName, L extends MarkLayer = undefined>
   extends Mark {
+  /** The kind of mark: `'nodes'`. */
   readonly type: 'nodes'
   /** Name given in the options, or `undefined`. */
   readonly name: N
@@ -1139,6 +1141,7 @@ export interface GroupOptions<T, N extends MarkName = MarkName, L extends MarkLa
  */
 export interface EdgeMark<T, N extends MarkName = MarkName, L extends MarkLayer = undefined>
   extends Mark {
+  /** The kind of mark: `'edges'`. */
   readonly type: 'edges'
   /** Name given in the options, or `undefined`. */
   readonly name: N
@@ -1384,6 +1387,7 @@ export interface ShapeOptions<T, N extends MarkName = MarkName, L extends MarkLa
  */
 export interface ShapeMark<T, N extends MarkName = MarkName, L extends MarkLayer = undefined>
   extends Mark {
+  /** The kind of mark: `'shapes'`. */
   readonly type: 'shapes'
   /** Name given in the options, or `undefined`. */
   readonly name: N
@@ -1687,7 +1691,7 @@ export interface InteractionOptions {
    * Drag nodes. Dragging a selected node moves the whole selection. `'elastic'` also lets the
    * nodes around the dragged ones follow them, as if the edges were springs, when the layout of
    * the definition can follow a drag, as `force()` does, and no layout runs; they settle where
-   * they are pulled once the node is dropped.
+   * they are pulled once the node is dropped. `'elastic'` is experimental.
    * @default true
    */
   readonly drag?: boolean | 'elastic' | undefined

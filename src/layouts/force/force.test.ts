@@ -220,6 +220,49 @@ describe('force', () => {
     expect(crossings(untangled)).toBeLessThan(crossings(plain))
   })
 
+  it('gives the same bytes whatever the slices and the clock, at any work limit', async () => {
+    const width = 14
+    const count = width * width
+    const edges: number[] = []
+    for (let at = 0; at < count; at++) {
+      if (at % width < width - 1) edges.push(at, at + 1)
+      if (at + width < count) edges.push(at, at + width)
+    }
+    const run = (work: number, slice: number) =>
+      new Promise<number[]>((resolve) =>
+        force({ engine: 'cpu', steps: 40, untangle: { work } }).start(
+          {
+            capacity: count,
+            alive: new Uint8Array(count).fill(1),
+            movable: new Uint8Array(count).fill(1),
+            xy: Float32Array.from({ length: count * 2 }, (_, at) => ((at * 7919) % 997) - 498),
+            radius: new Float32Array(count).fill(5),
+            edges: Uint32Array.from(edges),
+            keys: [],
+            datum: () => undefined,
+            work: { slice, workers: false },
+          },
+          { progress: () => {}, end: (xy) => resolve(Array.from(xy)) },
+        ),
+      )
+    let now = 0
+    let seed = 5
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => {
+      seed = (seed * 1103515245 + 12345) % 2147483648
+      now += seed % 7 === 0 ? 30 : (seed % 100) / 100
+      return now
+    })
+    const outputs: number[][][] = []
+    for (const work of [30_000, Number.POSITIVE_INFINITY]) {
+      const results: number[][] = []
+      for (const slice of [3, 1000]) results.push(await run(work, slice))
+      for (const result of results) expect(result).toEqual(results[0])
+      outputs.push(results)
+    }
+    clock.mockRestore()
+    expect(outputs[0]?.[0]).not.toEqual(outputs[1]?.[0])
+  })
+
   it('warns in development when an asked pass skips a dense graph', async () => {
     const count = 200
     let seed = 7

@@ -49,8 +49,8 @@ describe('zoomClusters with a graph', () => {
       source: 'from',
       target: 'to',
       radius: 60,
-      minZoom: 1 / 64,
-      maxZoom: 32,
+      coarsestZoom: 1 / 64,
+      finestZoom: 32,
       crossFade: false,
     })
     const container = document.createElement('div')

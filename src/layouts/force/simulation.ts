@@ -72,8 +72,10 @@ export interface ForceOptions {
   /**
    * Once the forces settle, moves single nodes, and turns branches that hang from a single edge,
    * wherever that removes edge crossings without overlapping nodes or stretching edges much; nodes
-   * then glide to their new place. `false` turns it off, options set its time budget. Skipped on
-   * graphs with unfolded groups, inside a group, and on graphs with more than 4 crossings per edge.
+   * then glide to their new place. `false` turns it off, options set how much it may work.
+   * Skipped on graphs with unfolded groups, inside a group, and on graphs with more than 4
+   * crossings per edge. The same graph gives the same positions on every machine, unless a
+   * `budget` is set.
    * @default true
    */
   readonly untangle?: boolean | UntangleOptions | undefined
@@ -82,9 +84,18 @@ export interface ForceOptions {
 /** Options of the `untangle` pass of `force`. */
 export interface UntangleOptions {
   /**
-   * Longest time the pass may work, in milliseconds. `Infinity` lets it end by itself. A negative
-   * or NaN value falls back to the default.
-   * @default 300
+   * Most work the pass may do, counted in the grid cells it walks and the edges and nodes it tests
+   * there, so it stops at the same place on every machine: the default takes about 0.3 seconds on
+   * an Apple M4 Pro. `Infinity` lets it end by itself. A negative or NaN value falls back to the
+   * default.
+   * @default 42_000_000
+   */
+  readonly work?: number | undefined
+  /**
+   * Longest time the pass may work, in milliseconds, on top of `work`: the first limit reached
+   * stops it. With a finite budget, where it stops, and so the result, depends on the machine and
+   * its load. A negative or NaN value falls back to the default.
+   * @default Infinity
    */
   readonly budget?: number | undefined
 }
@@ -109,9 +120,13 @@ export interface ForceSettings {
   readonly engine: ForceEngine
   /** Whether runs that move at least half of the nodes start from a coarse version of the graph. */
   readonly multilevel: boolean | 'auto'
-  /** Time budget of the pass that removes edge crossings, in milliseconds, `0` when it is off. */
+  /** Most work of the pass that removes edge crossings, `0` when it is off. */
   readonly untangle: number
+  /** Longest time of the pass that removes edge crossings, in milliseconds. */
+  readonly untangleBudget: number
 }
+
+const untangleWork = 42_000_000
 
 export const forceDefaults: ForceSettings = {
   edgeLength: 40,
@@ -123,7 +138,8 @@ export const forceDefaults: ForceSettings = {
   steps: 300,
   engine: 'auto',
   multilevel: 'auto',
-  untangle: 300,
+  untangle: untangleWork,
+  untangleBudget: Number.POSITIVE_INFINITY,
 }
 
 export const alphaMin = 0.001
@@ -174,17 +190,21 @@ export function resolveForce(options: ForceOptions = {}): ForceSettings {
       : forceDefaults.engine,
     multilevel: typeof options.multilevel === 'boolean' ? options.multilevel : 'auto',
     untangle: untangleOf(options.untangle),
+    untangleBudget: untangleBudgetOf(options.untangle),
   }
 }
 
-const untangleBudget = 300
-
 function untangleOf(value: ForceOptions['untangle']): number {
-  if (value === undefined) return forceDefaults.untangle
   if (value === false) return 0
-  if (value === true || typeof value !== 'object' || value === null) return untangleBudget
+  if (typeof value !== 'object' || value === null) return untangleWork
+  const work = value.work
+  return typeof work === 'number' && work >= 0 ? work : untangleWork
+}
+
+function untangleBudgetOf(value: ForceOptions['untangle']): number {
+  if (typeof value !== 'object' || value === null) return Number.POSITIVE_INFINITY
   const budget = value.budget
-  return typeof budget === 'number' && budget >= 0 ? budget : untangleBudget
+  return typeof budget === 'number' && budget >= 0 ? budget : Number.POSITIVE_INFINITY
 }
 
 const containerSteps = 120

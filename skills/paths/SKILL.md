@@ -204,11 +204,11 @@ console.log(shown?.cost, everything?.cost)
 
 ### Find the nodes with two ways out
 
-`ways` and `pair`, from `@bruno00o/graph/ways`, take the graph (mounted, from `createGraph`, or a `PathFinder`) as first argument. They ignore edge direction and take the `nodes`, `edges` and `visible` options of the queries above. `exits` is a function of the node item and key, or a list of keys (keys of missing nodes are skipped).
+`ways` and `twoWays`, from `@bruno00o/graph/ways`, take the graph (mounted, from `createGraph`, or a `PathFinder`) as first argument. They ignore edge direction and take the `nodes`, `edges` and `visible` options of the queries above. `exits` is a function of the node item and key, or a list of keys (keys of missing nodes are skipped).
 
 ```ts
 import { createPathFinder, edges, nodes } from '@bruno00o/graph'
-import { pair, ways } from '@bruno00o/graph/ways'
+import { twoWays, ways } from '@bruno00o/graph/ways'
 
 type Spot = { id: string; exit: boolean }
 type Link = { id: string; from: string; to: string; meters: number }
@@ -225,7 +225,7 @@ const found = ways(finder, { exits: isExit })
 for (const one of found.one) console.log(one.key, 'depends on', one.through)
 for (const chain of found.chains) console.log(chain.nodes, chain.ends, chain.covered)
 
-const two = pair(finder, 'n4', { exits: isExit, weight: 'meters' })
+const two = twoWays(finder, 'n4', { exits: isExit, weight: 'meters' })
 if (two) console.log(two[0].nodes, two[1].nodes)
 finder.destroy()
 ```
@@ -234,8 +234,8 @@ finder.destroy()
 - `chains`: the chains of nodes between exits, `{ nodes, edges, ends, covered }`, covered first; `edges` has one more key than `nodes` (the two edges to the exits). A chain that comes back to its own exit has the same exit twice in `ends` and `covered: false`. Branches hanging on a chain do not hide it, and chains do not depend on `failure`.
 - `weak`: the articulation nodes and bridges whose loss cuts a node off from every exit.
 - `failure: 'edge'` counts ways out that may share nodes but no edge or exit, so more nodes land in `two`. Any other value throws a `TypeError`.
-- `pair(graph, from, options)` returns the two cheapest paths (`GraphPath`, as from `shortest`) to two distinct exits with no node in common (no edge or exit with `failure: 'edge'`), or `null`. `weight` works as in `shortest`.
-- The result is frozen and comes back as the same object while the data and the options do not change. Cost: 0.3 to 0.4 seconds on 500,000 nodes and 1,000,000 edges, `pair` about 12 milliseconds. To draw the chains, see the `chains` layout in the layouts skill.
+- `twoWays(graph, from, options)` returns the two cheapest paths (`GraphPath`, as from `shortest`) to two distinct exits with no node in common (no edge or exit with `failure: 'edge'`), or `null`. `weight` works as in `shortest`.
+- The result is frozen and comes back as the same object while the previous call on the same graph had equal options and the data did not change; a function written inline in the options is never equal. Cost: 0.3 to 0.4 seconds on 500,000 nodes and 1,000,000 edges, `twoWays` about 12 milliseconds. To draw the chains, see the `chains` layout in the layouts skill.
 
 ### Measure components, cores and node rank
 
@@ -249,7 +249,7 @@ const parts = components(graph)
 console.log(parts.count, parts.of('a'), cores(graph).of('a'), nodeRank(graph).top(5))
 ```
 
-`components` (connected, or strongly connected with `direction: 'forward'`), `cores` (k-cores) and `nodeRank` (a share of 1 passed along the edges) take a graph, a graph without a page or a finder, the same `nodes`, `edges` and `visible` options as the queries, and return a frozen result, the same object while nothing changes. Options, costs, the color, size and `groups()` recipes and their mistakes: [measures](references/analysis.md).
+`components` (connected, or strongly connected with `direction: 'forward'`), `cores` (k-cores) and `nodeRank` (a share of 1 passed along the edges) take a graph, a graph without a page or a finder, the same `nodes`, `edges` and `visible` options as the queries, and return a frozen result, the same object while the previous call had equal options and the data did not change. Options, costs, the color, size and `groups()` recipes and their mistakes: [measures](references/analysis.md).
 
 ## Common Mistakes
 
@@ -281,7 +281,7 @@ finder.shortest('a', 'b', { direction: 'downstream' })
 
 ### HIGH Importing `ways` from the main entry point
 
-`ways` and `pair` live only in `@bruno00o/graph/ways`, so that graphs without them carry none of the analysis.
+`ways` and `twoWays` live only in `@bruno00o/graph/ways`, so that graphs without them carry none of the analysis.
 
 ```ts expect-error=TS2305
 import { ways } from '@bruno00o/graph'
@@ -331,7 +331,7 @@ The task is done when:
 - a highlighted result goes through a declared state with `graph.states.set`, and is cleared when it no longer applies;
 - `visible: true` is used when the path must follow folds, time and zoom;
 - a finder without a graph is destroyed when finished;
-- `ways` and `pair` come from `@bruno00o/graph/ways`, with an `exits` function declared once, and `pair` handles `null`;
+- `ways` and `twoWays` come from `@bruno00o/graph/ways`, with an `exits` function declared once, and `twoWays` handles `null`;
 - `tsc` accepts the code.
 
 ## References
@@ -340,5 +340,5 @@ Every page has a Markdown version: add `.md` to its URL.
 
 - [Paths guide](https://bruno00o.github.io/graph/docs/paths), [Paths API](https://bruno00o.github.io/graph/docs/api/paths)
 - [Measures guide](https://bruno00o.github.io/graph/docs/analysis), [analysis API](https://bruno00o.github.io/graph/docs/api/analysis), example [graph measures](https://bruno00o.github.io/graph/examples/graph-measures)
-- [Two ways out](https://bruno00o.github.io/graph/docs/paths#two-ways-out), [ways and pair API](https://bruno00o.github.io/graph/docs/api/ways), example [rings and branches](https://bruno00o.github.io/graph/examples/rings-and-branches)
+- [Two ways out](https://bruno00o.github.io/graph/docs/paths#two-ways-out), [ways and twoWays API](https://bruno00o.github.io/graph/docs/api/ways), example [rings and branches](https://bruno00o.github.io/graph/examples/rings-and-branches)
 - Examples: [path costs](https://bruno00o.github.io/graph/examples/weighted-path), [upstream and downstream](https://bruno00o.github.io/graph/examples/upstream-downstream), [detour around blocked nodes](https://bruno00o.github.io/graph/examples/detour), [neighborhood by hops](https://bruno00o.github.io/graph/examples/k-hop-neighborhood), [within a cost budget](https://bruno00o.github.io/graph/examples/cost-budget), [connected components](https://bruno00o.github.io/graph/examples/connected-components), [path through waypoints](https://bruno00o.github.io/graph/examples/waypoints)

@@ -77,23 +77,23 @@ Example: [layers fixed by the data](/examples/ranked-layers).
 
 ## Layer edges
 
-`layers` reads the edges themselves through four options, each a field name or a function of the edge item: `edgeSpan`, `edgeWeight`, `edgeLayers` and `last`. An edge merged with others by [`merge`](/docs/transformations#merge-parallel-edges) is read as one edge, and its item is the `AggregateEdge`.
+`layers` reads the edges themselves through four options, each a field name or a function of the edge item: `edgeSpan`, `edgeWeight`, `edgeRanked` and `last`. An edge merged with others by [`merge`](/docs/transformations#merge-parallel-edges) is read as one edge, and its item is the `AggregateEdge`.
 
 ```ts
 layers<Item, Link>({
   direction: 'right',
   edgeSpan: 'hop',       // at least this many layers between the two ends
   edgeWeight: 'weight',  // heavier edges stay straighter
-  edgeLayers: (link) => !link.optional, // false: left out of the layer assignment
+  edgeRanked: (link) => !link.optional, // false: left out of the layer assignment
   last: ['done', 'failed'],             // forced onto the last layer
 })
 ```
 
 - **Skipped layers.** `edgeSpan` is the minimum number of layers between the source and the target of an edge, `1` by default. `0` lets both ends share a layer: the edge is then left out of the order and drawn straight along the layer. A value that is not a non-negative integer falls back to `1`.
 - **Weights.** The layers minimize the sum of weight times length over the edges, and the order and the placement keep heavy edges straighter. `0` is allowed; a negative or non-finite value falls back to `1`. Weights that are not all integers count to about a millionth of the largest one.
-- **Out of the assignment.** With `edgeLayers: false`, an edge does not count in the layer assignment nor in the cycle breaking: it is still drawn, and counts in the order. An edge that would close a cycle is then drawn pointing back, as a turned-around edge is.
+- **Out of the assignment.** With `edgeRanked: false`, an edge does not count in the layer assignment nor in the cycle breaking: it is still drawn, and counts in the order. An edge that would close a cycle is then drawn pointing back, as a turned-around edge is.
 - **Last layer.** `last` puts nodes on the last layer of their component, edges left out of the assignment included, the pendant of `root`; edges out of them are turned around. A node in both `root` and `last` goes on the first layer.
-- With [`rank`](#layers-by-rank), the layers come from the data: `edgeSpan`, `edgeLayers` and `last` are ignored, and only the effect of `edgeWeight` on the order and the placement remains.
+- With [`rank`](#layers-by-rank), the layers come from the data: `edgeSpan`, `edgeRanked` and `last` are ignored, and only the effect of `edgeWeight` on the order and the placement remains.
 
 Example: [layer edge constraints](/examples/layer-constraints).
 
@@ -130,14 +130,14 @@ import { chains } from '@bruno00o/graph/layouts/chains'
 
 chains<Item>({ exits: (item) => item.exit === true })
 
-chains({ exits: ['exit-1', 'exit-2'], spacing: 12, core: force() })
+chains({ exits: ['exit-1', 'exit-2'], spacing: 12, heart: force() })
 ```
 
 - **`exits`** takes the same function of the node item and key, or list of keys, as [`ways`](/docs/paths#two-ways-out).
 - **`spacing`** is the gap between two nodes of a chain, from their borders, as in the other layouts here. It defaults to the largest diameter, and at least 24.
-- **`core`** is a layout for the heart, the exits linked to each other: it runs on those exits alone, the other nodes left out. Without it, fixed exits keep their place and the other heart exits sit on a circle around them.
+- **`heart`** is a layout for the heart, the exits linked to each other: it runs on those exits alone, the other nodes left out. Without it, fixed exits keep their place and the other heart exits sit on a circle around them.
 
-The analysis runs with `failure: 'node'`, on the live nodes of the graph. Exits joined by a shared chain or a direct edge form a unit: two exits sit 1.6 steps apart, a step being the largest diameter plus `spacing`, more in a file on a line spaced so that each chain makes a half circle, whatever links them; only a cycle or a fork in the exits, an exit linked to three others or more, makes a heart, which keeps its fixed exits or sits on a circle, placed by `core` when given. A chain that returns to its own exit becomes a circle under it. The nodes left over sit near their placed neighbors, or on a spiral. Like the other layouts here, `chains` is not incremental and ends at once; fixed nodes never move. See [`chains`](/docs/api/chains) for every option.
+The analysis runs with `failure: 'node'`, on the live nodes of the graph. Exits joined by a shared chain or a direct edge form a unit: two exits sit 1.6 steps apart, a step being the largest diameter plus `spacing`, more in a file on a line spaced so that each chain makes a half circle, whatever links them; only a cycle or a fork in the exits, an exit linked to three others or more, makes a heart, which keeps its fixed exits or sits on a circle, placed by `heart` when given. A chain that returns to its own exit becomes a circle under it. The nodes left over sit near their placed neighbors, or on a spiral. Like the other layouts here, `chains` is not incremental and ends at once; fixed nodes never move. See [`chains`](/docs/api/chains) for every option.
 
 Example: [rings and branches](/examples/rings-and-branches).
 
@@ -421,16 +421,20 @@ The pass counts every crossing, then tries two kinds of moves, round after round
 - **Branches.** A part of the graph that hangs from the rest by a single edge, of at most 256 nodes and half its component, turns around the node it hangs from, or flips over.
 - **Nodes.** A node of a crossed edge moves to one of a few dozen places around its neighbors.
 
-A move is kept only when it leaves fewer crossings, puts no node on another node or on an edge, and keeps the edges of the node within three times their length. The rounds stop when one removes less than 2 % of the crossings left, or when the time runs out.
+A move is kept only when it leaves fewer crossings, puts no node on another node or on an edge, and keeps the edges of the node within three times their length. The rounds stop when one removes less than 2 % of the crossings left, or when the pass has done its work.
 
-Across the 40 examples of the gallery laid out by `force`, it removes a fifth of the crossings, 48,541 down to 37,856, and more than nine in ten on the sparsest ones. A run takes up to 50 milliseconds more below 500 nodes, and about 0.3 seconds more at 3,000 and 5,000 nodes, where the budget stops it. A larger budget removes a little more on large graphs: at 5,000 nodes, 17,616 crossings are left, and 16,808 with `budget: 1000`.
+Across the 40 examples of the gallery laid out by `force`, it removes a fifth of the crossings, 48,541 down to 37,856, and more than nine in ten on the sparsest ones. A run takes up to 50 milliseconds more below 500 nodes, and about 0.3 seconds more at 5,000 nodes, where the work limit stops it. More work removes a little more on large graphs: at 5,000 nodes, 17,616 crossings are left, and 16,808 with `work: Infinity`, which takes about 0.3 seconds more again.
 
-- **Option.** `untangle: false` turns it off. `untangle: { budget }` sets how long it may work, in milliseconds, 300 by default; `Infinity` lets it stop by itself. A negative or non-finite budget other than `Infinity` falls back to the default.
+- **Option.** `untangle: false` turns it off. `untangle: { work }` sets how much it may work, counted in the grid cells it walks and the edges and nodes it tests there, 42,000,000 by default, about 0.3 seconds on an Apple M4 Pro; `Infinity` lets it stop by itself. `untangle: { budget }` adds a time limit, in milliseconds, `Infinity` by default, and the first limit reached stops the pass. A negative or NaN value falls back to the default.
 - **Dense graphs.** With more than 4 crossings per edge, moving single nodes removes few of them: the pass stops after counting and leaves the graph as the forces left it, without a glide. From 16,384 edges, a sample of the edges tells it first, so 80,000 nodes in communities take about as long as before. A warning in development says so when `untangle` is written in your options.
 - **Where it does not run.** A graph with unfolded groups, groups with a `container.layout` among them, and a graph with fewer than two edges.
 - **Fixed and pinned nodes.** Nodes with `x` and `y` never move, nor nodes left out of `run({ keys })`. A node dragged during the run stays where it is dropped.
-- **Same result.** The same graph and the same positions give the same result, unless the budget stops the pass: where it stops depends on the machine. On the GPU, the forces themselves may differ by rounding.
+- **Same result.** The same graph and the same positions give the same result on every machine and under any load, whether the pass runs in the Web Worker, on the main thread or without a page: it counts its work, not its time. Only a finite `budget` makes where it stops depend on the machine. On the GPU, the forces themselves may differ by rounding, and the pass starts from their result.
 - **Where it runs.** In the Web Worker of the forces, on both engines. On the main thread, without workers, it runs in the same slices as the forces, and its code loads only then.
+
+<Callout title="The same result on every machine since 0.41.0">
+Before 0.41.0, the pass stopped after 300 milliseconds, so large graphs were laid out differently from one machine to another. It now stops after a set amount of work. Pass `untangle: { work: Infinity, budget: 300 }` to stop it after a time again.
+</Callout>
 
 <Callout title="An untangled result since 0.34.0">
 Since 0.34.0, `force` untangles its result by default, so graphs laid out by `force` look different, and a run ends with a glide when the pass moves nodes. Pass `untangle: false` to get the result of the forces alone.

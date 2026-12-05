@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defineGraph } from '../define-graph'
 import { createGraph } from '../headless'
 import { edges, nodes } from '../marks'
-import { pair, ways } from './index'
+import { twoWays, ways } from './index'
 
 interface Item {
   readonly id: string
@@ -46,7 +46,7 @@ describe('ways on a graph without a page', () => {
       { nodes: ['a', 'b'], edges: ['e1a', 'ab', 'be2'], ends: ['e1', 'e2'], covered: true },
     ])
     expect(ways(graph, options)).toBe(found)
-    const two = pair(graph, 'a', { exits: ['e1', 'e2'] })
+    const two = twoWays(graph, 'a', { exits: ['e1', 'e2'] })
     expect(two?.map((path) => [path.nodes, path.cost])).toEqual([
       [['a', 'e1'], 1],
       [['a', 'b', 'e2'], 2],
@@ -62,6 +62,6 @@ describe('ways on a graph without a page', () => {
       weak: { nodes: [], edges: [] },
     })
     expect(Object.isFrozen(dead)).toBe(true)
-    expect(pair(graph, 'a', { exits: ['e1', 'e2'] })).toBeNull()
+    expect(twoWays(graph, 'a', { exits: ['e1', 'e2'] })).toBeNull()
   })
 })
