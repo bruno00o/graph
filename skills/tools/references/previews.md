@@ -41,6 +41,7 @@ export function previewOf(graph: GraphCore, key: Key) {
 - `accept(target)` picks the node or edge targets: folded groups by default. Shapes never open it. `preview.open({ kind, key }, { pin })` opens it on any shown node or edge.
 - `side` (`'top'`), `align` (`'center'`), `gap` (12 pixels, at least 4): placed like an anchor with `keepInside: true`, the side taken in `data-side` of the wrapper. A bad `side` or `align` throws a `TypeError`, a bad `gap` or delay a `RangeError`.
 - `inner`: the graph inside the element. The preview suspends it while closed and resumes it on opening, and keeps the element hidden until it has drawn: mount it with `suspended: true` and `keepFrame: false`, and update its definition in a subscriber of `preview.store` (subscribers run before it resumes).
+- `createHoverPreview`, `useHoverPreview` and their types are experimental: their shape may change in a minor version. `subgraphOf` is stable.
 - `preview.store` holds `{ target, pinned }`, `target` a `{ kind, key }` or `null`. `update(settings)` merges the options given, a value left out or `undefined` being the default; `destroy()` takes the element out. One preview per graph: a second throws an `Error`. The graph's destruction destroys it. It works the same on a map.
 
 ```ts

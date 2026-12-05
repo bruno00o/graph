@@ -340,7 +340,7 @@ skills:
       - saving a whole arrangement
       - edgeSpan
       - edgeWeight
-      - edgeLayers
+      - edgeRanked
       - last
       - edgeDatum
     tasks:
@@ -495,7 +495,7 @@ skills:
         priority: MEDIUM
         status: active
       - mistake: Expecting edgeSpan or last to act with rank
-        mechanism: With rank the layers come from the data, so edgeSpan, edgeLayers and last are ignored and only edgeWeight still straightens heavy edges.
+        mechanism: With rank the layers come from the data, so edgeSpan, edgeRanked and last are ignored and only edgeWeight still straightens heavy edges.
         source: docs/content/docs/(guide)/layout.mdx
         priority: MEDIUM
         status: active
@@ -1919,7 +1919,7 @@ skills:
       - "visible"
       - "highlighting"
       - "ways"
-      - "pair"
+      - "twoWays"
       - "components"
       - "cores"
       - "nodeRank"
@@ -1976,7 +1976,7 @@ skills:
         priority: MEDIUM
         status: active
       - mistake: "Importing ways from the main entry point"
-        mechanism: "ways and pair live only in the ways subpath, so that graphs without them carry none of the analysis."
+        mechanism: "ways and twoWays live only in the ways subpath, so that graphs without them carry none of the analysis."
         wrong_pattern: |
           import { ways } from '@bruno00o/graph'
         correct_pattern: |
@@ -2168,7 +2168,7 @@ skills:
       - shapes in the legend and the minimap
       - legend entries declared by the application
       - devtools Rendering, Drawing and Pixel ratio lines
-      - readSubgraph
+      - subgraphOf
       - createHoverPreview
       - useHoverPreview
     tasks:
@@ -2325,11 +2325,11 @@ skills:
         priority: LOW
         status: active
       - mistake: Reading a subgraph during a React render
-        mechanism: readSubgraph applies the changes the graph has not drawn yet, which updates its store, so React reports an update of another component during the render.
+        mechanism: subgraphOf applies the changes the graph has not drawn yet, which updates its store, so React reports an update of another component during the render.
         wrong_pattern: |
-          const sub = readSubgraph(graph, [state.target.key])
+          const sub = subgraphOf(graph, [state.target.key])
         correct_pattern: |
-          useLayoutEffect(() => setSub(key === null ? null : readSubgraph(graph, [key])), [graph, key])
+          useLayoutEffect(() => setSub(key === null ? null : subgraphOf(graph, [key])), [graph, key])
         source: src/preview/subgraph.ts, docs/content/docs/(guide)/previews.mdx
         priority: MEDIUM
         status: active

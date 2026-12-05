@@ -210,7 +210,7 @@ graph.groups.unfold([key])
 ```
 
 - Options are those of `nodes()` read from a `NodeGroup`: `value`, `count`, `keys`, `data`, `key`, `parent`. The `key` and `parent` options of `groups()` describe the items (key defaults to `id`), not the group nodes.
-- `min` (default 1) is the fewest items that make a group; smaller groups leave their items in place. `folded: false` shows new groups unfolded. An item without a value stays out of every group.
+- `min` (default 1) is the fewest items that make a group; smaller groups leave their items in place. `folded: false` shows new groups unfolded. An item without a value stays out of every group. A `name`, a value or a `parent` that contains `\uE000`, the separator of group keys, is refused the same way, with a warning in development.
 - The key of a group node is internal and never collides with a data key. Read it from `target.key`, `group.key`, `graph.groups.parent(key)` or `graph.groups.folded()`, or ask `graph.groups.keyOf(name, value, parent?)`, which works before the group exists (for `initialFolded`). `name` is the mark's `name`, or the field of `by` when it has none. Never build the key by hand.
 - An item with a `parent` in the data leaves that group for its group by value. Give `groups()` the same `parent` to make groups within each group of the data and nest in it: `groups(items, { by: 'sector', parent: 'team' })`.
 - With a live source, an item that changes its value moves to its new group, and a group left with fewer than `min` members disappears.
