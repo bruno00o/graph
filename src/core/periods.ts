@@ -39,7 +39,16 @@ function meet(
       out[size++] = start
       out[size++] = end
     }
-    if (aEnd < bEnd || (aEnd === bEnd && aStart < aEnd)) i += 2
+    if (aEnd < bEnd) i += 2
+    else if (bEnd < aEnd) j += 2
+    else if (!strict) {
+      const aNext = i + 2 < aSize ? (a[i + 2] ?? 0) : Number.POSITIVE_INFINITY
+      const bNext = j + 2 < bSize ? (b[j + 2] ?? 0) : Number.POSITIVE_INFINITY
+      if (bNext === aEnd && aNext !== aEnd) j += 2
+      else if (aNext === aEnd && bNext !== aEnd) i += 2
+      else if (aStart < aEnd) i += 2
+      else j += 2
+    } else if (aStart < aEnd) i += 2
     else j += 2
   }
   return size

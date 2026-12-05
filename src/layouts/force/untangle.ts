@@ -85,7 +85,7 @@ class DynamicGrid {
     return this.#nodeLists[cell]
   }
 
-  addEdge(e: number, ax: number, ay: number, bx: number, by: number): void {
+  addEdge(e: number, ax: number, ay: number, bx: number, by: number): number {
     const cells = this.edgeCells[e] as number[]
     const lists = this.#edgeLists
     const trace = this.#trace
@@ -97,6 +97,7 @@ class DynamicGrid {
       else lists[cell] = [e]
       cells.push(cell)
     }
+    return count
   }
 
   removeEdge(e: number): void {
@@ -187,6 +188,7 @@ export class UntanglePass implements UntangleJob {
   moves = 0
   branchMoves = 0
   before = 0
+  readonly #work: number
   readonly #budget: number
   readonly #xy: Float32Array
   readonly #capacity: number
@@ -229,11 +231,13 @@ export class UntanglePass implements UntangleJob {
   #fixedBranch: Uint8Array = new Uint8Array(0)
   #grid: DynamicGrid | null = null
   #spent = 0
+  #worked = 0
   #done = false
 
   constructor(graph: ForceGraph, xy: Float32Array, settings: ForceSettings) {
     const { capacity, alive, movable, radius } = graph
-    this.#budget = settings.untangle
+    this.#work = settings.untangle
+    this.#budget = settings.untangleBudget
     this.#xy = xy
     this.#capacity = capacity
     this.#radius = radius
@@ -330,7 +334,7 @@ export class UntanglePass implements UntangleJob {
       this.#sample = new CrossingCount(this.#nodes, sample, px, py, cap)
       this.#phase = sampleCount
     }
-    this.#done = m < 2 || movers === 0 || !(this.#budget > 0)
+    this.#done = m < 2 || movers === 0 || !(this.#work > 0) || !(this.#budget > 0)
   }
 
   get moved(): boolean {
@@ -339,6 +343,10 @@ export class UntanglePass implements UntangleJob {
 
   get crossings(): number {
     return this.#total
+  }
+
+  get worked(): number {
+    return this.#worked
   }
 
   pin(index: number, x: number, y: number): void {
@@ -366,8 +374,10 @@ export class UntanglePass implements UntangleJob {
     if (this.#done) return true
     const begun = performance.now()
     const stop = Math.min(until, begun + this.#budget - this.#spent)
-    do this.#step(stop)
-    while (!this.#done && performance.now() < stop)
+    do {
+      this.#step(stop)
+      if (this.#worked >= this.#work) this.#done = true
+    } while (!this.#done && performance.now() < stop)
     this.#spent += performance.now() - begun
     if (this.#spent >= this.#budget) this.#done = true
     return this.#done
@@ -386,8 +396,13 @@ export class UntanglePass implements UntangleJob {
     switch (this.#phase) {
       case sampleCount: {
         const sample = this.#sample as CrossingCount
-        if (!sample.advance(stop)) return
+        if (!sample.advance(stop, this.#work - this.#worked)) return
         this.#sample = null
+        this.#worked += sample.work
+        if (!sample.done) {
+          this.#done = true
+          return
+        }
         if (sample.exceeded) {
           this.skipped = true
           this.#done = true
@@ -398,7 +413,7 @@ export class UntanglePass implements UntangleJob {
       }
       case firstCount: {
         const count = this.#count
-        if (!count.advance(stop)) return
+        if (!this.#counted(count, stop)) return
         if (count.exceeded) {
           this.skipped = true
           this.#total = count.total
@@ -411,6 +426,7 @@ export class UntanglePass implements UntangleJob {
         return
       }
       case findBranches: {
+        this.#worked += this.#capacity + this.#edges.length
         this.#findBranches()
         this.#phase = newRound
         return
@@ -445,7 +461,7 @@ export class UntanglePass implements UntangleJob {
         return
       }
       case branchCount: {
-        if (!this.#count.advance(stop)) return
+        if (!this.#counted(this.#count, stop)) return
         this.#adopt(this.#count)
         this.#grid = this.#buildGrid()
         this.#orderNodes()
@@ -463,7 +479,7 @@ export class UntanglePass implements UntangleJob {
         return
       }
       case roundCount: {
-        if (!this.#count.advance(stop)) return
+        if (!this.#counted(this.#count, stop)) return
         this.#adopt(this.#count)
         const gain = this.#roundStart - this.#total
         if (this.#gained === 0 || gain < leastGain * this.#roundStart) this.#done = true
@@ -471,6 +487,13 @@ export class UntanglePass implements UntangleJob {
         return
       }
     }
+  }
+
+  #counted(count: CrossingCount, stop: number): boolean {
+    if (!count.advance(stop, this.#work - this.#worked)) return false
+    this.#worked += count.work
+    if (!count.done) this.#done = true
+    return count.done
   }
 
   #recount(): void {
@@ -499,9 +522,10 @@ export class UntanglePass implements UntangleJob {
     for (let e = 0; e < m; e++) {
       const a = edges[e * 2] ?? 0
       const b = edges[e * 2 + 1] ?? 0
-      grid.addEdge(e, px[a] ?? 0, py[a] ?? 0, px[b] ?? 0, py[b] ?? 0)
+      this.#worked += grid.addEdge(e, px[a] ?? 0, py[a] ?? 0, px[b] ?? 0, py[b] ?? 0)
     }
     for (const index of this.#nodes) grid.setNode(index, px[index] ?? 0, py[index] ?? 0)
+    this.#worked += this.#nodes.length
     return grid
   }
 
@@ -619,6 +643,7 @@ export class UntanglePass implements UntangleJob {
     order.length = 0
     const branches = this.#branches
     if (!branches || branches.bridge.length === 0) return
+    this.#worked += this.#capacity + this.#perEdge.length + branches.bridge.length
     const edges = this.#edges
     const perEdge = this.#perEdge
     const capacity = this.#capacity
@@ -652,6 +677,7 @@ export class UntanglePass implements UntangleJob {
     this.#cursor = 0
     const edges = this.#edges
     const perEdge = this.#perEdge
+    this.#worked += this.#capacity + perEdge.length
     const load = new Float64Array(this.#capacity)
     for (let e = 0; e < perEdge.length; e++) {
       const count = perEdge[e] ?? 0
@@ -688,9 +714,11 @@ export class UntanglePass implements UntangleJob {
       const uy = py[u] ?? 0
       const query = ++this.#stamp
       const cells = traceCells(grid.frame, x, y, ux, uy, trace)
+      this.#worked += cells
       for (let at = 0; at < cells; at++) {
         const list = grid.edgesIn(trace.cells[at] ?? 0)
         if (!list) continue
+        this.#worked += list.length
         for (let j = 0; j < list.length; j++) {
           const f = list[j] ?? 0
           if (stamps[f] === query) continue
@@ -729,8 +757,10 @@ export class UntanglePass implements UntangleJob {
       for (let dx = -reach; dx <= reach; dx++) {
         const cx = hx + dx
         if (cx < 0 || cx >= cols) continue
+        this.#worked++
         const list = grid.nodesIn(cy * cols + cx)
         if (!list) continue
+        this.#worked += list.length
         for (const w of list) {
           if (w === v || skip(w)) continue
           const room = rv + (this.#radius[w] ?? 0) + gap
@@ -766,8 +796,10 @@ export class UntanglePass implements UntangleJob {
       for (let dx = -reach; dx <= reach; dx++) {
         const cx = hx + dx
         if (cx < 0 || cx >= cols) continue
+        this.#worked++
         const list = grid.edgesIn(cy * cols + cx)
         if (!list) continue
+        this.#worked += list.length
         for (const f of list) {
           if (stamps[f] === query) continue
           stamps[f] = query
@@ -812,8 +844,10 @@ export class UntanglePass implements UntangleJob {
         for (let dx = -reach; dx <= reach; dx++) {
           const cx = hx + dx
           if (cx < 0 || cx >= cols) continue
+          this.#worked++
           const list = grid.nodesIn(cy * cols + cx)
           if (!list) continue
+          this.#worked += list.length
           for (const w of list) {
             if (w === a || w === b || stamps[w] === query || skip(w)) continue
             stamps[w] = query
@@ -843,6 +877,7 @@ export class UntanglePass implements UntangleJob {
     let strain = 0
     let longest = 0
     const rv = this.#radius[v] ?? 0
+    this.#worked += (this.#start[v + 1] ?? 0) - (this.#start[v] ?? 0)
     for (let k = this.#start[v] ?? 0; k < (this.#start[v + 1] ?? 0); k++) {
       const u = this.#other[k] ?? 0
       const rest = this.#edgeLength + rv + (this.#radius[u] ?? 0)
@@ -910,6 +945,7 @@ export class UntanglePass implements UntangleJob {
       mirror(x, y, px[a] ?? 0, py[a] ?? 0, px[b] ?? 0, py[b] ?? 0, push, out)
     }
     for (let k = 0; k < out.length; k++) out[k] = fround(out[k] ?? 0)
+    this.#worked += out.length >> 1
   }
 
   #touch(grid: DynamicGrid, e: number): void {
@@ -919,7 +955,9 @@ export class UntanglePass implements UntangleJob {
     changedAt[edges[e * 2] ?? 0] = clock
     changedAt[edges[e * 2 + 1] ?? 0] = clock
     for (const cell of grid.edgeCells[e] ?? []) {
-      for (const f of grid.edgesIn(cell) ?? []) {
+      const list = grid.edgesIn(cell) ?? []
+      this.#worked += 1 + list.length
+      for (const f of list) {
         changedAt[edges[f * 2] ?? 0] = clock
         changedAt[edges[f * 2 + 1] ?? 0] = clock
       }
@@ -929,7 +967,13 @@ export class UntanglePass implements UntangleJob {
   #reinsert(grid: DynamicGrid, e: number): void {
     const a = this.#edges[e * 2] ?? 0
     const b = this.#edges[e * 2 + 1] ?? 0
-    grid.addEdge(e, this.#px[a] ?? 0, this.#py[a] ?? 0, this.#px[b] ?? 0, this.#py[b] ?? 0)
+    this.#worked += grid.addEdge(
+      e,
+      this.#px[a] ?? 0,
+      this.#py[a] ?? 0,
+      this.#px[b] ?? 0,
+      this.#py[b] ?? 0,
+    )
   }
 
   #place(grid: DynamicGrid, v: number, x: number, y: number): void {
@@ -1036,9 +1080,11 @@ export class UntanglePass implements UntangleJob {
         const cy = yOf(c, turned)
         const query = ++this.#stamp
         const cells = traceCells(grid.frame, ax, ay, cx, cy, trace)
+        this.#worked += cells
         for (let at = 0; at < cells; at++) {
           const list = grid.edgesIn(trace.cells[at] ?? 0)
           if (!list) continue
+          this.#worked += list.length
           for (const f of list) {
             if (stamps[f] === query) continue
             stamps[f] = query
@@ -1083,6 +1129,7 @@ export class UntanglePass implements UntangleJob {
     const turn = (angle: number, mirrored: boolean): boolean => {
       const cos = Math.cos(angle)
       const sin = Math.sin(angle)
+      this.#worked += to - from
       for (let k = from; k < to; k++) {
         const w = branches.order[k] ?? 0
         let rx = (px[w] ?? 0) - ox
