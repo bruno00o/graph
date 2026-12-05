@@ -13,7 +13,7 @@ import type { Key, KeyList, Mark, NodeDatum } from '../types'
  */
 export type OutsideNodes = 'none' | 'nodes' | 'groups'
 
-/** Options of `readSubgraph`. */
+/** Options of `subgraphOf`. */
 export interface SubgraphOptions {
   /**
    * Nodes kept outside the given keys, linked to them: `'none'`, `'nodes'` or `'groups'`.
@@ -33,11 +33,11 @@ export interface SubgraphOptions {
   readonly limit?: number | undefined
   /**
    * Leaves out the nodes and edges that the time window, the hidden layers or a state with `hide`
-   * keep from drawing, and the edges of such nodes. Folding and the zoom never leave anything out:
-   * the members of a folded group are read from the data.
+   * keep from drawing, and the edges of such nodes, an outside node included. The zoom and folding
+   * never leave anything out: the members of a folded group are read from the data.
    * @default true
    */
-  readonly visible?: boolean | undefined
+  readonly filtered?: boolean | undefined
 }
 
 /** A node of a subgraph. `T` is the type of its datum. */
@@ -77,7 +77,7 @@ export interface SubgraphEdge {
   readonly keys: readonly Key[]
 }
 
-/** Nodes and edges read by `readSubgraph`, in new arrays. `T` is the type of the node items. */
+/** Nodes and edges read by `subgraphOf`, in new arrays. `T` is the type of the node items. */
 export interface Subgraph<T = unknown> {
   /** The nodes inside, in the order of the keys and of the groups, then the outside nodes kept. */
   readonly nodes: readonly SubgraphNode<T>[]
@@ -87,7 +87,7 @@ export interface Subgraph<T = unknown> {
   readonly more: number
 }
 
-const caller = 'readSubgraph'
+const caller = 'subgraphOf'
 const outsides: readonly OutsideNodes[] = ['none', 'nodes', 'groups']
 const merged = '\uE002'
 
@@ -230,7 +230,7 @@ interface Merge {
  * Call it outside a React render: it applies pending data changes, which notifies the store.
  * Throws a `TypeError` for an unknown `outside`, and a `RangeError` for a `limit` below 0 or NaN.
  */
-export function readSubgraph<S extends string, M extends Mark>(
+export function subgraphOf<S extends string, M extends Mark>(
   graph: GraphCore<S, M>,
   keys: KeyList,
   options: SubgraphOptions = {},
@@ -254,7 +254,7 @@ export function readSubgraph<S extends string, M extends Mark>(
       for (let at = children.length - 1; at >= 0; at--) stack.push(children[at] as Key)
     } else if (internals.record('nodes', key) !== null) inside.push(key)
   }
-  const sight = options.visible === false ? null : new Visibility(core, internals)
+  const sight = options.filtered === false ? null : new Visibility(core, internals)
   const members = new Set<Key>()
   for (const key of inside) if (!sight || sight.node(key)) members.add(key)
   const shown = new Map<Key, Key>()
@@ -298,6 +298,7 @@ export function readSubgraph<S extends string, M extends Mark>(
       if (sight && !sight.edge(edge, source, target)) continue
       const stand = standFor(other)
       if (members.has(stand) || known.has(stand)) continue
+      if (sight && internals.record('nodes', stand) !== null && !sight.node(stand)) continue
       const own = fromInside ? source : target
       let entry = found.get(stand)
       if (!entry) {

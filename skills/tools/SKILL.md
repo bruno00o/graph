@@ -275,7 +275,7 @@ graph.on('contextmenu', ({ target, world, originalEvent }) => {
 
 ### Previews of folded groups
 
-`readSubgraph(graph, keys)` (`/preview`) reads the nodes a group holds at any depth, folded or not, the edges between them, and the nodes around with one merged edge each, in new arrays for marks with `key: 'key'`; keys stay those of the graph. `createHoverPreview(graph, { element, inner })` shows `element` next to the folded group under the pointer after 350 ms, keeps it while the pointer heads to it, pins it on a click, a tap or the keyboard focus, closes it on Escape, a press elsewhere, a pan or when the group goes away, and suspends the inner graph while closed. `useHoverPreview` (`/preview/react`) returns the element to portal into. One preview per graph. Details and typed examples: [references/previews.md](references/previews.md).
+`subgraphOf(graph, keys)` (`/preview`) reads the nodes a group holds at any depth, folded or not, the edges between them, and the nodes around with one merged edge each, in new arrays for marks with `key: 'key'`; keys stay those of the graph. `createHoverPreview(graph, { element, inner })` shows `element` next to the folded group under the pointer after 350 ms, keeps it while the pointer heads to it, pins it on a click, a tap or the keyboard focus, closes it on Escape, a press elsewhere, a pan or when the group goes away, and suspends the inner graph while closed. `useHoverPreview` (`/preview/react`) returns the element to portal into. One preview per graph. Details and typed examples: [references/previews.md](references/previews.md).
 
 ### Hulls and the background grid
 
@@ -452,7 +452,7 @@ for (const look of legend.store.state.looks) {
 
 ### MEDIUM Reading a subgraph during a React render
 
-`readSubgraph` applies the changes the graph has not drawn yet, which updates its store: during a render React reports an update of another component. Read it in a layout effect keyed on the target, or in a store subscriber, and keep the result in state ([references/previews.md](references/previews.md)).
+`subgraphOf` applies the changes the graph has not drawn yet, which updates its store: during a render React reports an update of another component. Read it in a layout effect keyed on the target, or in a store subscriber, and keep the result in state ([references/previews.md](references/previews.md)).
 
 ### MEDIUM A `suspended` prop on the graph inside a preview
 

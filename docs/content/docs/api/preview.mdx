@@ -4,9 +4,9 @@ description: Read the nodes behind a group with their links, and show an element
 ---
 
 ```ts
-import { createHoverPreview, readSubgraph } from '@bruno00o/graph/preview'
+import { createHoverPreview, subgraphOf } from '@bruno00o/graph/preview'
 
-function readSubgraph<S extends string, M extends Mark>(
+function subgraphOf<S extends string, M extends Mark>(
   graph: GraphCore<S, M>,
   keys: KeyList,
   options?: SubgraphOptions,
@@ -20,9 +20,9 @@ function createHoverPreview<S extends string, M extends Mark>(
 
 See [Previews](/docs/previews) for a walkthrough.
 
-## readSubgraph
+## subgraphOf
 
-`readSubgraph` reads the nodes behind the given keys: a group stands for the nodes it holds at any depth, folded or not, and a node stands for itself. It returns them with the edges between them and, around them, the nodes they link to, each with one merged edge per node inside. The members of a folded group are read from the data, so a group can be previewed without unfolding it. Keys are those of the graph: a selection made on the subgraph is a selection of the graph, but for merged edges, whose keys never meet one of the data. Call it outside a React render: it applies the changes the graph has not drawn yet.
+`subgraphOf` reads the nodes behind the given keys: a group stands for the nodes it holds at any depth, folded or not, and a node stands for itself. It returns them with the edges between them and, around them, the nodes they link to, each with one merged edge per node inside. The members of a folded group are read from the data, so a group can be previewed without unfolding it. Keys are those of the graph: a selection made on the subgraph is a selection of the graph, but for merged edges, whose keys never meet one of the data. Call it outside a React render: it applies the changes the graph has not drawn yet.
 
 <api-table path="preview/index.ts" name="SubgraphOptions" />
 
@@ -54,10 +54,10 @@ type OutsideNodes = 'none' | 'nodes' | 'groups'
 
 <api-table path="preview/index.ts" name="HoverPreviewDelays" />
 
-`HoverPreviewSide` lists the sides of the target:
+`HoverPreviewSide` lists the sides of the target, every side of an anchor but `'center'`:
 
 ```ts
-type HoverPreviewSide = 'top' | 'right' | 'bottom' | 'left'
+type HoverPreviewSide = Exclude<AnchorSide, 'center'>
 ```
 
 ### HoverPreview

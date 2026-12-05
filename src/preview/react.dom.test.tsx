@@ -1,12 +1,13 @@
 import { act, StrictMode, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineGraph } from '../define-graph'
 import { nodes } from '../marks'
 import { Graph, type GraphInstance } from '../react'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
-import { readSubgraph, type Subgraph } from './index'
+import { type Subgraph, subgraphOf } from './index'
 import { type UseHoverPreviewResult, useHoverPreview } from './react'
 
 vi.mock('../webgl/renderer', () => ({ createWebglRenderer: () => fakeRenderer() }))
@@ -47,22 +48,24 @@ function Content({ graph }: { graph: GraphInstance }) {
   const key = preview.state.target?.key
   const [sub, setSub] = useState<Subgraph | null>(null)
   useLayoutEffect(() => {
-    setSub(key === undefined ? null : readSubgraph(graph, [key]))
+    setSub(key === undefined ? null : subgraphOf(graph, [key]))
   }, [graph, key])
   return (
     <>
-      {createPortal(
-        <Graph
-          ref={setHeld}
-          definition={definition}
-          ariaLabel="preview"
-          keepFrame={false}
-          initialFolded={[]}
-        >
-          <span data-members={sub?.nodes.map((node) => node.key).join(',') ?? ''} />
-        </Graph>,
-        preview.element,
-      )}
+      {preview.element
+        ? createPortal(
+            <Graph
+              ref={setHeld}
+              definition={definition}
+              ariaLabel="preview"
+              keepFrame={false}
+              initialFolded={[]}
+            >
+              <span data-members={sub?.nodes.map((node) => node.key).join(',') ?? ''} />
+            </Graph>,
+            preview.element,
+          )
+        : null}
     </>
   )
 }
@@ -102,15 +105,32 @@ describe('useHoverPreview', () => {
     expect(outer).not.toBeNull()
     expect(inner).not.toBeNull()
     expect(seen?.preview).not.toBeNull()
-    expect(seen?.element.parentElement?.hasAttribute('data-graph-anchor')).toBe(true)
+    expect(seen?.element?.parentElement?.hasAttribute('data-graph-anchor')).toBe(true)
     expect(inner?.store.state.suspended).toBe(true)
     act(() => seen?.preview?.open({ kind: 'node', key: 'g' }))
     expect(seen?.state.target?.key).toBe('g')
     expect(inner?.store.state.suspended).toBe(false)
-    expect(seen?.element.querySelector('[data-members]')?.getAttribute('data-members')).toBe('a,b')
+    expect(seen?.element?.querySelector('[data-members]')?.getAttribute('data-members')).toBe('a,b')
     act(() => seen?.preview?.close())
     expect(inner?.store.state.suspended).toBe(true)
     expect(container.querySelectorAll('[data-graph-anchor]')).toHaveLength(1)
+  })
+
+  it('renders on the server, without document, with a null element', () => {
+    function Server() {
+      const { element, preview, state } = useHoverPreview({ graph: null })
+      return (
+        <span>
+          {element === null && preview === null && state.target === null ? 'closed' : 'open'}
+        </span>
+      )
+    }
+    vi.stubGlobal('document', undefined)
+    try {
+      expect(renderToString(<Server />)).toBe('<span>closed</span>')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('asks for a graph outside <Graph>', () => {

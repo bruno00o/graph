@@ -11,7 +11,7 @@ function useHoverPreview<S extends string = string, M extends Mark = Mark>(
 ): UseHoverPreviewResult<M>
 ```
 
-Creates a [hover preview](/docs/api/preview#createhoverpreview) for the enclosing [`<Graph>`](/docs/api/graph-component) or [`<MapGraph>`](/docs/api/map-graph), or for `graph`, destroys it on unmount, and renders again when it opens, moves or closes. The hook makes the element of the preview itself: render the content into it with `createPortal` of `react-dom`. See [Previews](/docs/previews#in-react) for a walkthrough.
+Creates a [hover preview](/docs/api/preview#createhoverpreview) for the enclosing [`<Graph>`](/docs/api/graph-component) or [`<MapGraph>`](/docs/api/map-graph), or for `graph`, destroys it on unmount, and renders again when it opens, moves or closes. The hook makes the element of the preview itself, `null` on the server and before the first layout effect: render the content into it with `createPortal` of `react-dom` once it exists. See [Previews](/docs/previews#in-react) for a walkthrough.
 
 ## Options
 

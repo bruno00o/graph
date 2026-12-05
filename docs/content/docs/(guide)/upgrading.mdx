@@ -117,6 +117,50 @@ force()
 force({ untangle: { work: Infinity, budget: 300 } })
 ```
 
+### `readSubgraph` becomes `subgraphOf`, and its `visible` option becomes `filtered`
+
+The `read*` prefix is kept for reading files (`readDot`, `readGraphml`, `readFont`, `readCsv`), so the function that reads a subgraph of a graph is now `subgraphOf`. Its `visible` option is renamed `filtered` as well: `visible` means "the graph as drawn" everywhere else (zoom ranges and folded groups included), with the opposite default, while `filtered` only applies the time window, the hidden layers and the states with `hide`. The default stays `true`.
+
+```ts
+// before
+import { readSubgraph } from '@bruno00o/graph/preview'
+const sub = readSubgraph(graph, [key], { visible: false })
+
+// after
+import { subgraphOf } from '@bruno00o/graph/preview'
+const sub = subgraphOf(graph, [key], { filtered: false })
+```
+
+### `useHoverPreview` returns a nullable `element`
+
+The element of the preview is now created in the first layout effect instead of during the render, so the hook renders on the server: `element` is `HTMLDivElement | null`, `null` on the server and before the first layout effect.
+
+```tsx
+// before
+const { state, element } = useHoverPreview({ inner })
+return createPortal(<Graph ref={setInner} definition={definition} />, element)
+
+// after
+const { state, element } = useHoverPreview({ inner })
+return element ? createPortal(<Graph ref={setInner} definition={definition} />, element) : null
+```
+
+### `HoverPreview.update` merges its options, `undefined` is the default
+
+Like the `update` of the legend, the timeline and the minimap, `preview.update(settings)` now merges the options given and treats a value left out or `undefined` as the default, where it kept the current value before. Pass `inner: null` to drop the inner graph.
+
+```ts
+// before: side stays 'right' after this call
+preview.update({ gap: 20 })
+
+// after: side returns to its default 'top'
+preview.update({ side: undefined, gap: 20 })
+```
+
+### The hover preview is experimental
+
+`createHoverPreview`, `useHoverPreview` and their types now carry `@experimental`: they may change in a minor version. `subgraphOf` and its types stay stable.
+
 ## 0.40.0
 
 ### A folded group moves the nodes hidden inside it
