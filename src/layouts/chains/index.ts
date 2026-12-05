@@ -60,19 +60,23 @@ export function chains<T = unknown>(options: ChainsOptions<T>): Layout<T> {
         const core = options.core
         const movableHeart = plan.heart.filter((index) => graph.movable[index] === 1)
         if (core !== undefined && movableHeart.length >= 1 && plan.heart.length >= 2) {
-          coreRun = core.start(heartGraph(graph, plan), {
-            progress: (xy, progress) => {
-              if (!stopped) listener.progress(xy, progress)
-            },
-            end: (coreXy) => {
-              if (stopped) return
-              endWith(graph, listener, () => place(graph, plan, coreXy))
-            },
-            fail: (error) => {
-              if (stopped) return
-              failWith(listener, error, () => Float32Array.from(graph.xy))
-            },
-          })
+          try {
+            coreRun = core.start(heartGraph(graph, plan), {
+              progress: (xy, progress) => {
+                if (!stopped) listener.progress(xy, progress)
+              },
+              end: (coreXy) => {
+                if (stopped) return
+                endWith(graph, listener, () => place(graph, plan, coreXy))
+              },
+              fail: (error) => {
+                if (stopped) return
+                failWith(listener, error, () => Float32Array.from(graph.xy))
+              },
+            })
+          } catch (error) {
+            failWith(listener, error, () => Float32Array.from(graph.xy))
+          }
           return
         }
         endWith(graph, listener, () => place(graph, plan))

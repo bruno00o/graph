@@ -1,7 +1,13 @@
 import type { Key } from '../types'
 import type { GroupIndex } from './group-index'
 
-const mark = '\uE000'
+export const groupSeparator = '\uE000'
+
+const mark = groupSeparator
+
+export function hasGroupSeparator(value: unknown): boolean {
+  return typeof value === 'string' && value.includes(groupSeparator)
+}
 
 function tagged(value: Key): string {
   return typeof value === 'number' ? `n${value}` : `s${value}`
