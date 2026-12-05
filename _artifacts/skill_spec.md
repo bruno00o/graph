@@ -480,7 +480,7 @@ A coding agent reads and drives a graph in development (`/agent`, `/agent/dev`, 
 
 ### Previews of folded groups
 
-`/preview` reads the nodes behind a group with their links (`readSubgraph`) and shows an element of the app next to the folded group under the pointer (`createHoverPreview`, `useHoverPreview` from `/preview/react`). Failure modes added: `tools` (two, 15 to 17: a subgraph read during a React render, a `suspended` prop on the inner graph). `tools` gained `references/previews.md` (declared by hand in `skill_tree.yaml`), a short section in its patterns and one line of its completion list. No other skill changes.
+`/preview` reads the nodes behind a group with their links (`subgraphOf`) and shows an element of the app next to the folded group under the pointer (`createHoverPreview`, `useHoverPreview` from `/preview/react`). Failure modes added: `tools` (two, 15 to 17: a subgraph read during a React render, a `suspended` prop on the inner graph). `tools` gained `references/previews.md` (declared by hand in `skill_tree.yaml`), a short section in its patterns and one line of its completion list. No other skill changes.
 
 ## Coverage and batch history
 

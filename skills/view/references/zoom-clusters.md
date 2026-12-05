@@ -109,6 +109,7 @@ await clusters.settled()
 
 - Options are those of `zoomClusters` without the accessors of positions and edges: `key` (`'id'`) reads the key of an item for `clusters.minZoom`, and `radius`, `coarsestZoom`, `finestZoom`, `crossFade`, `directed` work the same. Groups, merged edges, `minZoomOf`, `levels` and `finestZoom` equal those of `zoomClusters` on the positions where the graph rests.
 - `follow(graph, { nodes, edges })` takes mark names, typed from the definition: an unknown name does not compile, and throws a `TypeError` in untyped code, as does a second `follow` before `stop()`. Destroying the graph stops it too; the groups stay as they were.
+- `createZoomClusters`, `follow` and their types are experimental: their shape may change in a minor version. `zoomClusters` is stable.
 - Nothing is computed during a layout run, a glide, a wait for data or a drag. The groups show once the graph first rests. Between two computations each group is drawn at the mean of its members, one frame behind, with no `positionchange`. Dropping a group moves its members by the same distance.
 - Groups and merged edges that come back the same keep their objects, so the graph reads again only those that change, and refreshes only the nodes whose `minZoom` changes.
 - `clusters.layout(layout)` hides the groups and merged edges from the layout, and skips a run of a layout with `incremental: false` (`layers`, `grid`, `radial`) whose input has not changed. The same layout by name and options gives the same wrapped object. Not for `container.layout`.
