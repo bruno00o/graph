@@ -80,9 +80,12 @@ function nestedSample(seed: number, cyclic = false): Sample {
   return { groups, leaves, edges }
 }
 
-function run(graph: LayoutGraph, options: LayersOptions = {}): Promise<Float32Array> {
+function run<T = unknown, E = unknown>(
+  graph: LayoutGraph<T>,
+  options: LayersOptions<T, E> = {},
+): Promise<Float32Array> {
   return new Promise((resolve) =>
-    layers(options).start(graph, { progress: () => {}, end: resolve }),
+    layers<T, E>(options).start(graph, { progress: () => {}, end: resolve }),
   )
 }
 
@@ -243,6 +246,39 @@ describe('layers with groups', () => {
       if (!forward('down', graph.edges[at] ?? 0, graph.edges[at + 1] ?? 0, xy)) backward++
     }
     expect(backward).toBe(1)
+  })
+
+  it('keeps nodes out of a container when edges are left out of the layer assignment', async () => {
+    const build = (undrawn: readonly boolean[]) => {
+      const graph = graphOf({
+        groups: [-1, -1],
+        leaves: [-1, -1, 0, -1, 0],
+        edges: [5, 2, 6, 5, 4, 3, 6, 4],
+      })
+      return { ...graph, edgeDatum: (edge: number) => ({ counted: !undrawn[edge] }) }
+    }
+    for (const undrawn of [
+      [false, false, false, false],
+      [true, false, true, false],
+      [true, true, true, true],
+      [false, true, false, true],
+    ]) {
+      const graph = build(undrawn)
+      const xy = await run<unknown, { counted: boolean }>(graph, { edgeRanked: 'counted' })
+      expect(collisions(graph, xy)).toEqual([])
+    }
+  })
+
+  it('keeps nodes out of foreign groups when random edges are left out of the assignment', async () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      for (const cyclic of [false, true]) {
+        const base = graphOf(nestedSample(seed, cyclic))
+        const next = random(seed * 7919 + 13)
+        const graph = { ...base, edgeDatum: () => ({ counted: next() < 0.7 }) }
+        const xy = await run<unknown, { counted: boolean }>(graph, { edgeRanked: 'counted' })
+        expect(collisions(graph, xy)).toEqual([])
+      }
+    }
   })
 
   it('gives the same result for the same graph', async () => {
