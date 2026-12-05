@@ -2,6 +2,11 @@ import { Maze, type MazeLimits } from './maze'
 import { Nudger } from './nudge'
 import { Obstacles } from './obstacles'
 
+/**
+ * Axis the two ends of an orthogonal route run along: `'auto'` picks the axis of each end from
+ * the edge shape, `'vertical'` makes both ends vertical and `'horizontal'` makes both ends
+ * horizontal.
+ */
 export type RouteAxis = 'auto' | 'vertical' | 'horizontal'
 
 export interface OrthogonalSettings {

@@ -3,7 +3,15 @@ import type { Adjacency, GraphModel } from '../core/graph-model'
 import { type PathSource, pathSourceOf } from '../core/path-registry'
 import { sameOptions } from '../core/same-options'
 import type { GraphCore } from '../host/mount-graph'
-import type { EdgeDatum, Key, Mark, NodeDatum, PathFinder, PathWeight } from '../types'
+import type {
+  EdgeDatum,
+  Key,
+  Mark,
+  NodeDatum,
+  PathDirection,
+  PathFinder,
+  PathWeight,
+} from '../types'
 import { strongComponents, weakComponents } from './components'
 import { coreNumbers } from './cores'
 import { buildWorking } from './graph'
@@ -31,22 +39,23 @@ export interface AnalysisOptions<M extends Mark = Mark> {
 /** Options of `components`. `M` is the union of the marks, whose items the options read. */
 export interface ComponentsOptions<M extends Mark = Mark> extends AnalysisOptions<M> {
   /**
-   * `'any'`, the default, ignores the direction of the edges and finds the connected components;
+   * `'both'`, the default, ignores the direction of the edges and finds the connected components;
    * `'forward'` follows the edges from source to target and finds the strongly connected
    * components.
-   * @default 'any'
+   * @default 'both'
    */
-  readonly direction?: 'any' | 'forward' | undefined
+  readonly direction?: Extract<PathDirection, 'both' | 'forward'> | undefined
 }
 
 /** Options of `nodeRank`. `M` is the union of the marks, whose items the options read. */
 export interface NodeRankOptions<M extends Mark = Mark> extends AnalysisOptions<M> {
   /**
    * Which way the rank flows along the edges: `'forward'`, the default, from source to target,
-   * `'backward'` from target to source, or `'any'` both ways.
+   * `'backward'` from target to source, or `'both'` both ways. A node passes its rank on along the
+   * edges it leads to, so the default follows them.
    * @default 'forward'
    */
-  readonly direction?: 'forward' | 'backward' | 'any' | undefined
+  readonly direction?: PathDirection | undefined
   /**
    * Share of the rank a node passes on at each step, greater than 0 and less than 1.
    * @default 0.85
@@ -213,9 +222,10 @@ function sourceOf(caller: string, target: object): PathSource {
 
 /**
  * Connected components of a graph or a path finder: groups of nodes joined by edges whatever the
- * direction, or strongly connected components with `direction: 'forward'`. The result is frozen,
- * and the same object comes back while the data and the options do not change. On a destroyed
- * graph or finder, the empty frozen result.
+ * direction, or strongly connected components with `direction: 'forward'`. The result is frozen.
+ * The same object comes back while the previous call on this graph had equal options and the data
+ * did not change; a function written inline in the options is never equal. On a destroyed graph or
+ * finder, the empty frozen result.
  */
 export function components<S extends string, M extends Mark>(
   target: GraphCore<S, M> | PathFinder<M>,
@@ -224,8 +234,8 @@ export function components<S extends string, M extends Mark>(
   const source = sourceOf('components', target)
   if (source.destroyed()) return noComponents
   const directed = options.direction === 'forward'
-  if (options.direction !== undefined && options.direction !== 'any' && !directed) {
-    throw new TypeError("graph: direction must be 'any' or 'forward'")
+  if (options.direction !== undefined && options.direction !== 'both' && !directed) {
+    throw new TypeError("components: direction must be 'both' or 'forward'")
   }
   source.prepare()
   const stamp = source.stamp()
@@ -286,9 +296,10 @@ export function components<S extends string, M extends Mark>(
 /**
  * k-core decomposition of a graph or a path finder: the largest k such that a node belongs to a
  * group where every node has at least k neighbors, the direction of the edges being ignored. A
- * loop counts for nothing, two parallel edges count for two. The result is frozen, and the same
- * object comes back while the data and the options do not change. On a destroyed graph or finder,
- * the empty frozen result.
+ * loop counts for nothing, two parallel edges count for two. The result is frozen. The same object
+ * comes back while the previous call on this graph had equal options and the data did not change;
+ * a function written inline in the options is never equal. On a destroyed graph or finder, the
+ * empty frozen result.
  */
 export function cores<S extends string, M extends Mark>(
   target: GraphCore<S, M> | PathFinder<M>,
@@ -337,8 +348,9 @@ export function cores<S extends string, M extends Mark>(
 /**
  * Rank of the nodes of a graph or a path finder: the share of the whole each node holds when
  * every node passes its rank on to the nodes its edges lead to, split by their weights. A node
- * without an exit spreads its rank over every node. The result is frozen, and the same object
- * comes back while the data and the options do not change. On a destroyed graph or finder, the
+ * without an exit spreads its rank over every node. The result is frozen. The same object comes
+ * back while the previous call on this graph had equal options and the data did not change; a
+ * function written inline in the options is never equal. On a destroyed graph or finder, the
  * empty frozen result.
  */
 export function nodeRank<S extends string, M extends Mark>(
@@ -400,31 +412,31 @@ export function nodeRank<S extends string, M extends Mark>(
   return result
 }
 
-function rankDirectionOf(direction: 'forward' | 'backward' | 'any' | undefined): -1 | 0 | 1 {
+function rankDirectionOf(direction: PathDirection | undefined): -1 | 0 | 1 {
   if (direction === undefined || direction === 'forward') return 1
   if (direction === 'backward') return -1
-  if (direction === 'any') return 0
-  throw new TypeError("graph: direction must be 'forward', 'backward' or 'any'")
+  if (direction === 'both') return 0
+  throw new TypeError("nodeRank: direction must be 'forward', 'backward' or 'both'")
 }
 
 function dampingOf(damping: number | undefined): number {
   const value = damping ?? 0.85
   if (!(value > 0 && value < 1)) {
-    throw new RangeError('graph: damping must be greater than 0 and less than 1')
+    throw new RangeError('nodeRank: damping must be greater than 0 and less than 1')
   }
   return value
 }
 
 function toleranceOf(tolerance: number | undefined): number {
   const value = tolerance ?? 1e-6
-  if (!(value >= 0)) throw new RangeError('graph: tolerance must be a number, 0 or more')
+  if (!(value >= 0)) throw new RangeError('nodeRank: tolerance must be a number, 0 or more')
   return value
 }
 
 function iterationsOf(maxIterations: number | undefined): number {
   const value = maxIterations ?? 100
   if (!Number.isInteger(value) || value < 0) {
-    throw new RangeError('graph: maxIterations must be an integer, 0 or more')
+    throw new RangeError('nodeRank: maxIterations must be an integer, 0 or more')
   }
   return value
 }

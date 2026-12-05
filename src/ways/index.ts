@@ -44,8 +44,8 @@ export interface WaysOptions<M extends Mark = Mark> {
   readonly visible?: boolean | undefined
 }
 
-/** Options of `pair`. `M` is the union of the marks, whose items the functions read. */
-export interface PairOptions<M extends Mark = Mark> extends WaysOptions<M> {
+/** Options of `twoWays`. `M` is the union of the marks, whose items the functions read. */
+export interface TwoWaysOptions<M extends Mark = Mark> extends WaysOptions<M> {
   /**
    * Cost of crossing an edge: a field or a function of its item. The pair is the one with the
    * lowest sum of weights. An edge without a finite weight cannot be crossed, and a negative
@@ -55,7 +55,7 @@ export interface PairOptions<M extends Mark = Mark> extends WaysOptions<M> {
 }
 
 /** A node with a single way out, found by `ways`. */
-export interface OneWay {
+export interface GraphOneWay {
   /** Key of the node. */
   readonly key: Key
   /**
@@ -93,7 +93,7 @@ export interface GraphWays {
   /** Keys of the nodes with two ways out to two distinct exits, the exits excluded. */
   readonly two: readonly Key[]
   /** Nodes with a single way out, and the node each one passes through. */
-  readonly one: readonly OneWay[]
+  readonly one: readonly GraphOneWay[]
   /** Keys of the nodes no exit is reachable from, the exits excluded. */
   readonly none: readonly Key[]
   /** Chains of nodes between exits, the covered chains first. */
@@ -102,12 +102,18 @@ export interface GraphWays {
    * Articulation nodes and bridges of the graph with the exits joined to a virtual node, the
    * virtual node and its edges excluded.
    */
-  readonly weak: {
-    /** Keys of the nodes whose loss cuts at least one node off from every exit. */
-    readonly nodes: readonly Key[]
-    /** Keys of the edges whose loss cuts at least one node off from every exit. */
-    readonly edges: readonly Key[]
-  }
+  readonly weak: GraphWeakPoints
+}
+
+/**
+ * Weak points of a graph, found by `ways`: what the loss of a single node or edge cuts at least
+ * one node off from every exit.
+ */
+export interface GraphWeakPoints {
+  /** Keys of the nodes whose loss cuts at least one node off from every exit. */
+  readonly nodes: readonly Key[]
+  /** Keys of the edges whose loss cuts at least one node off from every exit. */
+  readonly edges: readonly Key[]
 }
 
 const noWays: GraphWays = Object.freeze({
@@ -123,10 +129,10 @@ const check = stringCheck()
 const search = new WaysSearch()
 const cache = new WeakMap<object, { stamp: number; options: object; result: GraphWays }>()
 
-function failureOf(failure: 'node' | 'edge' | undefined): 'node' | 'edge' {
+function failureOf(caller: string, failure: 'node' | 'edge' | undefined): 'node' | 'edge' {
   if (failure === undefined || failure === 'node') return 'node'
   if (failure === 'edge') return 'edge'
-  throw new TypeError("graph: failure must be 'node' or 'edge'")
+  throw new TypeError(`${caller}: failure must be 'node' or 'edge'`)
 }
 
 function nodeFilterOf<M extends Mark>(
@@ -164,7 +170,7 @@ function edgeFilterOf<M extends Mark>(
 
 function weightOf<M extends Mark>(
   adjacency: Adjacency,
-  options: PairOptions<M>,
+  options: TwoWaysOptions<M>,
 ): ((id: number) => number) | null {
   if (options.weight === undefined) return null
   const read = toAccessor<unknown, unknown>(options.weight as PathWeight<unknown>)
@@ -174,7 +180,7 @@ function weightOf<M extends Mark>(
     const value = read(record.datum)
     if (typeof value !== 'number' || !Number.isFinite(value)) return Number.NaN
     if (value < 0) {
-      throw new RangeError(`graph: edge "${String(record.key)}" has a negative weight`)
+      throw new RangeError(`twoWays: edge "${String(record.key)}" has a negative weight`)
     }
     return value
   }
@@ -238,8 +244,9 @@ function frozen<T>(value: T): T {
  * Ways out to the exits of a graph or a path finder: nodes with two ways out to two distinct
  * exits, nodes with a single way out and the node each passes through, nodes with none, the
  * chains between exits, and the weak points. The analysis ignores the direction of the edges.
- * The result is frozen, and the same object comes back while the data and the options do not
- * change. On a destroyed graph or finder, the empty frozen result.
+ * The result is frozen. The same object comes back while the previous call on this graph had equal
+ * options and the data did not change; a function written inline in the options is never equal.
+ * On a destroyed graph or finder, the empty frozen result.
  */
 export function ways<S extends string, M extends Mark>(
   target: GraphCore<S, M> | PathFinder<M>,
@@ -250,7 +257,7 @@ export function ways<S extends string, M extends Mark>(
     throw new TypeError('ways: needs a graph made by mountGraph or createGraph, or a path finder')
   }
   if (source.destroyed()) return noWays
-  const failure = failureOf(options.failure)
+  const failure = failureOf('ways', options.failure)
   source.prepare()
   const stamp = source.stamp()
   if (!options.visible) {
@@ -271,7 +278,7 @@ export function ways<S extends string, M extends Mark>(
     two: frozen(found.two.map((index) => nodeKey(model, index))),
     one: frozen(
       found.one.map(
-        (index, at): OneWay =>
+        (index, at): GraphOneWay =>
           frozen({
             key: nodeKey(model, index),
             through: nodeKey(model, found.oneThrough[at] ?? -1),
@@ -307,17 +314,19 @@ export function ways<S extends string, M extends Mark>(
  * other node in common (`failure: 'node'`) or no edge or exit in common (`failure: 'edge'`), or
  * `null` when there is no such pair, the key is unknown or the graph or finder is destroyed.
  */
-export function pair<S extends string, M extends Mark>(
+export function twoWays<S extends string, M extends Mark>(
   target: GraphCore<S, M> | PathFinder<M>,
   from: Key,
-  options: PairOptions<M>,
+  options: TwoWaysOptions<M>,
 ): readonly [GraphPath, GraphPath] | null {
   const source = pathSourceOf(target)
   if (source === undefined) {
-    throw new TypeError('pair: needs a graph made by mountGraph or createGraph, or a path finder')
+    throw new TypeError(
+      'twoWays: needs a graph made by mountGraph or createGraph, or a path finder',
+    )
   }
   if (source.destroyed()) return null
-  const failure = failureOf(options.failure)
+  const failure = failureOf('twoWays', options.failure)
   source.prepare()
   const { model } = source
   const start = isKey(from) ? (model.node(from)?.index ?? -1) : -1
@@ -329,7 +338,7 @@ export function pair<S extends string, M extends Mark>(
   const weight = weightOf(adjacency, options)
   const at = groups ? groups.representative(start) : start
   if (at < 0 || (nodeOk && !nodeOk(at))) return null
-  const exit = exitsOf(adjacency, source, 'pair({ exits })', options, groups, nodeOk)
+  const exit = exitsOf(adjacency, source, 'twoWays({ exits })', options, groups, nodeOk)
   const cost =
     blocked || weight
       ? (id: number): number => {

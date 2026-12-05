@@ -3,7 +3,7 @@ import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
 import type { GraphDefinition } from '../types'
-import { pair as pairOf, ways as waysOf } from '../ways'
+import { twoWays as pairOf, ways as waysOf } from '../ways'
 import { createGraphHost, type GraphInstance, type MountGraphOptions } from './mount-graph'
 
 interface Item {

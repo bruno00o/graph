@@ -22,7 +22,7 @@ export interface ChainsOptions<T = unknown> {
    * nodes left out. Without it, fixed exits keep their place and the other heart exits sit on a
    * circle around them, or around the unit when none is fixed.
    */
-  readonly core?: Layout | undefined
+  readonly heart?: Layout | undefined
 }
 
 /**
@@ -47,7 +47,7 @@ export function chains<T = unknown>(options: ChainsOptions<T>): Layout<T> {
     turns: 'none',
     start(graph: LayoutGraph<T>, listener: LayoutListener): LayoutRun {
       let stopped = false
-      let coreRun: LayoutRun | null = null
+      let heartRun: LayoutRun | null = null
       queueMicrotask(() => {
         if (stopped) return
         let plan: ChainsPlan
@@ -57,11 +57,11 @@ export function chains<T = unknown>(options: ChainsOptions<T>): Layout<T> {
           failWith(listener, error, () => Float32Array.from(graph.xy))
           return
         }
-        const core = options.core
+        const heart = options.heart
         const movableHeart = plan.heart.filter((index) => graph.movable[index] === 1)
-        if (core !== undefined && movableHeart.length >= 1 && plan.heart.length >= 2) {
+        if (heart !== undefined && movableHeart.length >= 1 && plan.heart.length >= 2) {
           try {
-            coreRun = core.start(heartGraph(graph, plan), {
+            heartRun = heart.start(heartGraph(graph, plan), {
               progress: (xy, progress) => {
                 if (!stopped) listener.progress(xy, progress)
               },
@@ -85,7 +85,7 @@ export function chains<T = unknown>(options: ChainsOptions<T>): Layout<T> {
         pin() {},
         stop() {
           stopped = true
-          coreRun?.stop()
+          heartRun?.stop()
         },
       }
     },

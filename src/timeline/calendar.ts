@@ -1,3 +1,7 @@
+/**
+ * Unit a calendar step moves by: `'millisecond'`, `'second'`, `'minute'`, `'hour'`, `'day'`,
+ * `'week'`, `'month'` or `'year'`.
+ */
 export type TimeUnit =
   | 'millisecond'
   | 'second'

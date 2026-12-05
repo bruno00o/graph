@@ -209,7 +209,7 @@ function describeState(clusters: FollowedZoomClusters<Item>, items: readonly Ite
     merged.sort(),
     items.map((item) => clusters.minZoomOf(item.id)),
     clusters.levels,
-    clusters.maxZoom,
+    clusters.finestZoom,
   ])
 }
 
@@ -391,7 +391,7 @@ describe('createZoomClusters off the main thread', () => {
       }))
       const clusters = createZoomClusters<Item>()
       const graph = page(definitionOf(clusters, items, []))
-      const stop = clusters.follow(graph, { nodes: 'items' })
+      const { stop } = clusters.follow(graph, { nodes: 'items' })
       for (let tick = 0; tick < 50 && FakeWorker.live === live; tick++) {
         await new Promise((resolve) => setTimeout(resolve, 0))
       }

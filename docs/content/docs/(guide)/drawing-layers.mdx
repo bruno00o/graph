@@ -126,7 +126,7 @@ An element is hidden while its target is gone or off screen. `when` hides it too
 
 The anchor layer clips what overflows `graph.element`: a card above a node near the top is cut. `keepInside: true` keeps the element inside. When its side lacks room, it moves to the opposite side of its target (`top` and `bottom`, `left` and `right`), with `offset` mirrored away from the target; then it slides along the side to stay in the frame. When neither side has room, it takes the one with more room and stays in the frame, over its target if it must. The element is hidden while its target is off screen, instead of stopping at the edge.
 
-The wrapper of the element, its parent, carries the side taken in `data-side`, so an arrow can point at the target from CSS:
+The wrapper of the element, its parent, carries the side taken in `data-side`, so an arrow can point at the target from CSS. The side can be `'center'`, when the element sits on its target:
 
 ```css
 [data-graph-anchor][data-side='bottom'] .card::before {
@@ -134,7 +134,7 @@ The wrapper of the element, its parent, carries the side taken in `data-side`, s
 }
 ```
 
-Without `keepInside`, nothing changes: the element sits on its side, cut by the edge. The side is chosen with the size of the element read so far; when that size changes, the element is placed again before the next paint, so a card whose content arrives late does not show on the wrong side.
+Without `keepInside`, nothing changes: the element sits on its side, cut by the edge, and the wrapper carries no `data-side`. The side is chosen with the size of the element read so far; when that size changes, the element is placed again before the next paint, so a card whose content arrives late does not show on the wrong side.
 
 ### Pointer
 

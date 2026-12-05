@@ -15,7 +15,7 @@ export function mount(container: HTMLElement): GraphInstance {
           direction: 'right',
           edgeSpan: 'span',
           edgeWeight: 'weight',
-          edgeLayers: (arrow) => !arrow.skip,
+          edgeRanked: (arrow) => !arrow.skip,
           last,
         })
       : layers<Step, Arrow>({ direction: 'right' })

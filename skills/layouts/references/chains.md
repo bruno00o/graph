@@ -22,12 +22,12 @@ const definition = defineGraph({
 })
 const graph = mountGraph(document.body, { definition, ariaLabel: 'Chains between exits' })
 
-graph.layout.run(chains({ exits: ['north', 'south'], core: force() }), { fit: true })
+graph.layout.run(chains({ exits: ['north', 'south'], heart: force() }), { fit: true })
 ```
 
 - `exits` is a function of the node item and key, or a list of keys, as in `ways`. Inside `defineGraph`, a function needs the item type on the call (`chains(…)`), as `grid` with `order`: otherwise the item is `unknown`.
 - A step is the largest diameter plus `spacing`; `spacing` is the gap between two nodes of a chain, from their borders, and defaults to the largest diameter, at least 24. A chain of `n` nodes is an arc `n + 1` steps long, straight when the arc would be shorter than the chord; a chain that returns to its own exit is a circle through it.
-- Exits form units: two linked exits sit 1.6 steps apart; exits linked along a path sit on a line, each chain a half circle; a cycle or an exit linked to three others or more is a heart, on a circle, or placed by `core` (any layout, run first on the heart exits alone).
+- Exits form units: two linked exits sit 1.6 steps apart; exits linked along a path sit on a line, each chain a half circle; a cycle or an exit linked to three others or more is a heart, on a circle, or placed by `heart` (any layout, run first on the heart exits alone).
 - Branches with one child per level move one step per node; siblings share the angle by the size of their subtrees. Components without an exit get their own unit, fanned from their highest-degree node.
 - Like `grid`, `chains` ends at once, on the main thread, is not incremental and never moves fixed nodes: a fixed exit anchors its unit. The analysis always uses `failure: 'node'`, so `ways` with the default `failure` finds the same chains.
 

@@ -7,6 +7,102 @@ Versions before 1.0 may break the API in a minor release. Each change is listed 
 
 ## 0.41.0
 
+### `/analysis` directions are the path directions
+
+`components` and `nodeRank` take the same `direction` values as the path queries: `'both'`, `'forward'` and `'backward'`. The value `'any'` is gone, and `'both'` takes its place. The default of `components` is now `'both'`, which is what `'any'` did; the default of `nodeRank` stays `'forward'`.
+
+```ts
+// before
+components(graph, { direction: 'any' })
+nodeRank(graph, { direction: 'any' })
+
+// after
+components(graph, { direction: 'both' })
+nodeRank(graph, { direction: 'both' })
+```
+
+### `directed` in `/clusters` defaults to `true`
+
+`zoomClusters`, `createZoomClusters` and `follow` now keep the two directions apart by default, like `merge` of `edges()`: edges from a group to another one, and the edges back, make two merged edges. Pass `directed: false` to merge them into one as before.
+
+```ts
+// before
+zoomClusters(nodes, links, { source: 'from', target: 'to' })
+
+// after
+zoomClusters(nodes, links, { source: 'from', target: 'to', directed: false })
+```
+
+### `follow` returns `{ stop }`
+
+`createZoomClusters(…).follow(graph, marks)` returns `{ stop }` instead of the stop function, like `persistPositions` and the other links to a graph.
+
+```ts
+// before
+const stop = clusters.follow(graph, { nodes: 'items' })
+stop()
+
+// after
+const { stop } = clusters.follow(graph, { nodes: 'items' })
+stop()
+```
+
+### `coarsestZoom` and `finestZoom` in `/clusters`
+
+The `minZoom` and `maxZoom` options of `zoomClusters` and `createZoomClusters` are renamed `coarsestZoom` and `finestZoom`, and `maxZoom` on their results is `finestZoom` too: they bounded the levels of grouping, not the zoom of a mark. The `minZoom` and `maxZoom` fields of `ClusterNode` and `ClusterEdge`, and the `minZoom` function of `FollowedZoomClusters`, keep their names: they feed the zoom channels of marks.
+
+```ts
+// before
+zoomClusters(nodes, { minZoom: 1, maxZoom: 64 })
+const top = clusters.maxZoom
+
+// after
+zoomClusters(nodes, { coarsestZoom: 1, finestZoom: 64 })
+const top = clusters.finestZoom
+```
+
+### `layers({ edgeRanked })`
+
+The `edgeLayers` option of the `layers` layout is renamed `edgeRanked`: it says whether an edge counts in the layer assignment, and `layer` now means a mark layer everywhere else.
+
+```ts
+// before
+layers({ edgeLayers: (link) => link.counted })
+
+// after
+layers({ edgeRanked: (link) => link.counted })
+```
+
+### `twoWays`, and the names of `/ways`
+
+`pair` of `@bruno00o/graph/ways` is renamed `twoWays`, `PairOptions` is `TwoWaysOptions` and `OneWay` is `GraphOneWay`, like the other result types. The error messages of `/ways` and `/analysis` now start with the name of the function that throws.
+
+```ts
+// before
+import { pair } from '@bruno00o/graph/ways'
+const two = pair(graph, 'a', { exits: ['e1', 'e2'] })
+
+// after
+import { twoWays } from '@bruno00o/graph/ways'
+const two = twoWays(graph, 'a', { exits: ['e1', 'e2'] })
+```
+
+### `chains({ heart })`
+
+The `core` option of the `chains` layout is renamed `heart`: it lays out the heart of exits, and `core` already names the k-cores of `/analysis`.
+
+```ts
+// before
+chains({ exits: ['north', 'south'], core: force() })
+
+// after
+chains({ exits: ['north', 'south'], heart: force() })
+```
+
+### `ForceSettings` is no longer exported
+
+`ForceSettings`, the resolved options of `force()`, is no longer exported from `@bruno00o/graph/layouts/force`: it was a resolved type, and `layout.options` stays an opaque object. `ForceOptions` is what you pass, and it keeps its name.
+
 ### `force` untangles as far on every machine
 
 The last pass of `force`, which removes edge crossings, now stops after a set amount of work, `untangle.work`, instead of after 300 milliseconds. The same graph and the same positions give the same layout on every machine, under any load, in a page, in a Web Worker or without a page. The default is set to stop about where 300 milliseconds stopped the pass on an Apple M4 Pro, so the examples of this site keep their positions. Graphs where the old time limit stopped the pass, from a few thousand nodes, may get different positions elsewhere, on a slower or busier machine above all: layouts, snapshots and images made before may differ from those made now. `untangle.budget` still sets a time limit, now `Infinity` by default, and the first limit reached stops the pass.

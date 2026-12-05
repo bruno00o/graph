@@ -28,7 +28,7 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-describe('chains with a core layout that throws at start', () => {
+describe('chains with a heart layout that throws at start', () => {
   it('fails the run through the listener instead of leaking the error', async () => {
     const graph = graphOf(['e1', 'e2', 'e3', 'x'], [0, 1, 1, 2, 2, 0, 0, 3])
     const outcomes: string[] = []
@@ -47,7 +47,7 @@ describe('chains with a core layout that throws at start', () => {
     }
     process.on('uncaughtException', swallow)
     try {
-      chains({ exits: ['e1', 'e2', 'e3'], core: boom }).start(graph, listener)
+      chains({ exits: ['e1', 'e2', 'e3'], heart: boom }).start(graph, listener)
       await wait(30)
     } finally {
       process.off('uncaughtException', swallow)

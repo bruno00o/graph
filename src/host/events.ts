@@ -200,7 +200,7 @@ export interface GraphFoldEvent {
 /**
  * What moved the view: `'user'` for gestures, the wheel, the keyboard, edge scrolling and a map
  * moved by hand, `'api'` for `view` calls, `update({ view })` and automatic fits, `'agent'` for
- * the actions of an agent bridge made by `createGraphAgent`.
+ * the actions of the experimental agent bridge made by `createGraphAgent`.
  */
 export type ViewOrigin = 'user' | 'api' | 'agent'
 
@@ -280,8 +280,8 @@ export interface GraphZoomHintEvent {
 
 /**
  * What moved the nodes: a drag, with the nodes that followed it under `interaction.drag:
- * 'elastic'`, `positions.set`, the end of a layout run, or an action of an agent bridge made by
- * `createGraphAgent`.
+ * 'elastic'`, `positions.set`, the end of a layout run, or an action of the experimental agent
+ * bridge made by `createGraphAgent`.
  */
 export type PositionOrigin = 'drag' | 'api' | 'layout' | 'agent'
 

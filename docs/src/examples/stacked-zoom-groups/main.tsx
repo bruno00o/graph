@@ -373,7 +373,8 @@ export function Example({ ref }: { readonly ref: Ref<GraphInstance | null> }) {
 
   useEffect(() => {
     if (!graph) return
-    return clusters.follow(graph, { nodes: ['items', 'stacks'], edges: 'links' })
+    const { stop } = clusters.follow(graph, { nodes: ['items', 'stacks'], edges: 'links' })
+    return () => stop()
   }, [graph, clusters])
 
   useEffect(() => {

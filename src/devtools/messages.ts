@@ -317,6 +317,10 @@ export type GraphDevtoolsMessagesInput = {
   readonly [K in keyof GraphDevtoolsMessages]?: GraphDevtoolsMessages[K] | undefined
 }
 
+/**
+ * The texts and formats the devtools panel shows, the `messages` option of the panel is merged
+ * into it: each one left out in the option keeps the default it has here.
+ */
 export const defaultDevtoolsMessages: GraphDevtoolsMessages = {
   title: 'Graph',
   empty: 'No graph is mounted on this page.',
