@@ -48,7 +48,7 @@ export class DataStatus {
   }
 
   get waiting(): boolean {
-    return this.loading && !this.#expired
+    return this.loading && !this.#expired && this.#source.wait() > 0
   }
 
   holds(): boolean {

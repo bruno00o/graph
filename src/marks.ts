@@ -187,7 +187,9 @@ function derive(data: GraphData<unknown>, spec: GroupSpec, given: GroupOptions<u
 /**
  * A mark that adds one group node per value of `by` among the items, and moves the nodes of those
  * items into it, folded at first. Put it in `marks` next to the mark of the items, and leave it
- * out to ungroup them.
+ * out to ungroup them. A `name`, `by` value or `parent` that contains the invisible separator
+ * `\uE000` of the group keys is refused, unless the `parent` is itself a group key: the item is
+ * not grouped, with a warning in development.
  */
 export function groups<T, N extends MarkName = undefined, L extends MarkLayer = undefined>(
   data: GraphData<T>,

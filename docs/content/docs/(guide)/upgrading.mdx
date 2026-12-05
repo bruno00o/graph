@@ -103,6 +103,20 @@ chains({ exits: ['north', 'south'], heart: force() })
 
 `ForceSettings`, the resolved options of `force()`, is no longer exported from `@bruno00o/graph/layouts/force`: it was a resolved type, and `layout.options` stays an opaque object. `ForceOptions` is what you pass, and it keeps its name.
 
+### `force` untangles as far on every machine
+
+The last pass of `force`, which removes edge crossings, now stops after a set amount of work, `untangle.work`, instead of after 300 milliseconds. The same graph and the same positions give the same layout on every machine, under any load, in a page, in a Web Worker or without a page. The default is set to stop about where 300 milliseconds stopped the pass on an Apple M4 Pro, so the examples of this site keep their positions. Graphs where the old time limit stopped the pass, from a few thousand nodes, may get different positions elsewhere, on a slower or busier machine above all: layouts, snapshots and images made before may differ from those made now. `untangle.budget` still sets a time limit, now `Infinity` by default, and the first limit reached stops the pass.
+
+`ForceSettings.untangle` now holds the work limit, `0` when the pass is off, and `ForceSettings.untangleBudget` the time limit. To get the old behavior back, set the time limit and lift the work limit:
+
+```ts
+// before
+force()
+
+// after
+force({ untangle: { work: Infinity, budget: 300 } })
+```
+
 ## 0.40.0
 
 ### A folded group moves the nodes hidden inside it
