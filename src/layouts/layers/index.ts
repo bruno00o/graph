@@ -350,10 +350,11 @@ function arrange<T, E>(
       successors.weights,
     )
     const drawnAll = structureEdges(count, from, to, edgeCount, drawn, nested.layer, weights)
+    const component = joinedComponents(nested.component, from, to, edgeCount, drawn, nested.layer)
     const { layered, nest } = expandNested(
       count,
       nested.layer,
-      nested.component,
+      component,
       drawnAll,
       radius,
       clusters,
@@ -388,6 +389,42 @@ function raiseLasts(layer: Int32Array, lasted: Uint8Array, component: Int32Array
   for (let node = 0; node < layer.length; node++) {
     if (lasted[node] === 1) layer[node] = high[component[node] ?? 0] ?? 0
   }
+}
+
+function joinedComponents(
+  component: Int32Array,
+  from: Int32Array,
+  to: Int32Array,
+  edgeCount: number,
+  drawn: Uint8Array | null,
+  layer: Int32Array,
+): Int32Array {
+  if (!drawn) return component
+  let top = 0
+  for (const c of component) top = Math.max(top, c)
+  const parent = Int32Array.from({ length: top + 1 }, (_, c) => c)
+  const find = (c: number): number => {
+    while (parent[c] !== c) c = parent[c] = parent[parent[c] ?? c] ?? c
+    return c
+  }
+  for (let edge = 0; edge < edgeCount; edge++) {
+    if (drawn[edge] !== 0) continue
+    const a = from[edge] ?? 0
+    const b = to[edge] ?? 0
+    if ((layer[a] ?? 0) === (layer[b] ?? 0)) continue
+    const ca = find(component[a] ?? 0)
+    const cb = find(component[b] ?? 0)
+    if (ca !== cb) parent[cb] = ca
+  }
+  const dense = new Int32Array(top + 1).fill(-1)
+  let count = 0
+  const joined = new Int32Array(component.length)
+  for (let node = 0; node < component.length; node++) {
+    const root = find(component[node] ?? 0)
+    if (dense[root] === -1) dense[root] = count++
+    joined[node] = dense[root] ?? 0
+  }
+  return joined
 }
 
 function structureEdges(
