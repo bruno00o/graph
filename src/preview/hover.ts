@@ -1,5 +1,5 @@
 import { createStore, type ReadonlyStore } from '@tanstack/store'
-import type { AnchorAlign, AnchorOptions } from '../host/anchors'
+import type { AnchorAlign, AnchorOptions, AnchorSide } from '../host/anchors'
 import type { GraphTarget } from '../host/events'
 import type { GraphElement, GraphInstance } from '../host/graph-instance'
 import { internalsOf } from '../host/internals'
@@ -7,10 +7,17 @@ import { isolateSubscribers } from '../host/isolate'
 import { readonlyOf } from '../host/readonly-store'
 import type { Key, Mark } from '../types'
 
-/** Side of its target where a preview sits: `'top'`, `'right'`, `'bottom'` or `'left'`. */
-export type HoverPreviewSide = 'top' | 'right' | 'bottom' | 'left'
+/**
+ * Side of its target where a preview sits: `'top'`, `'right'`, `'bottom'` or `'left'`.
+ * @experimental
+ */
+export type HoverPreviewSide = Exclude<AnchorSide, 'center'>
 
-/** Delays of `createHoverPreview`, in milliseconds. */
+/**
+ * Delays of `createHoverPreview`, in milliseconds. Every delay must be finite: `Infinity` is
+ * refused with a `RangeError`.
+ * @experimental
+ */
 export interface HoverPreviewDelays {
   /**
    * Time the pointer or the keyboard focus rests on a target before the preview opens.
@@ -31,8 +38,9 @@ export interface HoverPreviewDelays {
 }
 
 /**
- * Options of `createHoverPreview`, but `element`, which stays. A value left out keeps the current
- * one. `M` is the union of the marks of the graph.
+ * Options of `createHoverPreview`, but `element`, which stays. `M` is the union of the marks of
+ * the graph.
+ * @experimental
  */
 export interface HoverPreviewSettings<M extends Mark = Mark> {
   /**
@@ -46,7 +54,10 @@ export interface HoverPreviewSettings<M extends Mark = Mark> {
    * preview. Defaults to folded groups. Shapes never open it.
    */
   readonly accept?: ((target: GraphTarget<M>) => boolean) | undefined
-  /** Delays of opening, closing and moving to another target. */
+  /**
+   * Delays of opening, closing and moving to another target. Every delay must be finite: `Infinity`
+   * is refused with a `RangeError`.
+   */
   readonly delay?: HoverPreviewDelays | undefined
   /**
    * Side of the target where the preview sits; it moves to the opposite side when this one lacks
@@ -67,7 +78,10 @@ export interface HoverPreviewSettings<M extends Mark = Mark> {
   readonly gap?: number | undefined
 }
 
-/** Options of `createHoverPreview`. `M` is the union of the marks of the graph. */
+/**
+ * Options of `createHoverPreview`. `M` is the union of the marks of the graph.
+ * @experimental
+ */
 export interface HoverPreviewOptions<M extends Mark = Mark> extends HoverPreviewSettings<M> {
   /**
    * Element shown next to the target, which the app styles and fills, such as with a graph. It
@@ -77,7 +91,10 @@ export interface HoverPreviewOptions<M extends Mark = Mark> extends HoverPreview
   readonly element: HTMLElement
 }
 
-/** State of a preview. */
+/**
+ * State of a preview.
+ * @experimental
+ */
 export interface HoverPreviewState {
   /**
    * Node or edge previewed, or `null` while the preview is closed; `graph.datumOf(target)` gives
@@ -91,7 +108,10 @@ export interface HoverPreviewState {
   readonly pinned: boolean
 }
 
-/** Options of `preview.open`. */
+/**
+ * Options of `preview.open`.
+ * @experimental
+ */
 export interface HoverPreviewOpenOptions {
   /**
    * Keeps the preview open until a press elsewhere, Escape or `close`.
@@ -103,6 +123,7 @@ export interface HoverPreviewOpenOptions {
 /**
  * A preview next to the node or edge under the pointer, made by `createHoverPreview`. `M` is the
  * union of the marks of the graph.
+ * @experimental
  */
 export interface HoverPreview<M extends Mark = Mark> {
   /** Read-only TanStack Store of the state of the preview. */
@@ -114,7 +135,10 @@ export interface HoverPreview<M extends Mark = Mark> {
   open(element: GraphElement, options?: HoverPreviewOpenOptions): void
   /** Closes the preview. */
   close(): void
-  /** Changes the options; a value left out keeps the current one. */
+  /**
+   * Changes the options, merged with the current ones: a value left out or `undefined` is the
+   * default.
+   */
   update(settings: HoverPreviewSettings<M>): void
   /**
    * Stops following the graph, takes the element out of it, and leaves the inner graph as it
@@ -223,7 +247,8 @@ function corners(from: Point, rect: DOMRect): readonly [Point, Point] {
  * or leaves the screen, and when a drag, a lasso, a pan or a pinch starts on the graph. The
  * element sits on its side of the target, inside the graph, and takes the pointer. One preview
  * per graph: throws an `Error` for a second one, a `TypeError` for an unknown `side` or `align`,
- * and a `RangeError` for a negative delay or `gap` below 4.
+ * and a `RangeError` for a negative or infinite delay, or a `gap` below 4.
+ * @experimental
  */
 export function createHoverPreview<S extends string, M extends Mark>(
   graph: GraphInstance<S, M>,
@@ -263,32 +288,45 @@ export function createHoverPreview<S extends string, M extends Mark>(
   let focused = graph.store.state.focused as GraphTarget | null
   let destroyed = false
 
-  function settle(settings: HoverPreviewSettings<M>): void {
-    if (settings.side !== undefined && !sides.includes(settings.side)) {
+  let given: HoverPreviewSettings<M> = options
+
+  function settle(next: HoverPreviewSettings<M>): void {
+    const sideGiven = next.side
+    if (sideGiven !== undefined && !sides.includes(sideGiven)) {
       throw new TypeError(`${caller}: side must be 'top', 'right', 'bottom' or 'left'`)
     }
-    if (settings.align !== undefined && !aligns.includes(settings.align)) {
+    const alignGiven = next.align
+    if (alignGiven !== undefined && !aligns.includes(alignGiven)) {
       throw new TypeError(`${caller}: align must be 'start', 'center' or 'end'`)
     }
-    if (settings.gap !== undefined && !(settings.gap >= 4 && Number.isFinite(settings.gap))) {
+    const gapGiven = next.gap
+    if (gapGiven !== undefined && !(gapGiven >= 4 && Number.isFinite(gapGiven))) {
       throw new RangeError(`${caller}: gap must be a finite number of 4 or more`)
     }
-    const delay = settings.delay
-    opening = delayOf('open', delay?.open, opening)
-    closing = delayOf('close', delay?.close, closing)
-    switching = delayOf('switch', delay?.switch, switching)
-    if (settings.accept) accept = settings.accept as (target: GraphTarget) => boolean
-    side = settings.side ?? side
-    align = settings.align ?? align
-    gap = settings.gap ?? gap
-    if (settings.inner !== undefined && settings.inner !== inner) {
-      inner = settings.inner
+    const delay = next.delay
+    const open = delayOf('open', delay?.open, hoverDefaults.open)
+    const close = delayOf('close', delay?.close, hoverDefaults.close)
+    const change = delayOf('switch', delay?.switch, hoverDefaults.switch)
+    const acceptGiven =
+      next.accept ?? ((previewTarget: GraphTarget) => foldedGroup(host, previewTarget))
+    const innerGiven = next.inner === undefined ? null : next.inner
+    side = sideGiven ?? hoverDefaults.side
+    align = alignGiven ?? hoverDefaults.align
+    gap = gapGiven ?? hoverDefaults.gap
+    opening = open
+    closing = close
+    switching = change
+    accept = acceptGiven as (previewTarget: GraphTarget) => boolean
+    if (innerGiven !== inner) {
+      const previous = inner
+      inner = innerGiven
+      previous?.suspend()
       if (target) inner?.resume()
       else inner?.suspend()
     }
   }
 
-  settle(options)
+  settle(given)
   previewed.add(graph)
 
   function placement(): AnchorOptions {
@@ -581,12 +619,23 @@ export function createHoverPreview<S extends string, M extends Mark>(
   window.addEventListener('keydown', onKeyDown, true)
 
   function offScreen(at: GraphElement): boolean {
-    if (at.kind !== 'node') return false
-    const place = host.positions.get(at.key)
-    if (!place) return true
-    const point = host.view.toScreen(place)
     const { width, height } = host.store.state
-    return !(point.x >= 0 && point.y >= 0 && point.x <= width && point.y <= height)
+    const onScreen = (point: Point): boolean =>
+      point.x >= 0 && point.y >= 0 && point.x <= width && point.y <= height
+    if (at.kind === 'node') {
+      const place = host.positions.get(at.key)
+      if (!place) return true
+      return !onScreen(host.view.toScreen(place))
+    }
+    if (at.kind === 'edge') {
+      const record = internals.record('edges', at.key)
+      if (!record) return true
+      const from = host.positions.get(record.source)
+      const to = host.positions.get(record.target)
+      if (!from || !to) return true
+      return !onScreen(host.view.toScreen({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }))
+    }
+    return false
   }
 
   const unwatch = internals.watch({
@@ -631,7 +680,9 @@ export function createHoverPreview<S extends string, M extends Mark>(
     close,
     update(settings) {
       if (destroyed) return
-      settle(settings)
+      const next: HoverPreviewSettings<M> = { ...given, ...settings }
+      settle(next)
+      given = next
       if (target) host.anchors.set(element, placement())
     },
     destroy,

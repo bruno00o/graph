@@ -20,10 +20,10 @@ import { createZoomClusters, type FollowedZoomClusters } from '@bruno00o/graph/c
 import { force } from '@bruno00o/graph/layouts/force'
 import { MapGraph } from '@bruno00o/graph/map/react'
 import {
-  readSubgraph,
   type Subgraph,
   type SubgraphEdge,
   type SubgraphNode,
+  subgraphOf,
 } from '@bruno00o/graph/preview'
 import { useHoverPreview } from '@bruno00o/graph/preview/react'
 import { Graph } from '@bruno00o/graph/react'
@@ -312,25 +312,27 @@ function StackPreview({
   const key = state.target?.kind === 'node' ? state.target.key : null
   const [definition, setDefinition] = useState<GraphDefinition>(() => previewDefine(emptySubgraph))
   useLayoutEffect(() => {
-    element.className = 'stack-preview'
+    if (element) element.className = 'stack-preview'
   }, [element])
   useLayoutEffect(() => {
     setDefinition(
-      key === null ? previewDefine(emptySubgraph) : previewDefine(readSubgraph(graph, [key])),
+      key === null ? previewDefine(emptySubgraph) : previewDefine(subgraphOf(graph, [key])),
     )
   }, [graph, key])
-  return createPortal(
-    <Graph
-      ref={setInner}
-      definition={definition}
-      ariaLabel={messages.previewLabel}
-      keepFrame={false}
-      selection={selection}
-      onSelectionChange={(event) => onSelectionChange(event.selection)}
-      style={{ position: 'absolute', inset: 0, display: key === null ? 'none' : 'block' }}
-    />,
-    element,
-  )
+  return element
+    ? createPortal(
+        <Graph
+          ref={setInner}
+          definition={definition}
+          ariaLabel={messages.previewLabel}
+          keepFrame={false}
+          selection={selection}
+          onSelectionChange={(event) => onSelectionChange(event.selection)}
+          style={{ position: 'absolute', inset: 0, display: key === null ? 'none' : 'block' }}
+        />,
+        element,
+      )
+    : null
 }
 
 export function Example({ ref }: { readonly ref: Ref<GraphInstance | null> }) {

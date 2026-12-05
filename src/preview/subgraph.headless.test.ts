@@ -4,7 +4,7 @@ import { createGraph } from '../headless'
 import type { GraphCore } from '../host/graph-instance'
 import { edges, groups, nodes } from '../marks'
 import type { Key } from '../types'
-import { readSubgraph } from './index'
+import { subgraphOf } from './index'
 
 interface Spot {
   readonly id: string
@@ -76,14 +76,14 @@ function open(data: readonly Spot[] = spots, list: readonly Link[] = links) {
 
 const keysOf = (list: readonly { readonly key: Key }[]) => list.map((item) => item.key)
 
-describe('readSubgraph', () => {
+describe('subgraphOf', () => {
   it('reads the members of a folded group, their edges, and the groups and nodes around them', () => {
     const graph = open()
     const a = graph.groups.keyOf('sites', 'A')
     const b = graph.groups.keyOf('sites', 'B')
     expect(graph.count().nodes).toBe(9)
     expect(graph.groups.isFolded(a)).toBe(true)
-    const sub = readSubgraph(graph, [a])
+    const sub = subgraphOf(graph, [a])
     expect(keysOf(sub.nodes)).toEqual(['a0', 'a1', 'a2', 'c', b, 'd'])
     expect(sub.nodes.map((node) => [node.outside, node.count, node.links])).toEqual([
       [false, 1, 0],
@@ -116,9 +116,9 @@ describe('readSubgraph', () => {
   it('keeps each outside node of the data, or none', () => {
     const graph = open()
     const a = graph.groups.keyOf('sites', 'A')
-    const nodesOnly = readSubgraph(graph, [a], { outside: 'nodes' })
+    const nodesOnly = subgraphOf(graph, [a], { outside: 'nodes' })
     expect(keysOf(nodesOnly.nodes)).toEqual(['a0', 'a1', 'a2', 'c', 'b0', 'd', 'b1'])
-    const none = readSubgraph(graph, [a], { outside: 'none' })
+    const none = subgraphOf(graph, [a], { outside: 'none' })
     expect(keysOf(none.nodes)).toEqual(['a0', 'a1', 'a2'])
     expect(keysOf(none.edges)).toEqual(['a0-a1', 'a1-a2'])
   })
@@ -127,32 +127,32 @@ describe('readSubgraph', () => {
     const graph = open()
     const a = graph.groups.keyOf('sites', 'A')
     graph.groups.unfold([a])
-    expect(keysOf(readSubgraph(graph, [a, 'nope']).nodes)).toEqual(
-      keysOf(readSubgraph(graph, ['a0', 'a1', 'a2', 'a1']).nodes),
+    expect(keysOf(subgraphOf(graph, [a, 'nope']).nodes)).toEqual(
+      keysOf(subgraphOf(graph, ['a0', 'a1', 'a2', 'a1']).nodes),
     )
-    expect(readSubgraph(graph, ['nope'])).toEqual({ nodes: [], edges: [], more: 0 })
+    expect(subgraphOf(graph, ['nope'])).toEqual({ nodes: [], edges: [], more: 0 })
   })
 
   it('keeps the outside nodes with the most links first, up to the limit', () => {
     const graph = open()
     const a = graph.groups.keyOf('sites', 'A')
     const b = graph.groups.keyOf('sites', 'B')
-    const sub = readSubgraph(graph, [a], { limit: 2 })
+    const sub = subgraphOf(graph, [a], { limit: 2 })
     expect(keysOf(sub.nodes)).toEqual(['a0', 'a1', 'a2', 'c', b])
     expect(sub.more).toBe(1)
     expect(sub.edges.some((edge) => edge.target === 'd')).toBe(false)
-    expect(readSubgraph(graph, [a], { limit: 0 }).more).toBe(3)
-    expect(readSubgraph(graph, [a], { limit: Number.POSITIVE_INFINITY }).more).toBe(0)
-    expect(() => readSubgraph(graph, [a], { limit: -1 })).toThrow(RangeError)
-    expect(() => readSubgraph(graph, [a], { limit: Number.NaN })).toThrow(RangeError)
-    expect(() => readSubgraph(graph, [a], { outside: 'all' as never })).toThrow(TypeError)
+    expect(subgraphOf(graph, [a], { limit: 0 }).more).toBe(3)
+    expect(subgraphOf(graph, [a], { limit: Number.POSITIVE_INFINITY }).more).toBe(0)
+    expect(() => subgraphOf(graph, [a], { limit: -1 })).toThrow(RangeError)
+    expect(() => subgraphOf(graph, [a], { limit: Number.NaN })).toThrow(RangeError)
+    expect(() => subgraphOf(graph, [a], { outside: 'all' as never })).toThrow(TypeError)
   })
 
   it('maps outside nodes through outsideOf, and counts what a key stands for', () => {
     const graph = open()
     const a = graph.groups.keyOf('sites', 'A')
     const zone = (key: Key) => (key === 'c' || key === 'd' ? 'zone' : undefined)
-    const sub = readSubgraph(graph, [a], { outsideOf: zone })
+    const sub = subgraphOf(graph, [a], { outsideOf: zone })
     const b = graph.groups.keyOf('sites', 'B')
     expect(sub.nodes.filter((node) => node.outside).map((node) => [node.key, node.count])).toEqual([
       ['zone', 2],
@@ -168,20 +168,20 @@ describe('readSubgraph', () => {
     const graph = open()
     const a = graph.groups.keyOf('sites', 'A')
     graph.time.set({ start: 0, end: 10 })
-    let sub = readSubgraph(graph, [a])
+    let sub = subgraphOf(graph, [a])
     expect(keysOf(sub.nodes)).toEqual(['a0', 'a1', graph.groups.keyOf('sites', 'B'), 'c', 'd'])
     expect(sub.edges.some((edge) => edge.keys.includes('a2-c'))).toBe(false)
-    expect(keysOf(readSubgraph(graph, [a], { visible: false }).nodes)).toContain('a2')
+    expect(keysOf(subgraphOf(graph, [a], { filtered: false }).nodes)).toContain('a2')
     graph.time.set(null)
     graph.layers.hide(['far'])
-    sub = readSubgraph(graph, [a])
+    sub = subgraphOf(graph, [a])
     expect(keysOf(sub.nodes)).not.toContain('c')
     graph.layers.show()
     graph.states.set('gone', { nodes: ['a1'], edges: ['a0-d'] })
-    sub = readSubgraph(graph, [a])
+    sub = subgraphOf(graph, [a])
     expect(keysOf(sub.nodes)).toEqual(['a0', 'a2', 'c', graph.groups.keyOf('sites', 'B')])
     expect(keysOf(sub.edges)).not.toContain('a0-a1')
-    expect(readSubgraph(graph, [a], { visible: false }).nodes).toHaveLength(6)
+    expect(subgraphOf(graph, [a], { filtered: false }).nodes).toHaveLength(6)
   })
 
   it('goes down nested groups of the data and stands outside nodes for their outermost fold', () => {
@@ -211,18 +211,18 @@ describe('readSubgraph', () => {
       initialFolded: ['top', 'mid', 'box', 'shelf'],
     })
     opened.push(graph as unknown as GraphCore)
-    const sub = readSubgraph(graph, ['top'])
+    const sub = subgraphOf(graph, ['top'])
     expect(keysOf(sub.nodes)).toEqual(['m0', 'm1', 't0', 'shelf'])
     expect(sub.nodes[3]?.count).toBe(1)
     expect(sub.edges).toHaveLength(3)
     graph.groups.unfold(['shelf'])
-    expect(keysOf(readSubgraph(graph, ['top']).nodes)).toEqual(['m0', 'm1', 't0', 'box'])
+    expect(keysOf(subgraphOf(graph, ['top']).nodes)).toEqual(['m0', 'm1', 't0', 'box'])
   })
 
   it('returns nothing for a destroyed graph', () => {
     const graph = open()
     const a = graph.groups.keyOf('sites', 'A')
     graph.destroy()
-    expect(readSubgraph(graph, [a])).toEqual({ nodes: [], edges: [], more: 0 })
+    expect(subgraphOf(graph, [a])).toEqual({ nodes: [], edges: [], more: 0 })
   })
 })

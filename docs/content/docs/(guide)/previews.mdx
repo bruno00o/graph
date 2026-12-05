@@ -7,14 +7,14 @@ A folded group stands for nodes the graph does not draw. `@bruno00o/graph/previe
 
 ## Read the subgraph of a group
 
-`readSubgraph(graph, keys)` returns the nodes behind the keys, the edges between them, and around them the nodes they link to, each with one edge that merges its links. A group stands for the nodes it holds at any depth, folded or not; the group node itself is left out. The result is plain data, in new arrays, ready for marks:
+`subgraphOf(graph, keys)` returns the nodes behind the keys, the edges between them, and around them the nodes they link to, each with one edge that merges its links. A group stands for the nodes it holds at any depth, folded or not; the group node itself is left out. The result is plain data, in new arrays, ready for marks:
 
 ```ts
 import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
 import { force } from '@bruno00o/graph/layouts/force'
-import { readSubgraph } from '@bruno00o/graph/preview'
+import { subgraphOf } from '@bruno00o/graph/preview'
 
-const sub = readSubgraph(graph, [graph.groups.keyOf('sites', 'Harbor')])
+const sub = subgraphOf(graph, [graph.groups.keyOf('sites', 'Harbor')])
 
 const inner = mountGraph(box, {
   ariaLabel: 'Inside the group',
@@ -31,7 +31,7 @@ const inner = mountGraph(box, {
 })
 ```
 
-Each node tells whether it is `outside`, how many nodes of the data it stands for (`count`) and, outside, how many edges link it to the nodes inside (`links`). Each edge gives the edges of the data it stands for (`keys`, `count`). See [`readSubgraph`](/docs/api/preview#readsubgraph) for every field.
+Each node tells whether it is `outside`, how many nodes of the data it stands for (`count`) and, outside, how many edges link it to the nodes inside (`links`). Each edge gives the edges of the data it stands for (`keys`, `count`). See [`subgraphOf`](/docs/api/preview#readsubgraph) for every field.
 
 ### What stands outside
 
@@ -45,9 +45,9 @@ Each node tells whether it is `outside`, how many nodes of the data it stands fo
 
 At most `limit` outside nodes are kept, 50 by default, those with the most links first; `more` counts those left out, for a "12 more" note. The nodes behind the keys are never limited.
 
-### What is visible
+### What is filtered
 
-By default, the subgraph leaves out what the graph keeps from drawing: nodes and edges outside the time window, on a hidden layer, or in a state with `hide`. Folding and the zoom never leave anything out, since the members of a folded group are the point of the preview. `visible: false` reads all the data.
+By default, the subgraph leaves out what the graph keeps from drawing: nodes and edges outside the time window, on a hidden layer, or in a state with `hide`, an outside node included. The zoom and folding never leave anything out, since the members of a folded group are the point of the preview. `filtered: false` reads all the data.
 
 ### Same keys as the graph
 
@@ -61,7 +61,7 @@ Read the subgraph outside a React render, in an effect or a handler: it applies 
 
 ```ts
 import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
-import { createHoverPreview, readSubgraph, type Subgraph } from '@bruno00o/graph/preview'
+import { createHoverPreview, subgraphOf, type Subgraph } from '@bruno00o/graph/preview'
 
 function definitionOf(sub: Subgraph) {
   return defineGraph({
@@ -86,7 +86,7 @@ const inner = mountGraph(box, {
 
 const preview = createHoverPreview(graph, { element, inner })
 preview.store.subscribe(({ target }) => {
-  if (target) inner.update({ definition: definitionOf(readSubgraph(graph, [target.key])) })
+  if (target) inner.update({ definition: definitionOf(subgraphOf(graph, [target.key])) })
 })
 ```
 
@@ -115,11 +115,11 @@ The preview works the same on a graph drawn on a [map](/docs/map), with `mountMa
 
 ## In React
 
-`useHoverPreview` creates the preview for the enclosing `<Graph>` or `<MapGraph>` and returns its state and its element, made by the hook: render the content into it with `createPortal`. Read the subgraph in a layout effect, never during the render:
+`useHoverPreview` creates the preview for the enclosing `<Graph>` or `<MapGraph>` and returns its state and its element, made by the hook and `null` on the server and before the first layout effect: render the content into it with `createPortal` once it exists. Read the subgraph in a layout effect, never during the render:
 
 ```tsx
 import { Graph, type GraphInstance } from '@bruno00o/graph/react'
-import { readSubgraph, type Subgraph } from '@bruno00o/graph/preview'
+import { subgraphOf, type Subgraph } from '@bruno00o/graph/preview'
 import { useHoverPreview } from '@bruno00o/graph/preview/react'
 import { useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -132,12 +132,14 @@ function GroupPreview({ graph }: { graph: GraphInstance }) {
   const key = state.target?.key ?? null
   const [definition, setDefinition] = useState(() => definitionOf(empty))
   useLayoutEffect(() => {
-    setDefinition(definitionOf(key === null ? empty : readSubgraph(graph, [key])))
+    setDefinition(definitionOf(key === null ? empty : subgraphOf(graph, [key])))
   }, [graph, key])
-  return createPortal(
-    <Graph ref={setInner} definition={definition} ariaLabel="Inside the group" keepFrame={false} />,
-    element,
-  )
+  return element
+    ? createPortal(
+        <Graph ref={setInner} definition={definition} ariaLabel="Inside the group" keepFrame={false} />,
+        element,
+      )
+    : null
 }
 ```
 

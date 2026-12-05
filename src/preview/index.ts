@@ -10,9 +10,9 @@ export {
 } from './hover'
 export {
   type OutsideNodes,
-  readSubgraph,
   type Subgraph,
   type SubgraphEdge,
   type SubgraphNode,
   type SubgraphOptions,
+  subgraphOf,
 } from './subgraph'
