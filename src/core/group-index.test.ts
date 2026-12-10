@@ -64,7 +64,24 @@ describe('GroupIndex', () => {
     expect(first).toMatchObject({ value: 'north', parent: 'x', keys: ['a'] })
     expect(second).toMatchObject({ value: 'north', parent: 'y', keys: ['b'] })
   })
+
+  it('reads the parent only of items that have a value to group by', () => {
+    const areas: Record<string, { key: string }> = { north: { key: 'x' } }
+    const index = new GroupIndex<Item>({
+      ...spec(),
+      parent: (item: unknown) => areas[(item as Item).zone as string]?.key ?? fail(item),
+    })
+    index.add({ id: 'a', zone: 'north' })
+    index.add({ id: 'b', zone: null })
+    expect(index.items().map((item) => [item.value, item.parent, item.keys])).toEqual([
+      ['north', 'x', ['a']],
+    ])
+  })
 })
+
+function fail(item: unknown): never {
+  throw new Error(`parent read for ${JSON.stringify(item)}`)
+}
 
 describe('GroupSource', () => {
   it('turns the changes of a live source into changes of groups', () => {

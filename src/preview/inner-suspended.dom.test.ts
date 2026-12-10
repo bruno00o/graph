@@ -87,4 +87,28 @@ describe('createHoverPreview inner replacement', () => {
     preview.update({ inner: null })
     expect(first.store.state.suspended).toBe(true)
   })
+
+  it('shows the element once the graph that replaced the inner one drew', async () => {
+    const graph = mount('outer')
+    const first = mount('first')
+    const second = mount('second')
+    vi.spyOn(first, 'drawn').mockReturnValue(new Promise(() => {}))
+    const element = document.createElement('div')
+    const preview = createHoverPreview(graph, { element, inner: first })
+    preview.open({ kind: 'node', key: 'g' })
+    preview.update({ inner: second })
+    expect(element.style.visibility).toBe('hidden')
+    dom.flushFrames()
+    await vi.waitFor(() => expect(element.style.visibility).toBe(''))
+  })
+
+  it('shows the element at once when the inner graph goes before it drew', () => {
+    const graph = mount('outer')
+    const first = mount('first')
+    const element = document.createElement('div')
+    const preview = createHoverPreview(graph, { element, inner: first })
+    preview.open({ kind: 'node', key: 'g' })
+    preview.update({ inner: null })
+    expect(element.style.visibility).toBe('')
+  })
 })

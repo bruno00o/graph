@@ -62,14 +62,13 @@ export class GroupIndex<T> {
 
   set(key: Key, datum: T): void {
     const value = this.#spec.by(datum)
-    const parentValue = this.#spec.parent?.(datum)
-    const parent = isKey(parentValue) ? parentValue : undefined
-    const refused =
-      hasGroupSeparator(this.#spec.name) ||
-      hasGroupSeparator(value) ||
-      (parent !== undefined && hasGroupSeparator(parent) && readGroupKey(parent) === null)
-    if (!isKey(value) || refused) {
-      if (refused) this.#warn()
+    if (!isKey(value)) {
+      this.delete(key)
+      return
+    }
+    const parent = this.#parentOf(datum, value)
+    if (parent === null) {
+      this.#warn()
       this.delete(key)
       return
     }
@@ -145,6 +144,13 @@ export class GroupIndex<T> {
       if (item) items.push(item)
     }
     return items
+  }
+
+  #parentOf(datum: T, value: Key): Key | undefined | null {
+    if (hasGroupSeparator(this.#spec.name) || hasGroupSeparator(value)) return null
+    const given = this.#spec.parent?.(datum)
+    if (!isKey(given)) return undefined
+    return hasGroupSeparator(given) && readGroupKey(given) === null ? null : given
   }
 
   #warn(): void {
