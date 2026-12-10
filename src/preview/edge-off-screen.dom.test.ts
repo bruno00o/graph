@@ -7,6 +7,7 @@ import { createHoverPreview } from './index'
 
 interface Item {
   readonly id: string
+  readonly parent?: string
   readonly x?: number
   readonly y?: number
 }
@@ -24,10 +25,19 @@ const items: Item[] = [
 
 const links: Link[] = [{ id: 'ab', from: 'a', to: 'b' }]
 
+const grouped: Item[] = [
+  { id: 'g' },
+  { id: 'm', parent: 'g', x: -200, y: 200 },
+  { id: 'n', parent: 'g', x: 2000, y: 200 },
+  { id: 'e', x: 200, y: 200 },
+]
+
+const toMember: Link[] = [{ id: 'me', from: 'm', to: 'e' }]
+
 let dom: FakeDom
 const opened: GraphInstance[] = []
 
-function mount(): GraphInstance {
+function mount(data = items, lines = links, folded: string[] = []): GraphInstance {
   const container = document.createElement('div')
   document.body.append(container)
   const graph = createGraphHost(
@@ -35,13 +45,14 @@ function mount(): GraphInstance {
     {
       definition: defineGraph({
         marks: [
-          edges<Link>(links, { source: 'from', target: 'to' }),
-          nodes<Item>(items, { x: 'x', y: 'y' }),
+          edges<Link>(lines, { source: 'from', target: 'to' }),
+          nodes<Item>(data, { x: 'x', y: 'y', parent: 'parent' }),
         ],
         layout: null,
         transitions: { layout: 0, positions: 0 },
       }),
       ariaLabel: 'graph',
+      initialFolded: folded,
       initialView: { x: 20, y: 0, zoom: 1 },
     },
     fakeRenderer,
@@ -76,5 +87,18 @@ describe('createHoverPreview off screen', () => {
     graph.view.set({ x: 5000, y: 5000, zoom: 1 })
     dom.flushFrames()
     expect(preview.store.state.target).toBeNull()
+  })
+
+  it('keeps an edge to a folded group open while the drawn edge is on screen', () => {
+    const graph = mount(grouped, toMember, ['g'])
+    const preview = createHoverPreview(graph, {
+      element: document.createElement('div'),
+      accept: () => true,
+    })
+    graph.view.set({ x: 900, y: 200, zoom: 1 })
+    dom.flushFrames()
+    preview.open({ kind: 'edge', key: 'me' })
+    dom.flushFrames()
+    expect(preview.store.state.target).toMatchObject({ kind: 'edge', key: 'me' })
   })
 })

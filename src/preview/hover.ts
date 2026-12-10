@@ -321,7 +321,7 @@ export function createHoverPreview<S extends string, M extends Mark>(
       const previous = inner
       inner = innerGiven
       previous?.suspend()
-      if (target) inner?.resume()
+      if (target) reveal()
       else inner?.suspend()
     }
   }
@@ -394,19 +394,23 @@ export function createHoverPreview<S extends string, M extends Mark>(
     host.anchors.set(element, placement())
     publish()
     if (destroyed || target !== next) return
-    if (fresh) {
-      const shown = ++ticket
-      const drawing = inner
-      if (drawing) {
-        drawing.resume()
-        drawing.drawn().then(
-          () => {
-            if (shown === ticket && target) element.style.visibility = ''
-          },
-          () => {},
-        )
-      } else element.style.visibility = ''
+    if (fresh) reveal()
+  }
+
+  function reveal(): void {
+    const shown = ++ticket
+    const drawing = inner
+    if (!drawing) {
+      element.style.visibility = ''
+      return
     }
+    drawing.resume()
+    drawing.drawn().then(
+      () => {
+        if (shown === ticket && target) element.style.visibility = ''
+      },
+      () => {},
+    )
   }
 
   function close(): void {
@@ -628,12 +632,17 @@ export function createHoverPreview<S extends string, M extends Mark>(
       return !onScreen(host.view.toScreen(place))
     }
     if (at.kind === 'edge') {
-      const record = internals.record('edges', at.key)
-      if (!record) return true
-      const from = host.positions.get(record.source)
-      const to = host.positions.get(record.target)
-      if (!from || !to) return true
-      return !onScreen(host.view.toScreen({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }))
+      const index = internals.indexOf('edges', at.key)
+      if (index < 0) return true
+      const { edges } = internals.scene
+      const { positions } = internals
+      const from = edges.source[index] as number
+      const to = edges.target[index] as number
+      const middle = {
+        x: (positions.x(from) + positions.x(to)) / 2,
+        y: (positions.y(from) + positions.y(to)) / 2,
+      }
+      return !onScreen(host.view.toScreen(middle))
     }
     return false
   }
