@@ -73,6 +73,24 @@ function Inside() {
   )
 }
 
+function Beside({ shown }: { readonly shown: GraphInstance | null }) {
+  return (
+    <>
+      <Graph
+        definition={definition}
+        ariaLabel="graph"
+        initialView={{ x: 0, y: 0, zoom: 1 }}
+        ref={(instance) => {
+          graph = instance
+        }}
+      />
+      <Anchor graph={shown} node="b" side="bottom">
+        <Content text="b" />
+      </Anchor>
+    </>
+  )
+}
+
 function render(element: ReactNode): void {
   act(() => {
     root.render(element)
@@ -135,6 +153,29 @@ describe('<Anchor>', () => {
     render(<Doubled />)
     const wrapper = container.querySelector('.content')?.parentElement?.parentElement
     expect(wrapper?.style.transform).toBe('translate(400px,312px)')
+  })
+
+  it('pins to the graph it is given outside <Graph>, and renders nothing with null', () => {
+    render(<Beside shown={null} />)
+    expect(container.querySelector('.content')).toBeNull()
+    render(<Beside shown={graph} />)
+    const wrapper = container.querySelector('.content')?.parentElement?.parentElement
+    expect(wrapper?.hasAttribute('data-graph-anchor')).toBe(true)
+    expect(wrapper?.style.transform).toBe('translate(500px,312px)')
+    render(<Beside shown={null} />)
+    expect(container.querySelector('.content')).toBeNull()
+    expect(graph?.element.querySelector('[data-graph-anchor]')).toBeNull()
+  })
+
+  it('asks for a graph outside <Graph>', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(() =>
+      render(
+        <Anchor node="a">
+          <Content text="a" />
+        </Anchor>,
+      ),
+    ).toThrow('Anchor: pass a graph, or use it inside <Graph> or <MapGraph>')
   })
 
   it('keeps its children inside the graph on request', () => {

@@ -237,25 +237,37 @@ export function useGraphEvent(
   }, [graph, name, latest])
 }
 
-/** Props of `Anchor`: where to pin the children, as in `graph.anchors.set`, and the children. */
+/**
+ * Props of `Anchor`: where to pin the children, as in `graph.anchors.set`, the children, and the
+ * graph.
+ */
 export type AnchorProps<S extends string = string> = AnchorOptions<S> & {
   /** Content pinned to the target. */
   readonly children?: ReactNode | undefined
+  /**
+   * Graph to pin the children in. Defaults to the graph of the enclosing `<Graph>` or `<MapGraph>`.
+   * With `null`, nothing is rendered until a graph is given.
+   */
+  readonly graph?: GraphInstance | null | undefined
 }
 
 /**
- * Pins its children to a node, a set of nodes, a state, an edge or a world point. Use it inside
- * `<Graph>`: the children follow the view and the nodes without rendering again.
+ * Pins its children to a node, a set of nodes, a state, an edge or a world point. The children
+ * follow the view and the nodes without rendering again. Without `graph`, it pins to the enclosing
+ * `<Graph>`; with `graph`, it works anywhere in the tree.
  */
 export function Anchor<S extends string = string>(props: AnchorProps<S>): ReactNode {
-  const { children, ...options } = props
-  const graph = useGraph()
+  const { children, graph: given, ...options } = props
+  const graph = useGraphOf<GraphInstance>(given, 'Anchor')
   const [element] = useState(() => document.createElement('div'))
-  useLayoutEffect(() => () => graph.anchors.remove(element), [graph, element])
   useLayoutEffect(() => {
-    graph.anchors.set(element, options as AnchorOptions)
+    if (!graph) return
+    return () => graph.anchors.remove(element)
+  }, [graph, element])
+  useLayoutEffect(() => {
+    graph?.anchors.set(element, options as AnchorOptions)
   })
-  return createPortal(children, element)
+  return graph ? createPortal(children, element) : null
 }
 
 /**
