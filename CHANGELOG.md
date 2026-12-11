@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/bruno00o/graph/compare/0.41.1...1.0.0) (2026-12-11)
+
+
+### Features
+
+* pin an anchor to a graph given by prop, outside &lt;Graph&gt; ([#337](https://github.com/bruno00o/graph/issues/337)) ([12cab7f](https://github.com/bruno00o/graph/commit/12cab7f94043d48e30cdf46a458a1adb93abafe4))
+
 ## [0.41.1](https://github.com/bruno00o/graph/compare/0.41.0...0.41.1) (2026-12-10)
 
 
