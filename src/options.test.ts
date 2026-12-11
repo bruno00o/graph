@@ -130,6 +130,7 @@ import type {
   TransitionOptions,
   ViewLimitOptions,
   ViewOptions,
+  WatchGraphsOptions,
 } from './index'
 import type {
   GridOptions,
@@ -375,6 +376,7 @@ interface Inputs {
   UseTimelineOptions: UseTimelineOptions
   ViewLimitOptions: ViewLimitOptions
   ViewOptions: ViewOptions
+  WatchGraphsOptions: WatchGraphsOptions
   WaysOptions: WaysOptions<Marks>
   WriteOptions: WriteOptions<Item, Link>
   Zoom: Exclude<InteractionOptions['zoom'], boolean | undefined>
