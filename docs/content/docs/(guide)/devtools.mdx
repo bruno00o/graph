@@ -78,6 +78,19 @@ panel.mount(element, { theme: 'light' })
 panel.unmount()
 ```
 
+## Follow the graphs from your code
+
+The panel finds the graphs through [`watchGraphs`](/docs/api/watch-graphs), from the main entry, with no devtools package needed: use it for a panel of your own, a test harness or an error reporter that wants every graph of the page.
+
+```ts
+import { watchGraphs } from '@bruno00o/graph'
+
+const stop = watchGraphs({
+  added: (graph) => console.log('added', graph.count()),
+  removed: (graph) => console.log('removed'),
+})
+```
+
 ## Translate the panel
 
 Every text of the panel, number formats included, comes from `messages`. Pass the ones to replace; the others stay in English.

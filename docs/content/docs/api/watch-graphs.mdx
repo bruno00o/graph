@@ -1,0 +1,30 @@
+---
+title: watchGraphs
+description: Follow the graphs of the page as they are created and destroyed.
+---
+
+```ts
+function watchGraphs(options: WatchGraphsOptions): () => void
+```
+
+`watchGraphs` calls `added` for each graph alive when it starts, then for each graph built afterwards by [`mountGraph`](/docs/api/mount-graph), [`mountMapGraph`](/docs/api/map), [`<Graph>`](/docs/api/graph-component), [`<MapGraph>`](/docs/api/map-graph) or [`createGraph`](/docs/api/create-graph), and `removed` for each graph destroyed. It returns a function that stops watching. The panel of the [devtools](/docs/devtools) lists the graphs this way.
+
+```ts
+import { type GraphCore, watchGraphs } from '@bruno00o/graph'
+
+const graphs = new Set<GraphCore>()
+const stop = watchGraphs({
+  added: (graph) => graphs.add(graph),
+  removed: (graph) => graphs.delete(graph),
+})
+```
+
+## Options
+
+<api-table path="index.ts" name="WatchGraphsOptions" />
+
+- `added` receives the instance your code holds: a [`GraphInstance`](/docs/api/graph-instance) for a mounted graph, whose `element` tells where it stands, a [`GraphCore`](/docs/api/graph-core) for a graph of `createGraph`. It runs once the graph is built, before `mountGraph` returns.
+- `removed` runs as soon as `destroy` starts: the graph already answers as a [destroyed graph](/docs/api/graph-instance#after-destroy), and its `signal` aborts right after.
+- A graph whose `signal` was aborted before the mount is never added. In React StrictMode, the first mount is added, removed, then the second one added.
+- An error thrown by a callback goes to `reportError`, as for [events](/docs/api/events): the other watchers still hear of the graph.
+- Graphs are followed per copy of the package: a graph built by another copy, from a second bundle, is not seen.

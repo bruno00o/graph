@@ -94,6 +94,7 @@ describe('groups()', () => {
     const north = groupOf(graph, 'north')
     const south = groupOf(graph, 'south')
     expect(graph.groups.children(north)).toEqual(['a', 'b'])
+    expect(graph.groups.shownAs('a')).toBe(north)
     const at = graph.positions.get(north)
     expect(at?.x).toBeCloseTo(-150)
     const picked = graph.pick(graph.view.toScreen(at ?? { x: 0, y: 0 }))

@@ -269,6 +269,13 @@ export interface GraphGroups {
   /** Keys of the nodes the group contains directly. */
   children(key: Key): Key[]
   /**
+   * Key of the node that stands for this node on screen: the node itself, or the outermost folded
+   * group that hides it, `groups()` groups included; `undefined` for a key that is no node. Layers,
+   * zoom ranges, the time window and `hide` states do not change it: `isShown` tells whether that
+   * node shows.
+   */
+  shownAs(key: Key): Key | undefined
+  /**
    * Key of the group node that `groups()` makes for a value, whether it exists yet or not.
    * `name` is the `name` of that mark, or the field of its `by` option when it has no name, and
    * `parent` the value of its `parent` option, for a group nested in a group of the data.

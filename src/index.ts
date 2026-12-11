@@ -176,6 +176,7 @@ export type {
   HullStyle,
   InteractionOptions,
   Key,
+  KeyboardOptions,
   KeyChannel,
   KeyFieldOf,
   KeyList,
@@ -269,4 +270,5 @@ export type {
   WheelMode,
   WidthScale,
 } from './types'
+export { type WatchGraphsOptions, watchGraphs } from './watch-graphs'
 export { lineWaypoints } from './waypoints'
