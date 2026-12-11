@@ -176,6 +176,7 @@ export type {
   HullStyle,
   InteractionOptions,
   Key,
+  KeyboardOptions,
   KeyChannel,
   KeyFieldOf,
   KeyList,

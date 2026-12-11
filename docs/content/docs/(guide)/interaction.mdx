@@ -225,6 +225,12 @@ With `keyboard: true`, the graph element is focusable (`tabindex="0"`, `role="ap
 | `0` | Fit the whole graph, with `pan: true` and `zoom: true` |
 | Alt, held | Show the [lens](/docs/lens) on the focused node, with `lens` on |
 
+`keyboard` also takes [`KeyboardOptions`](/docs/api/define-graph#interaction), to turn off the keys that clash with your page while keeping the focus, the arrows and the announcements. `zoom: false` leaves `+` and `-` to the page, `fit: false` leaves `0`, and `clear: false` leaves Escape once no lasso is drawn: the selection and the focus stay, for an app that closes its own panel on Escape.
+
+```ts
+defineGraph({ marks, interaction: { keyboard: { zoom: false, clear: false } } })
+```
+
 Without a focused node, the arrows start from the last selected node, or from the node nearest the center. The view follows the focused node when it gets within 48 pixels of the edge, with `pan: true`. Keys stay within the [view limits](/docs/view#view-limits), like every other move. The focused node's label, or its key, is announced to screen readers through a live region.
 
 ```ts

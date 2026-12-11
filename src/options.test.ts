@@ -90,6 +90,7 @@ import type {
   HullStateOptions,
   HullStyle,
   InteractionOptions,
+  KeyboardOptions,
   LabelOptions,
   LabelTextOptions,
   LassoOptions,
@@ -299,6 +300,7 @@ interface Inputs {
   LegendShapeSwatch: LegendShapeSwatch
   LegendTitles: NonNullable<LegendViewOptions['titles']>
   LegendViewOptions: LegendViewOptions<Marks>
+  KeyboardOptions: KeyboardOptions
   LassoOptions: LassoOptions
   LensInput: LensInput
   LensOptions: LensOptions
