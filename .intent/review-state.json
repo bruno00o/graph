@@ -43,29 +43,29 @@
       ]
     },
     "skill:skills/react/SKILL.md": {
-      "fingerprint": "fbee34c148dbb817bbc0d9f59f1c56aec659ed3353ba9d164bf874555ac0a130",
+      "fingerprint": "335a9c63941d3e19e4c94c2282a864139433f46d8c4effc4acbda3a9d9f47776",
       "snapshot": {
-        "docs/content/docs/(guide)/react.mdx": "25074704bbf4739ac1c2a2c7442e9b5d590749200913a706e854fa6a7ef1f860",
+        "docs/content/docs/(guide)/react.mdx": "11a320820f09be5b99fb1b0123ef95c0ce0f569f28f89e307b3a2e4988ed4e57",
         "docs/content/docs/(guide)/typescript.mdx": "199d903af9b7fb5dfaa9cb9f8ea654da72fd8fbc47712c2f9e8dbf25d31841ea",
-        "docs/content/docs/api/anchor.mdx": "94672c34c1d4736bd9c5067517561f9f8e5f0834df3d3d294a263155eb254123",
+        "docs/content/docs/api/anchor.mdx": "2364f4b923a78d18355a892730bf715ef7ba0b759f347a002051fe5b146ff7f9",
         "docs/content/docs/api/graph-component.mdx": "4d95a6364b252748a73229e4721ea9773475846fb832b332c0bf335571bb25f5",
         "docs/content/docs/api/hooks.mdx": "c8af98e45765e3c0cbc5cb5b8341d48c694186af5a5d5046e05fbf3017c15193",
-        "skills/react/SKILL.md": "4d1242de0b0251532f7832eeeab3dfbee28b44ebd74da532f7df5d4237ea79e4",
+        "skills/react/SKILL.md": "957ca92d037c441aeb42540c028394b2fac6887bad5e65e55927198a346660a1",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/map/react.tsx": "a1c0cf0e01a8c1a1687c246063264fa11a69b2fa700939eeef4456129fc77cff",
         "src/react/context.ts": "51df2586df88b3345743f4060f286f909494df64776e7fd9368f37d0b0eb9ef4",
         "src/react/graph.tsx": "636adeaede36f1618c0b8b13517913a237cef6905c6752c0ed29c8ace1be9a9f",
-        "src/react/index.tsx": "c466533b238a52afd2d9b3fe3c89dad885e86b75df82ce2b4caacd995d1f7361"
+        "src/react/index.tsx": "46b3e6462a3e7eb058631278a759ef4a79ae11a5a5ef433604042924f54dbbf0"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
-      "outcome": "no-change",
-      "reason": "PR 328 changes settled() with waitForData false; nothing React-specific.",
+      "head": "12cab7f94043d48e30cdf46a458a1adb93abafe4",
+      "outcome": "updated",
+      "reason": "PR 337: <Anchor> takes a graph prop like the other companions (null waits, wins over the context).",
       "evidence": [
-        "Diff of src/host/data-status.ts since 0.40.0 read"
+        "Diff of docs/content/docs/(guide)/react.mdx, docs/content/docs/api/anchor.mdx, skills/react/SKILL.md, src/react/index.tsx since 0.41.1 read"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "6f526f615152112bb69916fda9892ceb25a391b1b8b07bf1b3d8e5b841db579a",
+      "fingerprint": "3f482f4014d790b36128f6235d3a3fb0dcaba779d414c38c73b91f64bfd4e7f6",
       "snapshot": {
         "_artifacts/domain_map.yaml": "2e9d141dce019babcbe7f9ed5cae1749cf977f2316d7f179224435ccbaae018e",
         "_artifacts/skill_spec.md": "01364b79a1851c1b15e5a01155bbe2ed2e0ab78c381c18f45db2f8dfc869bfa8",
@@ -96,7 +96,7 @@
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
         "docs/content/docs/(guide)/previews.mdx": "4d5fb5a948f74bd251d650c04e488f7439ddaf3a87002a99aee5a32869b23418",
         "docs/content/docs/(guide)/quick-start.mdx": "d237e0b32f690a3f42e8e28f171d4ffc290e1692286222354f70665cd8884c67",
-        "docs/content/docs/(guide)/react.mdx": "25074704bbf4739ac1c2a2c7442e9b5d590749200913a706e854fa6a7ef1f860",
+        "docs/content/docs/(guide)/react.mdx": "11a320820f09be5b99fb1b0123ef95c0ce0f569f28f89e307b3a2e4988ed4e57",
         "docs/content/docs/(guide)/routing.mdx": "fccaa9b9054028a68aa567a0a0de7a9bd7425015dd37b256a770afc23a853c1d",
         "docs/content/docs/(guide)/scales.mdx": "953c8fa7e73d4a25a57abefe823325aa8c21c9252b5655b6360d953487d19bb6",
         "docs/content/docs/(guide)/server-side-extracts.mdx": "499c52c05ca062cc8b877cec1d3039a3b4243f3d7b25f7d7c5fc7b2be402a16b",
@@ -114,7 +114,7 @@
         "docs/content/docs/api/agent-vite.mdx": "64d6d8be4e368f5c9e665da4dce3016bec4b1a6e69c934869d7515be92c1ea48",
         "docs/content/docs/api/agent.mdx": "e2c5a3be01ee25e3e95cba869d26ba1313be46fa745b5ffb405f486c00647480",
         "docs/content/docs/api/analysis.mdx": "2231c74210c56c801be61b2720c2871564cbba82b8422a523f1ccc7be668baeb",
-        "docs/content/docs/api/anchor.mdx": "94672c34c1d4736bd9c5067517561f9f8e5f0834df3d3d294a263155eb254123",
+        "docs/content/docs/api/anchor.mdx": "2364f4b923a78d18355a892730bf715ef7ba0b759f347a002051fe5b146ff7f9",
         "docs/content/docs/api/bundling.mdx": "da6d79979c997144343299a7a5083996fd91f383d8949973c3caf4d3cafcddf7",
         "docs/content/docs/api/chains.mdx": "e2ad8f72943ce3d7275c3055568bc7adcb2ab5d956e7a710e2f93cd5bc1356d6",
         "docs/content/docs/api/create-exploration.mdx": "3bd905d354f9ed09c3778a3475eb293e7202bc6d9e702a017174344a4a3c3f69",
@@ -186,7 +186,7 @@
         "skills/multilayer/SKILL.md": "a498eaa93f1be65d672e34568683e183fbddd0690f4b76689dda5078c9967342",
         "skills/paths/SKILL.md": "24a198b1add3edfe67ae50ecbc1fdacbdff27616f94777b6ea7ff2959b81001f",
         "skills/paths/references/analysis.md": "dacb61475469855dca4883dd83964807af52a1ceaf4d58039a993f2e2b0f15e3",
-        "skills/react/SKILL.md": "4d1242de0b0251532f7832eeeab3dfbee28b44ebd74da532f7df5d4237ea79e4",
+        "skills/react/SKILL.md": "957ca92d037c441aeb42540c028394b2fac6887bad5e65e55927198a346660a1",
         "skills/shapes/SKILL.md": "c2d0ad9c97515ea267f184ab36854a20bd18f8430a88073176f643828bfd75ed",
         "skills/shapes/references/labels-and-pins.md": "c0e4ae66bda4895ea9ea52ad732a7b3f73d97f269bfeae33e2bac809ab83bb69",
         "skills/shapes/references/maps.md": "bcf6f4641b271d6987b8b61f77acb1c02092dcf3a55b9f26edc7a69dd210a739",
@@ -197,7 +197,7 @@
         "skills/time/SKILL.md": "4adacf9a4dd27879c2eca9c1eec3d8cf4f7e9858dacbf9b59e278e3ec1aa74ff",
         "skills/time/references/events.md": "906382655609f022ae08459025a9c4a6d3028aa6a7cda5900211f17572abbbcc",
         "skills/time/references/history.md": "85047720f8860c849b9fddf4a1a18b03925cc6ed9b023242e42321e8c4015923",
-        "skills/tools/SKILL.md": "1b1ae138c55382ac4161c3c71471e947ed9a915e7565865913191f2557a30183",
+        "skills/tools/SKILL.md": "15c9eb245be17df07eef1bdab91268b25a07b49c9bdb0a1bc086881ae121bed9",
         "skills/tools/references/hulls.md": "be59e08cbce460403bf959cd29136a311b4636b88fa1e087315fc30f5704d79b",
         "skills/tools/references/legend-entries.md": "bec300adfa2daed6a466bd700a119e05338a0e619dcb1f8be8f3beb0cc584a04",
         "skills/tools/references/previews.md": "c05b3fdf2af3ef2bf8d7909b3d35cdcd79d18fa4bb7a6c25e38d8f3c784bb319",
@@ -315,13 +315,13 @@
         "src/marks.ts": "c72c9d2b6b59563f87946fd85ca50d1bb87e149f5255c5675d658ec7a51ca043",
         "src/minimap/index.ts": "98ab556c067a23e377a7655ffacfa2a15e120bef29e68fa8fdb44bd7b648a99e",
         "src/paths.ts": "3752269ca343c394695cf0b355230b212653f3c9882a8b87754832b1a489c9d0",
-        "src/preview/hover.ts": "8a201f3c0b3d40c1cb0afc6c4fdb2ff0d44b75a9850e20bc493dedad32442bf8",
+        "src/preview/hover.ts": "2c7dd14dc93f3a9d610abdce060bbbfdd472316f81a883b9ea396e529e83b9dd",
         "src/preview/react.tsx": "7fba0dd6e38477125fb5a9d1366c547e21dfa17cae469858f16122599e17b7c3",
         "src/preview/subgraph.ts": "678352a51f0ff0988817c9b333872cc0ee6d47e221e74593ce9a94344ffee28f",
         "src/query/index.ts": "a9db94902b0883c71a3b354d27ee09552405c9057df38f9c1a1eb889d059eb4e",
         "src/react/context.ts": "51df2586df88b3345743f4060f286f909494df64776e7fd9368f37d0b0eb9ef4",
         "src/react/graph.tsx": "636adeaede36f1618c0b8b13517913a237cef6905c6752c0ed29c8ace1be9a9f",
-        "src/react/index.tsx": "c466533b238a52afd2d9b3fe3c89dad885e86b75df82ce2b4caacd995d1f7361",
+        "src/react/index.tsx": "46b3e6462a3e7eb058631278a759ef4a79ae11a5a5ef433604042924f54dbbf0",
         "src/routing/index.ts": "51199b83111e41368ce1141c60236508664a68ef125b4d9a63a9036eb91283b1",
         "src/shapes/anchor.ts": "faa6c99b6e97aefabe7457db463d272fa46924089916ca0410bbaa0bc9bf2e6b",
         "src/shapes/index.ts": "b1862eb6735485ce72ddc698ab30f71b1a2518bd62364e8635a9a32b6cab4c09",
@@ -339,11 +339,11 @@
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
-      "outcome": "updated",
-      "reason": "domain_map.yaml and skill_spec.md take the new names: edgeRanked, twoWays, subgraphOf.",
+      "head": "12cab7f94043d48e30cdf46a458a1adb93abafe4",
+      "outcome": "no-change",
+      "reason": "The anchor prop adds no failure mode, and skill_spec.md still leaves <Anchor> to react.",
       "evidence": [
-        "Diff of _artifacts/domain_map.yaml, _artifacts/skill_spec.md, docs/content/docs/(guide)/analysis.mdx, docs/content/docs/(guide)/drawing-layers.mdx, docs/content/docs/(guide)/file-formats.mdx, docs/content/docs/(guide)/layout.mdx, docs/content/docs/(guide)/paths.mdx, docs/content/docs/(guide)/previews.mdx, d since 0.40.0 read"
+        "Diff of docs/content/docs/(guide)/react.mdx, docs/content/docs/api/anchor.mdx, skills/react/SKILL.md, skills/tools/SKILL.md, src/preview/hover.ts, src/react/index.tsx since 0.41.1 read"
       ]
     },
     "source:docs/content/docs/(guide)/agent-skills.mdx": {
@@ -682,7 +682,7 @@
       ]
     },
     "skill:skills/time/SKILL.md": {
-      "fingerprint": "46f97d58e42dfc56d3b4087b93df3be71750f70d4d7cbf912abd59fa216ff911",
+      "fingerprint": "0fc21c8aff83957ce60a346c3a820b17ba2ff349d489f51697e00ed8083a93e1",
       "snapshot": {
         "docs/content/docs/(guide)/time.mdx": "78dc4e69f2b43361925aaecced96d3f1c6eb6d160601944daa48952854cf1085",
         "docs/content/docs/api/history.mdx": "6955b82f05e83c0b87dcfb727d0202b87f875e6b5fc5499afe7ccb26b7071c18",
@@ -697,35 +697,35 @@
         "src/history/presence.ts": "a7d46e8c3afa1ede44a1c226919fcfc33c8424e67c90436cc0b8a4e418062207",
         "src/host/events.ts": "5cdbf46a023a4a13380dbbfa61f9074b07bb47c41ac72d95ff0fbf100d75387a",
         "src/host/graph-instance.ts": "1afd6ccaead4a91c1239b6f167fa57006dbe1ff2cb9968adf1db854451e5cd87",
-        "src/react/index.tsx": "c466533b238a52afd2d9b3fe3c89dad885e86b75df82ce2b4caacd995d1f7361",
+        "src/react/index.tsx": "46b3e6462a3e7eb058631278a759ef4a79ae11a5a5ef433604042924f54dbbf0",
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "23befbf7169c34e676f7bc589bd1f1126a11bf30babcc23330f319ec3a48bf9a",
         "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
+      "head": "12cab7f94043d48e30cdf46a458a1adb93abafe4",
       "outcome": "no-change",
-      "reason": "PR 328 fixes intersectPeriods in non-strict mode, used by no production caller; periods behave as taught.",
+      "reason": "src/react/index.tsx changes <Anchor> only; the timeline component is unchanged.",
       "evidence": [
-        "Diff of src/core/periods.ts, src/host/events.ts, src/host/graph-instance.ts, src/types.ts since 0.40.0 read"
+        "Diff of src/react/index.tsx since 0.41.1 read"
       ]
     },
     "skill:skills/tools/SKILL.md": {
-      "fingerprint": "78b45183338dcb01d0d2b734d292c11532322b74724cf58c71a5b2122a27998f",
+      "fingerprint": "2f07e9e0da8f5a3395bfb0b53395eaab1d8746ac0f52309bb359d73e0f7ce56a",
       "snapshot": {
         "docs/content/docs/(guide)/devtools.mdx": "1bd12deb1d29cd3e0663daf5c02795173d83bf50e8829be9e5f13a40ed6ba38e",
         "docs/content/docs/(guide)/drawing-layers.mdx": "bd972c6ae70efe7a279b9d1af7edccfda418ff5f3dc39d7d38c2327d5b081b11",
         "docs/content/docs/(guide)/lens.mdx": "175c2f78a9f174344d13cdc9b2383b50a40ecf65d00e189995182503676eaf5a",
         "docs/content/docs/(guide)/minimap-and-legend.mdx": "00911429a72f29a998d41eaa92712c0a8a658bd52d9a8772312c724e3650cbf9",
         "docs/content/docs/(guide)/previews.mdx": "4d5fb5a948f74bd251d650c04e488f7439ddaf3a87002a99aee5a32869b23418",
-        "docs/content/docs/api/anchor.mdx": "94672c34c1d4736bd9c5067517561f9f8e5f0834df3d3d294a263155eb254123",
+        "docs/content/docs/api/anchor.mdx": "2364f4b923a78d18355a892730bf715ef7ba0b759f347a002051fe5b146ff7f9",
         "docs/content/docs/api/devtools.mdx": "154824212bf4f7394efc66231f3678d5984db846a40d95b2c8288e401b67746f",
         "docs/content/docs/api/hull.mdx": "3c192acfb729196c214dc96cb2390288b053d48fefa3dbbab51083d0aabe63ed",
         "docs/content/docs/api/legend.mdx": "7225f93bc6912ddfb434cbb693c053f7eac93c5a408e510704768ea261480615",
         "docs/content/docs/api/minimap.mdx": "2127b036c924b781a21124955eba59de0edab9e6ce9299e0ee05d146cd1d789a",
         "docs/content/docs/api/preview.mdx": "e2eee8eb9c5107e4b5418947ad2fa1aae08d8016988e3f78d2c1a4be03a247a3",
         "docs/content/docs/api/use-hover-preview.mdx": "6c8a214c9d0fc4e9ed364340d0fb08d589df6a2af52c69e15452ace78430183e",
-        "skills/tools/SKILL.md": "1b1ae138c55382ac4161c3c71471e947ed9a915e7565865913191f2557a30183",
+        "skills/tools/SKILL.md": "15c9eb245be17df07eef1bdab91268b25a07b49c9bdb0a1bc086881ae121bed9",
         "skills/tools/references/hulls.md": "be59e08cbce460403bf959cd29136a311b4636b88fa1e087315fc30f5704d79b",
         "skills/tools/references/legend-entries.md": "bec300adfa2daed6a466bd700a119e05338a0e619dcb1f8be8f3beb0cc584a04",
         "skills/tools/references/previews.md": "c05b3fdf2af3ef2bf8d7909b3d35cdcd79d18fa4bb7a6c25e38d8f3c784bb319",
@@ -738,15 +738,15 @@
         "src/legend/index.ts": "2a06c4580ce68212b189e307c5e106e2e84ed0436e1b54c6bbe9693caa024346",
         "src/legend/view.ts": "595599935153d05b21df58aa5e0ec49a5633dff0a00de33a4f63a4bd2283a952",
         "src/minimap/index.ts": "98ab556c067a23e377a7655ffacfa2a15e120bef29e68fa8fdb44bd7b648a99e",
-        "src/preview/hover.ts": "8a201f3c0b3d40c1cb0afc6c4fdb2ff0d44b75a9850e20bc493dedad32442bf8",
+        "src/preview/hover.ts": "2c7dd14dc93f3a9d610abdce060bbbfdd472316f81a883b9ea396e529e83b9dd",
         "src/preview/react.tsx": "7fba0dd6e38477125fb5a9d1366c547e21dfa17cae469858f16122599e17b7c3",
         "src/preview/subgraph.ts": "678352a51f0ff0988817c9b333872cc0ee6d47e221e74593ce9a94344ffee28f"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
+      "head": "12cab7f94043d48e30cdf46a458a1adb93abafe4",
       "outcome": "updated",
-      "reason": "PR 331 and this PR: subgraphOf and filtered, nullable element of useHoverPreview, update merging with undefined as default, experimental hover preview (reference previews.md).",
+      "reason": "PR 337: <Anchor> works anywhere with its graph prop. PR 334 fixes the hover preview (inner replaced while open, edges to folded groups), which the reference already describes as intended.",
       "evidence": [
-        "Diff of docs/content/docs/(guide)/drawing-layers.mdx, docs/content/docs/(guide)/previews.mdx, docs/content/docs/api/preview.mdx, docs/content/docs/api/use-hover-preview.mdx, skills/tools/SKILL.md, skills/tools/references/previews.md, src/host/anchors.ts, src/preview/hover.ts, src/preview/react.tsx, src/prev since 0.40.0 read"
+        "Diff of docs/content/docs/api/anchor.mdx, skills/tools/SKILL.md, src/preview/hover.ts since 0.41.1 read"
       ]
     },
     "skill:skills/view/SKILL.md": {
@@ -1633,15 +1633,15 @@
       ]
     },
     "source:docs/content/docs/(guide)/index.mdx": {
-      "fingerprint": "9b525dbde3d11847c0d1c925cd0f808c2d6ca106f8e0df33d1f429361048a63f",
+      "fingerprint": "f5ac0df53014d7f968c1ddc3126a239541f1e874d2aaeb80b83829bb0fcb4757",
       "snapshot": {
-        "docs/content/docs/(guide)/index.mdx": "144f0f112b8ab2d2f3d6aa6f85bbb93f8c6aca4c44a1feaeaa53708580390328"
+        "docs/content/docs/(guide)/index.mdx": "9f03424d3aeb15e033bbe64fed63532d68d27912ef3ca8c75af1cc47d015f32c"
       },
-      "head": "9383a257a4afd650d6708aeabe79f00f8dae8919",
+      "head": "12cab7f94043d48e30cdf46a458a1adb93abafe4",
       "outcome": "no-change",
-      "reason": "The overview lists the measures and the zoom clusters, taught by paths and view.",
+      "reason": "Versioning wording for 1.0.0 (README, getting started, versioning page); no skill teaches it.",
       "evidence": [
-        "Diff of docs/content/docs/(guide)/index.mdx since 0.38.0 read"
+        "Diff of docs/content/docs/(guide)/index.mdx since 0.41.1 read"
       ]
     },
     "source:src/db/pending.ts": {
@@ -2535,15 +2535,15 @@
       ]
     },
     "source:docs/content/docs/(guide)/versioning.mdx": {
-      "fingerprint": "2853ee3effeb76bfa1b685f0afd93dad6338a98dedc6f4ae6ca2acfc58ee9f0f",
+      "fingerprint": "c0c2b11eb100a345e057364d971d976756d7b586ff26146b2e6dffa5480ea0cd",
       "snapshot": {
-        "docs/content/docs/(guide)/versioning.mdx": "d257fe06251fccc149549f6d3b8ebdfa42319ed20b7d91201431aed2083d23ee"
+        "docs/content/docs/(guide)/versioning.mdx": "eedeec09849de48b0744f73ee4952e2d960ee59092ef4f89d74346662591ec38"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
+      "head": "12cab7f94043d48e30cdf46a458a1adb93abafe4",
       "outcome": "no-change",
-      "reason": "Taught where its skill was updated (layouts, paths, tools, view, groups, headless), or internal: JSDoc, experimental marks, upgrading notes.",
+      "reason": "Versioning wording for 1.0.0 (README, getting started, versioning page); no skill teaches it.",
       "evidence": [
-        "Diff of docs/content/docs/(guide)/versioning.mdx since 0.40.0 read"
+        "Diff of docs/content/docs/(guide)/versioning.mdx since 0.41.1 read"
       ]
     },
     "source:docs/og/card.ts": {
@@ -2801,15 +2801,15 @@
       ]
     },
     "source:README.md": {
-      "fingerprint": "c9239dc20007e0f2c09468841d8f82ded0c7334c3a1c622c886cee6074deca4a",
+      "fingerprint": "be0b5c89cf3a3a0e6405d06b9ba4486ace427a5511d2af3a85bd5e6bc41ee4f3",
       "snapshot": {
-        "README.md": "36d5a30aed8f2a3bfa2017565d00473a5b1024f7346fa962d1a1000dd6c8590c"
+        "README.md": "ad3a2a4239b850a6eb7a66e7176a2c929cd0a23fb72b3465a420b51b39fff483"
       },
-      "head": "e968f627bc3786514b60eac7778fda38efea036c",
+      "head": "12cab7f94043d48e30cdf46a458a1adb93abafe4",
       "outcome": "no-change",
-      "reason": "Taught where its skill was updated in the same PR (groups, interaction, map, tanstack-db, tools, view), or internal.",
+      "reason": "Versioning wording for 1.0.0 (README, getting started, versioning page); no skill teaches it.",
       "evidence": [
-        "Diff of README.md since 0.39.0 read"
+        "Diff of README.md since 0.41.1 read"
       ]
     },
     "source:src/analysis/components.ts": {
