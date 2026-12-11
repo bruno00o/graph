@@ -18,13 +18,15 @@ const orders: Record<Rank, NodeOrder<Item>> = {
   weight: (a, b) => b.weight - a.weight,
   degree: 'degree',
   group: (a, b) => a.group.localeCompare(b.group) || b.weight - a.weight,
+  rings: (a, b) => b.weight - a.weight,
 }
 
 export function mount(container: HTMLElement): GraphInstance {
   const { items, links } = createSample(90, 120, 5)
   let rank: Rank = 'weight'
   let center: Key | undefined
-  const layout = () => rings<Item>({ order: orders[rank], center })
+  const layout = () =>
+    rings<Item>({ order: orders[rank], center, ...(rank === 'rings' ? { rank: 'group' } : {}) })
 
   const graph = mountGraph(container, {
     definition: defineGraph({

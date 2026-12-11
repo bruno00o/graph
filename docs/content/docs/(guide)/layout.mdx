@@ -108,11 +108,15 @@ grid<Item>({ order: (a, b) => a.group.localeCompare(b.group) })
 
 rings({ center: 'hub' })
 
+rings<Item>({ rank: 'group' })
+
 radial({ root: 'hub' })
 ```
 
 - **`grid`** lines nodes up in rows, as many columns as rows by default. `order` sorts them, either `'degree'` or a function that compares the data of two nodes.
 - **`rings`** puts the first node in the middle and fills rings outward, each ring longer than the last. Nodes come by degree, the busiest first, unless `order` says otherwise. `center` picks the middle node.
+
+  With `rank`, a field name or a function of the item, each distinct value gets one ring instead, however many nodes it holds: numbers go from the middle outward, smallest first, then strings in order of first appearance. `ranks` lists values to put first, in that order. Nodes without a rank, a missing value or a number that is not finite, go on one more ring after the last. A ring that holds a single node first sits in the middle. A crowded ring grows until its nodes are `spacing` apart, and each ring stays `spacing` away from the previous one. The `center` node stays in the middle and out of the rings.
 - **`radial`** walks the graph from `root`, a key or a list of keys, and places each node on the ring of its distance to the root, next to the node it was reached from. Each branch gets a slice of the circle in proportion to its size. Without `root`, it starts from the node with the most edges. Nodes it cannot reach go on an outer ring.
 
 The three are centered on the current center of the nodes they move. Their `spacing` is the gap left between the borders of the largest nodes, as in every layout here; it defaults to the largest diameter, and at least 24. A grid also takes one gap per direction, such as `grid({ spacing: { rows: 28, columns: 8 } })` to leave room for labels below the nodes. A fixed `center` or `root`, one with `x` and `y` in your data, stays where it is and the others gather around it. On a grid, columns are as wide as the widest [box](/docs/marks#boxes) and rows as tall as the tallest; rings, radial, `force` and `geo` see a box as the circle around it, so boxes never overlap but sit further apart than they would need to side by side.
