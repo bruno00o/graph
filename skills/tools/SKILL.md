@@ -271,7 +271,7 @@ graph.on('contextmenu', ({ target, world, originalEvent }) => {
 })
 ```
 
-`target.datum` is typed from the marks in `pointerenter` and `click` handlers (read `target.datum.name` instead of the key for a label). The anchor stays in place after the pointer leaves, hidden by `when`, so one element is reused for every hover. In React, use `<Anchor>` inside `<Graph>` (react skill). Examples: [context menu](https://bruno00o.github.io/graph/examples/context-menu), [path costs](https://bruno00o.github.io/graph/examples/weighted-path).
+`target.datum` is typed from the marks in `pointerenter` and `click` handlers (read `target.datum.name` instead of the key for a label). The anchor stays in place after the pointer leaves, hidden by `when`, so one element is reused for every hover. In React, use `<Anchor>` inside `<Graph>`, or anywhere with its `graph` prop (react skill). Examples: [context menu](https://bruno00o.github.io/graph/examples/context-menu), [path costs](https://bruno00o.github.io/graph/examples/weighted-path).
 
 ### Previews of folded groups
 

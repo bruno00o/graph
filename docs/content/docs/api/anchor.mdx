@@ -7,7 +7,7 @@ description: A component that pins its children to a node, an edge or a point of
 function Anchor<S extends string = string>(props: AnchorProps<S>): ReactNode
 ```
 
-Use it inside the children of [`<Graph>`](/docs/api/graph-component). It renders its children through a portal into the anchor layer of the graph, and calls [`graph.anchors.set`](/docs/api/graph-instance#anchors) with its props. The children follow the view and the nodes without rendering again; they render only when their own props or state change.
+Use it inside the children of [`<Graph>`](/docs/api/graph-component), or anywhere in the tree with the `graph` prop. It renders its children through a portal into the anchor layer of the graph, and calls [`graph.anchors.set`](/docs/api/graph-instance#anchors) with its props. The children follow the view and the nodes without rendering again; they render only when their own props or state change.
 
 ```tsx
 import type { EdgeMark, NodeMark } from '@bruno00o/graph'
@@ -33,5 +33,20 @@ Give exactly one target: `node`, `nodes`, `edge`, `point` or `state`, as in [`gr
 <api-table path="index.ts" name="AnchorPlacement" />
 
 `children` is the content pinned to the target.
+
+`graph` is the graph to pin the children in. It wins over the graph of the enclosing `<Graph>` or `<MapGraph>`, so an overlay that stands next to the graph in the page needs no portal into it. With `null`, nothing is rendered until a graph is given; without either, the component throws. The children render into the anchor layer inside `graph.element`, wherever the component stands.
+
+```tsx
+const [graph, setGraph] = useState<GraphInstance | null>(null)
+
+return (
+  <>
+    <Graph definition={definition} ariaLabel="Network" ref={setGraph} />
+    <Anchor graph={graph} node="a" side="right">
+      <div className="note">Start here</div>
+    </Anchor>
+  </>
+)
+```
 
 `react-dom` is needed for the portal. It is an optional peer dependency, like `react`.

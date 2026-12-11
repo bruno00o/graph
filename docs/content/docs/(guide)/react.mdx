@@ -114,9 +114,9 @@ function Toolbar({ graph }: { graph: GraphInstance<States, Marks> | null }) {
 
 The option wins over the graph in context. The `ref` is `null` on the first render: `useGraphState` then returns `undefined`, its result type includes `undefined`, and `useGraphEvent` subscribes to nothing. Both follow a graph that changes: they leave the previous one and read the new one. When the graph is destroyed, `useGraphState` keeps returning its last state. Without a `graph` option and outside `<Graph>`, they throw. `S` and `M` come from the type of `graph`, so the selector and the handler are typed without annotations.
 
-`useLegend`, `useTimeline`, `<Minimap>`, `<Legend>` and `<Timeline>` take the same `graph` and accept `null` too: they draw nothing, and their state stays empty, until a graph is given.
+`useLegend`, `useTimeline`, `<Minimap>`, `<Legend>`, `<Timeline>` and `<Anchor>` take the same `graph` and accept `null` too: they draw nothing, and their state stays empty, until a graph is given.
 
-All of them but `<Minimap>` read nothing of the page, so their `graph` can also be a graph made by [`createGraph`](/docs/api/create-graph), with no element of its own: a panel can show the state, the legend and the timeline of a graph that only lives in memory.
+All of them but `<Minimap>` and `<Anchor>` read nothing of the page, so their `graph` can also be a graph made by [`createGraph`](/docs/api/create-graph), with no element of its own: a panel can show the state, the legend and the timeline of a graph that only lives in memory.
 
 ## Companions beside the graph
 

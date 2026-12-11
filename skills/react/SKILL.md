@@ -275,7 +275,7 @@ export function Page() {
 }
 ```
 
-The `graph` option wins over the graph in context. `<Legend>`, `<Minimap>`, `<Timeline>`, `useLegend` and `useTimeline` take the same `graph` prop or option: `null` waits for a graph, and `graph: false` on the timeline follows none (time skill).
+The `graph` option wins over the graph in context. `<Legend>`, `<Minimap>`, `<Timeline>`, `<Anchor>`, `useLegend` and `useTimeline` take the same `graph` prop or option: `null` waits for a graph, and `graph: false` on the timeline follows none (time skill).
 
 ### Control the selection or the view
 
