@@ -55,3 +55,44 @@ export const roads = edges(links, { source: 'from', target: 'to', history: prese
 ```
 
 The presence comes from every row, whatever the window: the first `true` of an element means it was not there before, the first `false` that it was. A new row moves the periods of its element at the next frame (time skill, `references/history.md`).
+
+## Rows kept in their latest state, with a journal of before and after
+
+When the collection of items holds each row in its latest state, with its fields in an object, and the journal gives the values before and after each change, read the journal with `into` and `before`: the nodes show the row as it was before its first change, take the values after at each change, and end on the row itself.
+
+```ts
+import { defineGraph, nodes } from '@bruno00o/graph'
+import { historyFrom } from '@bruno00o/graph/history'
+import { createCollection, localOnlyCollectionOptions } from '@tanstack/db'
+
+type State = { state: 'idle' | 'active'; level: number }
+type Machine = { id: string; data: State }
+type Update = {
+  id: string
+  time: number
+  machine: string
+  before: Partial<State> | null
+  after: Partial<State>
+}
+
+const updates = createCollection(
+  localOnlyCollectionOptions({ getKey: (row: Update) => row.id, initialData: [] }),
+)
+const machines = createCollection(
+  localOnlyCollectionOptions({ getKey: (row: Machine) => row.id, initialData: [] }),
+)
+const history = historyFrom(updates, {
+  key: 'machine',
+  values: 'after',
+  before: 'before',
+  into: 'data',
+})
+
+export const definition = defineGraph({
+  marks: [nodes(machines, { color: (row) => row.data.state, size: (row) => row.data.level, history })],
+})
+```
+
+- `into` names the field of the rows that holds the object the values go into, and `before` the field or function of the journal rows that holds the values before. Each field takes the `before` value of the first row that changes it.
+- A row of the journal that arrives, changes or is deleted reads its element again whatever the window, since the start of an element depends on all its rows.
+- Read the fields with functions (`row.data.state`): a field name such as `'state'` looks at the row, not at `data` (time skill, `references/history.md`).

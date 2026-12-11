@@ -24,6 +24,7 @@ sources:
   - src/host/events.ts
   - src/host/graph-instance.ts
   - src/host/keyboard.ts
+  - src/host/keyboard-input.ts
   - src/host/pointer-input.ts
   - src/host/wheel-glide.ts
   - src/host/drag-follow.ts
@@ -262,41 +263,27 @@ Glide: a notch of a mouse wheel eases the view to where the jump would take it, 
 
 ### Navigate with the keyboard
 
-With `keyboard: true` the element is focusable (`tabindex="0"`, `role="application"`). Keys from a child element, such as an input in an overlay, are ignored.
+With `keyboard: true` the element is focusable (`tabindex="0"`, `role="application"`). Arrows move the focus to the nearest node, Enter or Space selects it, Shift and arrows pan, `+` and `-` zoom, `0` fits the whole graph, and Escape cancels the lasso, then clears the selection, then removes the focus. Keys from a child element, such as an input in an overlay, are ignored.
 
-| Key | Action |
-| --- | --- |
-| Arrow keys | Move the focus to the nearest node in that direction |
-| Enter or Space | Select the focused node; with Shift, Cmd or Ctrl, add it |
-| Enter on a group | Fold or unfold it, with `fold: true` |
-| Escape | Cancel the lasso, then clear the selection, then remove the focus |
-| Shift and arrows | Pan the view by a tenth of its size, with `pan: true` |
-| `+` and `-` | Zoom in and out, with `zoom: true` |
-| `0` | Fit the whole graph, with `pan` and `zoom` both true |
+`keyboard` also takes `KeyboardOptions { zoom, fit, clear }`, each `true` by default, to leave a key to the page: `zoom: false` for `+` and `-`, `fit: false` for `0`, `clear: false` for Escape once no lasso is drawn (the selection and the focus stay). Escape still cancels a lasso.
 
 ```ts
-import { defineGraph, mountGraph, nodes } from '@bruno00o/graph'
+import { defineGraph, nodes } from '@bruno00o/graph'
 
-type Item = { id: string; label: string }
-const items: Item[] = []
-const graph = mountGraph(document.body, {
-  definition: defineGraph({ marks: [nodes(items, { label: 'label' })] }),
-  ariaLabel: 'Sample graph',
+type Item = { id: string }
+declare const items: Item[]
+
+const definition = defineGraph({
+  marks: [nodes(items)],
+  interaction: { keyboard: { zoom: false, clear: false } },
 })
-
-graph.focus.set({ kind: 'node', key: 'n3' })
-const focused = graph.focus.get()
-graph.on('focuschange', ({ target }) => console.log(target, focused))
-graph.focus.set(null)
 ```
 
-- Without a focused node, arrows start from the last selected node, or the node nearest the center. The view follows the focused node when it comes within 48 pixels of the edge, with `pan: true`.
-- A pointer press removes the focus; losing DOM focus remembers it and gives it back with the keyboard. `focus.set` also moves DOM focus when the keyboard is on, and an unknown key changes nothing.
-- The focused node's label (or its key) is announced to screen readers through a live region. Hidden elements, by zoom, time, layer or state, are skipped.
+The key table, `graph.focus`, what the view does and what screen readers hear: [references/keyboard.md](references/keyboard.md).
 
 ### Style states beyond a highlight
 
-A state style takes `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, `raise`, `hide` and `others`. Declare states in `defineGraph({ states })` and fill them by key (core skill). On a shape only `opacity`, `fill`, `stroke`, `strokeWidth`, `label`, `labelColor`, `raise`, `hide` and `others` apply (shapes skill); `label` and `labelColor` act on its label. These properties are the ones to reach for:
+A state style takes `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, `raise`, `hide` and `others`, and for nodes `badges` (styling skill). Declare states in `defineGraph({ states })` and fill them by key (core skill). On a shape only `opacity`, `fill`, `stroke`, `strokeWidth`, `label`, `labelColor`, `raise`, `hide` and `others` apply (shapes skill); `label` and `labelColor` act on its label. These properties are the ones to reach for:
 
 ```ts
 import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
@@ -415,6 +402,10 @@ defineGraph({
 
 `pan: false` and `zoom: false` also disable the matching keys: `0` fits nothing unless both are on, and with `pan: false` the view no longer follows the focused node. Code still moves the view.
 
+### MEDIUM Closing your own panel on Escape and losing the selection
+
+With the keyboard on, Escape also clears the selection and removes the focus when the graph has the focus, so a handler of your own that closes a panel on the same press loses the selection of the graph too. Turn only that key off: `keyboard: { clear: false }` leaves Escape (not prevented) to your handler once no lasso is drawn, keeps the arrows and the focus, and still cancels a lasso. `zoom: false` and `fit: false` do the same for `+`, `-` and `0` ([references/keyboard.md](references/keyboard.md)).
+
 ### MEDIUM Giving `wheelGlide` a duration that is not a number
 
 `wheelGlide` takes milliseconds as a number: a string does not compile, and a negative or non-finite number makes `defineGraph` throw a `RangeError`. `wheelGlide: 0` makes each notch jump.
@@ -475,7 +466,7 @@ The task is done when:
 - `wheelGlide` is a number of milliseconds (0 to jump), and nothing reads the view right after a wheel notch;
 - handlers narrow `target` on `kind` before reading `datum` or `direction`, and are removed with a `signal` or the function `on` returns;
 - state styles use `others`, `raise`, `hide` and `label: 'always'` as needed, with by-kind styles where only one kind must change;
-- keyboard and focus are left on unless the page has its own shortcuts, and `focus.set` is used for programmatic focus;
+- keyboard and focus are left on, with `KeyboardOptions` turning off the keys the page uses itself (`clear` for its own Escape), and `focus.set` is used for programmatic focus;
 - shapes, when there are some, follow the shapes skill: `pick` decides which ones take the pointer, and `others` states are by kind where zones must not fade;
 - `tsc` accepts the code with no cast on targets or state names.
 
@@ -484,5 +475,6 @@ The task is done when:
 Every page has a Markdown version: add `.md` to its URL.
 
 - [Elastic drag](references/elastic-drag.md): what follows, events, reduced motion, a layout of your own
+- [Keyboard](references/keyboard.md): the keys, turning some off, focus and announcements
 - [Interaction](https://bruno00o.github.io/graph/docs/interaction), [States](https://bruno00o.github.io/graph/docs/states), [Events](https://bruno00o.github.io/graph/docs/api/events), [defineGraph](https://bruno00o.github.io/graph/docs/api/define-graph#interaction), [GraphInstance](https://bruno00o.github.io/graph/docs/api/graph-instance)
 - Examples: [selection](https://bruno00o.github.io/graph/examples/selection), [named states](https://bruno00o.github.io/graph/examples/named-states), [selection synced with a list](https://bruno00o.github.io/graph/examples/controlled-selection), [keyboard navigation](https://bruno00o.github.io/graph/examples/keyboard-navigation), [event log](https://bruno00o.github.io/graph/examples/event-log), [context menu](https://bruno00o.github.io/graph/examples/context-menu), [hover neighborhood](https://bruno00o.github.io/graph/examples/hover-neighborhood), [filter by degree](https://bruno00o.github.io/graph/examples/degree-filter), [page that scrolls](https://bruno00o.github.io/graph/examples/navigation)

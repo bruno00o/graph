@@ -64,6 +64,7 @@ skills:
       - src/host/graph-instance.ts
       - src/host/graph-core.ts
       - src/host/events.ts
+      - src/watch-graphs.ts
       - docs/content/docs/(guide)/installation.mdx
       - docs/content/docs/(guide)/quick-start.mdx
       - docs/content/docs/(guide)/data.mdx
@@ -161,6 +162,7 @@ skills:
       - references/saving-arrangements.md
       - references/chains.md
       - references/layer-edges.md
+      - references/progress.md
   - name: edges
     slug: edges
     domain: appearance
@@ -316,6 +318,7 @@ skills:
       - src/host/events.ts
       - src/host/graph-instance.ts
       - src/host/keyboard.ts
+      - src/host/keyboard-input.ts
       - src/host/pointer-input.ts
       - src/host/wheel-glide.ts
       - src/host/drag-follow.ts
@@ -338,6 +341,7 @@ skills:
     references:
       - references/wheel-glide.md
       - references/elastic-drag.md
+      - references/keyboard.md
   - name: map
     slug: map
     domain: geography-and-time
@@ -588,11 +592,14 @@ skills:
       - src/marks.ts
       - src/theme/tokens.ts
       - src/core/node-order.ts
+      - src/core/size-scale.ts
+      - src/core/badges.ts
       - src/theme/theme.css
       - docs/content/docs/(guide)/marks.mdx
       - docs/content/docs/(guide)/labels.mdx
       - docs/content/docs/(guide)/scales.mdx
       - docs/content/docs/(guide)/images-and-badges.mdx
+      - docs/content/docs/(guide)/states.mdx
       - docs/content/docs/(guide)/theming.mdx
       - docs/content/docs/api/nodes.mdx
       - docs/content/docs/api/theme-tokens.mdx
@@ -603,6 +610,8 @@ skills:
       and when a value skips them, label options, shapes and boxes, outlines,
       images, tinted icons and badges, and the CSS variables of the light and
       dark themes, with the mistakes that draw the wrong color, size or text.
+    references:
+      - references/state-badges-and-size-scale.md
   - name: tools
     slug: tools
     domain: tools-and-output
@@ -625,6 +634,7 @@ skills:
       - src/preview/hover.ts
       - src/preview/react.tsx
       - src/devtools/index.ts
+      - src/watch-graphs.ts
       - src/devtools/react.tsx
       - docs/content/docs/(guide)/minimap-and-legend.mdx
       - docs/content/docs/(guide)/lens.mdx

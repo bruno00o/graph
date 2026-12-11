@@ -33,6 +33,7 @@ sources:
   - src/host/graph-instance.ts
   - src/host/graph-core.ts
   - src/host/events.ts
+  - src/watch-graphs.ts
   - docs/content/docs/(guide)/installation.mdx
   - docs/content/docs/(guide)/quick-start.mdx
   - docs/content/docs/(guide)/data.mdx
@@ -265,7 +266,9 @@ stop()
 controller.abort()
 ```
 
-Events: `click`, `doubleclick`, `contextmenu`, `pointermove`, `pointerenter`, `pointerleave`, `dragstart`, `drag`, `dragend`, `positionchange`, `selectionchange`, `focuschange`, `foldchange`, `viewchange`, `surfacechange`, `timechange`, `layerchange`, `lenschange`, `issueschange`, `zoomhint`, `layoutstart`, `layoutend`, `loadingchange`.
+Events: `click`, `doubleclick`, `contextmenu`, `pointermove`, `pointerenter`, `pointerleave`, `dragstart`, `drag`, `dragend`, `positionchange`, `selectionchange`, `focuschange`, `foldchange`, `viewchange`, `surfacechange`, `timechange`, `layerchange`, `lenschange`, `issueschange`, `zoomhint`, `layoutstart`, `layoutend`, `loadingchange`, `countchange`.
+
+`countchange` (`{ count }`, the object `graph.count()` returns; `onCountChange` in React) fires at the start of a frame, at most once per frame, when the counts differ from the last ones it reported (zero before the first): data, folding, merging, zoom ranges, the time window, layers and `hide` states. It costs nothing without a listener, and with one the graph counts only when what `count()` depends on changed and no sooner than ten times the last count took (the last change is always reported), so a status line does not call `count()` on every frame. A listener added late reads `graph.count()` once when it subscribes.
 
 A target is a node or an edge, plus `kind: 'shape'` when the definition has a shape mark. An untyped `GraphInstance` (a helper that takes the instance) may see all three kinds: narrow on `target.kind` before reading `endpoints` or `datum`.
 
@@ -304,7 +307,8 @@ Options are compared by content, so a rebuilt definition with equal options rewr
 - What is drawn: `graph.count().shown` counts it, `graph.shown()` lists the keys (a folded group gives its own key, not those of the nodes it hides; a merged edge gives each of its edges) and `graph.isShown({ kind: 'node', key })` asks about one element. They apply pending data first, like `count()`. `graph.refresh(keys)` reads elements again from their items. `graph.drawsOnMap` is `true` while the graph draws on a map, and `store.surface` is `'canvas'` or `'map'` (a graph moves between them with `update({ surface })`, map skill).
 - Layouts: `graph.layout.run(layout?, options)` lays nodes out, and `graph.layout.compute(layout?, options)` computes the positions without moving anything (layouts skill).
 - Structure: `graph.neighbors(key)`, `graph.edgesOf(key)`, `graph.endpoints(edgeKey)`, `graph.datumOf({ kind: 'node', key })`, `graph.pick({ x, y })` (screen pixels).
-- Values over time: a mark with a `history` (time skill) gives `datumOf`, event targets and the functions of its options a copy of the item with the values read at the end of the time window, a new object each time an entry applies, so an item is not the same object across moments. `graph.history.of({ kind, key })` lists the entries of an element and `graph.history.instant()` gives the moment read. A `history` that `historyFrom` did not make makes `defineGraph` throw a `TypeError`.
+- Values over time: a mark with a `history` (time skill) gives `datumOf`, event targets and the functions of its options a copy of the item with the values read at the end of the time window, a new object each time an entry applies, so an item is not the same object across moments. `graph.history.of({ kind, key })` lists the entries of an element and `graph.history.instant()` gives the moment read. A `history` that `historyFrom` did not make makes `defineGraph` throw a `TypeError`. The `history` option is typed `HistorySource<HistoryValuesFor<T>>`: the fields of the item, or with `historyFrom(…, { into })` the fields of the object one of them holds (time skill).
+- Every graph of the page: `watchGraphs({ added, removed })` (main entry) calls `added` for each graph alive and each one built later by `mountGraph`, `mountMapGraph`, `<Graph>`, `<MapGraph>` or `createGraph`, and `removed` as a graph is destroyed; it returns a function that stops (tools skill, devtools).
 - View: `graph.view.fit({ nodes: [key], duration: 400 })`, `graph.view.set(view)`, `graph.view.zoomBy(2)`.
 - `await graph.drawn()` resolves after the next frame is drawn, and waits for `resume` while the graph is suspended. It says nothing about live data: `await graph.loaded()` does (next section). `await graph.settled()` resolves once the data is applied and nothing is left to do: no layout, no view or position animation, bundling, routing, bridges, shape fills and hulls done. It rejects once the graph is destroyed, also while it waits, and frames do not count: after it, `await graph.drawn()` waits for the frame that shows the result. A graph without a page needs it before any export or read of positions.
 

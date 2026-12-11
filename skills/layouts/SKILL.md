@@ -146,6 +146,7 @@ const tree = defineGraph({ marks, layout: radial({ root: 'hub', spacing: 32 }) }
 
 - `grid`: rows from the top left, as many columns as rows unless `columns` says otherwise. `order` is `'degree'` or a comparator of two items. `spacing: { rows, columns }` sets one gap for each direction, for room under the nodes for labels.
 - `rings`: the first node of `order` in the middle (default `'degree'`, busiest first, or `center`), then rings outward.
+- `rings({ rank, ranks })` makes one ring per value of a channel (a field name or a function of the item, giving a number or a string) instead of filling rings by count: `rings<Item>({ rank: 'group', ranks: ['core'] })`. Rings go outward in this order: the values of `ranks`, then numbers ascending, then strings in order of first appearance, then one outer ring for the nodes with no finite number or string. A value no node has gets no ring. A lone node on the first ring sits in the middle; otherwise the first ring has a radius. A ring is at least `spacing` beyond the previous one and wide enough for its nodes to keep `spacing` between their borders, so a crowded ring grows. Nodes spread evenly from the top in `order`, and the `center` node stays in the middle, out of the rings. `ranks` takes any iterable object of numbers and strings, never a bare string.
 - `radial`: a breadth-first walk from `root` (a key, a list of keys, or the busiest node), each node on the ring of its distance, each branch with a slice of the circle in proportion to its size. Unreachable nodes go on an outer ring.
 - `spacing` is a gap between the borders of the largest nodes. Default: the largest diameter, at least 24. `0` is allowed.
 - `order` takes items typed by the node marks. Inside `defineGraph` the types of `marks` do not reach the layout: write `grid<Item>(...)`. `graph.layout.run` infers them.
@@ -234,27 +235,7 @@ export async function sideBySide(graph: GraphInstance, parts: readonly (readonly
 
 ### Follow the progress
 
-```ts
-import type { GraphInstance } from '@bruno00o/graph'
-
-export function watchLayout(graph: GraphInstance, bar: HTMLProgressElement) {
-  const stop = graph.store.subscribe(() => {
-    const { running, progress } = graph.store.get().layout
-    bar.hidden = !running
-    bar.value = progress
-  })
-  const off = graph.on('layoutend', ({ name, completed, error }) => {
-    if (error !== undefined) console.error(name, error)
-    else console.log(name, completed ? 'done' : 'stopped')
-  })
-  return () => {
-    off()
-    stop.unsubscribe()
-  }
-}
-```
-
-`layoutstart` carries `{ name }`, `layoutend` `{ name, completed, error }`, `error` only when the layout threw. Nodes that arrive during a run join it without a new `layoutstart`. In React, read `useGraphState((state) => state.layout)` (react skill).
+`graph.store.get().layout` holds `running` and `progress` (subscribe to the store), `layoutstart` carries `{ name }` and `layoutend` `{ name, completed, error }`, `error` only when the layout threw. Nodes that arrive during a run join it without a new `layoutstart`. A typed progress bar and the React hook: [references/progress.md](references/progress.md).
 
 ### Decide when layouts run again
 
@@ -404,6 +385,10 @@ defineGraph({
 })
 ```
 
+### MEDIUM A `ranks` array made again on every render
+
+Options are compared one by one and an array by identity, so `rings({ rank: 'group', ranks: ['core', 'edge'] })` written inside a definition built at every render gives a new `ranks` each time, and the layout runs again on every update. Declare the array once, outside the definition, and keep it while the order does not change.
+
 ### MEDIUM Laying out a subset next to nodes that stay as anchors
 
 `run({ keys })` keeps the other nodes in the graph the layout reads, still, and a `force` run starts with less energy and without the pull to the center: a subset laid out beside hidden or filtered nodes stays loose around them. When the keys are what should be laid out, ignore the others.
@@ -475,7 +460,7 @@ The task is done when:
 - the layout comes from the right entry point and nodes with data coordinates are the only fixed ones;
 - the graph is framed after the run (first run is automatic; `autoFit: 'layouts'` or `fit` for later ones);
 - code that waits for the result awaits `graph.layout.run()` and handles `false`;
-- `grid` and `rings` with `order`, and `layers` with `rank`, inside `defineGraph` carry their type argument;
+- `grid` and `rings` with `order` or `rank`, and `layers` with `rank`, inside `defineGraph` carry their type argument;
 - positions saved by a previous mount come back through `initialPositions`, not `positions.set`;
 - a group that needs its own arrangement has `container.layout`, with function options declared once;
 - `tsc` passes with no cast on layouts or positions.

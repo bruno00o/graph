@@ -294,7 +294,8 @@ timeline.stepEvent()
 - `graph.history.of({ kind, key })` lists every entry of an element, before and after the moment, sorted, `time` in milliseconds; `graph.history.instant()` is the moment the values are read at (`Infinity` without window). Both apply pending data first.
 - An entry can also say whether its element is there from its moment on: `true` or `false` in its `present` field, or in the field or function of the `present` option. These entries make periods over the whole journal, whatever the window: the first `true` means the element was not there before, the first `false` that it was. The element shows when both these periods and the `time` of its mark say it exists, and always reads as a copy. A journal of presences only names `present`: see [references/history.md](references/history.md#when-elements-are-there).
 - A live source of entries, such as a TanStack DB collection, is followed, and its `status` counts in `data.loading`, `loaded()` and `waitForData`.
-- The scales over the whole journal, the legend, entries that arrive later, protected fields, React and costs are in [references/history.md](references/history.md).
+- Items kept in their latest state, with fields in an object and a journal of before and after: `historyFrom(changes, { values: 'after', before: 'before', into: 'data' })`. `into` is one field name whose object receives the values, `before` the field or function that holds the values before each change; each field takes the `before` value of the first entry that changes it, so a node shows its item as it was before its first change.
+- Rules, types and costs of `into` and `before`, the scales over the whole journal, the legend, entries that arrive later, protected fields, React and costs are in [references/history.md](references/history.md).
 
 ### Use the timeline in React
 
@@ -398,6 +399,10 @@ Build `const history = historyFrom(changes)` once, outside, and use `{ history }
 ### MEDIUM A timeline over data with no times
 
 With no element carrying a time and no `events`, the timeline has no extent (`state.extent` is `null`), no bins, and `play()` does nothing. Give elements a `time`, or fix the bar with the `extent` option. Times on shapes do not count: a graph whose only timed elements are shapes needs the `extent` option, and its histogram stays empty.
+
+### MEDIUM A field channel that cannot see values merged with `into`
+
+With `into: 'data'` the values go into the object held by `data`, so a channel written as a field name (`color: 'state'`) still reads `item.state`, which does not exist: every element gets the default color. Read the fields with functions, `color: (item) => item.data.state`, and size, label and the rest the same way ([references/history.md](references/history.md#items-in-their-latest-state)).
 
 ### MEDIUM `history` on `groups()`
 

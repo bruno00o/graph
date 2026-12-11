@@ -499,6 +499,15 @@ skills:
         source: docs/content/docs/(guide)/layout.mdx
         priority: MEDIUM
         status: active
+      - mistake: A ranks array made again on every render
+        mechanism: Layout options are compared one by one and an array by identity, so a ranks array written inside a definition built at every render makes the layout run again on every update.
+        wrong_pattern: |
+          layout: rings<Item>({ rank: 'group', ranks: ['core', 'edge'] })
+        correct_pattern: |
+          const ranks = ['core', 'edge']; layout: rings<Item>({ rank: 'group', ranks })
+        source: src/layouts/rings.ts, docs/content/docs/(guide)/layout.mdx
+        priority: MEDIUM
+        status: active
   - name: edges
     slug: edges
     domain: appearance
@@ -761,6 +770,15 @@ skills:
           merge: { by: 'kind', foldedAsOne: true }
           color: (aggregate) => aggregate.value ?? 'neutral'
         source: docs/content/docs/(guide)/transformations.mdx, src/core/projection.ts
+        priority: MEDIUM
+        status: active
+      - mistake: Reading shownAs as visibility
+        mechanism: groups.shownAs answers for folding only, so a node hidden by a layer, a zoom range, the time window or a hide state still gives its own key and anchoring or fitting on it points at nothing drawn, where isShown tells whether it shows.
+        wrong_pattern: |
+          graph.view.fit({ nodes: [graph.groups.shownAs(key) ?? key] })
+        correct_pattern: |
+          const shown = graph.groups.shownAs(key); if (shown !== undefined && graph.isShown({ kind: 'node', key: shown })) graph.view.fit({ nodes: [shown] })
+        source: src/host/folding.ts, docs/content/docs/(guide)/groups.mdx
         priority: MEDIUM
         status: active
   - name: multilayer
@@ -1028,6 +1046,15 @@ skills:
         source: docs/content/docs/(guide)/zoom.mdx
         priority: MEDIUM
         status: active
+      - mistake: Expecting fitOnResize after the user moved the view
+        mechanism: fitOnResize fits again only while the view is where a fit left it, so after a gesture, view.set or view.zoomBy a resize keeps the center and the zoom until the next view.fit, and a graph mounted with initialView has no fit to repeat.
+        wrong_pattern: |
+          view: { fitOnResize: true }
+        correct_pattern: |
+          graph.view.fit()
+        source: src/host/view-control.ts, docs/content/docs/(guide)/view.mdx
+        priority: MEDIUM
+        status: active
   - name: interaction
     slug: interaction
     domain: navigation-and-input
@@ -1178,6 +1205,15 @@ skills:
         correct_pattern: |
           defineGraph({ marks, layout: force(), interaction: { drag: 'elastic' } })
         source: src/host/drag-follow.ts, docs/content/docs/(guide)/interaction.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Closing your own panel on Escape and losing the selection
+        mechanism: With the keyboard on, Escape also clears the selection and removes the focus when the graph has the focus, so a handler of your own on the same press loses the selection too, where keyboard clear false leaves Escape to the page once no lasso is drawn.
+        wrong_pattern: |
+          interaction: { keyboard: true }
+        correct_pattern: |
+          interaction: { keyboard: { clear: false } }
+        source: src/host/keyboard-input.ts, docs/content/docs/(guide)/interaction.mdx
         priority: MEDIUM
         status: active
   - name: map
@@ -1353,6 +1389,15 @@ skills:
         correct_pattern: |
           Approximate coordinates for every node, or a group with its neighbor
         source: docs/content/docs/(guide)/map.mdx, src/host/placement.ts
+        priority: MEDIUM
+        status: active
+      - mistake: Giving sizeScale.zoom a map zoom level
+        mechanism: The zoom of the graph on a map is 2 to the map zoom and sizeScale.zoom is in that unit, so zoom 10 is graph zoom 10 (map zoom about 3.3) and the size applies at the wrong level.
+        wrong_pattern: |
+          sizeScale: { zoom: 10 }
+        correct_pattern: |
+          sizeScale: { zoom: 2 ** 10 }
+        source: src/core/size-scale.ts, docs/content/docs/(guide)/map.mdx
         priority: MEDIUM
         status: active
   - name: time
@@ -1555,6 +1600,15 @@ skills:
         correct_pattern: |
           historyFrom(seen, { present: 'present' })
         source: src/history/index.ts, docs/content/docs/api/history.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: A field channel that cannot see values merged with into
+        mechanism: With the into option of historyFrom the values go into the object held by one field of the item, so a channel written as a field name reads the item, not that object, and every element gets the default.
+        wrong_pattern: |
+          nodes(items, { color: 'state', history })
+        correct_pattern: |
+          nodes(items, { color: (item) => item.data.state, history })
+        source: src/history/index.ts, docs/content/docs/(guide)/time.mdx
         priority: MEDIUM
         status: active
   - name: tanstack-db
@@ -2148,6 +2202,24 @@ skills:
           const heavy = (item) => item.weight >= 40
           createLegend(graph, { entries: [{ entries: [{ id: 'heavy', label: 'Heavy', swatch, nodes: heavy }] }] })
         source: docs/content/docs/(guide)/minimap-and-legend.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Badges on a state that changes with the pointer
+        mechanism: A state with badges rebuilds the badge layer for every node with badges each time a node joins or leaves it, which for hovered is every move of the pointer.
+        wrong_pattern: |
+          states: { hovered: { badges: { topRight: { text: '!' } } } }
+        correct_pattern: |
+          states: { hovered: { outline: 'var(--graph-accent)' }, flagged: { badges: { topRight: { text: '!' } } } }
+        source: src/core/state-buffers.ts, docs/content/docs/(guide)/states.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: A sizeScale on nodes in world units
+        mechanism: sizeScale is read only with units screen, and a node in world units already scales with the zoom and ignores it with no error.
+        wrong_pattern: |
+          nodes(items, { size: 12, sizeScale: { growth: 1.25 } })
+        correct_pattern: |
+          nodes(items, { size: 12, units: 'screen', sizeScale: { growth: 1.25 } })
+        source: src/core/size-scale.ts, docs/content/docs/(guide)/marks.mdx
         priority: MEDIUM
         status: active
   - name: tools
