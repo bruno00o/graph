@@ -374,6 +374,25 @@ describe('<Graph>', () => {
     expect(dom.pendingFrames()).toBe(0)
   })
 
+  it('counts only while onCountChange is given', () => {
+    const stable = definition()
+    const counts: number[] = []
+    render(
+      <Graph
+        definition={stable}
+        ariaLabel="graphe"
+        ref={capture}
+        onCountChange={({ count }) => counts.push(count.shown.nodes)}
+      />,
+    )
+    act(() => dom.flushFrames())
+    expect(counts).toEqual([2])
+    render(<Graph definition={stable} ariaLabel="graphe" ref={capture} />)
+    render(<Graph definition={definition(['a', 'b', 'c'])} ariaLabel="graphe" ref={capture} />)
+    act(() => dom.flushFrames())
+    expect(counts).toEqual([2])
+  })
+
   it('updates the definition and the label in place', () => {
     render(<Graph definition={definition()} ariaLabel="un" ref={capture} />)
     const mounted = captured.graph

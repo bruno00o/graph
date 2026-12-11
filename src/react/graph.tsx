@@ -83,6 +83,11 @@ export interface GraphEventProps<M extends Mark = Mark> {
   readonly onLensChange?: GraphEventHandler<'lenschange', M> | undefined
   /** Receives `issueschange`: problems appeared in the data or went away. */
   readonly onIssuesChange?: GraphEventHandler<'issueschange', M> | undefined
+  /**
+   * Receives `countchange`: the counts of `graph.count()` changed, at most once per frame. The
+   * graph counts only while this prop is given.
+   */
+  readonly onCountChange?: GraphEventHandler<'countchange', M> | undefined
   /** Receives `layoutstart`: a layout run starts. */
   readonly onLayoutStart?: GraphEventHandler<'layoutstart', M> | undefined
   /** Receives `layoutend`: a layout run ends or stops. */
@@ -112,6 +117,7 @@ export const eventProps: Readonly<Record<GraphEventName, keyof GraphEventProps>>
   layerchange: 'onLayerChange',
   lenschange: 'onLensChange',
   issueschange: 'onIssuesChange',
+  countchange: 'onCountChange',
   zoomhint: 'onZoomHint',
   layoutstart: 'onLayoutStart',
   layoutend: 'onLayoutEnd',
@@ -297,7 +303,7 @@ export function useGraphBinding<S extends string, M extends Mark>(
   useEffect(() => {
     if (!graph) return
     const names = (Object.keys(eventProps) as GraphEventName[]).filter(
-      (name) => name !== 'pointermove',
+      (name) => name !== 'pointermove' && name !== 'countchange',
     )
     const stops = names.map((name) =>
       graph.on(name, (event) => {
@@ -320,6 +326,12 @@ export function useGraphBinding<S extends string, M extends Mark>(
     if (!graph || !moving) return
     return graph.on('pointermove', (event) => latest.current.onPointerMove?.(event))
   }, [graph, latest, moving])
+
+  const counting = props.onCountChange !== undefined
+  useEffect(() => {
+    if (!graph || !counting) return
+    return graph.on('countchange', (event) => latest.current.onCountChange?.(event))
+  }, [graph, latest, counting])
 
   useImperativeHandle<GraphInstance<S, M> | null, GraphInstance<S, M> | null>(ref, () => graph, [
     graph,
