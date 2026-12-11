@@ -2,6 +2,8 @@ import {
   defineGraph,
   edges,
   groups,
+  type HistorySource,
+  type HistoryValues,
   hull,
   type LiveSource,
   mountGraph,
@@ -62,6 +64,8 @@ const halo = params.get('halo')
 const ordering = params.get('order')
 const journalSize = Number(params.get('history') ?? 0)
 const attachJournal = !params.has('nohistory')
+const journalInto = params.has('into')
+const journalBefore = params.has('before')
 const hour = 3_600_000
 const journalStart = Date.UTC(2026, 0, 1)
 const hullCount = Number(params.get('hulls') ?? 0)
@@ -88,7 +92,11 @@ const nextFrame = () => new Promise<number>((resolve) => nativeFrame(resolve))
 const started = performance.now()
 const sample = engine ? createCommunities(nodeCount, edgeCount) : createSample(nodeCount, edgeCount)
 const history = timed ? spreadInTime(sample) : null
-const items: readonly (Item | TimedItem)[] = stacked(history?.items ?? sample.items)
+const flatItems: readonly (Item | TimedItem)[] = stacked(history?.items ?? sample.items)
+const items: readonly (Item | TimedItem)[] = journalInto
+  ? flatItems.map((item) => ({ ...item, data: { weight: item.weight, group: item.group } }))
+  : flatItems
+type Inside = { readonly data: { readonly weight: number; readonly group: string } }
 const links: readonly (Link | TimedLink)[] = backwards(history?.links ?? sample.links)
 const winding = bends > 0 ? windingRoutes(items, links, bends) : null
 const zones = shapeCount > 0 ? scatteredZones(items, shapeCount, shapePoints) : []
@@ -118,11 +126,23 @@ function journalOf(list: readonly (Item | TimedItem)[], count: number) {
       index % 2 === 0
         ? { weight: list[Math.floor(next() * list.length)]?.weight ?? item.weight }
         : { group: groupNames[Math.floor(next() * groupNames.length)] ?? item.group }
-    return { key: item.id, time, values }
+    if (!journalBefore) return { key: item.id, time, values }
+    const before =
+      index % 2 === 0
+        ? { weight: list[Math.floor(next() * list.length)]?.weight ?? item.weight }
+        : { group: groupNames[Math.floor(next() * groupNames.length)] ?? item.group }
+    return { key: item.id, time, values, before }
   })
 }
 
-let nodeHistory = journal.length > 0 && attachJournal ? historyFrom(journal) : null
+const journalHistory = (): HistorySource<HistoryValues<Item>> =>
+  journalInto || journalBefore
+    ? (historyFrom(journal, {
+        ...(journalInto ? { into: 'data' } : {}),
+        ...(journalBefore ? { before: 'before' as const } : {}),
+      }) as unknown as HistorySource<HistoryValues<Item>>)
+    : historyFrom(journal)
+let nodeHistory = journal.length > 0 && attachJournal ? journalHistory() : null
 
 function scatteredZones(
   list: readonly (Item | TimedItem)[],
@@ -311,8 +331,8 @@ const define = (nodeData: readonly (Item | TimedItem)[], zoneData: typeof zones 
     ...(engine ? {} : { x: 'x', y: 'y' }),
     ...(timed ? { time: spanOf } : {}),
     ...(screen ? { units: 'screen' as const } : {}),
-    color: 'group',
-    size: 'weight',
+    color: journalInto ? (item) => (item as unknown as Inside).data.group : 'group',
+    size: journalInto ? (item) => (item as unknown as Inside).data.weight : 'weight',
     label: 'label',
     ...(nodeHistory ? { history: nodeHistory } : {}),
     ...(boxed ? { shape: 'box' as const } : {}),
@@ -506,7 +526,7 @@ Object.assign(window, {
     journalStart,
     attachJournal,
     renewHistory: () => {
-      nodeHistory = historyFrom(journal)
+      nodeHistory = journalHistory()
       return define(items)
     },
     timings: {
