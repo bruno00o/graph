@@ -24,7 +24,7 @@ Framework-agnostic, typed graph visualization rendered with WebGL2.
 - [Examples](https://bruno00o.github.io/graph/examples/): more than 130, each with its code
 - [Showcase](https://bruno00o.github.io/graph/showcase/): apps built on real public data
 
-> Early development: the API may still change before 1.0.
+> The package follows [semantic versioning](https://bruno00o.github.io/graph/docs/versioning/) on its public API.
 
 ## Features
 
