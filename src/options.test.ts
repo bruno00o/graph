@@ -90,6 +90,7 @@ import type {
   HullStateOptions,
   HullStyle,
   InteractionOptions,
+  KeyboardOptions,
   LabelOptions,
   LabelTextOptions,
   LassoOptions,
@@ -131,6 +132,7 @@ import type {
   TransitionOptions,
   ViewLimitOptions,
   ViewOptions,
+  WatchGraphsOptions,
 } from './index'
 import type {
   GridOptions,
@@ -300,6 +302,7 @@ interface Inputs {
   LegendShapeSwatch: LegendShapeSwatch
   LegendTitles: NonNullable<LegendViewOptions['titles']>
   LegendViewOptions: LegendViewOptions<Marks>
+  KeyboardOptions: KeyboardOptions
   LassoOptions: LassoOptions
   LensInput: LensInput
   LensOptions: LensOptions
@@ -377,6 +380,7 @@ interface Inputs {
   UseTimelineOptions: UseTimelineOptions
   ViewLimitOptions: ViewLimitOptions
   ViewOptions: ViewOptions
+  WatchGraphsOptions: WatchGraphsOptions
   WaysOptions: WaysOptions<Marks>
   WriteOptions: WriteOptions<Item, Link>
   Zoom: Exclude<InteractionOptions['zoom'], boolean | undefined>

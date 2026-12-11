@@ -575,11 +575,11 @@ export class LayoutHost {
         views.pendingFit = null
         const duration = fit.options.duration ?? current.duration
         views.animateTo(views.frameBox(box, fit.options), duration, 'apiFit')
-        views.framedNow()
+        views.framedNow(fit)
         current.fitted = true
       } else if (box) {
         views.pendingFit = null
-        views.pendingBounds = { box, options: fit.options }
+        views.pendingBounds = { box, options: fit.options, fit }
         current.fitted = true
       }
     }

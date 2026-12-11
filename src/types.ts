@@ -239,6 +239,11 @@ export interface HistoryEntry<V = unknown> {
    * periods during which the element shows. Defaults to no change of presence.
    */
   readonly present?: boolean | undefined
+  /**
+   * Fields the element had before the change, read only by a history made with the `before`
+   * option. Defaults to none.
+   */
+  readonly before?: V | undefined
 }
 
 /**
@@ -248,6 +253,24 @@ export interface HistoryEntry<V = unknown> {
 export type HistoryValues<T> = { readonly [K in keyof T]?: T[K] | undefined }
 
 declare const historyValues: unique symbol
+declare const historyInto: unique symbol
+
+/**
+ * Values of a history made with the `into` option: `V` goes into the object held by the field `F`
+ * of the items, not into the items themselves.
+ */
+export interface HistoryInto<F extends PropertyKey, V> {
+  /** The values under the field they go into, never set. */
+  readonly [historyInto]: { readonly [K in F]: V }
+}
+
+/**
+ * Values a history can give the items of type `T`: their own fields, or the fields of the object
+ * one of their fields holds, for a history made with `into`.
+ */
+export type HistoryValuesFor<T> =
+  | HistoryValues<T>
+  | { [F in keyof T]-?: HistoryInto<F, HistoryValues<NonNullable<T[F]>>> }[keyof T]
 
 /**
  * History of the elements of a mark, made by `historyFrom` of `@bruno00o/graph/history` and given
@@ -606,7 +629,7 @@ export interface NodeOptions<T, N extends MarkName = MarkName, L extends MarkLay
    * window, and the latest values without a window. Values never change the fields named by `key`
    * and `time`.
    */
-  readonly history?: HistorySource<HistoryValues<T>> | undefined
+  readonly history?: HistorySource<HistoryValuesFor<T>> | undefined
   /** Picture or icon inside the node: a URL, an image with options, or `null` for none. */
   readonly image?: Style<T, string | NodeImage | null> | undefined
   /** A function per corner that returns the badge of an item, or `null` for none. */
@@ -821,7 +844,7 @@ export interface EdgeOptions<T, N extends MarkName = MarkName, L extends MarkLay
    * window, and the latest values without a window. Values never change the fields named by `key`
    * and `time`.
    */
-  readonly history?: HistorySource<HistoryValues<T>> | undefined
+  readonly history?: HistorySource<HistoryValuesFor<T>> | undefined
   /**
    * Dashes that move along the edge, from its source to its target: `true` at 40 screen pixels per
    * second, a speed in screen pixels per second, negative toward the source, or `false`, `0` or
@@ -1354,7 +1377,7 @@ export interface ShapeOptions<T, N extends MarkName = MarkName, L extends MarkLa
    * window, and the latest values without a window. Values never change the fields named by `key`
    * and `time`.
    */
-  readonly history?: HistorySource<HistoryValues<T>> | undefined
+  readonly history?: HistorySource<HistoryValuesFor<T>> | undefined
   /**
    * What takes the pointer: `'painted'`, the inside of a filled shape and the outline of a stroked
    * one; `'stroke'`, the outline only; `false`, nothing, for a shape that only decorates. A shape
@@ -1723,9 +1746,10 @@ export interface InteractionOptions {
   readonly lasso?: boolean | LassoOptions | undefined
   /**
    * Focus, select and move the view from the keyboard. The graph element becomes focusable.
+   * `KeyboardOptions` turns off some keys and keeps the others.
    * @default true
    */
-  readonly keyboard?: boolean | undefined
+  readonly keyboard?: boolean | KeyboardOptions | undefined
   /**
    * Double-click on a group, or Enter on a focused group, folds or unfolds it.
    * @default true
@@ -1738,6 +1762,28 @@ export interface InteractionOptions {
    * @default false
    */
   readonly lens?: boolean | LensOptions | undefined
+}
+
+/**
+ * Keys of the keyboard, in `interaction.keyboard`. The arrows, Enter, Space, Shift and the arrows,
+ * and the announcements of the focused node stay on.
+ */
+export interface KeyboardOptions {
+  /**
+   * The `+` and `-` keys zoom in and out, with `zoom` on.
+   * @default true
+   */
+  readonly zoom?: boolean | undefined
+  /**
+   * The `0` key fits the whole graph, with `pan` and `zoom` on.
+   * @default true
+   */
+  readonly fit?: boolean | undefined
+  /**
+   * Escape clears the selection, then removes the focus. Escape still cancels a lasso.
+   * @default true
+   */
+  readonly clear?: boolean | undefined
 }
 
 /** Options of the lasso, in `interaction.lasso`. */
@@ -1842,6 +1888,13 @@ export interface ViewLimitOptions {
    * @default 'first'
    */
   readonly autoFit?: AutoFit | undefined
+  /**
+   * Fits the view again, at once, when the graph element changes size, as long as the view has not
+   * moved since the last fit: the automatic one, or a `view.fit`. A gesture, `view.set` or
+   * `view.zoomBy` stops it until the next fit. No effect on a map.
+   * @default false
+   */
+  readonly fitOnResize?: boolean | undefined
 }
 
 /**

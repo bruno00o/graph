@@ -2,11 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { createGraphModel } from '../core/graph-model'
 import type { HistoryCut } from '../core/history'
 import { nodes } from '../marks'
-import type { HistoryValues, Key, LiveSource, SourceChange } from '../types'
+import type { HistorySource, HistoryValues, Key, LiveSource, SourceChange } from '../types'
 import { historyFrom } from '.'
 
-type Row = { id: string; a: number; b: string | null; c?: number }
-type Entry = { id: number; node: string; time: number; values: HistoryValues<Row> }
+type Inner = { id?: string; a: number; b: string | null; c?: number }
+type Row = { id: string; a: number; b: string | null; c?: number; data?: Inner }
+type Entry = {
+  id: number
+  node: string
+  time: number
+  values: HistoryValues<Row>
+  before?: HistoryValues<Row> | undefined
+}
+type Mode = { readonly into: boolean; readonly before: boolean }
 
 function generator(seed: number) {
   let state = seed >>> 0 || 1
@@ -47,19 +55,43 @@ function applies(time: number, cut: HistoryCut): boolean {
   return time < cut.time || (cut.inclusive && time === cut.time)
 }
 
-function expected(row: Row, entries: readonly Entry[], cut: HistoryCut): Row {
+function expected(
+  row: Row,
+  entries: readonly Entry[],
+  cut: HistoryCut,
+  mode: Mode = { into: false, before: false },
+): Row {
   const out: Record<string, unknown> = { ...row }
+  const target: Record<string, unknown> = mode.into ? { ...row.data } : out
+  let opened = false
+  const guarded = (name: string) => !mode.into && name === 'id'
   const sorted = [...entries].sort((x, y) => x.time - y.time)
-  for (const entry of sorted) {
-    if (!applies(entry.time, cut)) continue
-    for (const [name, value] of Object.entries(entry.values)) {
-      if (value !== undefined && name !== 'id') out[name] = value
+  if (mode.before) {
+    const seen = new Set<string>()
+    for (const entry of sorted) {
+      for (const [name, value] of Object.entries(entry.before ?? {})) {
+        if (value === undefined || guarded(name) || seen.has(name)) continue
+        seen.add(name)
+        target[name] = value
+        opened = true
+      }
+      for (const [name, value] of Object.entries(entry.values)) {
+        if (value !== undefined) seen.add(name)
+      }
     }
   }
+  for (const entry of sorted) {
+    if (!applies(entry.time, cut)) continue
+    opened = true
+    for (const [name, value] of Object.entries(entry.values)) {
+      if (value !== undefined && !guarded(name)) target[name] = value
+    }
+  }
+  if (mode.into && opened) Object.assign(out, { data: target })
   return out as Row
 }
 
-function run(seed: number): void {
+function run(seed: number, mode: Mode = { into: false, before: false }): void {
   const random = generator(seed)
   const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)] as T
   const keyCount = 4 + Math.floor(random() * 30)
@@ -75,7 +107,14 @@ function run(seed: number): void {
     if (random() < 0.1) values.a = undefined
     return values
   }
-  const rowOf = (id: string): Row => ({ id, a: 0, b: null })
+  const priorOf = (): HistoryValues<Row> | undefined =>
+    mode.before && random() < 0.7 ? valuesOf() : undefined
+  const rowOf = (id: string): Row =>
+    mode.into
+      ? random() < 0.15
+        ? { id, a: 0, b: null }
+        : { id, a: 0, b: null, data: { a: -1, b: random() < 0.5 ? 'd' : null } }
+      : { id, a: 0, b: null }
   const rows = new Map<string, Row>()
   const rowSource = live<Row>()
   const entrySource = live<Entry>()
@@ -94,7 +133,13 @@ function run(seed: number): void {
   const initialEntries: SourceChange<Entry>[] = []
   const entryCount = Math.floor(random() * 80)
   for (let count = 0; count < entryCount; count++) {
-    const entry: Entry = { id: nextEntry++, node: pick(keys), time: time(), values: valuesOf() }
+    const entry: Entry = {
+      id: nextEntry++,
+      node: pick(keys),
+      time: time(),
+      values: valuesOf(),
+      before: priorOf(),
+    }
     entries.set(entry.id, { ...entry, order: arrival++ })
     initialEntries.push({ type: 'insert', key: entry.id, value: entry })
   }
@@ -104,7 +149,12 @@ function run(seed: number): void {
   model.readAt(cut)
   model.setMarks([
     nodes(rowSource.source, {
-      history: historyFrom(entrySource.source, { key: 'node', values: 'values' }),
+      history: historyFrom(entrySource.source, {
+        key: 'node',
+        values: 'values',
+        before: mode.before ? 'before' : undefined,
+        into: mode.into ? 'data' : undefined,
+      }) as HistorySource<HistoryValues<Row>>,
     }),
   ])
   model.flush()
@@ -120,7 +170,7 @@ function run(seed: number): void {
       const mine = [...entries.values()]
         .filter((entry) => entry.node === key)
         .sort((x, y) => x.time - y.time || x.order - y.order)
-      const want = expected(row, mine, cut)
+      const want = expected(row, mine, cut, mode)
       expect(record?.datum, `${key} at ${cut.time}`).toEqual(want)
       if (touched && !touched.has(key) && shown.has(key)) {
         expect(record?.datum, `${key} kept`).toBe(shown.get(key))
@@ -154,6 +204,7 @@ function run(seed: number): void {
             node: pick(keys),
             time: time(),
             values: valuesOf(),
+            before: priorOf(),
           }
           entries.set(entry.id, { ...entry, order: arrival++ })
           changes.push({ type: 'insert', key: entry.id, value: entry })
@@ -161,7 +212,13 @@ function run(seed: number): void {
         } else if (action < 0.8) {
           const id = pick(known)
           const old = entries.get(id) as Entry
-          const entry: Entry = { id, node: pick(keys), time: time(), values: valuesOf() }
+          const entry: Entry = {
+            id,
+            node: pick(keys),
+            time: time(),
+            values: valuesOf(),
+            before: priorOf(),
+          }
           entries.set(id, { ...entry, order: arrival++ })
           changes.push({ type: 'update', key: id, value: entry })
           touched.add(entry.node)
@@ -197,6 +254,18 @@ function run(seed: number): void {
 describe('history against a naive recomputation', () => {
   it('matches on random histories, steps and live changes', () => {
     for (let seed = 1; seed <= 150; seed++) run(seed)
+  })
+
+  it('matches with values before the first change', () => {
+    for (let seed = 1; seed <= 150; seed++) run(seed, { into: false, before: true })
+  })
+
+  it('matches with values into a field', () => {
+    for (let seed = 1; seed <= 150; seed++) run(seed, { into: true, before: false })
+  })
+
+  it('matches with values before the first change, into a field', () => {
+    for (let seed = 1; seed <= 150; seed++) run(seed, { into: true, before: true })
   })
 })
 

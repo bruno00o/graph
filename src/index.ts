@@ -30,6 +30,7 @@ export type {
   EdgeTarget,
   ElementKeys,
   ElementKeysInput,
+  GraphCountEvent,
   GraphDataStatus,
   GraphDragEvent,
   GraphEventHandler,
@@ -161,8 +162,10 @@ export type {
   GroupOptions,
   HasShapes,
   HistoryEntry,
+  HistoryInto,
   HistorySource,
   HistoryValues,
+  HistoryValuesFor,
   Hull,
   HullGroup,
   HullGroupLabel,
@@ -176,6 +179,7 @@ export type {
   HullStyle,
   InteractionOptions,
   Key,
+  KeyboardOptions,
   KeyChannel,
   KeyFieldOf,
   KeyList,
@@ -271,4 +275,5 @@ export type {
   WheelMode,
   WidthScale,
 } from './types'
+export { type WatchGraphsOptions, watchGraphs } from './watch-graphs'
 export { lineWaypoints } from './waypoints'

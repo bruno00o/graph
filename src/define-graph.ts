@@ -31,6 +31,7 @@ import type {
   GraphDefinition,
   GraphDefinitionOptions,
   InteractionOptions,
+  KeyboardOptions,
   LassoOptions,
   LensOptions,
   Mark,
@@ -126,7 +127,7 @@ function resolveInteraction(options: InteractionOptions = {}): ResolvedInteracti
     select: options.select ?? 'multiple',
     drag: resolveDrag(options.drag ?? true),
     ...resolveLasso(options.lasso ?? false),
-    keyboard: options.keyboard ?? true,
+    ...resolveKeyboard(options.keyboard ?? true),
     fold: options.fold ?? true,
     lens: resolveLens(options.lens ?? false),
   })
@@ -137,6 +138,18 @@ function resolveDrag(drag: boolean | 'elastic'): boolean | 'elastic' {
     throw new TypeError("defineGraph: interaction.drag must be true, false or 'elastic'")
   }
   return drag
+}
+
+function resolveKeyboard(
+  options: boolean | KeyboardOptions,
+): Pick<ResolvedInteraction, 'keyboard' | 'keyboardZoom' | 'keyboardFit' | 'keyboardClear'> {
+  const given = typeof options === 'object' ? options : {}
+  return {
+    keyboard: options !== false,
+    keyboardZoom: given.zoom !== false,
+    keyboardFit: given.fit !== false,
+    keyboardClear: given.clear !== false,
+  }
 }
 
 function resolveLasso(
@@ -206,6 +219,7 @@ function resolveView(options: ViewLimitOptions = {}): ResolvedViewLimits {
     bounds: resolveBounds(options.bounds ?? null),
     padding: resolveViewPadding(options.padding),
     autoFit,
+    fitOnResize: options.fitOnResize ?? false,
   })
 }
 
