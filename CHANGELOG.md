@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.41.1](https://github.com/bruno00o/graph/compare/0.41.0...0.41.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* keep the hover preview shown and open, and read a group parent only for grouped items ([#334](https://github.com/bruno00o/graph/issues/334)) ([a9cbab7](https://github.com/bruno00o/graph/commit/a9cbab775e4715b3b225811c0c9d973de9b4ee12))
+
 ## [0.41.0](https://github.com/bruno00o/graph/compare/0.40.0...0.41.0) (2026-12-05)
 
 
