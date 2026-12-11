@@ -3,93 +3,94 @@
   "baseline": "651f9b710b92a59b04c2b3fd7b84c1be53f8a920",
   "items": {
     "skill:skills/core/SKILL.md": {
-      "fingerprint": "55bd0ff3e3d18ff04e55467ce2220e43f4438a4357bcbe6d9869db6757541913",
+      "fingerprint": "af95cefadf228fc5bd2b051aef764d5bdf13fc27e352a0f4e64844775626efff",
       "snapshot": {
         "docs/content/docs/(guide)/browser-support.mdx": "b80499bdabbf56742565bb8144b3156ba46fcf6f36c432ec721c03b4e9676119",
         "docs/content/docs/(guide)/data.mdx": "161848cdc1f5d694c0e2124c29c9feed224b88cd9aae6a8e9ff1840d26f0ac09",
         "docs/content/docs/(guide)/installation.mdx": "9ff2cb595edac9d578a2b3c36913e19bf541edb6503987d630afdc647b897d16",
         "docs/content/docs/(guide)/quick-start.mdx": "d237e0b32f690a3f42e8e28f171d4ffc290e1692286222354f70665cd8884c67",
-        "docs/content/docs/(guide)/states.mdx": "044a75872dbc3b56d7ae2e5f85bd91b6fdfce40b1c99601439d2ba5a80cb1293",
+        "docs/content/docs/(guide)/states.mdx": "67591e515d4731112dd8c807bcac6755a5ac4485226760a2845a4294652e4c99",
         "docs/content/docs/(guide)/typescript.mdx": "199d903af9b7fb5dfaa9cb9f8ea654da72fd8fbc47712c2f9e8dbf25d31841ea",
         "docs/content/docs/(guide)/vanilla.mdx": "dabaa2aa2557ed477e71c19db6fc6e421b030bc6f0284ec8290f123cbf1e6e48",
-        "docs/content/docs/api/define-graph.mdx": "86178755b57f150fbf83f931cfcf67a65d4bb0bad1394a002e6e70736d54ecfa",
-        "docs/content/docs/api/events.mdx": "0f122663b93c873272b263ca291f2824b33e8c422991b0ca586c178ebc8b0b00",
+        "docs/content/docs/api/define-graph.mdx": "de0547200b2f16c2cf1d101d72f8a4b73780e4dd1377f5a886aa9178e8923819",
+        "docs/content/docs/api/events.mdx": "defdca23ba579e580f67bf336e8254527529cf28f31e43abcfe8519f8aa17613",
         "docs/content/docs/api/graph-core.mdx": "edd40bc3a2add08f8f4a5a61a738abc085b87980a86c69a54dba1dceba7eca7e",
-        "docs/content/docs/api/graph-instance.mdx": "3ce6c88bd0100aad3f450774fa75777aa5893c4097db4a491d3bb7b3d5165a0b",
+        "docs/content/docs/api/graph-instance.mdx": "def04b04b0acbf329abdb70a24988f12e3d4da5c637b57b8aecc7852a9d40b14",
         "docs/content/docs/api/mount-graph.mdx": "dce06feb8fd1afaf122d8e0655eab01c537a012ce0e6566f718d519367600ef0",
-        "skills/core/SKILL.md": "b5ee661b4db508f93b02282e19fe4010e9bbfecdfe5bf9b3b461e43a72838934",
+        "skills/core/SKILL.md": "55b638116674c974db3038b8c9a8b7e9fd8b3245153124630da2f4aab773575f",
         "skills/core/references/live-data.md": "93ea5f644e8bac16d887a869f5d9b9e9dd7bb04f35dee1d568e027df718cbb3f",
         "skills/core/references/rendering.md": "9d62574cfb660723ad8ad272519e42b24dbd3e17b5b9fa2c504cb7a1650dc800",
         "src/core/issues.ts": "96cde3472ef876d05d7aa40fe160daa8b1ddd9b66ebbf20cc2865bedc1ef8a9e",
         "src/core/live-source.ts": "c8238bcf8d17ae8be6bbc2a948e19f78be3b936f7f9a1089b6a5ff9d1ecbd856",
         "src/core/raw.ts": "d04297fb30d75cc597292405bcf74258cb0e62df5eeecd29305829e20b0b1dff",
         "src/core/source-table.ts": "e87d5be1f924607bed22035877fcdbf28669fb526d5436641bf01faad16e1f12",
-        "src/define-graph.ts": "c75c589baa97b4a2646fced08340707d421c9ddebcf6bca47d729107802392c4",
-        "src/host/data-reads.ts": "ef5b8583152930b6c8c3cc1fb92c833a0ba3152ec8aac29c0b886b895f9c805d",
+        "src/define-graph.ts": "9cd49c7e74608876a325384685e7012e42034b5429039181a838efba50de50c2",
+        "src/host/data-reads.ts": "9abb30346c23af204bbe21135ce0640bbeb557273a0fba9081aa5a430b67688b",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
-        "src/host/events.ts": "5cdbf46a023a4a13380dbbfa61f9074b07bb47c41ac72d95ff0fbf100d75387a",
-        "src/host/graph-core.ts": "74facc837afe09b779ec17a1b8765dcf9f5ce04669fa2823cd7b742c2e4aa1a3",
-        "src/host/graph-instance.ts": "1afd6ccaead4a91c1239b6f167fa57006dbe1ff2cb9968adf1db854451e5cd87",
+        "src/host/events.ts": "a291860c7e6b96361f3b77905c5b43d376b1d25f46ebc6f37c744201aa191539",
+        "src/host/graph-core.ts": "18f4679c75b3de2862b5c287003a1ce9a1e59564842573c08f531315a6e87224",
+        "src/host/graph-instance.ts": "4fc94f31c3210300f7dcfe3123ac81c8ab3e46dfdf1c6e37e9e3311c70d97305",
         "src/host/render-host.ts": "6e77c815a2c219f9777f13e35246593ebaf730b7a0f155a4c5f26d83df25b3bb",
-        "src/index.ts": "bd33a2d87186cb6316b6cd562804c4a986e5e714e304fdbca1f482b13a16bc2b",
-        "src/marks.ts": "c72c9d2b6b59563f87946fd85ca50d1bb87e149f5255c5675d658ec7a51ca043",
-        "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f"
+        "src/index.ts": "ccd10996627cfc2f8aa5b03727c70f2170a002242c0f8a81e96eb4aeba797cc1",
+        "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
+        "src/types.ts": "fbfbc46b18f9166af1ede054de2e861beb62a0bb0fcfb6e7918de9bd40b3f164",
+        "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
-      "outcome": "no-change",
-      "reason": "PR 328 makes settled() stop waiting with waitForData false, which the skill already describes as not waiting; other changes are JSDoc and experimental marks.",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "outcome": "updated",
+      "reason": "PR 343, 345, 346: watchGraphs, countchange and its pace, history option typed HistoryValuesFor.",
       "evidence": [
-        "Diff of src/host/data-status.ts, src/host/events.ts, src/host/graph-instance.ts, src/marks.ts, src/types.ts since 0.40.0 read"
+        "Diff of docs/content/docs/(guide)/states.mdx, docs/content/docs/api/define-graph.mdx, docs/content/docs/api/events.mdx, docs/content/docs/api/graph-instance.mdx, skills/core/SKILL.md, src/define-graph.ts, src/host/data-reads.ts, src/host/events.ts, src/host/graph-core.ts, src/host/graph-instance.ts, src/ind since 1.0.0 read"
       ]
     },
     "skill:skills/react/SKILL.md": {
-      "fingerprint": "335a9c63941d3e19e4c94c2282a864139433f46d8c4effc4acbda3a9d9f47776",
+      "fingerprint": "1b6be7940c5a093d22ead507362947d3fefb59d9c9e178968a358e98fe89e9fa",
       "snapshot": {
         "docs/content/docs/(guide)/react.mdx": "11a320820f09be5b99fb1b0123ef95c0ce0f569f28f89e307b3a2e4988ed4e57",
         "docs/content/docs/(guide)/typescript.mdx": "199d903af9b7fb5dfaa9cb9f8ea654da72fd8fbc47712c2f9e8dbf25d31841ea",
         "docs/content/docs/api/anchor.mdx": "2364f4b923a78d18355a892730bf715ef7ba0b759f347a002051fe5b146ff7f9",
         "docs/content/docs/api/graph-component.mdx": "4d95a6364b252748a73229e4721ea9773475846fb832b332c0bf335571bb25f5",
         "docs/content/docs/api/hooks.mdx": "c8af98e45765e3c0cbc5cb5b8341d48c694186af5a5d5046e05fbf3017c15193",
-        "skills/react/SKILL.md": "957ca92d037c441aeb42540c028394b2fac6887bad5e65e55927198a346660a1",
+        "skills/react/SKILL.md": "093c0d075871a14b77f543f232364abdfabc03c388d365f55c04c6ad4957b40c",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/map/react.tsx": "a1c0cf0e01a8c1a1687c246063264fa11a69b2fa700939eeef4456129fc77cff",
         "src/react/context.ts": "51df2586df88b3345743f4060f286f909494df64776e7fd9368f37d0b0eb9ef4",
-        "src/react/graph.tsx": "636adeaede36f1618c0b8b13517913a237cef6905c6752c0ed29c8ace1be9a9f",
+        "src/react/graph.tsx": "21d96726eb24d64d3621e412b5c41452a17ea84dd4484dec5f8fef5d26de3a6d",
         "src/react/index.tsx": "46b3e6462a3e7eb058631278a759ef4a79ae11a5a5ef433604042924f54dbbf0"
       },
-      "head": "12cab7f94043d48e30cdf46a458a1adb93abafe4",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "updated",
-      "reason": "PR 337: <Anchor> takes a graph prop like the other companions (null waits, wins over the context).",
+      "reason": "PR 345: onCountChange on <Graph> and <MapGraph>.",
       "evidence": [
-        "Diff of docs/content/docs/(guide)/react.mdx, docs/content/docs/api/anchor.mdx, skills/react/SKILL.md, src/react/index.tsx since 0.41.1 read"
+        "Diff of skills/react/SKILL.md, src/react/graph.tsx since 1.0.0 read"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "3f482f4014d790b36128f6235d3a3fb0dcaba779d414c38c73b91f64bfd4e7f6",
+      "fingerprint": "0ef984c46b22d53d68be960443a43e9b6e53a0d8811da3ca025cb05ea8fd8b9b",
       "snapshot": {
-        "_artifacts/domain_map.yaml": "2e9d141dce019babcbe7f9ed5cae1749cf977f2316d7f179224435ccbaae018e",
-        "_artifacts/skill_spec.md": "01364b79a1851c1b15e5a01155bbe2ed2e0ab78c381c18f45db2f8dfc869bfa8",
-        "_artifacts/skill_tree.yaml": "a75d88dda2a270fe144a200e6ca66d2029aaa32f534b70e5950224b5bfa7d96b",
+        "_artifacts/domain_map.yaml": "40317ddc160d9367b27272537175db8a245641b3f6361e5b53ec2b7f30f7394b",
+        "_artifacts/skill_spec.md": "d431f8c71a2f3712355694d0c983a61ad53e200a17eb6eee0092939fab666432",
+        "_artifacts/skill_tree.yaml": "c8b1e8f68ec08800938245edc5444ce5c5e99f4575e4f27b269482c341d7dbae",
         "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
         "docs/content/docs/(guide)/analysis.mdx": "43806fae9759edda6ac67efb7235e6609260d9f61012479d7a230fc9f8e882a4",
         "docs/content/docs/(guide)/browser-support.mdx": "b80499bdabbf56742565bb8144b3156ba46fcf6f36c432ec721c03b4e9676119",
         "docs/content/docs/(guide)/bundling.mdx": "2e7ce5553a531b1f791438feb857d2a29b765ce34c965dfac7e305de5b22c8a8",
         "docs/content/docs/(guide)/cypher.mdx": "28358088adf95d4075fa90b91a9d44e62cc7fe17a057cbf87a4f7c9545871ca8",
         "docs/content/docs/(guide)/data.mdx": "161848cdc1f5d694c0e2124c29c9feed224b88cd9aae6a8e9ff1840d26f0ac09",
-        "docs/content/docs/(guide)/devtools.mdx": "1bd12deb1d29cd3e0663daf5c02795173d83bf50e8829be9e5f13a40ed6ba38e",
+        "docs/content/docs/(guide)/devtools.mdx": "a5b5fda977b664a437482af9c59e62691f6a7321bdbdcbf271f0b45888bbe900",
         "docs/content/docs/(guide)/drawing-layers.mdx": "bd972c6ae70efe7a279b9d1af7edccfda418ff5f3dc39d7d38c2327d5b081b11",
         "docs/content/docs/(guide)/editing-shapes.mdx": "838c2e86b6407710b595b77a097b610fa3308e370fd0a7948b52bcdc700596bb",
         "docs/content/docs/(guide)/export.mdx": "5b4e3602a6c48bdc974857aeccb064d429a9a79911519730430ecc3436c42a74",
         "docs/content/docs/(guide)/file-formats.mdx": "0a4126b882601aa15fb7fd60556f70778e51f59b4b125e435ba8fffb11bde881",
-        "docs/content/docs/(guide)/groups.mdx": "e28ed2da5d60ae33d982da15a70e0f0cf5a4a149c255c1187737f1bba06ce226",
-        "docs/content/docs/(guide)/images-and-badges.mdx": "9ac154d92f4d562b7112575a93c935307d3e42f2ec56de5f2d34728abc705159",
+        "docs/content/docs/(guide)/groups.mdx": "044393d1ee7cacb113430eb4a4f7a7a3b5aac0a8d234b1f1a633e5c6f40d873d",
+        "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
         "docs/content/docs/(guide)/installation.mdx": "9ff2cb595edac9d578a2b3c36913e19bf541edb6503987d630afdc647b897d16",
-        "docs/content/docs/(guide)/interaction.mdx": "77725382caebd82281108658e994a8f7f59117bb631d058887c806f9a3443192",
+        "docs/content/docs/(guide)/interaction.mdx": "54333ece5651f0dba9937980a44c1f2b74f9baeb015c90e31bf75e46c9648914",
         "docs/content/docs/(guide)/labels.mdx": "aab4ca7eb5e86a40ac64614e2455fa219745bb5edeea3571ae2e57a386d4caee",
-        "docs/content/docs/(guide)/layout.mdx": "26055b2600df46e7f8bc5f51c12f0ba3b5b0775ec29a46c57b93705be1a7f136",
+        "docs/content/docs/(guide)/layout.mdx": "c03eeebead66e652c8425fc2eb6ee63bfe2ee3b729d7b77657a4c3bb96994972",
         "docs/content/docs/(guide)/lens.mdx": "175c2f78a9f174344d13cdc9b2383b50a40ecf65d00e189995182503676eaf5a",
-        "docs/content/docs/(guide)/map.mdx": "1a78fbe81a509899e42c285e8ae4929101134fdfa9110b52ebeec47d23e1c8e7",
-        "docs/content/docs/(guide)/marks.mdx": "2628b8f641447a5cf7156b33d1acba7c2d9337c3495938b92623a8b287f3a6f9",
+        "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
+        "docs/content/docs/(guide)/marks.mdx": "fb767b8080d406dc4e6a766a948e96b865d8eb871755c7d76f612ea5db3da8cb",
         "docs/content/docs/(guide)/minimap-and-legend.mdx": "00911429a72f29a998d41eaa92712c0a8a658bd52d9a8772312c724e3650cbf9",
         "docs/content/docs/(guide)/multilayer.mdx": "5d2b375c32c23813b510704e49675482ae450937219c8aaa5c1405b2de387c01",
         "docs/content/docs/(guide)/paths.mdx": "e238329a644e6efe260a9e937f19b2fe4a9ed246d878a34f377c112092754ee9",
@@ -101,15 +102,15 @@
         "docs/content/docs/(guide)/scales.mdx": "953c8fa7e73d4a25a57abefe823325aa8c21c9252b5655b6360d953487d19bb6",
         "docs/content/docs/(guide)/server-side-extracts.mdx": "499c52c05ca062cc8b877cec1d3039a3b4243f3d7b25f7d7c5fc7b2be402a16b",
         "docs/content/docs/(guide)/shapes.mdx": "54adb1d1319dd8c484854e50826c9fe3eed47e43be071b12d19073f7aab8d8e6",
-        "docs/content/docs/(guide)/states.mdx": "044a75872dbc3b56d7ae2e5f85bd91b6fdfce40b1c99601439d2ba5a80cb1293",
+        "docs/content/docs/(guide)/states.mdx": "67591e515d4731112dd8c807bcac6755a5ac4485226760a2845a4294652e4c99",
         "docs/content/docs/(guide)/tanstack-db.mdx": "b3ceff9ac7b5d72cf24dc46711b3da08c48e9e9c2d6c64e40dd4a52c53b9e938",
         "docs/content/docs/(guide)/tanstack-query.mdx": "6a1ad350d197965ebd20063e7f985c3346d525ee41142d957feab2909d475ba7",
         "docs/content/docs/(guide)/theming.mdx": "2728008ab69642327d8886e6f6812783ce12093ab99db265242cd9fbd1a80b40",
-        "docs/content/docs/(guide)/time.mdx": "78dc4e69f2b43361925aaecced96d3f1c6eb6d160601944daa48952854cf1085",
+        "docs/content/docs/(guide)/time.mdx": "6555d1406d85acbfb007376de0e35efc8a4f00cf61f80c31db1b26344b86e04c",
         "docs/content/docs/(guide)/transformations.mdx": "86a3012207900043e85880da23f305afed4bf306a6d7c60aa1edaff4b304a8a1",
         "docs/content/docs/(guide)/typescript.mdx": "199d903af9b7fb5dfaa9cb9f8ea654da72fd8fbc47712c2f9e8dbf25d31841ea",
         "docs/content/docs/(guide)/vanilla.mdx": "dabaa2aa2557ed477e71c19db6fc6e421b030bc6f0284ec8290f123cbf1e6e48",
-        "docs/content/docs/(guide)/view.mdx": "76272c82c4da94192586e974aee2b3f740876a5458a4ab692b657a339434feed",
+        "docs/content/docs/(guide)/view.mdx": "2cc0f64cb1b2618b0b02682dc79da31d3b1463a943e81d0b130d4838c834eef6",
         "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
         "docs/content/docs/api/agent-vite.mdx": "64d6d8be4e368f5c9e665da4dce3016bec4b1a6e69c934869d7515be92c1ea48",
         "docs/content/docs/api/agent.mdx": "e2c5a3be01ee25e3e95cba869d26ba1313be46fa745b5ffb405f486c00647480",
@@ -120,28 +121,28 @@
         "docs/content/docs/api/create-exploration.mdx": "3bd905d354f9ed09c3778a3475eb293e7202bc6d9e702a017174344a4a3c3f69",
         "docs/content/docs/api/create-graph.mdx": "66b0bf7cd06151d434494064d99a1891e965d2c2dafbad11412f3fc7c1c87070",
         "docs/content/docs/api/cypher-graph.mdx": "f78a2096a958c625e497769bb7d6d515bfc19928b63ee80223f9a180c26ae5c6",
-        "docs/content/docs/api/define-graph.mdx": "86178755b57f150fbf83f931cfcf67a65d4bb0bad1394a002e6e70736d54ecfa",
+        "docs/content/docs/api/define-graph.mdx": "de0547200b2f16c2cf1d101d72f8a4b73780e4dd1377f5a886aa9178e8923819",
         "docs/content/docs/api/devtools.mdx": "154824212bf4f7394efc66231f3678d5984db846a40d95b2c8288e401b67746f",
         "docs/content/docs/api/edges.mdx": "f8fe1b31b38c5de8d30e44f8128fc9a8acac86214f3eccf8aef4327ae674b907",
         "docs/content/docs/api/editor.mdx": "2e72adfd0f2ee2156b57d8b2af0569226d33708ca389f0c8cf38ed2350799b0f",
-        "docs/content/docs/api/events.mdx": "0f122663b93c873272b263ca291f2824b33e8c422991b0ca586c178ebc8b0b00",
+        "docs/content/docs/api/events.mdx": "defdca23ba579e580f67bf336e8254527529cf28f31e43abcfe8519f8aa17613",
         "docs/content/docs/api/export.mdx": "82661801d9a04fa8a4810e9ca941ed2de441e5770b51b475bad45d6a9e09085f",
         "docs/content/docs/api/force.mdx": "ff6c85dd9895b88ec9cc389b746de6a99563a9aacf855440df6e52ebae15b037",
         "docs/content/docs/api/formats.mdx": "243ae3b52b5d7c33c2b4bd4a8ad631f6235e322ce6dc885c94019435e9938d41",
         "docs/content/docs/api/graph-component.mdx": "4d95a6364b252748a73229e4721ea9773475846fb832b332c0bf335571bb25f5",
         "docs/content/docs/api/graph-core.mdx": "edd40bc3a2add08f8f4a5a61a738abc085b87980a86c69a54dba1dceba7eca7e",
-        "docs/content/docs/api/graph-instance.mdx": "3ce6c88bd0100aad3f450774fa75777aa5893c4097db4a491d3bb7b3d5165a0b",
+        "docs/content/docs/api/graph-instance.mdx": "def04b04b0acbf329abdb70a24988f12e3d4da5c637b57b8aecc7852a9d40b14",
         "docs/content/docs/api/groups.mdx": "bfc086808ce0aa290ee60c9c17bd6e2f574616426c62ecda65c5d994d40106b8",
-        "docs/content/docs/api/history.mdx": "6955b82f05e83c0b87dcfb727d0202b87f875e6b5fc5499afe7ccb26b7071c18",
+        "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
         "docs/content/docs/api/hooks.mdx": "c8af98e45765e3c0cbc5cb5b8341d48c694186af5a5d5046e05fbf3017c15193",
         "docs/content/docs/api/hull.mdx": "3c192acfb729196c214dc96cb2390288b053d48fefa3dbbab51083d0aabe63ed",
-        "docs/content/docs/api/layouts.mdx": "7b7b5fc5fd26dba1b521ff211068114c509ed5338687999d7c7ce268b8b26265",
+        "docs/content/docs/api/layouts.mdx": "43dd791a49f24ddd16fd7d612810964b6549e3df664c8b220f361a8058bb3ffe",
         "docs/content/docs/api/legend.mdx": "7225f93bc6912ddfb434cbb693c053f7eac93c5a408e510704768ea261480615",
         "docs/content/docs/api/map-graph.mdx": "c14328cb9f7aae7b78cee22ca17d66c307e4541be265981b91bc36dfc9595fd0",
         "docs/content/docs/api/map.mdx": "2c8cc6c38f3ebd46473b893135ec12f8b8417f54ba027b0e0c493b5ba6c1c04c",
         "docs/content/docs/api/minimap.mdx": "2127b036c924b781a21124955eba59de0edab9e6ce9299e0ee05d146cd1d789a",
         "docs/content/docs/api/mount-graph.mdx": "dce06feb8fd1afaf122d8e0655eab01c537a012ce0e6566f718d519367600ef0",
-        "docs/content/docs/api/nodes.mdx": "fc94c031ec775727618bd81201433346899c207f7a98b4f6fdb79eb74b1c4ee5",
+        "docs/content/docs/api/nodes.mdx": "b732e89e8bdd6609e2f928ab172bb5bf1fa69be476d7d688d526c7e8d000f012",
         "docs/content/docs/api/paths.mdx": "7fe14fdf790e48b4cb2a739cea8111297813e71f4199b9027af6a514681d36c1",
         "docs/content/docs/api/persist-positions.mdx": "b8a7ae1b99fc4bdb89ed470e60d3c934b7022e427018343e1767c65b15680cec",
         "docs/content/docs/api/persist-shapes.mdx": "7a36746e9c7d61552b2187f5d60cdba7683c801a5d5ac79d230e07bfbd014b62",
@@ -159,7 +160,7 @@
         "docs/content/docs/api/ways.mdx": "6595764c437c42484f922f45b0c401168c28d063f11a67f053322c5717647c36",
         "docs/content/docs/api/zoom-clusters.mdx": "f263c9291cda853e7d3c0bd1499b12a3b72f62d608a5864c8b48eba943d648f7",
         "skills/agent/SKILL.md": "19ebe0b578ecbae9673b8bdd40e91759abe570b5dc20bb92db8047084a44b35e",
-        "skills/core/SKILL.md": "b5ee661b4db508f93b02282e19fe4010e9bbfecdfe5bf9b3b461e43a72838934",
+        "skills/core/SKILL.md": "55b638116674c974db3038b8c9a8b7e9fd8b3245153124630da2f4aab773575f",
         "skills/core/references/live-data.md": "93ea5f644e8bac16d887a869f5d9b9e9dd7bb04f35dee1d568e027df718cbb3f",
         "skills/core/references/rendering.md": "9d62574cfb660723ad8ad272519e42b24dbd3e17b5b9fa2c504cb7a1650dc800",
         "skills/cypher/SKILL.md": "0efc1906d9f86083e9505b268990f293150e2b6c6300302816aee565ce2a6887",
@@ -168,40 +169,43 @@
         "skills/editor/SKILL.md": "22516a25f165df9503c6c88b4a913e8279a289c08e962268938fa1bb155f0b9b",
         "skills/editor/references/persistence.md": "d1da99f00e7dc839d3ef3c0510d62fba5a438634bd9e014a9791e809a86aedd0",
         "skills/editor/references/presence.md": "870cfcffa895be4a1b0c80ce72d3f550516cb5c186ccd59048faabc68bb8fed0",
-        "skills/export/SKILL.md": "fbea7d644753b0ca349da02b05f1e5a5e73280905842a24e604cb8ab467c2594",
+        "skills/export/SKILL.md": "b4c9672213a3e679f9923a316c08ade6fcee70b824d568b07bb68d2755189d61",
         "skills/file-formats/SKILL.md": "7d033e0645bc9fe7110bc4fcfc7e1bc3913c34c3ce8814f178ae81a62002f628",
-        "skills/groups/SKILL.md": "1935fbfde97c8c2f0a816bd7b54a7e88124233ca43baef8c28fc5c2ab633c6df",
-        "skills/headless/SKILL.md": "da5c5b844b87d791ad73045a3d6b12e25a616a295dc0c35d18e394243097c4ec",
+        "skills/groups/SKILL.md": "c33fe23f4d826ddb3095cf5d10292127da774d1c1c79233ff81e7ed1b1432ef0",
+        "skills/headless/SKILL.md": "eed5e70aab66abff387954eb1b3dffa6048e5cdbd7e361b40af0eb94af2b9987",
         "skills/headless/references/extracts-at-scale.md": "11c1a5c935446398409aadac74305c7ccacf44ce8b729c11d20cde8b29547092",
-        "skills/interaction/SKILL.md": "adc2116f4e6d41a2c58f55eef4f9c7f38e12f25d6a7cde9b431008537cbd84a1",
+        "skills/interaction/SKILL.md": "91f67d13c2041d208bf7e00c7db52a37e1e549c73537208eee0a4d99e01ac86c",
         "skills/interaction/references/elastic-drag.md": "0b44c9207c5b6b347fa858aa705ee565d6c4430261731b9671157b699d3748d3",
+        "skills/interaction/references/keyboard.md": "367ccea7d97e481e34abe4f1de60286c385e56a048c33e53c2b5b815e128a29a",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
-        "skills/layouts/SKILL.md": "c8363077c5981b0912eb357456d66b1c987b9ed4386150f4e0775f11a25d1032",
+        "skills/layouts/SKILL.md": "7f0a53d84103100602d78f782a130eee2296ae824231bd3abdd59ec31d8cbdbd",
         "skills/layouts/references/chains.md": "c199cf7c8768265468f5473189c99ad31446c3aafb6a34fd4f1c72400a5b7a50",
         "skills/layouts/references/group-layouts.md": "709100651c4e31a3f675ae41d554326f374f2b8a9b8f53d09528e7b6ba9a41d3",
         "skills/layouts/references/layer-edges.md": "024549a12c053a3c486b264bb121a680415c8fbb79afd7e98041df69bf66aed2",
+        "skills/layouts/references/progress.md": "5b258bcdee55644d9d589b97014c2508eb226eae8fddf730861b49a27ddb06b3",
         "skills/layouts/references/saving-arrangements.md": "04eee97bf1923afa4c3ba42f7049ba331e3b7eec41df24bcd09656e3b9d6e340",
-        "skills/map/SKILL.md": "f42d61d1d62351db7ab0ac2b0c759451c68158ade041d2e17d5ac1510008f4a2",
+        "skills/map/SKILL.md": "5ee4ecbf72c34a962a016109f47ddbfc0f48846afc58e2510fd5a1e131974d7d",
         "skills/map/references/surfaces.md": "674dd4af13ae21a4e457ed34d1a657176b4874f8984478f70769385103ad830d",
         "skills/multilayer/SKILL.md": "a498eaa93f1be65d672e34568683e183fbddd0690f4b76689dda5078c9967342",
         "skills/paths/SKILL.md": "24a198b1add3edfe67ae50ecbc1fdacbdff27616f94777b6ea7ff2959b81001f",
         "skills/paths/references/analysis.md": "dacb61475469855dca4883dd83964807af52a1ceaf4d58039a993f2e2b0f15e3",
-        "skills/react/SKILL.md": "957ca92d037c441aeb42540c028394b2fac6887bad5e65e55927198a346660a1",
+        "skills/react/SKILL.md": "093c0d075871a14b77f543f232364abdfabc03c388d365f55c04c6ad4957b40c",
         "skills/shapes/SKILL.md": "c2d0ad9c97515ea267f184ab36854a20bd18f8430a88073176f643828bfd75ed",
         "skills/shapes/references/labels-and-pins.md": "c0e4ae66bda4895ea9ea52ad732a7b3f73d97f269bfeae33e2bac809ab83bb69",
         "skills/shapes/references/maps.md": "bcf6f4641b271d6987b8b61f77acb1c02092dcf3a55b9f26edc7a69dd210a739",
-        "skills/styling/SKILL.md": "deee39f73c9f6d8482be348c499db513e5e2b0e37efdcf15c4c629f3403f07e6",
-        "skills/tanstack-db/SKILL.md": "ec5b37a28887de91244736603f4171c12c3ed4376417b3bb28c1b966542d8f84",
-        "skills/tanstack-db/references/journal.md": "8587e5be6f3272160a6bb4284971728116cd534406d10da15d522b338baca91e",
+        "skills/styling/SKILL.md": "db31f2e6b15329da7ca6347ebee8a05da154f0b216fbe537f4b6369e4d1036ef",
+        "skills/styling/references/state-badges-and-size-scale.md": "49386266e15c88498608724fbcfdfed93105b6163e4df795fd9acefddb7e2d6e",
+        "skills/tanstack-db/SKILL.md": "eb7824613c3114b5202568685c9b762a3c869ff2460783de11a2a6d7cab8200b",
+        "skills/tanstack-db/references/journal.md": "fdb2def137de278c78923ebbbd7bd20d0f50cbebed338b4dcb060288f990de89",
         "skills/tanstack-query/SKILL.md": "f0ea86d00190d771a624215ab7e7baf523be31988103e6bcb2349ded52d8a4be",
-        "skills/time/SKILL.md": "4adacf9a4dd27879c2eca9c1eec3d8cf4f7e9858dacbf9b59e278e3ec1aa74ff",
+        "skills/time/SKILL.md": "87a1a05ed58cfd8f5807170a4d2851ce30c6ec0c70b83c1a1cbab087e411bddd",
         "skills/time/references/events.md": "906382655609f022ae08459025a9c4a6d3028aa6a7cda5900211f17572abbbcc",
-        "skills/time/references/history.md": "85047720f8860c849b9fddf4a1a18b03925cc6ed9b023242e42321e8c4015923",
-        "skills/tools/SKILL.md": "15c9eb245be17df07eef1bdab91268b25a07b49c9bdb0a1bc086881ae121bed9",
+        "skills/time/references/history.md": "6949ff5c8b3f69effcd2096f5cb6a59a35949f10635fbf042531186a7f148b69",
+        "skills/tools/SKILL.md": "ac081468e00a431b0f16bbf8531be62d6669f4257f28bd8bd72f84ce80ce9ed3",
         "skills/tools/references/hulls.md": "be59e08cbce460403bf959cd29136a311b4636b88fa1e087315fc30f5704d79b",
         "skills/tools/references/legend-entries.md": "bec300adfa2daed6a466bd700a119e05338a0e619dcb1f8be8f3beb0cc584a04",
         "skills/tools/references/previews.md": "c05b3fdf2af3ef2bf8d7909b3d35cdcd79d18fa4bb7a6c25e38d8f3c784bb319",
-        "skills/view/SKILL.md": "f9e1e6038b14b87b49adaf65c0d26093a60aa00cc14180a8a8f1e3214ef98080",
+        "skills/view/SKILL.md": "c3021de1eb90bf956555a9f00e25ccda90805491cda465e7ef3763ea28c46652",
         "skills/view/references/zoom-clusters.md": "46e06513d043808b6c0fed2043b75c6d018294088c728ccedd9f92d14a432296",
         "src/agent/act.ts": "c197ec44ccc41aea9b2d9c903dedbb175ac58e108a7d805398372c1dc7ff234f",
         "src/agent/agent.ts": "679656ad864884ff43b26d3f448dc203200b10066f9834cf3cef70d5090a34cf",
@@ -209,7 +213,7 @@
         "src/agent/dev.ts": "4cf97f21da1e4d032fc54797311bdaaf1f1a4ff7de90d9dd23658081c27b340a",
         "src/agent/index.ts": "4ba0c84f4ec0e2425d2bfc16400c3bf2ca33435788c08c1ce2a8e5170dbd97d5",
         "src/agent/query.ts": "eb2aca90eeea725dcc5474166ab8c667985c10e6bb3d326bf65638df6cc83305",
-        "src/agent/read.ts": "b8310b7e3e00ec6ce86aecaa3d1892d18c825c4a4f96bdf74cd3b04666e6841b",
+        "src/agent/read.ts": "442738a2d3e977db7b2faf9b84d7277a2912ddb6ed9778d176ce59c7047b3bb1",
         "src/agent/types.ts": "ef3977914df6d8a0b5698a1a9753ec57898edff3566c7f1bc9e698a958e4f6f1",
         "src/agent/vite.ts": "bb87b8b5b3077c94dac431ae3c55200d7e5865bd34d9ae4bc848db2de78c90e8",
         "src/analysis/index.ts": "8915b4d517b85dae440469da5cfdc6b07484a832cea6d7568e0a3876ec3bcfbd",
@@ -217,6 +221,7 @@
         "src/bundling/index.ts": "76ed00fc9692eccc94c7a8dc4a31cefe2887f16eb609413f0ca6bae7d66f8b8c",
         "src/clusters/follow.ts": "a3ea98ba57f5a92be259ed85ba0307841fdb8d6324934674362231acbad6e928",
         "src/clusters/index.ts": "60ecfcbf184828b6c99aae09d1344c5078ccd1ed31bdcbef10fd583db6c5d7f1",
+        "src/core/badges.ts": "ec6e9893337e85c2cfc55a8d9464c030651454841b43fa4d54a8f37ae8bebfec",
         "src/core/geo.ts": "086260640f45190182b6ff576227d98fcf7e2c267a936283d4f7e3a2960135d0",
         "src/core/hierarchy.ts": "8f32d5b30633fe9a6b042d5ddf81d4fb6716f1119aaba940773c07d9e55b839d",
         "src/core/history.ts": "be05f8fb5ae4f7f681c89697e072f3b0537b9442ed01d937b8db4378273f0812",
@@ -225,12 +230,13 @@
         "src/core/live-source.ts": "c8238bcf8d17ae8be6bbc2a948e19f78be3b936f7f9a1089b6a5ff9d1ecbd856",
         "src/core/node-order.ts": "7c61a89ceebabd31a847be1e79686003853887f48c7606c1813b97f466bedd8e",
         "src/core/periods.ts": "7bf8e85c865f77d2fb0e6355df3ee263613950291547acd3b2c959c3edac1a9d",
-        "src/core/projection.ts": "1a883328745fea297e1a3d0335d387405390566d2ea6cd58b3b6a727c0144c23",
+        "src/core/projection.ts": "452da147941bd4de04aa6c528a52c2d4358a0ae48f2da55158a12c22bc51572d",
         "src/core/raw.ts": "d04297fb30d75cc597292405bcf74258cb0e62df5eeecd29305829e20b0b1dff",
         "src/core/shape-engine.ts": "fb204a6b9accbcc4930c71e415051da42f6f63dd845497f121239f5d3039133f",
         "src/core/shape-store.ts": "d40bcad9fd3805557e5ca61c74c21a992dc8192ba3b5856b958f4620b47f1c4c",
+        "src/core/size-scale.ts": "22002efb8453a809507c66c2c8866f63e1980657ba00f81b8a5072a1a3aca677",
         "src/core/source-table.ts": "e87d5be1f924607bed22035877fcdbf28669fb526d5436641bf01faad16e1f12",
-        "src/core/state-names.ts": "2fe7d95242b293721fdd61489248c618e2641eaac1fca1111d9f417431a3935a",
+        "src/core/state-names.ts": "d4c6506420ecd98c6f607d36d0131480781568afb337187913d1c22282a3ff23",
         "src/core/time-range.ts": "a4dfab2cee1e8ab17929202cf8245057d2af8426c0b5a1960edd022b42ec09b0",
         "src/core/width-scale.ts": "50c4c93ce11bc11bc724beb23b6a95ff362c9d5eaa912c8cb1a54686b072deb9",
         "src/core/zoom-range.ts": "d4e664d0658c21479c316c256718be6f954448cfb4011967fe412e8d054a6f79",
@@ -240,7 +246,7 @@
         "src/db/persist-shapes.ts": "957b4139f282a9bcde37ececc75d3feb1e2206fc36b0aaa2b2221c7dfe5cf716",
         "src/db/presence.ts": "92ada31a3dc5e3f9b3b12e81c2a49f21fd7dd1086adee94b04cd207e8cb87d9e",
         "src/db/subset.ts": "23364a86c1db26a77d85371f1b6e101addc5eb0352500ad63208aec4d3d93398",
-        "src/define-graph.ts": "c75c589baa97b4a2646fced08340707d421c9ddebcf6bca47d729107802392c4",
+        "src/define-graph.ts": "9cd49c7e74608876a325384685e7012e42034b5429039181a838efba50de50c2",
         "src/devtools/index.ts": "3d9e3657b1c8b4badaf7e87d7fb1ad7957704a026623287e30d017565a9619cc",
         "src/devtools/react.tsx": "015b341e7b502b5942a8b1c5f5c83fe2c87b46f234dcf332e5367f72e2de4cfa",
         "src/editor/draw.ts": "a22f89beef72156dd3d25dea462a60bb2c3e72a9557067ca2a15e75c1aa3eaeb",
@@ -249,9 +255,9 @@
         "src/editor/index.ts": "c01bcb3f845d604122efd3e0396473e4eb5e1e7adb9d107f57f1fca5c3109f65",
         "src/editor/react.tsx": "7d3916cb89ee5391773f93687443996cd7bddd1a5a0d36e0e18e7a550cd4a0d2",
         "src/editor/view.ts": "52693c80acc770dad2e4749f543a7229d1179fb4b2ec155c079c8ffc80df338d",
-        "src/export/diagram.ts": "e0d124c57ea28e5edf568c098c6208af1719d341a061de205be2a9785d1b9784",
+        "src/export/diagram.ts": "527ae79488d5aac05cc53d2947586f88a89a4d78370c4b476b387d8461c29bc9",
         "src/export/drawio.ts": "834a05d256d86d9bf05f100f1064d2afab230eb6e47967d6a1f165934d068c3e",
-        "src/export/index.ts": "8aa86c8cc10a251c2d07a4a5c362721237bf9be136c3bca8450382431f94abd7",
+        "src/export/index.ts": "feeea3a269a886a9117620753ebd19a942ef49f4bc2599883085c4dea6f2b497",
         "src/export/size.ts": "ffe31ceae62d538bb968a5bf2cb83a1d32d2ffc4953755b235b9316513b31b5f",
         "src/export/vsdx.ts": "9e13d25c9f7a2da0353693f3271f9b6122fb45cdfd867ba2cf3c9af51f6f1880",
         "src/formats/csv.ts": "e4dacd48f38261104fca459ec6c8ce228abd06c2e0ca172b8755e675cf31e309",
@@ -268,21 +274,22 @@
         "src/headless/page.ts": "3bfb91c6cf3f20731c409335fe953a36cae5edb4cb4122fc690a981ab8a3a4f9",
         "src/headless/read-font.ts": "4ffffdb7317d1cc8708e7504df459a9b3235c30d3cfafc8c742b834f7c3c0cd0",
         "src/headless/text-estimate.ts": "5d4fc7b8aa1915c40b0f9b51c3d750d512a12b94ac5ead099c07a7f3bbe660cb",
-        "src/history/index.ts": "0d27712ad7e058f10c1d4524dc9cb3765490cbf6f10c87818d34508e6cf20692",
+        "src/history/index.ts": "49b0b55f50a4f4963001ecc20dd41825ee5272fe9160b8b7c878cd35ffff676f",
         "src/history/presence.ts": "a7d46e8c3afa1ede44a1c226919fcfc33c8424e67c90436cc0b8a4e418062207",
         "src/host/anchors.ts": "a7316dccbd620427131ac3a6b0d83387ebe01228a26318578f758eb0e6c44076",
         "src/host/canvas-surface.ts": "4d0866f8480006cea92e8d5b030485a8c94f6c9a4a2fa824810c2ce7c883fa9b",
-        "src/host/data-reads.ts": "ef5b8583152930b6c8c3cc1fb92c833a0ba3152ec8aac29c0b886b895f9c805d",
+        "src/host/data-reads.ts": "9abb30346c23af204bbe21135ce0640bbeb557273a0fba9081aa5a430b67688b",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/drag-follow.ts": "dfea39ab59d67390337edea2b6cf2c77f8bb29f08a08c3f6a3791624f0644ef9",
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
-        "src/host/events.ts": "5cdbf46a023a4a13380dbbfa61f9074b07bb47c41ac72d95ff0fbf100d75387a",
-        "src/host/folding.ts": "892e8b18fd7b1e5092ca0909bd3bc652072310858c78f19f6028cd124ca075ec",
-        "src/host/graph-core.ts": "74facc837afe09b779ec17a1b8765dcf9f5ce04669fa2823cd7b742c2e4aa1a3",
-        "src/host/graph-instance.ts": "1afd6ccaead4a91c1239b6f167fa57006dbe1ff2cb9968adf1db854451e5cd87",
+        "src/host/events.ts": "a291860c7e6b96361f3b77905c5b43d376b1d25f46ebc6f37c744201aa191539",
+        "src/host/folding.ts": "6c25df066f573b900dea5590a347d028f68c330a2cba5336e105b29e172b4956",
+        "src/host/graph-core.ts": "18f4679c75b3de2862b5c287003a1ce9a1e59564842573c08f531315a6e87224",
+        "src/host/graph-instance.ts": "4fc94f31c3210300f7dcfe3123ac81c8ab3e46dfdf1c6e37e9e3311c70d97305",
+        "src/host/keyboard-input.ts": "76e4046b761418a07d7a905fc65a29f6fa763b71211c7197406e89ab4d5ddf8d",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
-        "src/host/layout-graph.ts": "aa15b1772a86e8ee6ed6d7842cde443d5a1d333295b07e64c2908e4aac91befe",
-        "src/host/layout-session.ts": "925f6e06d4db8cf253db7b9414adc65d8ea748574e85700e4639cf381036779f",
+        "src/host/layout-graph.ts": "e669f969bfed45511f5ad79379ee04b5e752aab254bdbc18c0c8e9dafae5c61d",
+        "src/host/layout-session.ts": "c5b9bf944192690f3b56ab98e7b7784d0ec68307bb12904cd1d0b111c0ba0824",
         "src/host/lens.ts": "1c6a66c6e0c2e6a669940ffd7577412f2158b447eebf265cf1d0934ca5523b50",
         "src/host/picking.ts": "8afd5e22871861af2b8f796b755b885bd74d0dc3773ae057435516e54a4721e6",
         "src/host/placement.ts": "a1cf5ac92e5392085feb20cefda934752dc989b77812a8a2cde817494dc638a8",
@@ -290,11 +297,11 @@
         "src/host/position-event.ts": "4d1595dac089312fbce0a1997e909049a17da55b3c4865932c3bfef661bd1f80",
         "src/host/render-host.ts": "6e77c815a2c219f9777f13e35246593ebaf730b7a0f155a4c5f26d83df25b3bb",
         "src/host/selection-control.ts": "a4758724ac15b068f070e95b166994a888e5af21726a6163cf3b0f809de07a66",
-        "src/host/spread.ts": "c0569c6532eba72fc99595255c6a27168d4a683491e2ea9d0dce76d492aa164d",
-        "src/host/view-control.ts": "10771828ce30b543f76a2a2163781fe27b23659f34cfbf79b2cf2d963295bd2c",
+        "src/host/spread.ts": "28901b092a580945625e78e4ec4a3af0c80891bfccf6f3ad9ce5116a4a936b15",
+        "src/host/view-control.ts": "b19549cf78258470f99e5c9985490847d7d772b1ac059ae90c347eead1ef3f9c",
         "src/host/wheel-glide.ts": "d1fe92a37e3703e3f134f775f56c1f7cd6afcca705acbc1db236c674015ff87a",
         "src/hulls.ts": "0d083a6b8c4374b8d1a5d1cba2796ed8e00206e9968a489227464bc7000cd2ca",
-        "src/index.ts": "bd33a2d87186cb6316b6cd562804c4a986e5e714e304fdbca1f482b13a16bc2b",
+        "src/index.ts": "ccd10996627cfc2f8aa5b03727c70f2170a002242c0f8a81e96eb4aeba797cc1",
         "src/layouts/chains/index.ts": "67a8e58dcf06fe91180f753a2c7bed3f72f0c7773af450beaf313798bf529de2",
         "src/layouts/force/follow.ts": "3952fde1d1a2546477efc5b48f72c2c8749ab8e6d94d2c36c8a902ee4feca485",
         "src/layouts/force/index.ts": "f8fd6374594501bfb0c3e382a17302d416d55d249afc0a9645734a40fab0b44f",
@@ -304,15 +311,15 @@
         "src/layouts/layers/index.ts": "05826c34434b6ffbf82479c7830af26085eb462cc20be68551e1d0f933d97fc5",
         "src/layouts/placed.ts": "58c6c9a92ffd33fb14c233dccd3a4096808ca09147a7d3f18977213a9ad0410d",
         "src/layouts/radial.ts": "bb91ec925dc66d29f7395e2f4e39d22ef368b6edecd3a209db4b4b117843a650",
-        "src/layouts/rings.ts": "4134366ac22aa39533dc86fbec60e196f9b0cb86b41ecfdc1c350575745cf881",
+        "src/layouts/rings.ts": "bdbfe2712da2b2a1d5bb00141bd1aea01d92c1214e4a51c7c326c691d7318010",
         "src/layouts/scopes.ts": "bb82987ae7fc0aa125f493cb21df782fa510cc181a6e74d0887b54a30cf7684f",
         "src/legend/entries.ts": "458504e59c696c18bd600a2ccde20a556f5f5770bb016f659271ce737c78f30e",
         "src/legend/index.ts": "2a06c4580ce68212b189e307c5e106e2e84ed0436e1b54c6bbe9693caa024346",
         "src/legend/view.ts": "595599935153d05b21df58aa5e0ec49a5633dff0a00de33a4f63a4bd2283a952",
         "src/map/export.ts": "f02e9fac3f65b68c8fde3ddd1d60689042e44cbdd323f39c07e4cf3245344daa",
-        "src/map/index.ts": "1261290b128e874a578250e5347a85adb4583b87ddb5496bf70fb42c85ac215e",
+        "src/map/index.ts": "265d0f3dd8c09bdac08646f63ebb2641c4900cac641abfc71dd475655a370109",
         "src/map/react.tsx": "a1c0cf0e01a8c1a1687c246063264fa11a69b2fa700939eeef4456129fc77cff",
-        "src/marks.ts": "c72c9d2b6b59563f87946fd85ca50d1bb87e149f5255c5675d658ec7a51ca043",
+        "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
         "src/minimap/index.ts": "98ab556c067a23e377a7655ffacfa2a15e120bef29e68fa8fdb44bd7b648a99e",
         "src/paths.ts": "3752269ca343c394695cf0b355230b212653f3c9882a8b87754832b1a489c9d0",
         "src/preview/hover.ts": "2c7dd14dc93f3a9d610abdce060bbbfdd472316f81a883b9ea396e529e83b9dd",
@@ -320,7 +327,7 @@
         "src/preview/subgraph.ts": "678352a51f0ff0988817c9b333872cc0ee6d47e221e74593ce9a94344ffee28f",
         "src/query/index.ts": "a9db94902b0883c71a3b354d27ee09552405c9057df38f9c1a1eb889d059eb4e",
         "src/react/context.ts": "51df2586df88b3345743f4060f286f909494df64776e7fd9368f37d0b0eb9ef4",
-        "src/react/graph.tsx": "636adeaede36f1618c0b8b13517913a237cef6905c6752c0ed29c8ace1be9a9f",
+        "src/react/graph.tsx": "21d96726eb24d64d3621e412b5c41452a17ea84dd4484dec5f8fef5d26de3a6d",
         "src/react/index.tsx": "46b3e6462a3e7eb058631278a759ef4a79ae11a5a5ef433604042924f54dbbf0",
         "src/routing/index.ts": "51199b83111e41368ce1141c60236508664a68ef125b4d9a63a9036eb91283b1",
         "src/shapes/anchor.ts": "faa6c99b6e97aefabe7457db463d272fa46924089916ca0410bbaa0bc9bf2e6b",
@@ -335,15 +342,16 @@
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "23befbf7169c34e676f7bc589bd1f1126a11bf30babcc23330f319ec3a48bf9a",
-        "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f",
+        "src/types.ts": "fbfbc46b18f9166af1ede054de2e861beb62a0bb0fcfb6e7918de9bd40b3f164",
+        "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "12cab7f94043d48e30cdf46a458a1adb93abafe4",
-      "outcome": "no-change",
-      "reason": "The anchor prop adds no failure mode, and skill_spec.md still leaves <Anchor> to react.",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "outcome": "updated",
+      "reason": "Eight failure modes added to domain_map.yaml and skill_spec.md, three references declared in skill_tree.yaml.",
       "evidence": [
-        "Diff of docs/content/docs/(guide)/react.mdx, docs/content/docs/api/anchor.mdx, skills/react/SKILL.md, skills/tools/SKILL.md, src/preview/hover.ts, src/react/index.tsx since 0.41.1 read"
+        "Diff of _artifacts/domain_map.yaml, _artifacts/skill_spec.md, _artifacts/skill_tree.yaml, docs/content/docs/(guide)/devtools.mdx, docs/content/docs/(guide)/groups.mdx, docs/content/docs/(guide)/images-and-badges.mdx, docs/content/docs/(guide)/interaction.mdx, docs/content/docs/(guide)/layout.mdx, docs/conte since 1.0.0 read"
       ]
     },
     "source:docs/content/docs/(guide)/agent-skills.mdx": {
@@ -390,11 +398,11 @@
       ]
     },
     "skill:skills/edges/SKILL.md": {
-      "fingerprint": "e1545cfac5578e8b11f32f65a8c84ed6475cdf25db98471da57f4118c1b1322b",
+      "fingerprint": "0ec864e28c215f9408165a1feabc41443c169869c4cead94b4d021f0beecf081",
       "snapshot": {
         "docs/content/docs/(guide)/bundling.mdx": "2e7ce5553a531b1f791438feb857d2a29b765ce34c965dfac7e305de5b22c8a8",
         "docs/content/docs/(guide)/labels.mdx": "aab4ca7eb5e86a40ac64614e2455fa219745bb5edeea3571ae2e57a386d4caee",
-        "docs/content/docs/(guide)/marks.mdx": "2628b8f641447a5cf7156b33d1acba7c2d9337c3495938b92623a8b287f3a6f9",
+        "docs/content/docs/(guide)/marks.mdx": "fb767b8080d406dc4e6a766a948e96b865d8eb871755c7d76f612ea5db3da8cb",
         "docs/content/docs/(guide)/routing.mdx": "fccaa9b9054028a68aa567a0a0de7a9bd7425015dd37b256a770afc23a853c1d",
         "docs/content/docs/api/bundling.mdx": "da6d79979c997144343299a7a5083996fd91f383d8949973c3caf4d3cafcddf7",
         "docs/content/docs/api/edges.mdx": "f8fe1b31b38c5de8d30e44f8128fc9a8acac86214f3eccf8aef4327ae674b907",
@@ -403,37 +411,35 @@
         "src/bundling/density.ts": "607e5b3d0bc8e84719501ee527969d5d9cbd933d59f20895689bd73f6d97ee9a",
         "src/bundling/index.ts": "76ed00fc9692eccc94c7a8dc4a31cefe2887f16eb609413f0ca6bae7d66f8b8c",
         "src/core/width-scale.ts": "50c4c93ce11bc11bc724beb23b6a95ff362c9d5eaa912c8cb1a54686b072deb9",
-        "src/marks.ts": "c72c9d2b6b59563f87946fd85ca50d1bb87e149f5255c5675d658ec7a51ca043",
+        "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
         "src/routing/index.ts": "51199b83111e41368ce1141c60236508664a68ef125b4d9a63a9036eb91283b1",
-        "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f",
+        "src/types.ts": "fbfbc46b18f9166af1ede054de2e861beb62a0bb0fcfb6e7918de9bd40b3f164",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "src/marks.ts and src/types.ts gain JSDoc and the separator refusal of groups(), nothing about edges.",
+      "reason": "marks.ts, types.ts and the marks guide change for sizeScale on nodes and state badges; nothing about edges.",
       "evidence": [
-        "Diff of src/marks.ts, src/types.ts since 0.40.0 read"
+        "Diff of docs/content/docs/(guide)/marks.mdx, src/marks.ts, src/types.ts since 1.0.0 read"
       ]
     },
     "skill:skills/export/SKILL.md": {
-      "fingerprint": "0c4b0434097de6526cf366ae6541675acce3829a54a9dd0d771c16671f8b3dae",
+      "fingerprint": "19f527f92f65cc2d2f0bf030f09c24672aaf2a2156dae29cfb35f88c2217c44f",
       "snapshot": {
         "docs/content/docs/(guide)/export.mdx": "5b4e3602a6c48bdc974857aeccb064d429a9a79911519730430ecc3436c42a74",
         "docs/content/docs/api/export.mdx": "82661801d9a04fa8a4810e9ca941ed2de441e5770b51b475bad45d6a9e09085f",
-        "skills/export/SKILL.md": "fbea7d644753b0ca349da02b05f1e5a5e73280905842a24e604cb8ab467c2594",
-        "src/export/diagram.ts": "e0d124c57ea28e5edf568c098c6208af1719d341a061de205be2a9785d1b9784",
+        "skills/export/SKILL.md": "b4c9672213a3e679f9923a316c08ade6fcee70b824d568b07bb68d2755189d61",
+        "src/export/diagram.ts": "527ae79488d5aac05cc53d2947586f88a89a4d78370c4b476b387d8461c29bc9",
         "src/export/drawio.ts": "834a05d256d86d9bf05f100f1064d2afab230eb6e47967d6a1f165934d068c3e",
-        "src/export/index.ts": "8aa86c8cc10a251c2d07a4a5c362721237bf9be136c3bca8450382431f94abd7",
+        "src/export/index.ts": "feeea3a269a886a9117620753ebd19a942ef49f4bc2599883085c4dea6f2b497",
         "src/export/size.ts": "ffe31ceae62d538bb968a5bf2cb83a1d32d2ffc4953755b235b9316513b31b5f",
         "src/export/vsdx.ts": "9e13d25c9f7a2da0353693f3271f9b6122fb45cdfd867ba2cf3c9af51f6f1880"
       },
-      "head": "db40df6965db7c3183b51df79162be3456ed992f",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "updated",
-      "reason": "PR 273: pixelRatio of exportPng takes 'auto', 'device' or a number, the default stays the ratio drawn.",
+      "reason": "PR 348, 349: state badges in PNG and SVG, badges: false, images reader, sizes at the zoom of the export.",
       "evidence": [
-        "intent validate skills and scripts/check-skills-publish.mjs in pnpm verify pass at db40df6: every fence typechecked, published copies under 500 lines",
-        "Maintainer review of PR 273: skills changed with the code, examples without comments, no other library named",
-        "Diff of docs/content/docs/(guide)/export.mdx, docs/content/docs/api/export.mdx, src/export/index.ts since 0.33.0 read against skills/export/SKILL.md"
+        "Diff of skills/export/SKILL.md, src/export/diagram.ts, src/export/index.ts since 1.0.0 read"
       ]
     },
     "skill:skills/file-formats/SKILL.md": {
@@ -460,77 +466,80 @@
       ]
     },
     "skill:skills/groups/SKILL.md": {
-      "fingerprint": "2a77b09932cbc7a494d6921bd1115d659e85626881170cec957bb72e556eb561",
+      "fingerprint": "e3d47549c10f82a4b5bb46cb1321ececc1e2aaa4b974e1aa4ae130d8da3a7369",
       "snapshot": {
-        "docs/content/docs/(guide)/groups.mdx": "e28ed2da5d60ae33d982da15a70e0f0cf5a4a149c255c1187737f1bba06ce226",
+        "docs/content/docs/(guide)/groups.mdx": "044393d1ee7cacb113430eb4a4f7a7a3b5aac0a8d234b1f1a633e5c6f40d873d",
         "docs/content/docs/(guide)/transformations.mdx": "86a3012207900043e85880da23f305afed4bf306a6d7c60aa1edaff4b304a8a1",
         "docs/content/docs/api/groups.mdx": "bfc086808ce0aa290ee60c9c17bd6e2f574616426c62ecda65c5d994d40106b8",
-        "skills/groups/SKILL.md": "1935fbfde97c8c2f0a816bd7b54a7e88124233ca43baef8c28fc5c2ab633c6df",
+        "skills/groups/SKILL.md": "c33fe23f4d826ddb3095cf5d10292127da774d1c1c79233ff81e7ed1b1432ef0",
         "src/core/hierarchy.ts": "8f32d5b30633fe9a6b042d5ddf81d4fb6716f1119aaba940773c07d9e55b839d",
-        "src/core/projection.ts": "1a883328745fea297e1a3d0335d387405390566d2ea6cd58b3b6a727c0144c23",
+        "src/core/projection.ts": "452da147941bd4de04aa6c528a52c2d4358a0ae48f2da55158a12c22bc51572d",
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
-        "src/host/events.ts": "5cdbf46a023a4a13380dbbfa61f9074b07bb47c41ac72d95ff0fbf100d75387a",
-        "src/host/folding.ts": "892e8b18fd7b1e5092ca0909bd3bc652072310858c78f19f6028cd124ca075ec",
-        "src/host/graph-instance.ts": "1afd6ccaead4a91c1239b6f167fa57006dbe1ff2cb9968adf1db854451e5cd87",
+        "src/host/events.ts": "a291860c7e6b96361f3b77905c5b43d376b1d25f46ebc6f37c744201aa191539",
+        "src/host/folding.ts": "6c25df066f573b900dea5590a347d028f68c330a2cba5336e105b29e172b4956",
+        "src/host/graph-instance.ts": "4fc94f31c3210300f7dcfe3123ac81c8ab3e46dfdf1c6e37e9e3311c70d97305",
         "src/host/picking.ts": "8afd5e22871861af2b8f796b755b885bd74d0dc3773ae057435516e54a4721e6",
-        "src/marks.ts": "c72c9d2b6b59563f87946fd85ca50d1bb87e149f5255c5675d658ec7a51ca043",
-        "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f"
+        "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
+        "src/types.ts": "fbfbc46b18f9166af1ede054de2e861beb62a0bb0fcfb6e7918de9bd40b3f164"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "updated",
-      "reason": "PR 328: groups() refuses a name, value or parent containing the separator of group keys, now said next to min.",
+      "reason": "PR 342, 348, 349: shownAs (folding only), badges of folded groups, groups() inheriting sizeScale.",
       "evidence": [
-        "Diff of docs/content/docs/api/groups.mdx, skills/groups/SKILL.md, src/host/events.ts, src/host/graph-instance.ts, src/marks.ts, src/types.ts since 0.40.0 read"
+        "Diff of docs/content/docs/(guide)/groups.mdx, skills/groups/SKILL.md, src/core/projection.ts, src/host/events.ts, src/host/folding.ts, src/host/graph-instance.ts, src/marks.ts, src/types.ts since 1.0.0 read"
       ]
     },
     "skill:skills/interaction/SKILL.md": {
-      "fingerprint": "1d9e323806d4c724e7ceedec70ddd2dfcf3c9b2bb358278a35d4b473ac1eaa0d",
+      "fingerprint": "f62317b045a35d365ddfa736bb472350daf173f8fca684d00ffa3cebde9fb954",
       "snapshot": {
-        "docs/content/docs/(guide)/interaction.mdx": "77725382caebd82281108658e994a8f7f59117bb631d058887c806f9a3443192",
-        "docs/content/docs/(guide)/states.mdx": "044a75872dbc3b56d7ae2e5f85bd91b6fdfce40b1c99601439d2ba5a80cb1293",
-        "docs/content/docs/api/define-graph.mdx": "86178755b57f150fbf83f931cfcf67a65d4bb0bad1394a002e6e70736d54ecfa",
-        "docs/content/docs/api/events.mdx": "0f122663b93c873272b263ca291f2824b33e8c422991b0ca586c178ebc8b0b00",
-        "skills/interaction/SKILL.md": "adc2116f4e6d41a2c58f55eef4f9c7f38e12f25d6a7cde9b431008537cbd84a1",
+        "docs/content/docs/(guide)/interaction.mdx": "54333ece5651f0dba9937980a44c1f2b74f9baeb015c90e31bf75e46c9648914",
+        "docs/content/docs/(guide)/states.mdx": "67591e515d4731112dd8c807bcac6755a5ac4485226760a2845a4294652e4c99",
+        "docs/content/docs/api/define-graph.mdx": "de0547200b2f16c2cf1d101d72f8a4b73780e4dd1377f5a886aa9178e8923819",
+        "docs/content/docs/api/events.mdx": "defdca23ba579e580f67bf336e8254527529cf28f31e43abcfe8519f8aa17613",
+        "skills/interaction/SKILL.md": "91f67d13c2041d208bf7e00c7db52a37e1e549c73537208eee0a4d99e01ac86c",
         "skills/interaction/references/elastic-drag.md": "0b44c9207c5b6b347fa858aa705ee565d6c4430261731b9671157b699d3748d3",
+        "skills/interaction/references/keyboard.md": "367ccea7d97e481e34abe4f1de60286c385e56a048c33e53c2b5b815e128a29a",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
         "src/core/lasso.ts": "e6e337b0baa0757d1bbb5c9d3620013b9c9c8a8b0052afc02dd3a948b91879fe",
-        "src/core/state-names.ts": "2fe7d95242b293721fdd61489248c618e2641eaac1fca1111d9f417431a3935a",
-        "src/define-graph.ts": "c75c589baa97b4a2646fced08340707d421c9ddebcf6bca47d729107802392c4",
+        "src/core/state-names.ts": "d4c6506420ecd98c6f607d36d0131480781568afb337187913d1c22282a3ff23",
+        "src/define-graph.ts": "9cd49c7e74608876a325384685e7012e42034b5429039181a838efba50de50c2",
         "src/host/drag-follow.ts": "dfea39ab59d67390337edea2b6cf2c77f8bb29f08a08c3f6a3791624f0644ef9",
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
-        "src/host/events.ts": "5cdbf46a023a4a13380dbbfa61f9074b07bb47c41ac72d95ff0fbf100d75387a",
-        "src/host/graph-instance.ts": "1afd6ccaead4a91c1239b6f167fa57006dbe1ff2cb9968adf1db854451e5cd87",
+        "src/host/events.ts": "a291860c7e6b96361f3b77905c5b43d376b1d25f46ebc6f37c744201aa191539",
+        "src/host/graph-instance.ts": "4fc94f31c3210300f7dcfe3123ac81c8ab3e46dfdf1c6e37e9e3311c70d97305",
+        "src/host/keyboard-input.ts": "76e4046b761418a07d7a905fc65a29f6fa763b71211c7197406e89ab4d5ddf8d",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
         "src/host/pointer-input.ts": "b9d545c30b05ee28bde1eec40a65fcb95d32bae7670e5fdab0c9a2510bbbb16c",
         "src/host/selection-control.ts": "a4758724ac15b068f070e95b166994a888e5af21726a6163cf3b0f809de07a66",
         "src/host/wheel-glide.ts": "d1fe92a37e3703e3f134f775f56c1f7cd6afcca705acbc1db236c674015ff87a",
         "src/layouts/force/follow.ts": "3952fde1d1a2546477efc5b48f72c2c8749ab8e6d94d2c36c8a902ee4feca485",
-        "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f"
+        "src/types.ts": "fbfbc46b18f9166af1ede054de2e861beb62a0bb0fcfb6e7918de9bd40b3f164"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
-      "outcome": "no-change",
-      "reason": "JSDoc only: drag elastic marked experimental, agent origins documented; the skill already presents elastic drag as experimental.",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "outcome": "updated",
+      "reason": "PR 341: keyboard { zoom, fit, clear }, Escape and lasso, new reference keyboard.md.",
       "evidence": [
-        "Diff of src/host/events.ts, src/host/graph-instance.ts, src/types.ts since 0.40.0 read"
+        "Diff of docs/content/docs/(guide)/interaction.mdx, docs/content/docs/(guide)/states.mdx, docs/content/docs/api/define-graph.mdx, docs/content/docs/api/events.mdx, skills/interaction/SKILL.md, skills/interaction/references/keyboard.md, src/core/state-names.ts, src/define-graph.ts, src/host/events.ts, src/hos since 1.0.0 read"
       ]
     },
     "skill:skills/layouts/SKILL.md": {
-      "fingerprint": "bfe901fbff96c7dd7beb63619343da1957fc4ace004107a277d0e13b5356b0ba",
+      "fingerprint": "31a63550343c80e78ca29313b8573584d21c52826c6259a22293510a8dd36798",
       "snapshot": {
-        "docs/content/docs/(guide)/layout.mdx": "26055b2600df46e7f8bc5f51c12f0ba3b5b0775ec29a46c57b93705be1a7f136",
+        "docs/content/docs/(guide)/layout.mdx": "c03eeebead66e652c8425fc2eb6ee63bfe2ee3b729d7b77657a4c3bb96994972",
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
         "docs/content/docs/api/chains.mdx": "e2ad8f72943ce3d7275c3055568bc7adcb2ab5d956e7a710e2f93cd5bc1356d6",
         "docs/content/docs/api/force.mdx": "ff6c85dd9895b88ec9cc389b746de6a99563a9aacf855440df6e52ebae15b037",
-        "docs/content/docs/api/layouts.mdx": "7b7b5fc5fd26dba1b521ff211068114c509ed5338687999d7c7ce268b8b26265",
-        "skills/layouts/SKILL.md": "c8363077c5981b0912eb357456d66b1c987b9ed4386150f4e0775f11a25d1032",
+        "docs/content/docs/api/layouts.mdx": "43dd791a49f24ddd16fd7d612810964b6549e3df664c8b220f361a8058bb3ffe",
+        "skills/layouts/SKILL.md": "7f0a53d84103100602d78f782a130eee2296ae824231bd3abdd59ec31d8cbdbd",
         "skills/layouts/references/chains.md": "c199cf7c8768265468f5473189c99ad31446c3aafb6a34fd4f1c72400a5b7a50",
         "skills/layouts/references/group-layouts.md": "709100651c4e31a3f675ae41d554326f374f2b8a9b8f53d09528e7b6ba9a41d3",
         "skills/layouts/references/layer-edges.md": "024549a12c053a3c486b264bb121a680415c8fbb79afd7e98041df69bf66aed2",
+        "skills/layouts/references/progress.md": "5b258bcdee55644d9d589b97014c2508eb226eae8fddf730861b49a27ddb06b3",
         "skills/layouts/references/saving-arrangements.md": "04eee97bf1923afa4c3ba42f7049ba331e3b7eec41df24bcd09656e3b9d6e340",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
-        "src/host/graph-instance.ts": "1afd6ccaead4a91c1239b6f167fa57006dbe1ff2cb9968adf1db854451e5cd87",
-        "src/host/layout-graph.ts": "aa15b1772a86e8ee6ed6d7842cde443d5a1d333295b07e64c2908e4aac91befe",
-        "src/host/layout-session.ts": "925f6e06d4db8cf253db7b9414adc65d8ea748574e85700e4639cf381036779f",
+        "src/host/graph-instance.ts": "4fc94f31c3210300f7dcfe3123ac81c8ab3e46dfdf1c6e37e9e3311c70d97305",
+        "src/host/layout-graph.ts": "e669f969bfed45511f5ad79379ee04b5e752aab254bdbc18c0c8e9dafae5c61d",
+        "src/host/layout-session.ts": "c5b9bf944192690f3b56ab98e7b7784d0ec68307bb12904cd1d0b111c0ba0824",
         "src/layouts/chains/index.ts": "67a8e58dcf06fe91180f753a2c7bed3f72f0c7773af450beaf313798bf529de2",
         "src/layouts/force/index.ts": "f8fd6374594501bfb0c3e382a17302d416d55d249afc0a9645734a40fab0b44f",
         "src/layouts/geo.ts": "70e3cc9731eb73a7682d1fcbe50bbe13666825b83f2d285bb5c3c78abc29dc49",
@@ -539,66 +548,66 @@
         "src/layouts/layers/index.ts": "05826c34434b6ffbf82479c7830af26085eb462cc20be68551e1d0f933d97fc5",
         "src/layouts/placed.ts": "58c6c9a92ffd33fb14c233dccd3a4096808ca09147a7d3f18977213a9ad0410d",
         "src/layouts/radial.ts": "bb91ec925dc66d29f7395e2f4e39d22ef368b6edecd3a209db4b4b117843a650",
-        "src/layouts/rings.ts": "4134366ac22aa39533dc86fbec60e196f9b0cb86b41ecfdc1c350575745cf881",
+        "src/layouts/rings.ts": "bdbfe2712da2b2a1d5bb00141bd1aea01d92c1214e4a51c7c326c691d7318010",
         "src/layouts/scopes.ts": "bb82987ae7fc0aa125f493cb21df782fa510cc181a6e74d0887b54a30cf7684f",
-        "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f"
+        "src/types.ts": "fbfbc46b18f9166af1ede054de2e861beb62a0bb0fcfb6e7918de9bd40b3f164"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "updated",
-      "reason": "PR 327 and 329: untangle work and budget, edgeRanked, heart of chains, ForceSettings no longer exported (references chains.md and layer-edges.md).",
+      "reason": "PR 350: rings({ rank, ranks }); progress section moved to references/progress.md.",
       "evidence": [
-        "Diff of docs/content/docs/(guide)/layout.mdx, docs/content/docs/api/chains.mdx, docs/content/docs/api/force.mdx, docs/content/docs/api/layouts.mdx, skills/layouts/SKILL.md, skills/layouts/references/chains.md, skills/layouts/references/layer-edges.md, src/host/data-status.ts, src/host/graph-instance.ts, src since 0.40.0 read"
+        "Diff of docs/content/docs/(guide)/layout.mdx, docs/content/docs/api/layouts.mdx, skills/layouts/SKILL.md, skills/layouts/references/progress.md, src/host/graph-instance.ts, src/host/layout-graph.ts, src/host/layout-session.ts, src/layouts/rings.ts, src/types.ts since 1.0.0 read"
       ]
     },
     "skill:skills/map/SKILL.md": {
-      "fingerprint": "2a659471b8f8a1c03a20d4904e9814496c23bee2745fc4b6bb0ee5cd479cbafe",
+      "fingerprint": "512838ab3de730ecdff9de68ccd70fc39aea5daf1b630df50342c350b25f2c64",
       "snapshot": {
-        "docs/content/docs/(guide)/map.mdx": "1a78fbe81a509899e42c285e8ae4929101134fdfa9110b52ebeec47d23e1c8e7",
+        "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
         "docs/content/docs/api/graph-component.mdx": "4d95a6364b252748a73229e4721ea9773475846fb832b332c0bf335571bb25f5",
         "docs/content/docs/api/map-graph.mdx": "c14328cb9f7aae7b78cee22ca17d66c307e4541be265981b91bc36dfc9595fd0",
         "docs/content/docs/api/map.mdx": "2c8cc6c38f3ebd46473b893135ec12f8b8417f54ba027b0e0c493b5ba6c1c04c",
-        "skills/map/SKILL.md": "f42d61d1d62351db7ab0ac2b0c759451c68158ade041d2e17d5ac1510008f4a2",
+        "skills/map/SKILL.md": "5ee4ecbf72c34a962a016109f47ddbfc0f48846afc58e2510fd5a1e131974d7d",
         "skills/map/references/surfaces.md": "674dd4af13ae21a4e457ed34d1a657176b4874f8984478f70769385103ad830d",
         "src/core/geo.ts": "086260640f45190182b6ff576227d98fcf7e2c267a936283d4f7e3a2960135d0",
         "src/host/canvas-surface.ts": "4d0866f8480006cea92e8d5b030485a8c94f6c9a4a2fa824810c2ce7c883fa9b",
         "src/host/placement.ts": "a1cf5ac92e5392085feb20cefda934752dc989b77812a8a2cde817494dc638a8",
         "src/host/position-event.ts": "4d1595dac089312fbce0a1997e909049a17da55b3c4865932c3bfef661bd1f80",
-        "src/host/spread.ts": "c0569c6532eba72fc99595255c6a27168d4a683491e2ea9d0dce76d492aa164d",
+        "src/host/spread.ts": "28901b092a580945625e78e4ec4a3af0c80891bfccf6f3ad9ce5116a4a936b15",
         "src/map/export.ts": "f02e9fac3f65b68c8fde3ddd1d60689042e44cbdd323f39c07e4cf3245344daa",
-        "src/map/index.ts": "1261290b128e874a578250e5347a85adb4583b87ddb5496bf70fb42c85ac215e",
+        "src/map/index.ts": "265d0f3dd8c09bdac08646f63ebb2641c4900cac641abfc71dd475655a370109",
         "src/map/react.tsx": "a1c0cf0e01a8c1a1687c246063264fa11a69b2fa700939eeef4456129fc77cff",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f",
+        "src/types.ts": "fbfbc46b18f9166af1ede054de2e861beb62a0bb0fcfb6e7918de9bd40b3f164",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
-      "outcome": "no-change",
-      "reason": "src/types.ts gains JSDoc on keepInside attributes, nothing about maps.",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "outcome": "updated",
+      "reason": "PR 349: sizeScale per map zoom level, zoom: 2 ** n, local scale on the globe.",
       "evidence": [
-        "Diff of src/types.ts since 0.40.0 read"
+        "Diff of docs/content/docs/(guide)/map.mdx, skills/map/SKILL.md, src/host/spread.ts, src/map/index.ts, src/types.ts since 1.0.0 read"
       ]
     },
     "skill:skills/multilayer/SKILL.md": {
-      "fingerprint": "ab909b6c17de58fb76b60676e34428dab2900d5035df14cac5245f6eabe0e2ff",
+      "fingerprint": "2dcce4bcdc14460a83daa65d52a29007b14cee6668dbdad586f2ccfbeb0dc9f3",
       "snapshot": {
         "docs/content/docs/(guide)/multilayer.mdx": "5d2b375c32c23813b510704e49675482ae450937219c8aaa5c1405b2de387c01",
         "docs/content/docs/api/support.mdx": "4289ed748764c7ac8ab7a04b7b577def3f58bcf1c13b6e9980d5f6e3c8f7c79e",
         "skills/multilayer/SKILL.md": "a498eaa93f1be65d672e34568683e183fbddd0690f4b76689dda5078c9967342",
-        "src/host/graph-instance.ts": "1afd6ccaead4a91c1239b6f167fa57006dbe1ff2cb9968adf1db854451e5cd87",
+        "src/host/graph-instance.ts": "4fc94f31c3210300f7dcfe3123ac81c8ab3e46dfdf1c6e37e9e3311c70d97305",
         "src/support.ts": "447f57be80e2a3915d79cbda6bed07c747ced73d2d754528bbc7a4c97aba3a83",
-        "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f"
+        "src/types.ts": "fbfbc46b18f9166af1ede054de2e861beb62a0bb0fcfb6e7918de9bd40b3f164"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "JSDoc and experimental marks only.",
+      "reason": "graph-instance.ts and types.ts gain shownAs, countchange and sizeScale; layers and support are unchanged.",
       "evidence": [
-        "Diff of src/host/graph-instance.ts, src/types.ts since 0.40.0 read"
+        "Diff of src/host/graph-instance.ts, src/types.ts since 1.0.0 read"
       ]
     },
     "skill:skills/paths/SKILL.md": {
-      "fingerprint": "f7d3915a562ba2c4a086c47afce015912a6f9fd696665fcca0c5645d60b084fc",
+      "fingerprint": "968da08113462fe2f57468b4696679bd87633e048063be08414f828e378ff359",
       "snapshot": {
         "docs/content/docs/(guide)/analysis.mdx": "43806fae9759edda6ac67efb7235e6609260d9f61012479d7a230fc9f8e882a4",
         "docs/content/docs/(guide)/paths.mdx": "e238329a644e6efe260a9e937f19b2fe4a9ed246d878a34f377c112092754ee9",
@@ -609,60 +618,64 @@
         "skills/paths/references/analysis.md": "dacb61475469855dca4883dd83964807af52a1ceaf4d58039a993f2e2b0f15e3",
         "src/analysis/index.ts": "8915b4d517b85dae440469da5cfdc6b07484a832cea6d7568e0a3876ec3bcfbd",
         "src/paths.ts": "3752269ca343c394695cf0b355230b212653f3c9882a8b87754832b1a489c9d0",
-        "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f",
+        "src/types.ts": "fbfbc46b18f9166af1ede054de2e861beb62a0bb0fcfb6e7918de9bd40b3f164",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
-      "outcome": "updated",
-      "reason": "PR 329: twoWays, GraphOneWay, GraphWeakPoints, direction both of /analysis, the cache identity sentence (reference analysis.md).",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "outcome": "no-change",
+      "reason": "types.ts gains node and state options only; path queries are unchanged.",
       "evidence": [
-        "Diff of docs/content/docs/(guide)/analysis.mdx, docs/content/docs/(guide)/paths.mdx, docs/content/docs/api/analysis.mdx, docs/content/docs/api/ways.mdx, skills/paths/SKILL.md, skills/paths/references/analysis.md, src/analysis/index.ts, src/types.ts, src/ways/index.ts since 0.40.0 read"
+        "Diff of src/types.ts since 1.0.0 read"
       ]
     },
     "skill:skills/styling/SKILL.md": {
-      "fingerprint": "273b3a7e20d4c0de7bcbc992c634d2077e2ebb76816839d71e589688740e921d",
+      "fingerprint": "0bacef8a63fbaddf220d22880c25f5cee6a1110bb2e4374dc7359cf623d75944",
       "snapshot": {
-        "docs/content/docs/(guide)/images-and-badges.mdx": "9ac154d92f4d562b7112575a93c935307d3e42f2ec56de5f2d34728abc705159",
+        "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
         "docs/content/docs/(guide)/labels.mdx": "aab4ca7eb5e86a40ac64614e2455fa219745bb5edeea3571ae2e57a386d4caee",
-        "docs/content/docs/(guide)/marks.mdx": "2628b8f641447a5cf7156b33d1acba7c2d9337c3495938b92623a8b287f3a6f9",
+        "docs/content/docs/(guide)/marks.mdx": "fb767b8080d406dc4e6a766a948e96b865d8eb871755c7d76f612ea5db3da8cb",
         "docs/content/docs/(guide)/scales.mdx": "953c8fa7e73d4a25a57abefe823325aa8c21c9252b5655b6360d953487d19bb6",
+        "docs/content/docs/(guide)/states.mdx": "67591e515d4731112dd8c807bcac6755a5ac4485226760a2845a4294652e4c99",
         "docs/content/docs/(guide)/theming.mdx": "2728008ab69642327d8886e6f6812783ce12093ab99db265242cd9fbd1a80b40",
-        "docs/content/docs/api/nodes.mdx": "fc94c031ec775727618bd81201433346899c207f7a98b4f6fdb79eb74b1c4ee5",
+        "docs/content/docs/api/nodes.mdx": "b732e89e8bdd6609e2f928ab172bb5bf1fa69be476d7d688d526c7e8d000f012",
         "docs/content/docs/api/theme-tokens.mdx": "08d5697b13bf523987647ebde18b8e548f2839671063d02a411bd802a55deb36",
-        "skills/styling/SKILL.md": "deee39f73c9f6d8482be348c499db513e5e2b0e37efdcf15c4c629f3403f07e6",
+        "skills/styling/SKILL.md": "db31f2e6b15329da7ca6347ebee8a05da154f0b216fbe537f4b6369e4d1036ef",
+        "skills/styling/references/state-badges-and-size-scale.md": "49386266e15c88498608724fbcfdfed93105b6163e4df795fd9acefddb7e2d6e",
+        "src/core/badges.ts": "ec6e9893337e85c2cfc55a8d9464c030651454841b43fa4d54a8f37ae8bebfec",
         "src/core/node-order.ts": "7c61a89ceebabd31a847be1e79686003853887f48c7606c1813b97f466bedd8e",
-        "src/marks.ts": "c72c9d2b6b59563f87946fd85ca50d1bb87e149f5255c5675d658ec7a51ca043",
+        "src/core/size-scale.ts": "22002efb8453a809507c66c2c8866f63e1980657ba00f81b8a5072a1a3aca677",
+        "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
         "src/theme/theme.css": "244a97cbd97835d55a01d3e84df3e0aedcbd319f11635c36e7d50b7c9f4784b1",
         "src/theme/tokens.ts": "6201ae723f26f7642cf5beefc1dca4784ab59721e11acb00a7538ecc15baeec4",
-        "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f"
+        "src/types.ts": "fbfbc46b18f9166af1ede054de2e861beb62a0bb0fcfb6e7918de9bd40b3f164"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
-      "outcome": "no-change",
-      "reason": "JSDoc of marks only.",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "outcome": "updated",
+      "reason": "PR 348, 349: state badges and sizeScale, new reference state-badges-and-size-scale.md.",
       "evidence": [
-        "Diff of src/marks.ts, src/types.ts since 0.40.0 read"
+        "Diff of docs/content/docs/(guide)/images-and-badges.mdx, docs/content/docs/(guide)/marks.mdx, docs/content/docs/(guide)/states.mdx, docs/content/docs/api/nodes.mdx, skills/styling/SKILL.md, skills/styling/references/state-badges-and-size-scale.md, src/core/badges.ts, src/core/size-scale.ts, src/marks.ts, sr since 1.0.0 read"
       ]
     },
     "skill:skills/tanstack-db/SKILL.md": {
-      "fingerprint": "c61dccaa572910b6ecb2fe18fa4f2a1efab12d158de189df0e826206cd4c2ffc",
+      "fingerprint": "8d03d5a1b3f73c89813e7ecdd8004b6f6591f0c339d1e831e9a15f2a5b8c4c12",
       "snapshot": {
         "docs/content/docs/(guide)/data.mdx": "161848cdc1f5d694c0e2124c29c9feed224b88cd9aae6a8e9ff1840d26f0ac09",
         "docs/content/docs/(guide)/tanstack-db.mdx": "b3ceff9ac7b5d72cf24dc46711b3da08c48e9e9c2d6c64e40dd4a52c53b9e938",
-        "docs/content/docs/api/history.mdx": "6955b82f05e83c0b87dcfb727d0202b87f875e6b5fc5499afe7ccb26b7071c18",
+        "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
         "docs/content/docs/api/persist-positions.mdx": "b8a7ae1b99fc4bdb89ed470e60d3c934b7022e427018343e1767c65b15680cec",
         "docs/content/docs/api/subset.mdx": "c853303f9c7a06eafc06b68f40dd9d0a2f6b094a16f4d46d59526d786b825365",
-        "skills/tanstack-db/SKILL.md": "ec5b37a28887de91244736603f4171c12c3ed4376417b3bb28c1b966542d8f84",
-        "skills/tanstack-db/references/journal.md": "8587e5be6f3272160a6bb4284971728116cd534406d10da15d522b338baca91e",
+        "skills/tanstack-db/SKILL.md": "eb7824613c3114b5202568685c9b762a3c869ff2460783de11a2a6d7cab8200b",
+        "skills/tanstack-db/references/journal.md": "fdb2def137de278c78923ebbbd7bd20d0f50cbebed338b4dcb060288f990de89",
         "src/core/live-source.ts": "c8238bcf8d17ae8be6bbc2a948e19f78be3b936f7f9a1089b6a5ff9d1ecbd856",
         "src/db/index.ts": "36e73e99f0a234c48af8a513fe9b9d470e3850574ca6952f49cefa421b2fd55e",
         "src/db/subset.ts": "23364a86c1db26a77d85371f1b6e101addc5eb0352500ad63208aec4d3d93398",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
-      "outcome": "no-change",
-      "reason": "PR 328 changes settled() with waitForData false; loading of collections is unchanged.",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "outcome": "updated",
+      "reason": "PR 346: before/after journal with historyFrom(collection, { into, before }) in references/journal.md.",
       "evidence": [
-        "Diff of src/host/data-status.ts since 0.40.0 read"
+        "Diff of docs/content/docs/api/history.mdx, skills/tanstack-db/SKILL.md, skills/tanstack-db/references/journal.md since 1.0.0 read"
       ]
     },
     "skill:skills/tanstack-query/SKILL.md": {
@@ -682,38 +695,38 @@
       ]
     },
     "skill:skills/time/SKILL.md": {
-      "fingerprint": "0fc21c8aff83957ce60a346c3a820b17ba2ff349d489f51697e00ed8083a93e1",
+      "fingerprint": "e9b6c61cf0b066822eeeb0666c5dc3dcb73f0d315f80589030e4de9d4212de45",
       "snapshot": {
-        "docs/content/docs/(guide)/time.mdx": "78dc4e69f2b43361925aaecced96d3f1c6eb6d160601944daa48952854cf1085",
-        "docs/content/docs/api/history.mdx": "6955b82f05e83c0b87dcfb727d0202b87f875e6b5fc5499afe7ccb26b7071c18",
+        "docs/content/docs/(guide)/time.mdx": "6555d1406d85acbfb007376de0e35efc8a4f00cf61f80c31db1b26344b86e04c",
+        "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
         "docs/content/docs/api/timeline.mdx": "9c6481a7005fe7c91fd50104295afcb4c8e6e21ffa0c0f5c29e43c77b213c98b",
-        "skills/time/SKILL.md": "4adacf9a4dd27879c2eca9c1eec3d8cf4f7e9858dacbf9b59e278e3ec1aa74ff",
+        "skills/time/SKILL.md": "87a1a05ed58cfd8f5807170a4d2851ce30c6ec0c70b83c1a1cbab087e411bddd",
         "skills/time/references/events.md": "906382655609f022ae08459025a9c4a6d3028aa6a7cda5900211f17572abbbcc",
-        "skills/time/references/history.md": "85047720f8860c849b9fddf4a1a18b03925cc6ed9b023242e42321e8c4015923",
+        "skills/time/references/history.md": "6949ff5c8b3f69effcd2096f5cb6a59a35949f10635fbf042531186a7f148b69",
         "src/core/history.ts": "be05f8fb5ae4f7f681c89697e072f3b0537b9442ed01d937b8db4378273f0812",
         "src/core/periods.ts": "7bf8e85c865f77d2fb0e6355df3ee263613950291547acd3b2c959c3edac1a9d",
         "src/core/time-range.ts": "a4dfab2cee1e8ab17929202cf8245057d2af8426c0b5a1960edd022b42ec09b0",
-        "src/history/index.ts": "0d27712ad7e058f10c1d4524dc9cb3765490cbf6f10c87818d34508e6cf20692",
+        "src/history/index.ts": "49b0b55f50a4f4963001ecc20dd41825ee5272fe9160b8b7c878cd35ffff676f",
         "src/history/presence.ts": "a7d46e8c3afa1ede44a1c226919fcfc33c8424e67c90436cc0b8a4e418062207",
-        "src/host/events.ts": "5cdbf46a023a4a13380dbbfa61f9074b07bb47c41ac72d95ff0fbf100d75387a",
-        "src/host/graph-instance.ts": "1afd6ccaead4a91c1239b6f167fa57006dbe1ff2cb9968adf1db854451e5cd87",
+        "src/host/events.ts": "a291860c7e6b96361f3b77905c5b43d376b1d25f46ebc6f37c744201aa191539",
+        "src/host/graph-instance.ts": "4fc94f31c3210300f7dcfe3123ac81c8ab3e46dfdf1c6e37e9e3311c70d97305",
         "src/react/index.tsx": "46b3e6462a3e7eb058631278a759ef4a79ae11a5a5ef433604042924f54dbbf0",
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "23befbf7169c34e676f7bc589bd1f1126a11bf30babcc23330f319ec3a48bf9a",
-        "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f"
+        "src/types.ts": "fbfbc46b18f9166af1ede054de2e861beb62a0bb0fcfb6e7918de9bd40b3f164"
       },
-      "head": "12cab7f94043d48e30cdf46a458a1adb93abafe4",
-      "outcome": "no-change",
-      "reason": "src/react/index.tsx changes <Anchor> only; the timeline component is unchanged.",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "outcome": "updated",
+      "reason": "PR 346: into and before in references/history.md, start rule, costs, field channels and into.",
       "evidence": [
-        "Diff of src/react/index.tsx since 0.41.1 read"
+        "Diff of docs/content/docs/(guide)/time.mdx, docs/content/docs/api/history.mdx, skills/time/SKILL.md, skills/time/references/history.md, src/history/index.ts, src/host/events.ts, src/host/graph-instance.ts, src/types.ts since 1.0.0 read"
       ]
     },
     "skill:skills/tools/SKILL.md": {
-      "fingerprint": "2f07e9e0da8f5a3395bfb0b53395eaab1d8746ac0f52309bb359d73e0f7ce56a",
+      "fingerprint": "1e74473e25b0a10ce4d78aa7a909ec3d2a20b5e653200c6338928ec1874c8073",
       "snapshot": {
-        "docs/content/docs/(guide)/devtools.mdx": "1bd12deb1d29cd3e0663daf5c02795173d83bf50e8829be9e5f13a40ed6ba38e",
+        "docs/content/docs/(guide)/devtools.mdx": "a5b5fda977b664a437482af9c59e62691f6a7321bdbdcbf271f0b45888bbe900",
         "docs/content/docs/(guide)/drawing-layers.mdx": "bd972c6ae70efe7a279b9d1af7edccfda418ff5f3dc39d7d38c2327d5b081b11",
         "docs/content/docs/(guide)/lens.mdx": "175c2f78a9f174344d13cdc9b2383b50a40ecf65d00e189995182503676eaf5a",
         "docs/content/docs/(guide)/minimap-and-legend.mdx": "00911429a72f29a998d41eaa92712c0a8a658bd52d9a8772312c724e3650cbf9",
@@ -725,7 +738,7 @@
         "docs/content/docs/api/minimap.mdx": "2127b036c924b781a21124955eba59de0edab9e6ce9299e0ee05d146cd1d789a",
         "docs/content/docs/api/preview.mdx": "e2eee8eb9c5107e4b5418947ad2fa1aae08d8016988e3f78d2c1a4be03a247a3",
         "docs/content/docs/api/use-hover-preview.mdx": "6c8a214c9d0fc4e9ed364340d0fb08d589df6a2af52c69e15452ace78430183e",
-        "skills/tools/SKILL.md": "15c9eb245be17df07eef1bdab91268b25a07b49c9bdb0a1bc086881ae121bed9",
+        "skills/tools/SKILL.md": "ac081468e00a431b0f16bbf8531be62d6669f4257f28bd8bd72f84ce80ce9ed3",
         "skills/tools/references/hulls.md": "be59e08cbce460403bf959cd29136a311b4636b88fa1e087315fc30f5704d79b",
         "skills/tools/references/legend-entries.md": "bec300adfa2daed6a466bd700a119e05338a0e619dcb1f8be8f3beb0cc584a04",
         "skills/tools/references/previews.md": "c05b3fdf2af3ef2bf8d7909b3d35cdcd79d18fa4bb7a6c25e38d8f3c784bb319",
@@ -740,52 +753,53 @@
         "src/minimap/index.ts": "98ab556c067a23e377a7655ffacfa2a15e120bef29e68fa8fdb44bd7b648a99e",
         "src/preview/hover.ts": "2c7dd14dc93f3a9d610abdce060bbbfdd472316f81a883b9ea396e529e83b9dd",
         "src/preview/react.tsx": "7fba0dd6e38477125fb5a9d1366c547e21dfa17cae469858f16122599e17b7c3",
-        "src/preview/subgraph.ts": "678352a51f0ff0988817c9b333872cc0ee6d47e221e74593ce9a94344ffee28f"
+        "src/preview/subgraph.ts": "678352a51f0ff0988817c9b333872cc0ee6d47e221e74593ce9a94344ffee28f",
+        "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "12cab7f94043d48e30cdf46a458a1adb93abafe4",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "updated",
-      "reason": "PR 337: <Anchor> works anywhere with its graph prop. PR 334 fixes the hover preview (inner replaced while open, edges to folded groups), which the reference already describes as intended.",
+      "reason": "PR 343, 349: watchGraphs without the devtools package; legend and minimap keep fixed sizes with sizeScale.",
       "evidence": [
-        "Diff of docs/content/docs/api/anchor.mdx, skills/tools/SKILL.md, src/preview/hover.ts since 0.41.1 read"
+        "Diff of docs/content/docs/(guide)/devtools.mdx, skills/tools/SKILL.md, src/watch-graphs.ts since 1.0.0 read"
       ]
     },
     "skill:skills/view/SKILL.md": {
-      "fingerprint": "16c2e61a91f9a28e7308245495d3872ad575e40450ccd9e5150bea69b2654ed1",
+      "fingerprint": "4bf9b7282340d0d08d6f2efa7966bbffcca10cfebf485980124a1a2d10d2f80a",
       "snapshot": {
-        "docs/content/docs/(guide)/view.mdx": "76272c82c4da94192586e974aee2b3f740876a5458a4ab692b657a339434feed",
+        "docs/content/docs/(guide)/view.mdx": "2cc0f64cb1b2618b0b02682dc79da31d3b1463a943e81d0b130d4838c834eef6",
         "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
-        "docs/content/docs/api/define-graph.mdx": "86178755b57f150fbf83f931cfcf67a65d4bb0bad1394a002e6e70736d54ecfa",
-        "docs/content/docs/api/graph-instance.mdx": "3ce6c88bd0100aad3f450774fa75777aa5893c4097db4a491d3bb7b3d5165a0b",
+        "docs/content/docs/api/define-graph.mdx": "de0547200b2f16c2cf1d101d72f8a4b73780e4dd1377f5a886aa9178e8923819",
+        "docs/content/docs/api/graph-instance.mdx": "def04b04b0acbf329abdb70a24988f12e3d4da5c637b57b8aecc7852a9d40b14",
         "docs/content/docs/api/zoom-clusters.mdx": "f263c9291cda853e7d3c0bd1499b12a3b72f62d608a5864c8b48eba943d648f7",
-        "skills/view/SKILL.md": "f9e1e6038b14b87b49adaf65c0d26093a60aa00cc14180a8a8f1e3214ef98080",
+        "skills/view/SKILL.md": "c3021de1eb90bf956555a9f00e25ccda90805491cda465e7ef3763ea28c46652",
         "skills/view/references/zoom-clusters.md": "46e06513d043808b6c0fed2043b75c6d018294088c728ccedd9f92d14a432296",
         "src/clusters/follow.ts": "a3ea98ba57f5a92be259ed85ba0307841fdb8d6324934674362231acbad6e928",
         "src/clusters/index.ts": "60ecfcbf184828b6c99aae09d1344c5078ccd1ed31bdcbef10fd583db6c5d7f1",
         "src/core/zoom-range.ts": "d4e664d0658c21479c316c256718be6f954448cfb4011967fe412e8d054a6f79",
-        "src/define-graph.ts": "c75c589baa97b4a2646fced08340707d421c9ddebcf6bca47d729107802392c4",
+        "src/define-graph.ts": "9cd49c7e74608876a325384685e7012e42034b5429039181a838efba50de50c2",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
-        "src/host/events.ts": "5cdbf46a023a4a13380dbbfa61f9074b07bb47c41ac72d95ff0fbf100d75387a",
-        "src/host/graph-instance.ts": "1afd6ccaead4a91c1239b6f167fa57006dbe1ff2cb9968adf1db854451e5cd87",
-        "src/host/view-control.ts": "10771828ce30b543f76a2a2163781fe27b23659f34cfbf79b2cf2d963295bd2c",
-        "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f"
+        "src/host/events.ts": "a291860c7e6b96361f3b77905c5b43d376b1d25f46ebc6f37c744201aa191539",
+        "src/host/graph-instance.ts": "4fc94f31c3210300f7dcfe3123ac81c8ab3e46dfdf1c6e37e9e3311c70d97305",
+        "src/host/view-control.ts": "b19549cf78258470f99e5c9985490847d7d772b1ac059ae90c347eead1ef3f9c",
+        "src/types.ts": "fbfbc46b18f9166af1ede054de2e861beb62a0bb0fcfb6e7918de9bd40b3f164"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "updated",
-      "reason": "PR 329 and this PR: coarsestZoom and finestZoom, directed true by default, follow returning { stop }, experimental follower (reference zoom-clusters.md).",
+      "reason": "PR 344: fitOnResize, its stop and resume rules, no effect on a map.",
       "evidence": [
-        "Diff of docs/content/docs/(guide)/zoom.mdx, docs/content/docs/api/zoom-clusters.mdx, skills/view/references/zoom-clusters.md, src/clusters/follow.ts, src/clusters/index.ts, src/host/data-status.ts, src/host/events.ts, src/host/graph-instance.ts, src/types.ts since 0.40.0 read"
+        "Diff of docs/content/docs/(guide)/view.mdx, docs/content/docs/api/define-graph.mdx, docs/content/docs/api/graph-instance.mdx, skills/view/SKILL.md, src/define-graph.ts, src/host/events.ts, src/host/graph-instance.ts, src/host/view-control.ts, src/types.ts since 1.0.0 read"
       ]
     },
     "source:docs/content/docs/api/index.mdx": {
-      "fingerprint": "ecd02d0261e5d39a471e88d12f58a2b12578e1a53d9ba4db47f9b4989ba44961",
+      "fingerprint": "0c8f254eb113c28774a47418fa61fda9c966f453385f7fa1eb7d23502b69a486",
       "snapshot": {
-        "docs/content/docs/api/index.mdx": "014a257e55076286646fb11f2516e8ec747d24934cf962c49c3457f37dd626b0"
+        "docs/content/docs/api/index.mdx": "fb18b2671080707eefa29e2006d3936401505683e235365efcf433bf2324035c"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Taught where its skill was updated (layouts, paths, tools, view, groups, headless), or internal: JSDoc, experimental marks, upgrading notes.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of docs/content/docs/api/index.mdx since 0.40.0 read"
+        "Diff of docs/content/docs/api/index.mdx since 1.0.0 read"
       ]
     },
     "source:src/core/key-list.ts": {
@@ -863,15 +877,15 @@
       ]
     },
     "source:src/host/lifecycle.ts": {
-      "fingerprint": "4151b40392c25da4017b0d46eb8bad79cd917ef0d8116e32e452c8fb091a9f36",
+      "fingerprint": "726a895be7af3e2769ee31516624eda5d3c63cea9757eb64d623108cdf8ee14d",
       "snapshot": {
-        "src/host/lifecycle.ts": "917eab62ad2a9156cd45e8c78ff5cc7f904b78ccce18770c38d490a7cd7df7c4"
+        "src/host/lifecycle.ts": "db91f986d6b318e7183b732d5aac0e6c1ac6a65711c6975acff4705a688c0dad"
       },
-      "head": "e968f627bc3786514b60eac7778fda38efea036c",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Taught where its skill was updated in the same PR (groups, interaction, map, tanstack-db, tools, view), or internal.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/host/lifecycle.ts since 0.39.0 read"
+        "Diff of src/host/lifecycle.ts since 1.0.0 read"
       ]
     },
     "source:src/host/mount-graph.ts": {
@@ -912,15 +926,15 @@
       ]
     },
     "source:src/core/columns.ts": {
-      "fingerprint": "960c61c4d3c73d0b09a1e431d53ca568caab8d6bb05f5e1e92e83863fc232adf",
+      "fingerprint": "b5f2e2865855e4a8bc1ecfe3ee4cc22ca90aacf20ec8d5cf36e8e438104f7267",
       "snapshot": {
-        "src/core/columns.ts": "db94318455ceac809bafbf3b3dfaca6c740b751598387c75ac580ce5226dfac9"
+        "src/core/columns.ts": "61f1805bffbc715da5db1c8beedb565fbe5e111d1682b390db816138771f8932"
       },
-      "head": "c65bd31f483b007e11872677b0ac4d9853692174",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "EdgeColumns.floors holds the per-mark floors (PR 244); internal, taught through edges.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/core/columns.ts since 0.31.1 read in PR 244"
+        "Diff of src/core/columns.ts since 1.0.0 read"
       ]
     },
     "source:src/core/graph-model.ts": {
@@ -948,39 +962,39 @@
       ]
     },
     "source:src/core/pick-index.ts": {
-      "fingerprint": "c5fecc1eb1642698da515efdb130fdc15dbec6ae0dd472c91d307bf0de3c84f5",
+      "fingerprint": "c8a7b576947d029a6bdc309fc28b79451b86d3bdf4f144594093136c25b80d1d",
       "snapshot": {
-        "src/core/pick-index.ts": "e045a4b4a47d7d0210b7a11864dd98413d313d4f47dd7e396c194a805c11b121"
+        "src/core/pick-index.ts": "791a715d4e00ac98b8bd78024b3dcf584939fabd5e7cc264f141584dde8802a4"
       },
-      "head": "c65bd31f483b007e11872677b0ac4d9853692174",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Edge picking on the drawn width (PR 244); taught by edges.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/core/pick-index.ts since 0.31.1 read in PR 244"
+        "Diff of src/core/pick-index.ts since 1.0.0 read"
       ]
     },
     "source:src/core/scene.ts": {
-      "fingerprint": "34beff67c559715b0919335ff41d8a521e84b174280f9c6715d8f7b5b161bc9c",
+      "fingerprint": "d491b48a1a3bf994c01bf6e95d84586d0cd4ef6327e2ec663a8dccdd1bca994b",
       "snapshot": {
-        "src/core/scene.ts": "c13e0bd9a9dfe0cc4f8977eb03c16fe8bb001b9678e42710fd2907e5b70837dc"
+        "src/core/scene.ts": "26cea5d84f1a3704de355d8722ec18d396152b6ed5ea4a397ce90485a740247b"
       },
-      "head": "db40df6965db7c3183b51df79162be3456ed992f",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Internal module changed by the opaque definition (ResolvedDefinition), the named payloads, the mount without WebGL2 or the export pixel ratio (PRs 272 to 277); its public effect is taught by the updated skills.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/core/scene.ts since 0.33.0 read"
+        "Diff of src/core/scene.ts since 1.0.0 read"
       ]
     },
     "source:src/core/state-buffers.ts": {
-      "fingerprint": "c71901bceb55a7ff59128f358f73064edb9e0d07945374ca3e14ae6a434d9134",
+      "fingerprint": "f4d1f7225ab2705c91980048475fbf0b4eaa75e2c5193778e4483a8bddfc9db7",
       "snapshot": {
-        "src/core/state-buffers.ts": "9ee9c3da9f2ca6f6a1457a80c1d62b9eb5f523860cb234c7104fde071933bb9f"
+        "src/core/state-buffers.ts": "05f45137379a1ef76d925fe724f5f8bbca4540f6f9650f330ec88bbd45d92b78"
       },
-      "head": "9ffce69a968853e5464b4336ffd09655900c6caf",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Halo width and color per state (PR 196); taught by the interaction skill.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/core/state-buffers.ts since 0.27.1 read in PRs 192 to 200"
+        "Diff of src/core/state-buffers.ts since 1.0.0 read"
       ]
     },
     "source:src/core/visibility.ts": {
@@ -1008,15 +1022,15 @@
       ]
     },
     "source:src/export/svg.ts": {
-      "fingerprint": "dc8adb9bf58994abe5ae82abf78e25a6907c830ec85d0883d55c79ef34e7567b",
+      "fingerprint": "9fc8b06e8ada18a8ec97d3ca56babd5afa1d2329b1fc0f15f88b94a33af47621",
       "snapshot": {
-        "src/export/svg.ts": "ee72de825e8c5bba45703fd4de92dbea97bd7bf61ba8362ba6a9eb47392dd201"
+        "src/export/svg.ts": "4ea00846f1d46dfe03686fdc9a590da338a0ab6984f3209d177cca9932479c43"
       },
-      "head": "f9dad7c5f78a8c7fa46f4a90ff008aeb8a8069eb",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Internal module changed by the split of the host from its page and the graph without a page (PRs 253 to 264); its public effect is taught by core, export, headless and layouts.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/export/svg.ts since 0.32.0 read"
+        "Diff of src/export/svg.ts since 1.0.0 read"
       ]
     },
     "source:src/host/state-registry.ts": {
@@ -1105,27 +1119,27 @@
       ]
     },
     "source:src/webgl/renderer.ts": {
-      "fingerprint": "0e7608d32ebb57c0678e7386ba4c9eb8207221785bc9a138b502f9f07948207f",
+      "fingerprint": "f48d6e952705b3df73672773eb4bdc5e59abda3e995b8a449e7bb4831a60d5b9",
       "snapshot": {
-        "src/webgl/renderer.ts": "afaa3a2702287cdb4fe8c44845a89d336a1bda90d2ff972bca51dfc7f905034a"
+        "src/webgl/renderer.ts": "ec8d84e3b4fcbf48ea194786789229b2376f74c65b6de98da75efdae05bd2201"
       },
-      "head": "db40df6965db7c3183b51df79162be3456ed992f",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Internal module changed by the opaque definition (ResolvedDefinition), the named payloads, the mount without WebGL2 or the export pixel ratio (PRs 272 to 277); its public effect is taught by the updated skills.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/webgl/renderer.ts since 0.33.0 read"
+        "Diff of src/webgl/renderer.ts since 1.0.0 read"
       ]
     },
     "source:src/webgl/shaders.ts": {
-      "fingerprint": "7d4e6830bc84a81dc821ce9c976cbd18d85163a0df1f095d953d6942914c6e1a",
+      "fingerprint": "aae765dd0bbad04fa9ce4db789e743e7eaa6201073978f210bfe268c98284842",
       "snapshot": {
-        "src/webgl/shaders.ts": "1081146e429e13f975394019207738a2c293d4ee762d014ff5a7c45df7a21251"
+        "src/webgl/shaders.ts": "ec7bb8f3221dbfa9b7d23b8d0bb82fa24bb6807967bc7a477d6f04335cf0dc08"
       },
-      "head": "f9dad7c5f78a8c7fa46f4a90ff008aeb8a8069eb",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Internal module changed by the split of the host from its page and the graph without a page (PRs 253 to 264); its public effect is taught by core, export, headless and layouts.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/webgl/shaders.ts since 0.32.0 read"
+        "Diff of src/webgl/shaders.ts since 1.0.0 read"
       ]
     },
     "source:src/webgl/waypoint-shaders.ts": {
@@ -1141,9 +1155,9 @@
       ]
     },
     "skill:skills/shapes/SKILL.md": {
-      "fingerprint": "e4ce22f0a1a02a1eeef687f0d02180fb6c188ba3efe1c67cdba612f2251d91e5",
+      "fingerprint": "15ab24e69083f26ca91fa87fe4202798aaa8cf26edc5a300a8f78bc9862d8e57",
       "snapshot": {
-        "docs/content/docs/(guide)/map.mdx": "1a78fbe81a509899e42c285e8ae4929101134fdfa9110b52ebeec47d23e1c8e7",
+        "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/shapes.mdx": "54adb1d1319dd8c484854e50826c9fe3eed47e43be071b12d19073f7aab8d8e6",
         "docs/content/docs/api/shapes.mdx": "b2b3aac8da52ff84dc435c33786248de7f6bd82ad6474902f8899fa229663472",
         "skills/shapes/SKILL.md": "c2d0ad9c97515ea267f184ab36854a20bd18f8430a88073176f643828bfd75ed",
@@ -1152,33 +1166,33 @@
         "src/core/shape-engine.ts": "fb204a6b9accbcc4930c71e415051da42f6f63dd845497f121239f5d3039133f",
         "src/core/shape-store.ts": "d40bcad9fd3805557e5ca61c74c21a992dc8192ba3b5856b958f4620b47f1c4c",
         "src/core/width-scale.ts": "50c4c93ce11bc11bc724beb23b6a95ff362c9d5eaa912c8cb1a54686b072deb9",
-        "src/host/events.ts": "5cdbf46a023a4a13380dbbfa61f9074b07bb47c41ac72d95ff0fbf100d75387a",
-        "src/host/graph-instance.ts": "1afd6ccaead4a91c1239b6f167fa57006dbe1ff2cb9968adf1db854451e5cd87",
+        "src/host/events.ts": "a291860c7e6b96361f3b77905c5b43d376b1d25f46ebc6f37c744201aa191539",
+        "src/host/graph-instance.ts": "4fc94f31c3210300f7dcfe3123ac81c8ab3e46dfdf1c6e37e9e3311c70d97305",
         "src/shapes/anchor.ts": "faa6c99b6e97aefabe7457db463d272fa46924089916ca0410bbaa0bc9bf2e6b",
         "src/shapes/index.ts": "b1862eb6735485ce72ddc698ab30f71b1a2518bd62364e8635a9a32b6cab4c09",
         "src/shapes/pick.ts": "edf9bfa400511cbb732c20611552a1a3884d802fce262a787d62e632774e5f49",
         "src/shapes/read.ts": "81c55d633f91fd51580d34fa505ccf1a0df7790b9a3346bfcc35815a5f48c713",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "95bcff6ee54c4b368d4933041530cc137c9448369a2dd7642418e09f9ac42a3f"
+        "src/types.ts": "fbfbc46b18f9166af1ede054de2e861beb62a0bb0fcfb6e7918de9bd40b3f164"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "JSDoc of events and marks only.",
+      "reason": "Events, instance and types gain countchange, shownAs and sizeScale for nodes; shapes take neither badges nor sizeScale.",
       "evidence": [
-        "Diff of src/host/events.ts, src/host/graph-instance.ts, src/types.ts since 0.40.0 read"
+        "Diff of docs/content/docs/(guide)/map.mdx, src/host/events.ts, src/host/graph-instance.ts, src/types.ts since 1.0.0 read"
       ]
     },
     "source:docs/content/docs/api/meta.json": {
-      "fingerprint": "225217b638b8dbb620894082800e1b3fd9212ee4038e1e6f194f757f63b083ff",
+      "fingerprint": "dab045273253a72911b3d930a698e0f4ec97ee01acbe3c1ba6a046411a9255cf",
       "snapshot": {
-        "docs/content/docs/api/meta.json": "cc4d3655fe404b77556ee56de648117e90b36b462e114d67338b51e8beff6ab8"
+        "docs/content/docs/api/meta.json": "a936d5f82f5615f9c67417fc0bba0a26ba8d8190a1500bfd04e246eb4c354a5f"
       },
-      "head": "e968f627bc3786514b60eac7778fda38efea036c",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Taught where its skill was updated in the same PR (groups, interaction, map, tanstack-db, tools, view), or internal.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of docs/content/docs/api/meta.json since 0.39.0 read"
+        "Diff of docs/content/docs/api/meta.json since 1.0.0 read"
       ]
     },
     "source:src/core/hierarchy.ts": {
@@ -1257,15 +1271,15 @@
       ]
     },
     "source:src/export/frame.ts": {
-      "fingerprint": "daf3540f43ac70132fe8c4051e55f7e55316b79944b5f2f9390f98afed700bad",
+      "fingerprint": "07e931fc6ed33f51865217880c3349bf4b8a8d45e060a697a7ea5980318de950",
       "snapshot": {
-        "src/export/frame.ts": "20464f8b0c5e50a93a5a47d14f910f370504996bf0102c37b9d670cb0db50da8"
+        "src/export/frame.ts": "d8a31e6801b5418d8d30364aa054b331042f7d8bf81273e665fe721aec9becba"
       },
-      "head": "c65bd31f483b007e11872677b0ac4d9853692174",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Graph region frame on drawn widths (PR 244); taught by export.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/export/frame.ts since 0.31.1 read in PR 244"
+        "Diff of src/export/frame.ts since 1.0.0 read"
       ]
     },
     "source:src/export/shape-svg.ts": {
@@ -1366,15 +1380,15 @@
       ]
     },
     "source:src/host/state-styles.ts": {
-      "fingerprint": "fbf63f45134b90a34ed3748182b98390bded2cef0c298297400e5add3f6d83c2",
+      "fingerprint": "57fdfb501c9e37023db072e53875f936b95d83e5dc93ab89a85fb960953a82aa",
       "snapshot": {
-        "src/host/state-styles.ts": "086e32779b3685d88acfff637769580f6af1954c867c11e4352d0849ad2dc15b"
+        "src/host/state-styles.ts": "2e916ee05499a280a276c6d4143ea8eacfd9364e6aaef8fcc5b9e614e10b7f9a"
       },
-      "head": "db40df6965db7c3183b51df79162be3456ed992f",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Internal module changed by the opaque definition (ResolvedDefinition), the named payloads, the mount without WebGL2 or the export pixel ratio (PRs 272 to 277); its public effect is taught by the updated skills.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/host/state-styles.ts since 0.33.0 read"
+        "Diff of src/host/state-styles.ts since 1.0.0 read"
       ]
     },
     "source:src/shapes/triangulate.ts": {
@@ -1426,15 +1440,15 @@
       ]
     },
     "source:src/core/compile-mark.ts": {
-      "fingerprint": "79a51b50a45046e204b717ec6c1875f621244f2c003969891aa992bb637bb9fa",
+      "fingerprint": "2aa7fdbf5594f09509343cd520a09ab1d8b2e97a86b752ab8030021f05e9a0a9",
       "snapshot": {
-        "src/core/compile-mark.ts": "ae6a0fde6dfc12b64aa3bed890d1b86ce1286099b547c6018734136fc1d0a408"
+        "src/core/compile-mark.ts": "c6521d5839b333c48bd51194a6a555b3ae8481b7258abcb6bf3e6edb682bb298"
       },
-      "head": "f1f677d61349e84e9e5a9b449c634d61fde65c96",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Time lists and presence wrapped into the time channel (PR 226); taught by the time skill.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/core/compile-mark.ts since 0.29.0 read in PRs 220 to 228"
+        "Diff of src/core/compile-mark.ts since 1.0.0 read"
       ]
     },
     "source:src/core/label-text.ts": {
@@ -1570,15 +1584,15 @@
       ]
     },
     "source:src/webgl/label-layer.ts": {
-      "fingerprint": "ba8c3e1ca2f8600de4ecea66f3a8242f62febf32f8e49cb0d2a16f5b55ae02d0",
+      "fingerprint": "bd2d71935ca77efcddea361f8190d65853f679c90c3ff1b137e9cacd429e794f",
       "snapshot": {
-        "src/webgl/label-layer.ts": "a886f4504ed3176d21032c6caf7ac433eec3f3409475930bc30e836859ba2df0"
+        "src/webgl/label-layer.ts": "f49892c18eb05b2a421256852b7f09c9f8e21e8311d13a8acbc71373314bf306"
       },
-      "head": "10bf7953b360ae7b19d426bcfcf199b425decaab",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "LabelSink.refuse reports why a label is refused, at no cost without a sink (PR 296); read by the bridge, taught by agent.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/webgl/label-layer.ts since 0.36.0 read"
+        "Diff of src/webgl/label-layer.ts since 1.0.0 read"
       ]
     },
     "source:src/webgl/label-levels.ts": {
@@ -1921,15 +1935,15 @@
       ]
     },
     "source:src/core/hull-layer.ts": {
-      "fingerprint": "97db87f92fa37c6c21073d4e32165e02706c5d4e02cfb0c3406a735a79bd2e4e",
+      "fingerprint": "916ca3dfd2cd9540a88772e907c3cabf776d4e23990c6670f83f54d38f03bdd7",
       "snapshot": {
-        "src/core/hull-layer.ts": "115f93a4fdd1a3fc799fa07f48549527c4120258aa34b96f6de1c9e632b5bcf8"
+        "src/core/hull-layer.ts": "0d1e8ed74e313e8277c91065d55df12129843fb121561ab6dcac1fb28f67d01e"
       },
-      "head": "891bae93812502bb4a884590c3afce26dcdf3b24",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Hull label anchors and fit (PR 212); taught by the tools skill.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/core/hull-layer.ts since 0.28.0 read in PRs 202 to 217"
+        "Diff of src/core/hull-layer.ts since 1.0.0 read"
       ]
     },
     "source:src/core/layout-scopes.ts": {
@@ -1957,15 +1971,15 @@
       ]
     },
     "source:src/history/index-store.ts": {
-      "fingerprint": "8c86b07b2649321789735bf8d63a31a8f2e621b00847effb6887054e8374d763",
+      "fingerprint": "8b14ed2f1a85f58f9f3c8a7bc1b641765353f9bdb23fe1f0bb7f2fd0b00aa6b4",
       "snapshot": {
-        "src/history/index-store.ts": "93ff6d75b1be488d81d245f7addf93c60cd5cfdcc7c7af6987713c2056874067"
+        "src/history/index-store.ts": "6c1156b0e98c8859b77ee8cb8a6f729cbc07c4d511fb22b85ab0b0c46c558a03"
       },
-      "head": "f1f677d61349e84e9e5a9b449c634d61fde65c96",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Presence per entry (PR 226); taught by the time skill.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/history/index-store.ts since 0.29.0 read in PRs 220 to 228"
+        "Diff of src/history/index-store.ts since 1.0.0 read"
       ]
     },
     "source:src/history/order.ts": {
@@ -1993,15 +2007,15 @@
       ]
     },
     "source:src/history/track.ts": {
-      "fingerprint": "f54fd03887ec57bcf447eb4339b4e5ead1f8818889e682e4b50a19d1cc51de02",
+      "fingerprint": "4f926cdefcea200c2769224ee456ff2bfad107ce78d1e8cc7bb7cfef6fa84553",
       "snapshot": {
-        "src/history/track.ts": "1fdc6ead3560431060a3fd62a8781f9bf807730af88f6f5e56ad784b26e5af3a"
+        "src/history/track.ts": "4aa6eebaded46a742b23ced007b6b45fee053fe754ea057f9ce40c229b3fb155"
       },
-      "head": "c62eb1b490b26598cd5d70602183ab89bf1a6bbf",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "forEachKey reserves first so a replaced history marks its keys (PR 239); internal, the time skill already promised it.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/history/track.ts since 0.31.0 read in PRs 235 to 241"
+        "Diff of src/history/track.ts since 1.0.0 read"
       ]
     },
     "source:src/host/frame-cost.ts": {
@@ -2317,29 +2331,29 @@
       ]
     },
     "skill:skills/headless/SKILL.md": {
-      "fingerprint": "b57e483f4a7cd19a128bbfdc4344abbfd44ba3b5763a332321d09ee8415f5a7e",
+      "fingerprint": "945bfd3a8861c1cc88624184802a85463b047046fb6d36e33deb20497af489ab",
       "snapshot": {
         "docs/content/docs/(guide)/server-side-extracts.mdx": "499c52c05ca062cc8b877cec1d3039a3b4243f3d7b25f7d7c5fc7b2be402a16b",
         "docs/content/docs/api/create-graph.mdx": "66b0bf7cd06151d434494064d99a1891e965d2c2dafbad11412f3fc7c1c87070",
         "docs/content/docs/api/export.mdx": "82661801d9a04fa8a4810e9ca941ed2de441e5770b51b475bad45d6a9e09085f",
         "docs/content/docs/api/graph-core.mdx": "edd40bc3a2add08f8f4a5a61a738abc085b87980a86c69a54dba1dceba7eca7e",
         "docs/content/docs/api/read-font.mdx": "7f390c894bff244d66ad6016fce0b66cef6b327e21a5471b03424c3370728949",
-        "skills/headless/SKILL.md": "da5c5b844b87d791ad73045a3d6b12e25a616a295dc0c35d18e394243097c4ec",
+        "skills/headless/SKILL.md": "eed5e70aab66abff387954eb1b3dffa6048e5cdbd7e361b40af0eb94af2b9987",
         "skills/headless/references/extracts-at-scale.md": "11c1a5c935446398409aadac74305c7ccacf44ce8b729c11d20cde8b29547092",
-        "src/export/index.ts": "8aa86c8cc10a251c2d07a4a5c362721237bf9be136c3bca8450382431f94abd7",
+        "src/export/index.ts": "feeea3a269a886a9117620753ebd19a942ef49f4bc2599883085c4dea6f2b497",
         "src/headless/colors.ts": "5ce33e239a7ddb0ec3b1ad693d5a5c3466318027395c2217656148ead0ff90d2",
         "src/headless/index.ts": "1ac59929a38a416ece3807586cf05ece35668a462a0571498397f8ac81637553",
         "src/headless/page.ts": "3bfb91c6cf3f20731c409335fe953a36cae5edb4cb4122fc690a981ab8a3a4f9",
         "src/headless/read-font.ts": "4ffffdb7317d1cc8708e7504df459a9b3235c30d3cfafc8c742b834f7c3c0cd0",
         "src/headless/text-estimate.ts": "5d4fc7b8aa1915c40b0f9b51c3d750d512a12b94ac5ead099c07a7f3bbe660cb",
-        "src/host/graph-core.ts": "74facc837afe09b779ec17a1b8765dcf9f5ce04669fa2823cd7b742c2e4aa1a3",
-        "src/host/graph-instance.ts": "1afd6ccaead4a91c1239b6f167fa57006dbe1ff2cb9968adf1db854451e5cd87"
+        "src/host/graph-core.ts": "18f4679c75b3de2862b5c287003a1ce9a1e59564842573c08f531315a6e87224",
+        "src/host/graph-instance.ts": "4fc94f31c3210300f7dcfe3123ac81c8ab3e46dfdf1c6e37e9e3311c70d97305"
       },
-      "head": "89b9d25bea483f365904dd3f04497c7f9cc8d198",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "updated",
-      "reason": "PR 327: the CPU force layout gives the same positions on every machine since untangle stops after a set amount of work; a budget makes it depend on the machine.",
+      "reason": "PR 343, 344: watchGraphs sees createGraph graphs, fitOnResize on update({ size }).",
       "evidence": [
-        "Diff of docs/content/docs/(guide)/server-side-extracts.mdx, skills/headless/SKILL.md, src/host/graph-instance.ts since 0.40.0 read"
+        "Diff of skills/headless/SKILL.md, src/export/index.ts, src/host/graph-core.ts, src/host/graph-instance.ts since 1.0.0 read"
       ]
     },
     "source:src/core/label-metrics.ts": {
@@ -2427,15 +2441,15 @@
       ]
     },
     "source:src/host/anchor-host.ts": {
-      "fingerprint": "97e0cb8d8e6ece10db62bd58e9ad3a9afe368f8d45b418ec594b5a8c8e0422d7",
+      "fingerprint": "a96fb23568e961fcaa5998d3d4416f2a592459f624526f7eafee805274f9084d",
       "snapshot": {
-        "src/host/anchor-host.ts": "f87daa5c137ca46f8eb951fa08482df8d009fb5f2c1067d1f8c049f569e124f5"
+        "src/host/anchor-host.ts": "eab645aa3978ff7363ad01b77452620cf506b5570bedd6e456edbc764c76a061"
       },
-      "head": "db40df6965db7c3183b51df79162be3456ed992f",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "Internal module changed by the opaque definition (ResolvedDefinition), the named payloads, the mount without WebGL2 or the export pixel ratio (PRs 272 to 277); its public effect is taught by the updated skills.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/host/anchor-host.ts since 0.33.0 read"
+        "Diff of src/host/anchor-host.ts since 1.0.0 read"
       ]
     },
     "source:src/host/bridges.ts": {
@@ -2631,15 +2645,15 @@
       ]
     },
     "source:src/resolved-definition.ts": {
-      "fingerprint": "56cd89bc6dbdbc5b827d65a2a979608c702a878b7208beb4d9178a7adc8066ab",
+      "fingerprint": "3a7376670696c50e4327679a3a94bd1a2202818e32868e7986f78cddecf72ac8",
       "snapshot": {
-        "src/resolved-definition.ts": "fd7afdd4d63ea8a43843c3362b1699923442fa5e21faad1197323b1614203a30"
+        "src/resolved-definition.ts": "2254158945c7ccfa2c312e602f0f9f08954bd4309ad0a83519bbfaeb60e24fd5"
       },
-      "head": "6e8a249ae37723d0337e60cb7315b98bd864608a",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
       "outcome": "no-change",
-      "reason": "ResolvedInteraction.drag becomes boolean | 'elastic' (PR 284); internal, taught by interaction.",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
       "evidence": [
-        "Diff of src/resolved-definition.ts since 0.34.0 read"
+        "Diff of src/resolved-definition.ts since 1.0.0 read"
       ]
     },
     "source:src/layouts/force/multilevel.ts": {
@@ -2751,7 +2765,7 @@
       ]
     },
     "skill:skills/agent/SKILL.md": {
-      "fingerprint": "cb56798020c2254f4b96265cdecd071c46ac554ecb36b79844f705368c035b05",
+      "fingerprint": "7dc65e901f6ed3a16d9bb40a7d148256f858f2e687bfe3de8af8405079ea96c8",
       "snapshot": {
         "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
         "docs/content/docs/api/agent-vite.mdx": "64d6d8be4e368f5c9e665da4dce3016bec4b1a6e69c934869d7515be92c1ea48",
@@ -2763,17 +2777,15 @@
         "src/agent/dev.ts": "4cf97f21da1e4d032fc54797311bdaaf1f1a4ff7de90d9dd23658081c27b340a",
         "src/agent/index.ts": "4ba0c84f4ec0e2425d2bfc16400c3bf2ca33435788c08c1ce2a8e5170dbd97d5",
         "src/agent/query.ts": "eb2aca90eeea725dcc5474166ab8c667985c10e6bb3d326bf65638df6cc83305",
-        "src/agent/read.ts": "b8310b7e3e00ec6ce86aecaa3d1892d18c825c4a4f96bdf74cd3b04666e6841b",
+        "src/agent/read.ts": "442738a2d3e977db7b2faf9b84d7277a2912ddb6ed9778d176ce59c7047b3bb1",
         "src/agent/types.ts": "ef3977914df6d8a0b5698a1a9753ec57898edff3566c7f1bc9e698a958e4f6f1",
         "src/agent/vite.ts": "bb87b8b5b3077c94dac431ae3c55200d7e5865bd34d9ae4bc848db2de78c90e8"
       },
-      "head": "f2459d494c7880c1919c19f4e6ffdee3f609bb9d",
-      "outcome": "updated",
-      "reason": "PR 298: a folded group lists the keys of its members in members and membersMore, and within on a folded group, or a group inside one, throws and names the folded group; the skill's folded-group failure mode says so.",
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "outcome": "no-change",
+      "reason": "src/agent/read.ts reads the drawn size through the sizeScale helpers; the skill already says size is the diameter on screen.",
       "evidence": [
-        "intent validate skills and scripts/check-skills-publish.mjs in pnpm verify pass at f2459d4: every fence typechecked, published copies under 500 lines",
-        "Maintainer review: skill changed with the code, examples without comments, no other library named",
-        "Diff of docs/content/docs/(guide)/agent.mdx, docs/content/docs/api/agent.mdx, src/agent/query.ts, src/agent/read.ts, src/agent/types.ts since 0.37.0 read against skills/agent/SKILL.md"
+        "Diff of src/agent/read.ts since 1.0.0 read"
       ]
     },
     "source:src/agent/keys.ts": {
@@ -3182,6 +3194,54 @@
       "reason": "Taught where its skill was updated (layouts, paths, tools, view, groups, headless), or internal: JSDoc, experimental marks, upgrading notes.",
       "evidence": [
         "Diff of src/timeline/calendar.ts since 0.40.0 read"
+      ]
+    },
+    "source:docs/content/docs/api/watch-graphs.mdx": {
+      "fingerprint": "b590e3c840d4425583ec93ca78d9ad6fbe30b20c513c907e6546e3828b0afbf0",
+      "snapshot": {
+        "docs/content/docs/api/watch-graphs.mdx": "3571d4daa87ecd43434378c6565ffbda09cbebbff4553f7e15493eb84c2246c1"
+      },
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "outcome": "no-change",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
+      "evidence": [
+        "Diff of docs/content/docs/api/watch-graphs.mdx since 1.0.0 read"
+      ]
+    },
+    "source:src/core/node-shape.ts": {
+      "fingerprint": "2eb1abb3a7023c3af57e63e600aceabd03001e502ced6b93d7a8cb4e92e00d20",
+      "snapshot": {
+        "src/core/node-shape.ts": "c3a81904825b0ddbb6950efe19d6700032229d83e0c79b153e252afe11ae2dff"
+      },
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "outcome": "no-change",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
+      "evidence": [
+        "Diff of src/core/node-shape.ts since 1.0.0 read"
+      ]
+    },
+    "source:src/core/route-shape.ts": {
+      "fingerprint": "d937490a9f5982cffb2b9ed4ca927d854dc8abbdd885b6fbf605ea6fe23a80ab",
+      "snapshot": {
+        "src/core/route-shape.ts": "0936f93bb038465c86481e3995f473b6d9fa0ec4d0e1bb49b117c0220cbdd38d"
+      },
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "outcome": "no-change",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
+      "evidence": [
+        "Diff of src/core/route-shape.ts since 1.0.0 read"
+      ]
+    },
+    "source:src/host/containers.ts": {
+      "fingerprint": "040e2914accb80806e6cb1a66879927bf99ec16d47c7b2cbe1cdf5136e93ad3a",
+      "snapshot": {
+        "src/host/containers.ts": "8ad8f4507bf67a365fc64d5bfde6aaf6c843407e8c1de5df0cf6cddd8beefb1e"
+      },
+      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "outcome": "no-change",
+      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
+      "evidence": [
+        "Diff of src/host/containers.ts since 1.0.0 read"
       ]
     }
   }
