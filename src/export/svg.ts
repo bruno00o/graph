@@ -1042,7 +1042,7 @@ export function writeSvg(scene: SvgScene): string {
     const pills: string[] = []
     const texts: string[] = []
     for (const index of indices) {
-      const badges = nodes.badges[index]
+      const badges = states.nodeBadges(index, nodes.badges[index] ?? null)
       if (!badges || nodes.alive[index] !== 1 || nodeFade(index) === 0) continue
       const frame = badgeFrame(index)
       if (!frame) continue
@@ -1416,7 +1416,9 @@ export function writeSvg(scene: SvgScene): string {
   }
   const plain: number[] = []
   for (const index of drawOrder) {
-    if (nodes.badges[index] && !nodeRaised(index)) plain.push(index)
+    if (!nodeRaised(index) && states.nodeBadges(index, nodes.badges[index] ?? null)) {
+      plain.push(index)
+    }
   }
   drawBadges(plain)
   drawLabels(0)

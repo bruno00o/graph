@@ -75,6 +75,23 @@ nodes(items, {
 
 With a text, the icon comes first and the pill grows to hold both. Badge icons share the storage of node images: an icon used by both counts once among the 256 images. Badges on a [group while it is unfolded](/docs/groups#label-and-badges-of-an-unfolded-group) sit on the corners of its container.
 
+### Badges from states
+
+A state can add badges to its member nodes. A marker that follows a set of keys, such as a spinner while a node loads or a search hit, then needs no change to the data nor to the marks:
+
+```ts
+defineGraph({
+  marks,
+  states: {
+    found: { badges: { topLeft: { image: '/icons/search.svg', fill: 'var(--graph-cat-3)' } } },
+  },
+})
+
+graph.states.set('found', { nodes: hits })
+```
+
+A state badge has the fields of a badge, with constant values. It joins the badges of the node, wins at a corner they share while the node is in the state, and `null` hides the badge of the node at that corner. See [Badges](/docs/states#badges) in the states guide.
+
 ## Outlines and label backgrounds
 
 `outline` draws a ring outside the shape, which separates a picture from its neighbors. `label.background` puts a plate behind the label, which keeps it readable over images and edges. See [Marks and channels](/docs/marks#outlines).

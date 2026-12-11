@@ -106,6 +106,7 @@ import type {
   NodeMark,
   NodeOptions,
   NodeScalesOptions,
+  NodeStateStyle,
   NumberScale,
   PathOptions,
   PositionResetOptions,
@@ -117,6 +118,7 @@ import type {
   ShapeScalesOptions,
   SourceSubscription,
   SpreadOptions,
+  StateBadges,
   StateHalo,
   StateKindStyles,
   StateLook,
@@ -315,6 +317,7 @@ interface Inputs {
   MountGraphOptions: MountGraphOptions<'muted', Marks>
   NodeFields: NodeFields<Item>
   NodeImage: NodeImage
+  NodeStateStyle: NodeStateStyle
   NodeOptions: NodeOptions<Item>
   NodeRankOptions: NodeRankOptions<Marks>
   NodeScalesOptions: NodeScalesOptions
@@ -349,6 +352,7 @@ interface Inputs {
   SourceSubscription: SourceSubscription
   SpreadOptions: SpreadOptions
   SchemaInput: SchemaInput
+  StateBadges: StateBadges
   StateHalo: StateHalo
   StateKindStyles: StateKindStyles
   StateLook: StateLook

@@ -1645,12 +1645,31 @@ export interface StateStyle extends StateLook {
 }
 
 /**
+ * Style of a state for its nodes: the properties of a style, and badges. A style for every kind is
+ * one too: its `badges` reach the nodes only, as `outline` does.
+ */
+export interface NodeStateStyle extends StateStyle {
+  /**
+   * Badges the state adds to the corners of its member nodes, groups included. At a corner, the
+   * badge of the first state that sets it wins over the badge of the node, and `null` removes the
+   * badge of the node there. Edges, shapes and `others` take no badges.
+   */
+  readonly badges?: StateBadges | undefined
+}
+
+/**
+ * Badges of a state, by corner: a badge with constant values, or `null` to remove the badge the
+ * node has at that corner while the state applies.
+ */
+export type StateBadges = Readonly<Partial<Record<BadgeCorner, Badge | null | undefined>>>
+
+/**
  * Style of a state by kind of element: one for its nodes, one for its edges, one for its shapes. A
  * kind left out takes no style, or the default one for `selected`, `hovered` and `focused`.
  */
 export interface StateKindStyles {
-  /** Style of the nodes, and with `others` of the nodes outside the state. */
-  readonly nodes?: StateStyle | undefined
+  /** Style of the nodes, with their badges, and with `others` of the nodes outside the state. */
+  readonly nodes?: NodeStateStyle | undefined
   /** Style of the edges, and with `others` of the edges outside the state. */
   readonly edges?: StateStyle | undefined
   /** Style of the shapes, and with `others` of the shapes outside the state. */
@@ -1901,8 +1920,10 @@ export type BuiltInState = 'selected' | 'hovered' | 'focused'
 /** State names of `S` that are not built in: the states you fill from code. */
 export type FreeState<S extends string> = Exclude<S, BuiltInState>
 
-/** Style of each state, by name: one style for both kinds of element, or one per kind. */
-export type StateStyles<S extends string> = { readonly [K in S]: StateStyle | StateKindStyles }
+/** Style of each state, by name: one style for every kind of element, or one per kind. */
+export type StateStyles<S extends string> = {
+  readonly [K in S]: NodeStateStyle | StateKindStyles
+}
 
 /**
  * What a layout reads: copies of the graph in typed arrays, indexed by the internal index of each
