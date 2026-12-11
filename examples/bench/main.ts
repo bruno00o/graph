@@ -2,6 +2,8 @@ import {
   defineGraph,
   edges,
   groups,
+  type HistorySource,
+  type HistoryValues,
   hull,
   type LiveSource,
   mountGraph,
@@ -61,10 +63,13 @@ const smoothOutline = params.get('outline') === 'smooth'
 const pinCount = Number(params.get('pinned') ?? 0)
 const editing = params.has('edit')
 const badgeKind = params.get('badges')
+const stateBadges = params.has('statebadges')
 const halo = params.get('halo')
 const ordering = params.get('order')
 const journalSize = Number(params.get('history') ?? 0)
 const attachJournal = !params.has('nohistory')
+const journalInto = params.has('into')
+const journalBefore = params.has('before')
 const hour = 3_600_000
 const journalStart = Date.UTC(2026, 0, 1)
 const hullCount = Number(params.get('hulls') ?? 0)
@@ -72,6 +77,7 @@ const hullLabels = params.has('hulllabels')
 const shrinking = params.has('shrink')
 const elastic = params.has('elastic')
 const clustered = params.has('clusters')
+const counting = params.has('countchange')
 const icon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="black"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7z" fill="black"/></svg>')}`
 
 const rankOf = (item: Item | TimedItem) => (item as { rank?: number }).rank ?? 0
@@ -90,7 +96,11 @@ const nextFrame = () => new Promise<number>((resolve) => nativeFrame(resolve))
 const started = performance.now()
 const sample = engine ? createCommunities(nodeCount, edgeCount) : createSample(nodeCount, edgeCount)
 const history = timed ? spreadInTime(sample) : null
-const items: readonly (Item | TimedItem)[] = stacked(history?.items ?? sample.items)
+const flatItems: readonly (Item | TimedItem)[] = stacked(history?.items ?? sample.items)
+const items: readonly (Item | TimedItem)[] = journalInto
+  ? flatItems.map((item) => ({ ...item, data: { weight: item.weight, group: item.group } }))
+  : flatItems
+type Inside = { readonly data: { readonly weight: number; readonly group: string } }
 const links: readonly (Link | TimedLink)[] = backwards(history?.links ?? sample.links)
 const winding = bends > 0 ? windingRoutes(items, links, bends) : null
 const zones = shapeCount > 0 ? scatteredZones(items, shapeCount, shapePoints) : []
@@ -120,11 +130,23 @@ function journalOf(list: readonly (Item | TimedItem)[], count: number) {
       index % 2 === 0
         ? { weight: list[Math.floor(next() * list.length)]?.weight ?? item.weight }
         : { group: groupNames[Math.floor(next() * groupNames.length)] ?? item.group }
-    return { key: item.id, time, values }
+    if (!journalBefore) return { key: item.id, time, values }
+    const before =
+      index % 2 === 0
+        ? { weight: list[Math.floor(next() * list.length)]?.weight ?? item.weight }
+        : { group: groupNames[Math.floor(next() * groupNames.length)] ?? item.group }
+    return { key: item.id, time, values, before }
   })
 }
 
-let nodeHistory = journal.length > 0 && attachJournal ? historyFrom(journal) : null
+const journalHistory = (): HistorySource<HistoryValues<Item>> =>
+  journalInto || journalBefore
+    ? (historyFrom(journal, {
+        ...(journalInto ? { into: 'data' } : {}),
+        ...(journalBefore ? { before: 'before' as const } : {}),
+      }) as unknown as HistorySource<HistoryValues<Item>>)
+    : historyFrom(journal)
+let nodeHistory = journal.length > 0 && attachJournal ? journalHistory() : null
 
 function scatteredZones(
   list: readonly (Item | TimedItem)[],
@@ -314,8 +336,8 @@ const define = (nodeData: readonly (Item | TimedItem)[], zoneData: typeof zones 
     ...(timed ? { time: spanOf } : {}),
     ...(screen ? { units: 'screen' as const } : {}),
     ...(sizeScale ? { sizeScale } : {}),
-    color: 'group',
-    size: 'weight',
+    color: journalInto ? (item) => (item as unknown as Inside).data.group : 'group',
+    size: journalInto ? (item) => (item as unknown as Inside).data.weight : 'weight',
     label: 'label',
     ...(nodeHistory ? { history: nodeHistory } : {}),
     ...(boxed ? { shape: 'box' as const } : {}),
@@ -418,6 +440,14 @@ const define = (nodeData: readonly (Item | TimedItem)[], zoneData: typeof zones 
             ? true
             : { color: 'var(--graph-cat-2)', width: halo === 'wide' ? 12 : 6 },
       },
+      flagged: stateBadges
+        ? {
+            badges: {
+              topLeft: { text: '!', fill: 'var(--graph-cat-2)' },
+              bottomRight: { image: { src: icon, color: 'white' } },
+            },
+          }
+        : {},
     },
     hulls:
       hullCount > 0
@@ -446,6 +476,11 @@ const graph = mountGraph(main, {
   ariaLabel: messages.graphLabel(formatNumber(items.length), formatNumber(links.length)),
 })
 const mounted = performance.now()
+let countReports = 0
+if (counting)
+  graph.on('countchange', () => {
+    countReports++
+  })
 const editor = live
   ? createShapeEditor(graph, {
       onEdit: (edits: readonly ShapeEdit[]) => {
@@ -494,6 +529,7 @@ Object.assign(window, {
     live,
     editor,
     frameCosts,
+    countReports: () => countReports,
     nextFrame,
     layoutRuns,
     history,
@@ -503,7 +539,7 @@ Object.assign(window, {
     journalStart,
     attachJournal,
     renewHistory: () => {
-      nodeHistory = historyFrom(journal)
+      nodeHistory = journalHistory()
       return define(items)
     },
     timings: {

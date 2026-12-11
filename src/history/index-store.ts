@@ -39,6 +39,7 @@ export class HistoryIndex {
   owners: Int32Array = new Int32Array(0)
   presence: Int8Array = new Int8Array(0)
   values: unknown[] = []
+  befores: unknown[] | null = null
   size = 0
   live = 0
   sorted: Int32Array = new Int32Array(0)
@@ -76,7 +77,7 @@ export class HistoryIndex {
     this.presence = grownFlags(this.presence, count)
   }
 
-  add(key: Key, time: number, values: unknown, present: number, entry?: Key): void {
+  add(key: Key, time: number, values: unknown, present: number, prior: unknown, entry?: Key): void {
     const id = this.size++
     this.reserve(this.size)
     const element = this.#intern(key)
@@ -84,6 +85,7 @@ export class HistoryIndex {
     this.owners[id] = element
     this.presence[id] = present
     this.values[id] = values
+    this.#prior(id, prior)
     this.live++
     this.#added.push(id)
     this.#touch(element, time)
@@ -93,14 +95,22 @@ export class HistoryIndex {
     }
   }
 
-  load(key: Key, time: number, values: unknown, present: number): void {
+  load(key: Key, time: number, values: unknown, present: number, prior: unknown): void {
     const id = this.size++
     if (id >= this.times.length) this.reserve(id + 1)
     this.times[id] = time + 0
     this.owners[id] = this.#intern(key)
     this.presence[id] = present
     this.values[id] = values
+    this.#prior(id, prior)
     this.live++
+  }
+
+  #prior(id: number, prior: unknown): void {
+    if (prior !== undefined) {
+      this.befores ??= []
+      this.befores[id] = prior
+    } else if (this.befores && id < this.befores.length) this.befores[id] = undefined
   }
 
   build(): void {
@@ -116,6 +126,7 @@ export class HistoryIndex {
     if (element < 0) return
     this.owners[id] = -1
     this.values[id] = undefined
+    if (this.befores && id < this.befores.length) this.befores[id] = undefined
     this.live--
     this.#removed++
     this.#touch(element, this.times[id] ?? 0)
@@ -187,6 +198,8 @@ export class HistoryIndex {
       const owners = new Int32Array(live)
       const presence = new Int8Array(live)
       const values: unknown[] = new Array(live)
+      const befores = this.befores
+      const priors: unknown[] | null = befores ? [] : null
       let next = 0
       for (let id = 0; id < size; id++) {
         const owner = this.owners[id] ?? -1
@@ -196,12 +209,14 @@ export class HistoryIndex {
         owners[next] = owner
         presence[next] = this.presence[id] ?? -1
         values[next] = this.values[id]
+        if (priors) priors[next] = befores?.[id]
         next++
       }
       this.times = times
       this.owners = owners
       this.presence = presence
       this.values = values
+      this.befores = priors
       this.size = live
       const entries = this.#entries
       if (entries) for (const [entry, id] of entries) entries.set(entry, remap[id] ?? -1)

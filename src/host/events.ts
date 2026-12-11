@@ -19,6 +19,7 @@ import type {
   TimeWindow,
   View,
 } from '../types'
+import type { GraphCountOf } from './graph-instance'
 import { report } from './isolate'
 import type { GraphLensState } from './lens'
 
@@ -324,6 +325,12 @@ export interface GraphSuspendEvent {
   readonly suspended: boolean
 }
 
+/** Payload of `countchange`. `M` is the union of the marks. */
+export interface GraphCountEvent<M extends Mark = Mark> {
+  /** The counts after the change, as `graph.count()` returns them. */
+  readonly count: GraphCountOf<M>
+}
+
 /** Every event of the graph, by name, with its payload. `M` is the union of the marks. */
 export interface GraphEvents<M extends Mark = Mark> {
   /**
@@ -384,6 +391,13 @@ export interface GraphEvents<M extends Mark = Mark> {
    * only when the set of problems changes.
    */
   readonly issueschange: GraphIssuesEvent<M>
+  /**
+   * The counts of `graph.count()` differ from the last ones this event reported, zero before the
+   * first: data, folding, merging, zoom ranges, the time window, layers or `hide` states changed
+   * them. Fires at most once per frame, and counts again no sooner than ten times the last count
+   * took; the graph counts only while it has a listener.
+   */
+  readonly countchange: GraphCountEvent<M>
   /**
    * A wheel event without Cmd or Ctrl went to the page, in `'page'` wheel mode with zoom on: the
    * application can show how to zoom. Fires for every such event.

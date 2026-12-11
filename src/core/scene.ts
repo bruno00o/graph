@@ -19,11 +19,9 @@ import type {
   ScalesOptions,
   ShapeMark,
 } from '../types'
+import { type BadgePaint, finiteOr, readBadge, readImage } from './badges'
 import {
   arrowCodes,
-  badgeImageScale,
-  badgeMinSize,
-  badgeRingWidth,
   boxShape,
   containerCodes,
   containerShape,
@@ -347,10 +345,6 @@ function toNumber(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : Number.NaN
 }
 
-function finiteOr(value: unknown, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value) ? value : fallback
-}
-
 function codeOf<T extends string>(codes: Readonly<Record<T, number>>, value: unknown): number {
   return typeof value === 'string' && Object.hasOwn(codes, value) ? codes[value as T] : 0
 }
@@ -358,46 +352,16 @@ function codeOf<T extends string>(codes: Readonly<Record<T, number>>, value: unk
 function readBadges(
   compiled: CompiledBadges,
   datum: unknown,
-  palette: Palette,
+  paint: BadgePaint,
   fallbacks: ColorFallbacks,
 ): NodeBadge[] | null {
   if (compiled.length === 0) return null
   const badges: NodeBadge[] = []
   for (const [corner, read] of compiled) {
-    const badge = read(datum)
-    if (typeof badge !== 'object' || badge === null) continue
-    const { text, fill, color, image, stroke, strokeWidth, minSize } = badge as Record<
-      string,
-      unknown
-    >
-    const icon = readImage(image, badgeImageScale)
-    badges.push({
-      corner: cornerCodes[corner],
-      text: typeof text === 'number' ? String(text) : toText(text) || null,
-      fill: swapColor(palette, noColor, toColor(fill), fallbacks.badgeFill),
-      color: swapColor(palette, noColor, toColor(color), fallbacks.badgeInk),
-      ring: swapColor(palette, noColor, toColor(stroke), fallbacks.badgeRing),
-      ringWidth: Math.max(0, finiteOr(strokeWidth, badgeRingWidth)),
-      image: icon?.src ?? null,
-      imageScale: icon?.scale ?? badgeImageScale,
-      imageColor: swapColor(palette, noColor, icon?.color ?? null, noColor),
-      minSize: Math.max(0, finiteOr(minSize, badgeMinSize)),
-    })
+    const badge = readBadge(cornerCodes[corner], read(datum), paint, fallbacks)
+    if (badge) badges.push(badge)
   }
   return badges.length === 0 ? null : badges
-}
-
-function readImage(
-  value: unknown,
-  scaleFallback = 1,
-): { src: string; scale: number; color: string | null } | null {
-  if (typeof value === 'string') {
-    return value === '' ? null : { src: value, scale: scaleFallback, color: null }
-  }
-  if (typeof value !== 'object' || value === null) return null
-  const { src, scale, color } = value as Record<string, unknown>
-  if (typeof src !== 'string' || src === '') return null
-  return { src, scale: Math.max(0, finiteOr(scale, scaleFallback)), color: toColor(color) }
 }
 
 class RecordBatch<R extends { readonly index: number }> {
@@ -574,6 +538,7 @@ export function createScene(
   const edges = new EdgeColumns()
   const palette = new Palette()
   const fallbacks = pinFallbacks(palette)
+  const paintBadge: BadgePaint = (color, fallback) => swapColor(palette, noColor, color, fallback)
   const lanes = createEdgeLanes()
   const markLayers = new MarkLayers()
   const shapes = new ShapeStore(palette, nodes)
@@ -994,7 +959,7 @@ export function createScene(
       image?.color ?? null,
       noColor,
     )
-    nodes.badges[index] = readBadges(mark.badges, datum, palette, fallbacks)
+    nodes.badges[index] = readBadges(mark.badges, datum, paintBadge, fallbacks)
     return held
   }
 
@@ -1037,7 +1002,7 @@ export function createScene(
     nodes.image[index] = null
     nodes.imageScale[index] = 1
     nodes.imageColor[index] = swapColor(palette, nodes.imageColor[index] ?? noColor, null, noColor)
-    nodes.badges[index] = readBadges(look.badges, datum, palette, fallbacks)
+    nodes.badges[index] = readBadges(look.badges, datum, paintBadge, fallbacks)
     const layout = readLayout(look.layout?.(datum))
     if (layout) nodes.containerLayouts.set(index, layout)
     else if (nodes.containerLayouts.size > 0) nodes.containerLayouts.delete(index)

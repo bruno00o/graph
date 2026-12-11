@@ -1,4 +1,5 @@
 import type { EdgeEnd } from '../types'
+import type { NodeBadge } from './columns'
 
 export const maxStates = 32
 export const othersRow: number = maxStates * 2
@@ -35,6 +36,32 @@ export interface ResolvedStateStyle {
   readonly flow?: number | undefined
   readonly raise?: boolean | undefined
   readonly hide?: boolean | undefined
+}
+
+export type StateBadgeSet = readonly (NodeBadge | null | undefined)[]
+
+function sameBadge(a: NodeBadge | null | undefined, b: NodeBadge | null | undefined): boolean {
+  if (a === b) return true
+  if (!a || !b) return false
+  return (
+    a.corner === b.corner &&
+    a.text === b.text &&
+    a.fill === b.fill &&
+    a.color === b.color &&
+    a.ring === b.ring &&
+    a.ringWidth === b.ringWidth &&
+    a.image === b.image &&
+    a.imageScale === b.imageScale &&
+    a.imageColor === b.imageColor &&
+    a.minSize === b.minSize
+  )
+}
+
+function sameBadges(a: StateBadgeSet | null, b: StateBadgeSet | null): boolean {
+  if (a === b) return true
+  if (!a || !b) return false
+  for (let corner = 0; corner < 4; corner++) if (!sameBadge(a[corner], b[corner])) return false
+  return true
 }
 
 export interface StateMasks {
@@ -178,6 +205,12 @@ export class StateBuffers {
   #hiddenHalves = 0
   #hide: HideFilter | null = null
   #hideAt = -1
+  nodeBadgeBits = 0
+  badgeVersion = 0
+  badgeStyleVersion = 0
+  badgedNodes: Set<number> = new Set()
+  #badgeSets: (StateBadgeSet | null)[] = new Array<StateBadgeSet | null>(maxStates).fill(null)
+  #cornerBits: Uint32Array = new Uint32Array(4)
 
   get hide(): HideFilter | null {
     if (this.#hideAt === this.hideVersion) return this.#hide
@@ -270,6 +303,64 @@ export class StateBuffers {
     this.nodeDirty.add(index)
     this.nodeMaskVersion++
     this.#count(before, mask)
+    if (this.nodeBadgeBits !== 0) this.#badge(index, before, mask)
+  }
+
+  #badge(index: number, before: number, after: number): void {
+    const bits = this.nodeBadgeBits
+    if (((before ^ after) & bits) === 0) return
+    if ((after & bits) !== 0) this.badgedNodes.add(index)
+    else this.badgedNodes.delete(index)
+    this.badgeVersion++
+  }
+
+  stateBadges(): readonly (StateBadgeSet | null)[] {
+    return this.#badgeSets
+  }
+
+  setBadges(bit: number, set: StateBadgeSet | null): void {
+    const given = set?.some((badge) => badge !== undefined) ? set : null
+    if (sameBadges(this.#badgeSets[bit] ?? null, given)) return
+    this.#badgeSets[bit] = given
+    const flag = (1 << bit) >>> 0
+    for (let corner = 0; corner < 4; corner++) {
+      this.#cornerBits[corner] = setBit(
+        this.#cornerBits[corner] ?? 0,
+        flag,
+        given?.[corner] !== undefined,
+      )
+    }
+    const bits = setBit(this.nodeBadgeBits, flag, given !== null)
+    if (bits !== this.nodeBadgeBits) {
+      this.nodeBadgeBits = bits
+      this.badgedNodes = new Set()
+      if (bits !== 0) {
+        const masks = this.nodeMask
+        for (let index = 0; index < masks.length; index++) {
+          if (((masks[index] ?? 0) & bits) !== 0) this.badgedNodes.add(index)
+        }
+      }
+    }
+    this.badgeStyleVersion++
+    this.badgeVersion++
+  }
+
+  nodeBadges(index: number, own: readonly NodeBadge[] | null): readonly NodeBadge[] | null {
+    const mask = ((this.nodeMask[index] ?? 0) & this.nodeBadgeBits) >>> 0
+    if (mask === 0) return own
+    const badges: NodeBadge[] = []
+    for (let corner = 0; corner < 4; corner++) {
+      const bits = mask & (this.#cornerBits[corner] ?? 0)
+      if (bits === 0) {
+        const kept = own?.find((badge) => badge.corner === corner)
+        if (kept) badges.push(kept)
+        continue
+      }
+      const bit = 31 - Math.clz32(bits & -bits)
+      const badge = this.#badgeSets[bit]?.[corner]
+      if (badge) badges.push(badge)
+    }
+    return badges.length === 0 ? null : badges
   }
 
   halfMask(index: number, end: EdgeEnd): number {
@@ -495,6 +586,12 @@ export class StateBuffers {
     copy.#hiddenShapes = this.#hiddenShapes
     copy.#hiddenHalves = this.#hiddenHalves
     copy.hideVersion = this.hideVersion
+    copy.nodeBadgeBits = this.nodeBadgeBits
+    copy.badgeVersion = this.badgeVersion
+    copy.badgeStyleVersion = this.badgeStyleVersion
+    copy.badgedNodes = new Set(this.badgedNodes)
+    copy.#badgeSets = this.#badgeSets.slice()
+    copy.#cornerBits.set(this.#cornerBits)
     copy.setHighlighted(
       [...this.highlightedNodes],
       [...this.highlightedEdges],

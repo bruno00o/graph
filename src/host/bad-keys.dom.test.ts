@@ -79,6 +79,7 @@ describe('reads by a key that is not a key', () => {
       expect(graph.groups.isFolded(bad)).toBe(false)
       expect(graph.groups.parent(bad)).toBeUndefined()
       expect(graph.groups.children(bad)).toEqual([])
+      expect(graph.groups.shownAs(bad)).toBeUndefined()
       expect(() => graph.focus.set({ kind: 'node', key: bad })).not.toThrow()
       expect(graph.focus.get()).toBeNull()
       expect(() => graph.groups.toggle(bad)).not.toThrow()

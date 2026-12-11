@@ -425,12 +425,15 @@ async function imageSources(
   read: ImageReader,
 ): Promise<ReadonlyMap<string, SvgImage>> {
   const { nodes } = snapshot.scene
+  const states = snapshot.states
   const sources = new Set<string>()
   for (let index = 0; index < nodes.capacity; index++) {
     if (nodes.alive[index] !== 1) continue
     const src = nodes.image[index]
     if (src) sources.add(src)
-    for (const badge of nodes.badges[index] ?? []) if (badge.image) sources.add(badge.image)
+    for (const badge of states.nodeBadges(index, nodes.badges[index] ?? null) ?? []) {
+      if (badge.image) sources.add(badge.image)
+    }
   }
   const list = [...sources]
   const images = await Promise.all(list.map(async (src) => read(src)))

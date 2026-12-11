@@ -97,7 +97,7 @@ Every member stays callable after `destroy`, and none throws. Reads answer from 
 | `drawsOnMap` | Keeps its value |
 | `isShown` | `false` |
 | `pick`, `paths.shortest` | `null` |
-| `endpoints`, `datumOf`, `positions.get`, `groups.parent` | `undefined` |
+| `endpoints`, `datumOf`, `positions.get`, `groups.parent`, `groups.shownAs` | `undefined` |
 | `neighbors`, `edgesOf`, `issues`, `history.of`, `groups.children`, `layers.names` | An empty array |
 | `shown` | Empty lists of keys |
 | `positions.snapshot` | An empty `Map` |
@@ -246,6 +246,14 @@ With a [shape mark](/docs/shapes) in the definition, the counts hold the shapes 
 ```ts
 const { nodes, shown } = graph.count()
 status.textContent = `${shown.nodes} of ${nodes} nodes shown`
+```
+
+To keep such a line up to date, listen to [`countchange`](/docs/api/events#payloads): it fires once per frame at most, only when the counts change, and the graph counts only while it has a listener.
+
+```ts
+graph.on('countchange', ({ count }) => {
+  status.textContent = `${count.shown.nodes} of ${count.nodes} nodes shown`
+})
 ```
 
 ## Shown elements

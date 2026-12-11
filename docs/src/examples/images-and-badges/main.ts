@@ -9,6 +9,7 @@ import {
   raw,
 } from '@bruno00o/graph'
 import { messages } from '../shared/messages'
+import { flagMessages } from './messages'
 import '../shared/overlays.css'
 
 interface Item {
@@ -152,7 +153,18 @@ const define = (background: boolean) =>
         },
       }),
     ],
-    states: { muted: { opacity: 0.25, label: false } },
+    view: { padding: { top: 72, right: 32, bottom: 32, left: 32 } },
+    states: {
+      muted: { opacity: 0.25, label: false },
+      flagged: {
+        badges: {
+          topLeft: {
+            image: { src: icons.triangle, color: 'var(--graph-paper)' },
+            fill: 'var(--graph-cat-2)',
+          },
+        },
+      },
+    },
   })
 
 function button(text: string, onClick: (button: HTMLButtonElement) => void): HTMLButtonElement {
@@ -167,6 +179,7 @@ function button(text: string, onClick: (button: HTMLButtonElement) => void): HTM
 export function mount(container: HTMLElement): GraphInstance {
   let backgrounds = false
   let muted = false
+  let flagged = false
   const graph = mountGraph(container, {
     definition: define(backgrounds),
     ariaLabel: messages.imagesLabel,
@@ -180,6 +193,13 @@ export function mount(container: HTMLElement): GraphInstance {
       element.textContent = muted ? messages.unmute : messages.mute
       graph.states.set('muted', {
         nodes: muted ? items.filter((_, at) => at % 2 === 1).map((item) => item.id) : [],
+      })
+    }),
+    button(flagMessages.flag, (element) => {
+      flagged = !flagged
+      element.textContent = flagged ? flagMessages.unflag : flagMessages.flag
+      graph.states.set('flagged', {
+        nodes: flagged ? items.filter((_, at) => at % 2 === 0).map((item) => item.id) : [],
       })
     }),
     button(messages.backgroundsOn, (element) => {

@@ -273,6 +273,28 @@ const scenarios = {
     await nextFrame()
     return { call, set, pan, clear: performance.now() - t1 }
   })()`,
+  stateBadges: `(async () => {
+    const { graph, items, nextFrame } = window.bench
+    const count = Number(new URLSearchParams(location.search).get('statebadges')) || 10000
+    const keys = items.slice(0, count).map((item) => item.id)
+    graph.view.fit()
+    await __bench.settle()
+    const t0 = performance.now()
+    graph.states.set('flagged', { nodes: keys })
+    const call = performance.now() - t0
+    await nextFrame()
+    await nextFrame()
+    __bench.finish()
+    const set = performance.now() - t0
+    const start = graph.view.get()
+    const pan = await __bench.drive(240, (i) => graph.view.set({ ...start, x: start.x + Math.sin(i / 20) * 200 / start.zoom }))
+    const t1 = performance.now()
+    graph.states.clear('flagged')
+    await nextFrame()
+    await nextFrame()
+    __bench.finish()
+    return { count: keys.length, call, set, pan, clear: performance.now() - t1 }
+  })()`,
   reorder: `(async () => {
     const { graph, items, define, nextFrame } = window.bench
     graph.view.fit()
@@ -360,6 +382,9 @@ async function benchRender(page, out) {
   if (new URLSearchParams(options.params).has('order')) {
     results.reorder = await page.evaluate(scenarios.reorder)
   }
+  if (new URLSearchParams(options.params).has('statebadges')) {
+    results.stateBadges = await page.evaluate(scenarios.stateBadges)
+  }
   results.nodeDrag = await measureDrag(page)
   await page.evaluate(`(async () => {
     const { graph, items, links } = window.bench
@@ -410,6 +435,12 @@ async function benchRender(page, out) {
       `others: set ${ms(results.others.set)} (call ${ms(results.others.call)}), clear ${ms(results.others.clear)}`,
       ...(results.reorder
         ? [`reorder: all ${ms(results.reorder.all)}, one ${ms(results.reorder.single)}`]
+        : []),
+      ...(results.stateBadges
+        ? [
+            `state badges on ${results.stateBadges.count} nodes: set ${ms(results.stateBadges.set)} (call ${ms(results.stateBadges.call)}), clear ${ms(results.stateBadges.clear)}`,
+            row('overview pan, state badges', results.stateBadges.pan),
+          ]
         : []),
       results.nodeDrag
         ? `node drag: host median ${ms(results.nodeDrag.cost.median)}, p95 ${ms(results.nodeDrag.cost.p95)}`

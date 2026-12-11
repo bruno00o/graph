@@ -6,15 +6,16 @@ import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
 import { resolvedOf } from '../resolved-definition'
 import { shapes } from '../shapes'
-import type { Key, LiveSource, Mark, SourceChange } from '../types'
+import type { HistorySource, Key, LiveSource, Mark, SourceChange } from '../types'
 import { historyFrom } from '.'
 
-type Item = { id: string; a: number; b: string | null; l?: string }
-type Link = { id: string; from: string; to: string; w: number; c: string }
+type Item = { id: string; a: number; b: string | null; l?: string; data?: Values }
+type Link = { id: string; from: string; to: string; w: number; c: string; data?: Values }
 type Zone = {
   id: string
   geometry: { x: number; y: number; width: number; height: number }
   c: string
+  data?: Values
 }
 type Values = {
   a?: number | undefined
@@ -26,7 +27,9 @@ type Values = {
   from?: string
   id?: string
 }
-type Entry = { id: number; key: string; time: number; values: Values }
+type Entry = { id: number; key: string; time: number; values: Values; before?: Values }
+type Mode = { readonly into: boolean; readonly before: boolean }
+type Field = 'a' | 'b' | 'l' | 'w' | 'c' | 'to' | 'from'
 
 function generator(seed: number) {
   let state = seed >>> 0 || 1
@@ -116,7 +119,7 @@ function sorted(changes: GraphChanges) {
   }
 }
 
-function run(seed: number): void {
+function run(seed: number, mode: Mode = { into: false, before: false }): void {
   const random = generator(seed)
   const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)] as T
   const nodeKeys = Array.from({ length: 4 + Math.floor(random() * 20) }, (_, at) => `n${at}`)
@@ -125,10 +128,13 @@ function run(seed: number): void {
   const ends = [...nodeKeys, 'ghost']
   const span = 2 + Math.floor(random() * 30)
   const time = () => Math.floor(random() * span)
+  const dataOf = (): { data?: Values } =>
+    mode.into && random() < 0.8 ? { data: random() < 0.5 ? {} : { a: 1, c: 'u', w: 2 } } : {}
   const itemOf = (id: string): Item => ({
     id,
     a: Math.floor(random() * 10),
     b: random() < 0.3 ? null : pick(['p', 'q']),
+    ...dataOf(),
   })
   const linkOf = (id: string): Link => ({
     id,
@@ -136,12 +142,19 @@ function run(seed: number): void {
     to: pick(ends),
     w: Math.floor(random() * 5),
     c: pick(['r', 's']),
+    ...dataOf(),
   })
   const zoneOf = (id: string): Zone => ({
     id,
     geometry: { x: random() * 10, y: random() * 10, width: 1, height: 1 },
     c: pick(['u', 'v']),
+    ...dataOf(),
   })
+  const read =
+    <T extends { data?: Values }>(field: Field) =>
+    (datum: T): never =>
+      ((mode.into ? datum.data?.[field] : undefined) ??
+        (datum as unknown as Record<string, unknown>)[field]) as never
   const valuesOf = (kind: number): Values => {
     const values: Values = {}
     if (kind === 0) {
@@ -164,12 +177,16 @@ function run(seed: number): void {
   const journals = [shared<Entry>(), shared<Entry>(), shared<Entry>()]
   const keysOf = [nodeKeys, linkKeys, zoneKeys]
   let nextEntry = 0
-  const entry = (kind: number): Entry => ({
-    id: nextEntry++,
-    key: pick(keysOf[kind] as string[]),
-    time: time(),
-    values: valuesOf(kind),
-  })
+  const entry = (kind: number): Entry => {
+    const made: Entry = {
+      id: nextEntry++,
+      key: pick(keysOf[kind] as string[]),
+      time: time(),
+      values: valuesOf(kind),
+    }
+    if (mode.before && random() < 0.7) made.before = valuesOf(kind)
+    return made
+  }
   items.emit(nodeKeys.filter(() => random() < 0.85).map((id) => insert(id, itemOf(id))))
   links.emit(linkKeys.filter(() => random() < 0.85).map((id) => insert(id, linkOf(id))))
   zones.emit(zoneKeys.map((id) => insert(id, zoneOf(id))))
@@ -177,28 +194,34 @@ function run(seed: number): void {
     const count = Math.floor(random() * 6 * (keysOf[kind] as string[]).length)
     journal.emit(Array.from({ length: count }, () => insert(nextEntry, entry(kind))))
   })
-  const histories = journals.map((journal) =>
-    historyFrom(journal.source as LiveSource<Entry>, { key: 'key', values: 'values' }),
+  const histories = journals.map(
+    (journal) =>
+      historyFrom(journal.source as LiveSource<Entry>, {
+        key: 'key',
+        values: 'values',
+        before: mode.before ? 'before' : undefined,
+        into: mode.into ? 'data' : undefined,
+      }) as HistorySource<Values>,
   )
   const still: Item[] = [{ id: 'n0', a: 50, b: 'still' }]
   const marksOf = (): readonly Mark[] =>
     defineGraph({
       marks: [
         nodes(items.source, {
-          size: 'a',
-          color: 'b',
-          label: (item) => item.l ?? null,
+          size: mode.into ? read<Item>('a') : 'a',
+          color: mode.into ? read<Item>('b') : 'b',
+          label: (item) => (mode.into ? item.data?.l : undefined) ?? item.l ?? null,
           history: histories[0],
         }),
         nodes(still, { size: 'a', color: 'b' }),
         edges(links.source, {
-          source: 'from',
-          target: 'to',
-          width: 'w',
-          color: 'c',
+          source: mode.into ? read<Link>('from') : 'from',
+          target: mode.into ? read<Link>('to') : 'to',
+          width: mode.into ? read<Link>('w') : 'w',
+          color: mode.into ? read<Link>('c') : 'c',
           history: histories[1],
         }),
-        shapes(zones.source, { color: 'c', history: histories[2] }),
+        shapes(zones.source, { color: mode.into ? read<Zone>('c') : 'c', history: histories[2] }),
       ],
     }).marks
   const worlds = [true, false].map((steps) => {
@@ -311,6 +334,14 @@ describe('cursor steps read only the elements whose values change', () => {
   for (let first = 1; first <= 200; first += 25) {
     it(`match the full path on random histories, seeds ${first} to ${first + 24}`, () => {
       for (let seed = first; seed < first + 25; seed++) run(seed)
+    })
+  }
+
+  for (let first = 1; first <= 100; first += 25) {
+    it(`match the full path with values before and into a field, seeds ${first} to ${first + 24}`, () => {
+      for (let seed = first; seed < first + 25; seed++) {
+        run(seed, { into: seed % 3 !== 0, before: seed % 3 !== 1 })
+      }
     })
   }
 })

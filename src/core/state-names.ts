@@ -1,4 +1,4 @@
-import type { BuiltInState, StateKindStyles, StateStyle } from '../types'
+import type { BuiltInState, NodeStateStyle, StateKindStyles } from '../types'
 
 export const builtInStates: readonly BuiltInState[] = ['selected', 'hovered', 'focused']
 
@@ -12,14 +12,14 @@ export function freeStateNames(states: Readonly<Record<string, unknown>>): strin
   return Object.keys(states).filter((name) => !isBuiltInState(name))
 }
 
-export function byKind(value: StateStyle | StateKindStyles): value is StateKindStyles {
+export function byKind(value: NodeStateStyle | StateKindStyles): value is StateKindStyles {
   return value.nodes !== undefined || value.edges !== undefined || value.shapes !== undefined
 }
 
 export function styleFor(
-  value: StateStyle | StateKindStyles | undefined,
+  value: NodeStateStyle | StateKindStyles | undefined,
   kind: 'nodes' | 'edges' | 'shapes',
-): StateStyle | undefined {
+): NodeStateStyle | undefined {
   if (value === undefined) return undefined
   return byKind(value) ? value[kind] : value
 }

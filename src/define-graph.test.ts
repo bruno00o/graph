@@ -8,6 +8,7 @@ import {
   type GraphDefinitionOptions,
   type Hull,
   hull,
+  type KeyboardOptions,
   type LassoOptions,
   type LensOptions,
   type Mark,
@@ -46,8 +47,28 @@ describe('defineGraph', () => {
       lassoModifier: 'Shift',
       lassoEdges: false,
       keyboard: true,
+      keyboardZoom: true,
+      keyboardFit: true,
+      keyboardClear: true,
       fold: true,
       lens: { radius: 120, zoom: 3, key: null },
+    })
+  })
+
+  it('resolves keyboard options', () => {
+    const resolve = (option: boolean | KeyboardOptions) => {
+      const { keyboard, keyboardZoom, keyboardFit, keyboardClear } = defineGraph({
+        marks: [],
+        interaction: { keyboard: option },
+      }).interaction
+      return { keyboard, keyboardZoom, keyboardFit, keyboardClear }
+    }
+    expect(resolve(false).keyboard).toBe(false)
+    expect(resolve({ fit: false })).toEqual({
+      keyboard: true,
+      keyboardZoom: true,
+      keyboardFit: false,
+      keyboardClear: true,
     })
   })
 
@@ -121,7 +142,9 @@ describe('defineGraph', () => {
       bounds: null,
       padding,
       autoFit: 'first',
+      fitOnResize: false,
     })
+    expect(defineGraph({ marks: [], view: { fitOnResize: true } }).view.fitOnResize).toBe(true)
     const rect = { minX: -10, minY: -20, maxX: 30, maxY: 40 }
     const limited = defineGraph({ marks: [], view: { minZoom: 0.5, maxZoom: 4, bounds: rect } })
     expect(limited.view).toMatchObject({ minZoom: 0.5, maxZoom: 4, bounds: rect })

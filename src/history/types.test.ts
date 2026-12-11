@@ -6,6 +6,7 @@ import {
   type GraphInstance,
   groups,
   type HistoryEntry,
+  type HistoryInto,
   type HistorySource,
   type HistoryValues,
   type NodeMark,
@@ -76,6 +77,51 @@ describe('history types', () => {
     nodes(items, {
       history: historyFrom([{ key: 'a', time: 1, values: {}, present: false }]),
     })
+  })
+
+  it('reads values that go into a field of the items', () => {
+    type Record = { id: string; data: { status: string; weight: number }; extra?: { a: number } }
+    type Journal = {
+      id: string
+      node: string
+      time: number
+      after: { status?: string }
+      before: { status?: string } | null
+      label: string
+    }
+    const records: Record[] = []
+    const journal: Journal[] = []
+    const history = historyFrom(journal, {
+      key: 'node',
+      values: 'after',
+      before: 'before',
+      into: 'data',
+    })
+    expectTypeOf(history).toEqualTypeOf<HistorySource<HistoryInto<'data', { status?: string }>>>()
+    nodes(records, { history })
+    edges(records, { source: 'id', target: 'id', history })
+    const read = historyFrom(journal, {
+      key: 'node',
+      values: (entry) => entry.after,
+      before: (entry) => entry.before,
+      into: 'data',
+    })
+    nodes(records, { history: read })
+    nodes(records, {
+      history: historyFrom([{ key: 'a', time: 1, values: { weight: 2 } }], { into: 'data' }),
+    })
+    const elsewhere = historyFrom(journal, { key: 'node', values: 'after', into: 'extra' })
+    // @ts-expect-error
+    nodes(records, { history: elsewhere })
+    const unknownField = historyFrom(journal, { key: 'node', values: 'after', into: 'nope' })
+    // @ts-expect-error
+    nodes(records, { history: unknownField })
+    const top = historyFrom(journal, { key: 'node', values: 'after' })
+    // @ts-expect-error
+    nodes(records, { history: top })
+    // @ts-expect-error
+    historyFrom(journal, { key: 'node', values: 'after', before: 'label' })
+    historyFrom(journal, { key: 'node', values: 'after', before: 'after' })
   })
 
   it('lets the ends of an edge change', () => {
