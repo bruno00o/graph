@@ -248,6 +248,14 @@ const { nodes, shown } = graph.count()
 status.textContent = `${shown.nodes} of ${nodes} nodes shown`
 ```
 
+To keep such a line up to date, listen to [`countchange`](/docs/api/events#payloads): it fires once per frame at most, only when the counts change, and the graph counts only while it has a listener.
+
+```ts
+graph.on('countchange', ({ count }) => {
+  status.textContent = `${count.shown.nodes} of ${count.nodes} nodes shown`
+})
+```
+
 ## Shown elements
 
 ```ts

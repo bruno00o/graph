@@ -40,7 +40,7 @@ import { BridgeHost } from './bridges'
 import { BundleHost } from './bundles'
 import { HostCamera } from './camera'
 import { ContainerBoxes } from './containers'
-import { DataReads, forEachEdgeKey } from './data-reads'
+import { DataReads, forEachEdgeKey, noCount, sameCount } from './data-reads'
 import { DataStatus, loadedData } from './data-status'
 import { createDecorations } from './decorations'
 import { DragFollow } from './drag-follow'
@@ -245,6 +245,7 @@ export interface HostPage {
 const idleLayout = Object.freeze({ running: false, progress: 0 })
 const idleBundling = Object.freeze({ running: false })
 const rebaseDistance = 2 ** 20
+const countPace = 10
 
 export function createGraphCore<S extends string = string, M extends Mark = Mark>(
   options: CoreOptions<S, M>,
@@ -291,6 +292,9 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     options.onTimeChange,
   )
   let hideChecked = 0
+  let toldCount: GraphCount = noCount
+  let countDue = 0
+  let countLater: ReturnType<typeof setTimeout> | undefined
   let shownDetail = -1
   page.place(surface)
   const visited = new Set<HostSurface>([home, surface])
@@ -861,6 +865,25 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     if (born) emitter.emit('foldchange', { folded: born })
   }
 
+  function tellCount(): void {
+    const seen = sight()
+    const stale = reads.countStale(seen, sceneVersion)
+    const start = performance.now()
+    if (stale && start < countDue) {
+      countLater ??= setTimeout(() => {
+        countLater = undefined
+        request()
+      }, countDue - start)
+      return
+    }
+    const count = reads.count(seen, sceneVersion)
+    if (stale) countDue = start + (performance.now() - start) * countPace
+    if (count === toldCount) return
+    const told = toldCount
+    toldCount = count
+    if (!sameCount(told, count)) emitter.emit('countchange', { count })
+  }
+
   function countElements(): GraphCount {
     flushPending()
     return reads.count(sight(), sceneVersion)
@@ -1007,6 +1030,10 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
       dropHidden()
     }
     if (destroyed) return
+    if (emitter.has('countchange')) {
+      tellCount()
+      if (destroyed) return
+    }
     registry.takeHighlighted()
     syncContainers()
     decorations.prepare()
@@ -1106,6 +1133,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
       views.animation !== null ||
       motion.active ||
       follow.settling ||
+      countLater !== undefined ||
       spread.pending ||
       bundles.busy ||
       bridges.busy ||
@@ -1622,6 +1650,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
       unregister()
       probe = null
       clearTimeout(settleCheck)
+      clearTimeout(countLater)
       for (const waiter of settling.splice(0)) waiter.reject(endReason)
       layouts.destroy(endReason)
       follow.destroy()

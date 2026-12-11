@@ -19,7 +19,30 @@ import { dev } from '../dev'
 import type { Key } from '../types'
 import { countAlive } from './element-keys'
 import type { ElementKeys, Emitter } from './events'
-import type { GraphCount } from './graph-instance'
+import type { GraphCount, GraphShapeCount } from './graph-instance'
+
+export const noCount: GraphCount = Object.freeze({
+  nodes: 0,
+  edges: 0,
+  pending: 0,
+  shown: Object.freeze({ nodes: 0, edges: 0 }),
+})
+
+export function sameCount(a: GraphCount, b: GraphCount): boolean {
+  const shapesOf = (count: GraphCount) => (count as Partial<GraphShapeCount>).shapes ?? 0
+  const pendingOf = (count: GraphCount) => (count as Partial<GraphShapeCount>).pendingShapes ?? 0
+  const shownOf = (count: GraphCount) => (count as GraphShapeCount).shown.shapes ?? 0
+  return (
+    a.nodes === b.nodes &&
+    a.edges === b.edges &&
+    a.pending === b.pending &&
+    a.shown.nodes === b.shown.nodes &&
+    a.shown.edges === b.shown.edges &&
+    shapesOf(a) === shapesOf(b) &&
+    pendingOf(a) === pendingOf(b) &&
+    shownOf(a) === shownOf(b)
+  )
+}
 
 interface CountKey {
   readonly scene: number
@@ -208,6 +231,11 @@ export class DataReads {
       if (shapeKey !== undefined) keys.push(shapeKey)
     }
     return keys
+  }
+
+  countStale(seen: Sight, sceneVersion: number): boolean {
+    const key = this.#countKey
+    return !this.#lastCount || !key || !sameCountKey(key, this.#keyOf(seen, sceneVersion))
   }
 
   count(seen: Sight, sceneVersion: number): GraphCount {

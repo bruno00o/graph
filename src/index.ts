@@ -30,6 +30,7 @@ export type {
   EdgeTarget,
   ElementKeys,
   ElementKeysInput,
+  GraphCountEvent,
   GraphDataStatus,
   GraphDragEvent,
   GraphEventHandler,
