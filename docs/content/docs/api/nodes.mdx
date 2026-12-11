@@ -54,6 +54,14 @@ A **channel** is a field name or a function, and goes through a scale. A **style
 
 With `shape: 'box'`, `size` is the height of the box and `width` its width: `'label'` fits the width to the label, a number sets it. `cornerRadius` rounds the corners. See [Boxes](/docs/marks#boxes).
 
+## Size and zoom
+
+`sizeScale` is a constant of the mark, read only with `units: 'screen'`. The drawn diameter is the `size` times `clamp(growth ** log2(zoom / sizeScale.zoom), min, max)`; on a map, `clamp(growth ** (mapZoom - log2(sizeScale.zoom)), min, max)`. Picking, edge ends and arrows, badges, label places, anchors, hulls, the lens and the exports follow the drawn size. See [Sizes and zoom](/docs/marks#sizes-and-zoom).
+
+<api-table path="index.ts" name="SizeScale" />
+
+`nodes()` throws a `TypeError` when `sizeScale` is not an object, and a `RangeError` for a `zoom` or `growth` that is not a finite number above 0, a `min` outside (0, 1], or a `max` that is not finite or below 1. `defineGraph` throws a `RangeError` for a `sizeScale` beyond the first 128 node marks.
+
 ## Time
 
 `time` takes a moment, a period, or a list of them, an array or any iterable, for an element that exists over several periods. See [Time](/docs/time). `history` changes the fields of the items over time, read at the end of the time window: see [`historyFrom`](/docs/api/history).

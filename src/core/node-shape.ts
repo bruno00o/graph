@@ -81,7 +81,30 @@ export function nodeBox(nodes: NodeColumns, index: number, unit: number, out: No
 }
 
 export function nodeUnit(nodes: NodeColumns, index: number, zoom: number): number {
-  return nodes.screenUnits[index] === 1 ? 1 : zoom
+  if (nodes.screenUnits[index] !== 1) return zoom
+  const rule = nodes.sizeRule[index] ?? 0
+  return rule === 0 ? 1 : nodes.sizeScales.factor(rule, zoom)
+}
+
+export function worldUnit(nodes: NodeColumns, index: number, zoom: number): number {
+  if (nodes.screenUnits[index] !== 1) return 1
+  const rule = nodes.sizeRule[index] ?? 0
+  return (rule === 0 ? 1 : nodes.sizeScales.factor(rule, zoom)) / zoom
+}
+
+export function worldLength(
+  nodes: NodeColumns,
+  index: number,
+  value: number,
+  zoom: number,
+): number {
+  if (nodes.screenUnits[index] !== 1) return value
+  const rule = nodes.sizeRule[index] ?? 0
+  return (rule === 0 ? value : value * nodes.sizeScales.factor(rule, zoom)) / zoom
+}
+
+export function drawnDiameter(nodes: NodeColumns, index: number, zoom: number): number {
+  return (nodes.size[index] ?? 0) * nodeUnit(nodes, index, zoom)
 }
 
 export function halfWidthOf(nodes: NodeColumns, index: number): number {

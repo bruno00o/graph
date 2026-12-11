@@ -246,6 +246,7 @@ export type {
   ShapeRectangle,
   ShapeRings,
   ShapeScalesOptions,
+  SizeScale,
   SourceChange,
   SourceSubscription,
   SpreadOptions,

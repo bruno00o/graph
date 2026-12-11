@@ -1,5 +1,5 @@
 import { boxShape, containerShape, type NodeColumns } from './columns'
-import { boxDistance } from './node-shape'
+import { boxDistance, worldLength } from './node-shape'
 
 export interface Outline {
   x: number
@@ -29,10 +29,8 @@ export function nodeOutline(
   zoom: number,
   out: Outline,
 ): Outline {
-  const size = nodes.size[index] ?? 0
-  const screen = nodes.screenUnits[index] === 1
   const scale = zoom > 0 ? zoom : 1
-  const radius = (screen ? size / scale : size) / 2
+  const radius = worldLength(nodes, index, nodes.size[index] ?? 0, scale) / 2
   const shape = nodes.shape[index] ?? 0
   out.x = x
   out.y = y
@@ -42,10 +40,10 @@ export function nodeOutline(
   out.corner = 0
   if (shape === boxShape) {
     const width = nodes.width[index] ?? 0
-    out.halfWidth = Math.max((screen ? width / scale : width) / 2, radius)
+    out.halfWidth = Math.max(worldLength(nodes, index, width, scale) / 2, radius)
     out.halfHeight = radius
     const corner = nodes.corner[index] ?? 0
-    out.corner = Math.min(screen ? corner / scale : corner, out.halfWidth, radius)
+    out.corner = Math.min(worldLength(nodes, index, corner, scale), out.halfWidth, radius)
   } else if (shape === containerShape && boxes) {
     out.halfWidth = boxes[index * 4] ?? radius
     out.halfHeight = boxes[index * 4 + 1] ?? radius

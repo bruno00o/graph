@@ -20,7 +20,9 @@ import {
   minimumNodeRadius,
   nodeDistance,
   nodeTrim,
+  nodeUnit,
   trimsAsBox,
+  worldLength,
 } from './node-shape'
 import type { Positions } from './positions'
 import { edgeHalfHidden, edgeShown, nodeShown, type Sight } from './visibility'
@@ -652,7 +654,7 @@ export class PickIndex {
       return nodeTrim(source.nodes, index, zoom, dx / length, dy / length) / zoom
     }
     const size = (source.nodes.size[index] ?? 0) / 2
-    return Math.max(source.nodes.screenUnits[index] === 1 ? size / zoom : size, 1.25 / zoom)
+    return Math.max(worldLength(source.nodes, index, size, zoom), 1.25 / zoom)
   }
 
   #around(
@@ -786,7 +788,7 @@ export class PickIndex {
   #loop(source: PickSource, index: number, zoom: number): Cubic {
     const node = source.edges.source[index] ?? 0
     const size = (source.nodes.size[node] ?? 0) / 2
-    const radius = Math.max(source.nodes.screenUnits[node] === 1 ? size : size * zoom, 1.25)
+    const radius = Math.max(size * nodeUnit(source.nodes, node, zoom), 1.25)
     const reach = loopReach(radius, source.edges.bend[index] ?? 0, loopMinimum) / zoom
     const shift = loopShift(source.nodes, node, zoom) / zoom
     return loopCurve(source.positions.x(node) + shift, source.positions.y(node), reach)
@@ -797,7 +799,7 @@ export class PickIndex {
       return Math.max(this.#trim(source, index, zoom, dx, dy), minimumPickRadius / zoom)
     }
     const size = (source.nodes.size[index] ?? 0) / 2
-    const radius = source.nodes.screenUnits[index] === 1 ? size / zoom : size
+    const radius = worldLength(source.nodes, index, size, zoom)
     return Math.max(radius, minimumPickRadius / zoom)
   }
 
@@ -806,8 +808,7 @@ export class PickIndex {
     const dx = (x - positions.x(index)) * scale
     const dy = (y - positions.y(index)) * scale
     if (Math.hypot(dx, dy) <= minimumPickRadius) return true
-    const unit = nodes.screenUnits[index] === 1 ? 1 : scale
-    const distance = nodeDistance(nodes, index, dx, dy, unit)
+    const distance = nodeDistance(nodes, index, dx, dy, nodeUnit(nodes, index, scale))
     return distance <= Math.max(nodes.outlineWidth[index] ?? 0, 0) + shapeSlack
   }
 
@@ -819,7 +820,10 @@ export class PickIndex {
     scale: number,
     lens: PickSurface | null,
   ): number {
-    const screenReach = Math.max(this.#maxScreenRadius, minimumNodeRadius * maxShapeReach)
+    const screenReach = Math.max(
+      this.#maxScreenRadius * source.nodes.sizeScales.most(scale),
+      minimumNodeRadius * maxShapeReach,
+    )
     const reach =
       this.#maxWorldRadius +
       (screenReach + this.#maxOutline * Math.SQRT2 + minimumPickRadius + shapeSlack) / scale

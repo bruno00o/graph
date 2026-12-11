@@ -111,6 +111,8 @@ class Group implements HullShape {
   stroke = 0
   strokeWidth = 0
   padding = 0
+  screen = 0
+  scaled: number[] = []
   label: HullLabel | null = null
   dirty = true
 
@@ -197,6 +199,8 @@ export class HullLayer {
   #positionsVersion = -1
   #boxVersion = -1
   #detail = 0
+  #zoom = Number.NaN
+  #scales = -1
   #packed = true
   #labelIds = 0
   labelVersion = 0
@@ -253,6 +257,11 @@ export class HullLayer {
       }
     }
     const boxVersion = source.containers?.version ?? -1
+    const scales = source.nodes.sizeScales.version
+    if (scales !== this.#scales) {
+      this.#scales = scales
+      for (const group of this.#groups) group.dirty = true
+    }
     if (
       groupsChanged ||
       source.positions.version !== this.#positionsVersion ||
@@ -272,6 +281,18 @@ export class HullLayer {
       }
       this.#compute(group, source)
       computed = true
+    }
+    const zoom = source.sight?.zoom ?? 1
+    if (zoom !== this.#zoom) {
+      this.#zoom = zoom
+      for (const group of this.#groups) {
+        if (group.dirty || group.scaled.length === 0) continue
+        const padding = this.#padding(group, source)
+        if (padding === group.padding) continue
+        group.padding = padding
+        this.#instances(group)
+        computed = true
+      }
     }
     if (computed || groupsChanged || this.#packed) this.#pack()
     return pending
@@ -441,6 +462,7 @@ export class HullLayer {
     if (group.snapshot.length !== size) group.snapshot = new Float32Array(size)
     const snapshot = group.snapshot
     let screen = 0
+    const scaled: number[] = []
     let disk = 0
     const add = (x: number, y: number, r: number) => {
       scratch.x[disk] = x
@@ -480,10 +502,10 @@ export class HullLayer {
         const halfHeight = nodeSize / 2
         if (onScreen) {
           add(x, y, 0)
-          screen = Math.max(
-            screen,
-            Math.hypot(halfWidth, halfHeight) + (nodes.outlineWidth[index] ?? 0),
-          )
+          const reach = Math.hypot(halfWidth, halfHeight)
+          const rule = nodes.sizeRule[index] ?? 0
+          if (rule !== 0) scaled.push(rule, reach, nodes.outlineWidth[index] ?? 0)
+          else screen = Math.max(screen, reach + (nodes.outlineWidth[index] ?? 0))
           continue
         }
         const corner = Math.min(nodes.corner[index] ?? 0, halfWidth, halfHeight)
@@ -497,14 +519,34 @@ export class HullLayer {
         continue
       }
       add(x, y, onScreen ? 0 : nodeSize / 2)
-      screen = Math.max(screen, (onScreen ? nodeSize / 2 : 0) + (nodes.outlineWidth[index] ?? 0))
+      const rule = onScreen ? (nodes.sizeRule[index] ?? 0) : 0
+      if (rule !== 0) scaled.push(rule, nodeSize / 2, nodes.outlineWidth[index] ?? 0)
+      else {
+        screen = Math.max(screen, (onScreen ? nodeSize / 2 : 0) + (nodes.outlineWidth[index] ?? 0))
+      }
     }
     scratch.count = disk
     hullOutline(scratch, group.spec.shape, group.outline)
-    group.padding = group.spec.padding + screen
+    group.screen = screen
+    group.scaled = scaled
+    group.padding = this.#padding(group, source)
     if (group.label) hullTop(group.outline, group.label)
     group.dirty = false
     this.#instances(group)
+  }
+
+  #padding(group: Group, source: HullSource): number {
+    let screen = group.screen
+    const scaled = group.scaled
+    if (scaled.length > 0) {
+      const zoom = source.sight?.zoom ?? 1
+      const scales = source.nodes.sizeScales
+      for (let at = 0; at < scaled.length; at += 3) {
+        const reach = (scaled[at + 1] ?? 0) * scales.factor(scaled[at] ?? 0, zoom)
+        screen = Math.max(screen, reach + (scaled[at + 2] ?? 0))
+      }
+    }
+    return group.spec.padding + screen
   }
 
   #instances(group: Group): void {

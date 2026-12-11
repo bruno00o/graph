@@ -2,6 +2,7 @@ import { curveSegments, loopGrowth, loopMinimum, loopTurn } from '../core/edge-c
 import { arcThreshold } from '../core/geo-arc'
 import { atlasFontSize, labelGap } from '../core/label-metrics'
 import { boxBadgeInset } from '../core/node-shape'
+import { sizeRuleShift, sizeSlots } from '../core/size-scale'
 import { leastFade } from '../core/time-range'
 import { widthSlots } from '../core/width-scale'
 import { zoomFade } from '../core/zoom-range'
@@ -63,6 +64,7 @@ layout(std140) uniform Frame {
   uvec4 hiddenEdges;
   vec4 labelPaper;
   vec4 widthFloors[${widthSlots / 2}];
+  vec4 sizeScales[${sizeSlots}];
 };
 layout(std140) uniform States {
   vec4 stateNumbers[192];
@@ -123,6 +125,13 @@ float floorAt(uint at) {
   uint part = at & 3u;
   return part == 0u ? row.x : part == 1u ? row.y : part == 2u ? row.z : row.w;
 }
+float sizeFactor(uint flags, float scale) {
+  uint rule = flags >> ${sizeRuleShift}u;
+  if (rule == 0u) return 1.0;
+  vec4 r = sizeScales[rule - 1u];
+  return clamp(exp2((log2(scale) - r.x) * r.y), r.z, r.w);
+}
+float nodeScale(uint flags, float scale) { return (flags & 4u) != 0u ? sizeFactor(flags, scale) : scale; }
 float edgeLeast(uint slot) { return slot < ${widthSlots}u ? floorAt(slot) : -1.0; }
 float drawnWidth(float width, float least) {
   return least < 0.0 ? width : max(width * min(zoom, 1.0), min(width, least));
@@ -216,10 +225,7 @@ float nodeShown(ivec2 t) {
 }
 `
 
-export const nodeData: string = `${nodeSamplers}${spanData}${nodeSight}float nodeDiameter(vec4 style, float scale) {
-  uint flags = uint(style.w + 0.5);
-  return (flags & 4u) != 0u ? style.x : style.x * scale;
-}
+export const nodeData: string = `${nodeSamplers}${spanData}${nodeSight}float nodeDiameter(vec4 style, float scale) { return style.x * nodeScale(uint(style.w + 0.5), scale); }
 float nodeRadius(vec4 style, float scale) { return max(nodeDiameter(style, scale) * 0.5, 1.25); }
 bool boxStyle(vec4 style) { return (uint(style.w + 0.5) & ${boxFlag}u) != 0u; }
 #ifndef NO_CONTAINER_ENDS
@@ -236,7 +242,7 @@ vec4 nodeOutline(ivec2 t, vec4 style, float scale) {
   float radius = nodeRadius(style, scale);
   if (!boxStyle(style)) return vec4(radius, radius, radius, 0.0);
   vec2 box = texelFetch(nodeZoom, t, 0).zw;
-  float unit = (uint(style.w + 0.5) & 4u) != 0u ? 1.0 : scale;
+  float unit = nodeScale(uint(style.w + 0.5), scale);
   float wide = max(box.x * 0.5 * unit, 1.25);
   return vec4(wide, radius, min(box.y * unit, min(wide, radius)), 1.0);
 }

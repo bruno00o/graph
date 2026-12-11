@@ -24,6 +24,7 @@ import {
 } from '../core/label-metrics'
 import { primaryWeight, secondaryWeight } from '../core/label-width'
 import {
+  drawnDiameter,
   isBox,
   loopShift,
   type NodeBox,
@@ -40,6 +41,7 @@ import {
   type ShapeLabelFrame,
   type ShapeLabelSelection,
 } from '../core/shape-engine'
+import type { SizeScales } from '../core/size-scale'
 import { labelAlways, maxStates, noPaint, stateRow, wordFloat } from '../core/state-buffers'
 import { edgeShown, nodeShown, type Sight } from '../core/visibility'
 import type { LabelMode } from '../host/renderer'
@@ -291,13 +293,8 @@ export function stateStroke(
   return base
 }
 
-function screenDiameter(nodes: NodeColumns, index: number, zoom: number): number {
-  const size = nodes.size[index] ?? 0
-  return nodes.screenUnits[index] === 1 ? size : size * zoom
-}
-
 function screenRadius(nodes: NodeColumns, index: number, zoom: number): number {
-  return Math.max(screenDiameter(nodes, index, zoom) / 2, 1.25)
+  return Math.max(drawnDiameter(nodes, index, zoom) / 2, 1.25)
 }
 
 const boxScratch: NodeBox = { halfWidth: 0, halfHeight: 0, corner: 0 }
@@ -884,7 +881,8 @@ export class LabelLayer {
     const pixels = lifted(base * (screenUnits ? 1 : shrink), base, level, labelMin)
     if (pixels < labelMin && level !== labelAlways) return true
     const size = plan.size[at] ?? 0
-    const diameter = screenUnits ? size : size * zoom
+    const rule = plan.rule[at] ?? 0
+    const diameter = size * (!screenUnits ? zoom : rule === 0 ? 1 : plan.factor(rule, zoom))
     const minimum = plan.minimum[at] ?? 0
     if (minimum > 0 && diameter < minimum && level !== labelAlways) return true
     const placement = meta & planPlacement
@@ -1003,7 +1001,7 @@ export class LabelLayer {
       }
       const zoom = globe ? globeScale(globe, positions.y(index)) : view.zoom
       const minimum = nodes.labelMinScreenSize[index] ?? 0
-      const small = minimum > 0 && screenDiameter(nodes, index, zoom) < minimum
+      const small = minimum > 0 && drawnDiameter(nodes, index, zoom) < minimum
       if (!force && !all && !always && small) {
         sink?.refuse?.('node', index, 'node-too-small')
         return
@@ -1476,7 +1474,10 @@ export class LabelLayer {
       const order = frame.order
       const largest = nodes.size[order[0] ?? 0] ?? 0
       const reach =
-        (cullMargin + (frame.screenLabels ? largest : largest * view.zoom) / 2) / view.zoom
+        (cullMargin +
+          (frame.screenLabels ? largest * nodes.sizeScales.most(view.zoom) : largest * view.zoom) /
+            2) /
+        view.zoom
       const left = centerX - width / 2 / view.zoom - reach
       const right = centerX + width / 2 / view.zoom + reach
       const top = centerY - height / 2 / view.zoom - reach
@@ -1650,6 +1651,7 @@ export interface LabelOrder {
 
 export class LabelPlan {
   size: Float32Array = new Float32Array(0)
+  rule: Uint8Array = new Uint8Array(0)
   pixels: Float32Array = new Float32Array(0)
   minimum: Float32Array = new Float32Array(0)
   meta: Uint8Array = new Uint8Array(0)
@@ -1661,6 +1663,11 @@ export class LabelPlan {
   #located = -1
   #source: Positions | null = null
   #generation = -1
+  #scales: SizeScales | null = null
+
+  factor(rule: number, zoom: number): number {
+    return this.#scales?.factor(rule, zoom) ?? 1
+  }
 
   measured(generation: number): void {
     if (generation === this.#generation) return
@@ -1683,6 +1690,7 @@ export class LabelPlan {
   fill(nodes: NodeColumns, order: Uint32Array, length: number): void {
     this.#length = length
     this.#located = -1
+    this.#scales = nodes.sizeScales
     if (this.meta.length < length) {
       const capacity = Math.max(64, length)
       this.x = new Float32Array(capacity)
@@ -1690,6 +1698,7 @@ export class LabelPlan {
       this.width = new Float32Array(capacity)
       this.height = new Float32Array(capacity)
       this.size = new Float32Array(capacity)
+      this.rule = new Uint8Array(capacity)
       this.pixels = new Float32Array(capacity)
       this.minimum = new Float32Array(capacity)
       this.meta = new Uint8Array(capacity)
@@ -1697,6 +1706,7 @@ export class LabelPlan {
     for (let at = 0; at < length; at++) {
       const index = order[at] ?? 0
       this.size[at] = nodes.size[index] ?? 0
+      this.rule[at] = nodes.screenUnits[index] === 1 ? (nodes.sizeRule[index] ?? 0) : 0
       this.pixels[at] = nodes.labelSize[index] || nodeLabelSize
       this.minimum[at] = nodes.labelMinScreenSize[index] ?? 0
       this.meta[at] =

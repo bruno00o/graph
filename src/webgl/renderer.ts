@@ -9,6 +9,7 @@ import { atlasFontSize } from '../core/label-metrics'
 import { type LayerFilter, maxLayerSlots } from '../core/mark-layers'
 import type { Positions } from '../core/positions'
 import type { ShapeLabelFrame, ShapeLayer } from '../core/shape-engine'
+import { type SizeScales, sizeRuleShift, sizeSlots } from '../core/size-scale'
 import { maxStates, noPaint, type StateBuffers, stateRow, stateRows } from '../core/state-buffers'
 import { openTime, type TimeFilter, type TimeSpans } from '../core/time-range'
 import { screenWidth, type WidthFloors, widthSlots } from '../core/width-scale'
@@ -367,7 +368,11 @@ function createRenderer(
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter)
   }
 
-  const frameBlock = new Float32Array(frameFloats + widthSlots * 2).fill(screenWidth, frameFloats)
+  const frameBlock = new Float32Array(frameFloats + widthSlots * 2 + sizeSlots * 4).fill(
+    screenWidth,
+    frameFloats,
+    frameFloats + widthSlots * 2,
+  )
   const frameWords = new Uint32Array(frameBlock.buffer)
   const frameBuffer = gl.createBuffer()
   gl.bindBuffer(gl.UNIFORM_BUFFER, frameBuffer)
@@ -376,6 +381,8 @@ function createRenderer(
   let shapeFloorsSent: WidthFloors | null = null
   let edgeFloorsVersion = -1
   let shapeFloorsVersion = -1
+  let sizeScalesSent: SizeScales | null = null
+  let sizeScalesVersion = -1
   gl.bindBufferBase(gl.UNIFORM_BUFFER, blocks.Frame, frameBuffer)
   const statesBlock = new ArrayBuffer(statesBlockSize)
   const statesBuffer = gl.createBuffer()
@@ -886,7 +893,8 @@ function createRenderer(
       (boxed ? boxFlag : shape) |
       ((nodes.screenUnits[index] ?? 0) << 2) |
       ((nodes.alive[index] ?? 0) << 3) |
-      (Math.min(nodes.slot[index] ?? 0, maxLayerSlots) << 4)
+      (Math.min(nodes.slot[index] ?? 0, maxLayerSlots) << 4) |
+      ((nodes.sizeRule[index] ?? 0) << sizeRuleShift)
     nodeStyle.data[at] = nodes.size[index] ?? 0
     nodeStyle.data[at + 1] = nodes.strokeWidth[index] ?? 0
     nodeStyle.data[at + 2] = nodes.opacity[index] ?? 1
@@ -1752,6 +1760,13 @@ function createRenderer(
       shapeFloorsSent = shapes
       shapeFloorsVersion = shapes.version
       send = widthSlots * 2
+    }
+    const sizes = input?.scene.nodes.sizeScales ?? null
+    if (sizes && (sizes !== sizeScalesSent || sizes.version !== sizeScalesVersion)) {
+      frameBlock.set(sizes.rules, frameFloats + widthSlots * 2)
+      sizeScalesSent = sizes
+      sizeScalesVersion = sizes.version
+      send = widthSlots * 2 + sizeSlots * 4
     }
     return send
   }

@@ -11,6 +11,7 @@ import {
   boxBadgeInset,
   boxDistance,
   diamondReach,
+  drawnDiameter,
   endBox,
   isBox,
   loopShift,
@@ -1024,8 +1025,7 @@ export function writeSvg(scene: SvgScene): string {
         y: halfHeight - inset,
       }
     }
-    const size = nodes.size[index] ?? 0
-    const diameter = nodes.screenUnits[index] === 1 ? size : size * zoom
+    const diameter = drawnDiameter(nodes, index, zoom)
     const box = boxOf(index, sourceScratch)
     const x = box
       ? box.halfWidth - box.corner * boxBadgeInset

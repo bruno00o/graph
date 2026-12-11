@@ -2,6 +2,7 @@ import { badgeCorners } from './core/badges'
 import { historyEngineOf } from './core/history'
 import { maxLayerSlots } from './core/mark-layers'
 import { shapeEngineOf } from './core/shape-engine'
+import { type SizeScaleOptions, sizeSlots } from './core/size-scale'
 import { spreadGap } from './core/spread'
 import { byKind, freeStateNames, maxFreeStates } from './core/state-names'
 import { resolvePadding } from './core/view'
@@ -303,6 +304,18 @@ function checkWidths(marks: readonly Mark[]): void {
   }
 }
 
+function checkSizes(marks: readonly Mark[]): void {
+  let slot = 0
+  for (const mark of marks) {
+    if (mark.type !== 'nodes') continue
+    if (slot++ < sizeSlots) continue
+    if ((mark as { readonly options?: SizeScaleOptions }).options?.sizeScale === undefined) continue
+    throw new RangeError(
+      `defineGraph: only the first ${sizeSlots} node marks can scale their size with the zoom`,
+    )
+  }
+}
+
 function resolveSupport(
   options: SupportStateOptions | null | undefined,
   states: readonly string[],
@@ -430,6 +443,7 @@ export function defineGraph<S extends string = never, M extends Mark = never>(
   }
   checkLayers(options.marks)
   checkWidths(options.marks)
+  checkSizes(options.marks)
   const states = freezeStates(options.states ?? ({} as StateStyles<S>))
   const free = freeStateNames(states)
   if (free.length > maxFreeStates) {
