@@ -1704,9 +1704,10 @@ export interface InteractionOptions {
   readonly lasso?: boolean | LassoOptions | undefined
   /**
    * Focus, select and move the view from the keyboard. The graph element becomes focusable.
+   * `KeyboardOptions` turns off some keys and keeps the others.
    * @default true
    */
-  readonly keyboard?: boolean | undefined
+  readonly keyboard?: boolean | KeyboardOptions | undefined
   /**
    * Double-click on a group, or Enter on a focused group, folds or unfolds it.
    * @default true
@@ -1719,6 +1720,28 @@ export interface InteractionOptions {
    * @default false
    */
   readonly lens?: boolean | LensOptions | undefined
+}
+
+/**
+ * Keys of the keyboard, in `interaction.keyboard`. The arrows, Enter, Space, Shift and the arrows,
+ * and the announcements of the focused node stay on.
+ */
+export interface KeyboardOptions {
+  /**
+   * The `+` and `-` keys zoom in and out, with `zoom` on.
+   * @default true
+   */
+  readonly zoom?: boolean | undefined
+  /**
+   * The `0` key fits the whole graph, with `pan` and `zoom` on.
+   * @default true
+   */
+  readonly fit?: boolean | undefined
+  /**
+   * Escape clears the selection, then removes the focus. Escape still cancels a lasso.
+   * @default true
+   */
+  readonly clear?: boolean | undefined
 }
 
 /** Options of the lasso, in `interaction.lasso`. */
@@ -1823,6 +1846,13 @@ export interface ViewLimitOptions {
    * @default 'first'
    */
   readonly autoFit?: AutoFit | undefined
+  /**
+   * Fits the view again, at once, when the graph element changes size, as long as the view has not
+   * moved since the last fit: the automatic one, or a `view.fit`. A gesture, `view.set` or
+   * `view.zoomBy` stops it until the next fit. No effect on a map.
+   * @default false
+   */
+  readonly fitOnResize?: boolean | undefined
 }
 
 /**

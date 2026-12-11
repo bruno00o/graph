@@ -179,6 +179,7 @@ function hostSurface(map: MapLibreMap, options: MapSurfaceOptions): HostSurface 
         bounds: null,
         padding: defaultViewPadding,
         autoFit: 'never',
+        fitOnResize: false,
       },
     }
   }

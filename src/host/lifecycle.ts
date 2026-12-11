@@ -104,6 +104,7 @@ export function coreAfterDestroy<S extends string, M extends Mark>(
       set: nothing,
       parent: () => undefined,
       children: () => [],
+      shownAs: () => undefined,
       keyOf: (name, value, parent) => groupKey(name, value, parent),
     },
     paths: { shortest: () => null, reach: () => noReach },

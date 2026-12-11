@@ -352,6 +352,7 @@ describe('after destroy', () => {
     expect(graph.positions.get('a')).toBeUndefined()
     expect(graph.groups.parent('a')).toBeUndefined()
     expect(graph.groups.children('a')).toEqual([])
+    expect(graph.groups.shownAs('a')).toBeUndefined()
     expect(graph.layers.names()).toEqual([])
     expect(graph.paths.shortest('a', 'c')).toBeNull()
     expect(graph.paths.reach('a')).toEqual({ nodes: [], costs: [], edges: [] })

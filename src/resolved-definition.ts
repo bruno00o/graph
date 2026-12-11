@@ -36,6 +36,9 @@ export interface ResolvedInteraction {
   readonly lassoModifier: 'Shift' | null
   readonly lassoEdges: boolean
   readonly keyboard: boolean
+  readonly keyboardZoom: boolean
+  readonly keyboardFit: boolean
+  readonly keyboardClear: boolean
   readonly fold: boolean
   readonly lens: ResolvedLens
 }
@@ -53,6 +56,7 @@ export interface ResolvedViewLimits {
   readonly bounds: ViewBounds | null
   readonly padding: ResolvedPadding
   readonly autoFit: AutoFit
+  readonly fitOnResize: boolean
 }
 
 export interface ResolvedTransitions {

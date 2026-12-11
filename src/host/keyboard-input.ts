@@ -53,7 +53,7 @@ export class KeyboardInput {
         return true
       }
       case 'zoom': {
-        if (!interaction.zoom) return false
+        if (!interaction.zoom || !interaction.keyboardZoom) return false
         const point = focused ? focus.point(focused) : null
         const anchor = point
           ? toScreen(view, size, point)
@@ -63,11 +63,11 @@ export class KeyboardInput {
         return true
       }
       case 'fit': {
-        if (!interaction.pan || !interaction.zoom) return false
+        if (!interaction.pan || !interaction.zoom || !interaction.keyboardFit) return false
         const fitted = views.fitView(views.wholeFit)
         if (!fitted) return false
         views.animateTo(fitted, keyDuration, 'userFit')
-        views.framedNow()
+        views.framedNow(views.wholeFit)
         return true
       }
       case 'activate':
@@ -85,6 +85,7 @@ export class KeyboardInput {
         return true
       case 'escape': {
         if (this.#source.cancelLasso()) return true
+        if (!interaction.keyboardClear) return false
         const current = selection.base()
         const count = current.nodes.length + current.edges.length + (current.shapes?.length ?? 0)
         if (interaction.select !== false && count > 0) {

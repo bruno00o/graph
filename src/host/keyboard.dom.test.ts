@@ -74,6 +74,36 @@ describe('keyboard and focus', () => {
     }
   })
 
+  it('leaves the zoom, fit and clear keys to the page when their part is off', () => {
+    const graph = mount(
+      { keyboard: { zoom: false, fit: false, clear: false } },
+      { x: 500, y: 500, zoom: 4 },
+    )
+    expect(press(graph, '+')).toBe(false)
+    expect(press(graph, '-')).toBe(false)
+    expect(press(graph, '0')).toBe(false)
+    expect(graph.view.get()).toEqual({ x: 500, y: 500, zoom: 4 })
+    graph.selection.set({ nodes: ['a'] })
+    graph.focus.set({ kind: 'node', key: 'a' })
+    expect(press(graph, 'Escape')).toBe(false)
+    expect(graph.selection.get().nodes).toEqual(['a'])
+    expect(graph.focus.get()?.key).toBe('a')
+    expect(press(graph, 'ArrowRight')).toBe(true)
+    expect(graph.focus.get()?.key).not.toBe('a')
+    expect(press(graph, 'Enter')).toBe(true)
+    graph.destroy()
+  })
+
+  it('keeps every key on with an empty keyboard object', () => {
+    const graph = mount({ keyboard: {} }, { x: 0, y: 0, zoom: 1 })
+    expect(press(graph, '+')).toBe(true)
+    expect(press(graph, '0')).toBe(true)
+    graph.selection.set({ nodes: ['a'] })
+    expect(press(graph, 'Escape')).toBe(true)
+    expect(graph.selection.get().nodes).toEqual([])
+    graph.destroy()
+  })
+
   it('keeps the view still when the keyboard focus moves off screen with pan off', () => {
     const graph = mount({ pan: false, zoom: false }, { x: -100, y: 0, zoom: 4 })
     graph.focus.set({ kind: 'node', key: 'a' })
