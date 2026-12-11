@@ -59,6 +59,7 @@ export interface FitRequest {
 export interface PendingBounds {
   readonly box: Bounds
   readonly options: FitOptions
+  readonly fit: FitRequest
 }
 
 interface LimitBox {
@@ -127,6 +128,9 @@ export class ViewControl {
   #interval = 0
   #intervalAt = Number.NEGATIVE_INFINITY
   #framedOnce = false
+  #lastFit: FitRequest | null = null
+  #width = 0
+  #height = 0
   #outgoing: ViewRequest | null = null
   #sent: ViewRequest[] = []
   #limitBox: LimitBox | null = null
@@ -162,6 +166,8 @@ export class ViewControl {
   }
 
   enter(memory: ViewMemory | null, fresh: boolean): void {
+    this.#width = -1
+    this.#height = -1
     if (memory) {
       this.moved = memory.moved
       this.framing = memory.framing
@@ -298,6 +304,21 @@ export class ViewControl {
     return cause
   }
 
+  resized(): void {
+    const { width, height } = this.viewport()
+    if (width > 0 && height > 0 && (width !== this.#width || height !== this.#height)) {
+      const known = this.#width >= 0
+      this.#width = width
+      this.#height = height
+      const last = this.#lastFit
+      if (known && last && !this.moved && this.#source.definition().view.fitOnResize) {
+        const fit: FitRequest = { keys: last.keys, options: { ...last.options, duration: 0 } }
+        if (!this.settleFit(fit)) this.pendingFit = fit
+      }
+    }
+    this.reconstrain()
+  }
+
   reconstrain(): void {
     const current = this.base()
     if (this.constrain(current) !== current) this.commit(current, 'limit')
@@ -429,9 +450,10 @@ export class ViewControl {
     if (this.pendingFit?.automatic) this.pendingFit = null
   }
 
-  framedNow(): void {
+  framedNow(fit: FitRequest): void {
     this.#framedOnce = true
     this.moved = false
+    this.#lastFit = fit
   }
 
   settleFit(fit: FitRequest, cause: ViewCause = 'apiFit'): boolean {
@@ -446,7 +468,7 @@ export class ViewControl {
       this.animateTo(target, fit.options.duration, cause)
     }
     this.#fitAnimation = this.animation
-    this.framedNow()
+    this.framedNow(fit)
     return true
   }
 
@@ -478,7 +500,7 @@ export class ViewControl {
     if (pendingBounds && this.sized()) {
       this.animateTo(this.frameBox(pendingBounds.box, pendingBounds.options), 0, 'apiFit')
       this.pendingBounds = null
-      this.framedNow()
+      this.framedNow(pendingBounds.fit)
     }
     const pendingFit = this.pendingFit
     if (!pendingFit || (pendingFit.automatic && this.#source.waiting())) return

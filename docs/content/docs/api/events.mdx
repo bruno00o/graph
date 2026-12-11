@@ -95,6 +95,8 @@ An edge drawn for several edges, between [folded groups](/docs/groups) or [merge
 
 <api-table path="index.ts" name="GraphIssuesEvent" />
 
+<api-table path="index.ts" name="GraphCountEvent" />
+
 <api-table path="index.ts" name="GraphLoadingEvent" />
 
 - `point` is in screen pixels relative to the graph element, `world` in world units.
@@ -109,6 +111,7 @@ An edge drawn for several edges, between [folded groups](/docs/groups) or [merge
 - `window` is the time window after the change, in milliseconds, `null` when every element shows. See [Time](/docs/time).
 - `hidden` lists the names of the hidden layers after the change, in the order of the marks. See [Multilayer graphs](/docs/multilayer).
 - `issues` lists the problems present in the data once a data change is applied, as [`graph.issues()`](/docs/api/graph-instance#issues) returns them, empty once they are all fixed. `issueschange` fires only when that list changes. A handler subscribed after the first data arrived reads the current list with `graph.issues()`.
+- `count` holds the counts of [`graph.count()`](/docs/api/graph-instance#count), the same object. `countchange` fires at the start of a frame, at most once per frame, when they differ from the last counts it reported, zero before the first: a status line follows data changes, folding, zoom ranges, the time window, layers and `hide` states without counting on each event. The graph counts only while a handler is subscribed, only when what `count()` depends on changed, and no sooner than ten times the last count took: at 100,000 nodes and 200,000 edges a count takes about 4 ms, so a time window that plays reports about every 40 ms, and the last change is always reported. Without a handler it costs nothing. A handler subscribed late reads the counts of now with `graph.count()`.
 - `loadingchange` carries the new `data` of the store: `loading` is `true` while a live source of the definition is loading, and `failed` lists the sources whose load failed. It fires once the change is applied, with the data the sources delivered. See [Loading](/docs/data#loading).
 - `positions` holds the target positions. Moves that come from your data do not emit `positionchange`. On a map, `geo` holds the same positions as longitude and latitude in degrees, with the longitude brought back to -180 up to 180.
 - With the origin `'layout'`, `positions` holds every node the run moved. A stopped run emits nothing.

@@ -73,6 +73,7 @@ const hullLabels = params.has('hulllabels')
 const shrinking = params.has('shrink')
 const elastic = params.has('elastic')
 const clustered = params.has('clusters')
+const counting = params.has('countchange')
 const icon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="black"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7z" fill="black"/></svg>')}`
 
 const rankOf = (item: Item | TimedItem) => (item as { rank?: number }).rank ?? 0
@@ -462,6 +463,11 @@ const graph = mountGraph(main, {
   ariaLabel: messages.graphLabel(formatNumber(items.length), formatNumber(links.length)),
 })
 const mounted = performance.now()
+let countReports = 0
+if (counting)
+  graph.on('countchange', () => {
+    countReports++
+  })
 const editor = live
   ? createShapeEditor(graph, {
       onEdit: (edits: readonly ShapeEdit[]) => {
@@ -510,6 +516,7 @@ Object.assign(window, {
     live,
     editor,
     frameCosts,
+    countReports: () => countReports,
     nextFrame,
     layoutRuns,
     history,
