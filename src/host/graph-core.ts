@@ -704,7 +704,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     edgeIndex: (key) => projection.edgeIndexOf(key),
     containers: () => (projection.active ? containerBoxes : null),
     sphere: () => camera.sphere(),
-    reconstrain: () => views.reconstrain(),
+    reconstrain: () => views.resized(),
     remeasured: () => {
       sceneVersion++
     },

@@ -96,6 +96,27 @@ describe('createGraph', () => {
     graph.destroy()
   })
 
+  it('fits the view again when its size changes, with fitOnResize', async () => {
+    const { items, links } = sample(40)
+    const graph = createGraph({
+      definition: defineGraph({
+        marks: [
+          nodes(items, { label: (item) => item.label }),
+          edges(links, { source: (link) => link.source, target: (link) => link.target }),
+        ],
+        layout: grid(),
+        view: { fitOnResize: true },
+      }),
+      size: { width: 500, height: 500 },
+    })
+    await graph.settled()
+    const before = graph.store.state.view.zoom
+    graph.update({ size: { width: 1000, height: 1000 } })
+    await graph.settled()
+    expect(graph.store.state.view.zoom).toBeGreaterThan(before * 1.5)
+    graph.destroy()
+  })
+
   it('selects, sets states and reads paths', async () => {
     const graph = createGraph({ definition: definitionOf(10) })
     graph.selection.set({ nodes: ['n1'] })

@@ -67,7 +67,7 @@ export class KeyboardInput {
         const fitted = views.fitView(views.wholeFit)
         if (!fitted) return false
         views.animateTo(fitted, keyDuration, 'userFit')
-        views.framedNow()
+        views.framedNow(views.wholeFit)
         return true
       }
       case 'activate':
