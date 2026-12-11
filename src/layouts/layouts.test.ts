@@ -201,6 +201,169 @@ describe('rings', () => {
   })
 })
 
+describe('rings by rank', () => {
+  interface Row {
+    readonly tier?: number | string | null | undefined
+  }
+
+  const rows = (tiers: readonly unknown[]): Row[] => tiers.map((tier) => ({ tier }) as Row)
+  const distance = (xy: Float32Array, index: number, from: [number, number] = [0, 0]) => {
+    const [x, y] = point(xy, index)
+    return Math.hypot(x - from[0], y - from[1])
+  }
+
+  it('gives each distinct value one ring, the smallest in the middle', async () => {
+    const data = rows([3, 1, 2, 1, 3, 3, 2, 1, 1, 2])
+    const xy = await run(
+      rings<Row>({ rank: 'tier', spacing: 0 }),
+      graphOf({ points: origin(data.length), data }),
+    )
+    const radii = new Map<number, number[]>()
+    data.forEach((row, index) => {
+      const list = radii.get(row.tier as number) ?? []
+      list.push(distance(xy, index))
+      radii.set(row.tier as number, list)
+    })
+    for (const list of radii.values()) {
+      for (const radius of list) expect(radius).toBeCloseTo(list[0] ?? 0, 3)
+    }
+    const first = radii.get(1)?.[0] ?? 0
+    const second = radii.get(2)?.[0] ?? 0
+    const third = radii.get(3)?.[0] ?? 0
+    expect(first).toBeGreaterThan(0)
+    expect(second).toBeGreaterThanOrEqual(first + 10 - 1e-3)
+    expect(third).toBeGreaterThanOrEqual(second + 10 - 1e-3)
+  })
+
+  it('spreads a ring evenly starting at the top, in order', async () => {
+    const data = rows([1, 1, 1, 1])
+    const xy = await run(
+      rings<Row>({ rank: 'tier', spacing: 0 }),
+      graphOf({ points: origin(4), data }),
+    )
+    const radius = distance(xy, 0)
+    expect(point(xy, 0)[0]).toBeCloseTo(0, 3)
+    expect(point(xy, 0)[1]).toBeCloseTo(-radius, 3)
+    expect(point(xy, 1)[0]).toBeCloseTo(radius, 3)
+    expect(point(xy, 2)[1]).toBeCloseTo(radius, 3)
+    expect(point(xy, 3)[0]).toBeCloseTo(-radius, 3)
+  })
+
+  it('puts a lone node of the first ring in the middle', async () => {
+    const data = rows([1, 2, 2, 2])
+    const xy = await run(
+      rings<Row>({ rank: 'tier', spacing: 0 }),
+      graphOf({ points: origin(4), data }),
+    )
+    expect(point(xy, 0)).toEqual([0, 0])
+    for (const index of [1, 2, 3]) expect(distance(xy, index)).toBeGreaterThan(9.9)
+  })
+
+  it('gives a first ring of several nodes a radius', async () => {
+    const data = rows([1, 1, 2])
+    const xy = await run(
+      rings<Row>({ rank: 'tier', spacing: 0 }),
+      graphOf({ points: origin(3), data }),
+    )
+    expect(distance(xy, 0)).toBeCloseTo(5, 3)
+    expect(distance(xy, 1)).toBeCloseTo(distance(xy, 0), 3)
+  })
+
+  it('orders the rings of strings by ranks, then the others', async () => {
+    const data = rows(['c', 'a', 'b', 'd', 5, 2])
+    const xy = await run(
+      rings<Row>({ rank: 'tier', ranks: ['b', 'a', 'missing'], spacing: 0 }),
+      graphOf({ points: origin(data.length), data }),
+    )
+    const radius = (index: number) => distance(xy, index)
+    expect(radius(2)).toBe(0)
+    expect(radius(1)).toBeGreaterThan(radius(2))
+    expect(radius(5)).toBeGreaterThan(radius(1))
+    expect(radius(4)).toBeGreaterThan(radius(5))
+    expect(radius(0)).toBeGreaterThan(radius(4))
+    expect(radius(3)).toBeGreaterThan(radius(0))
+  })
+
+  it('puts nodes without a rank on one outer ring', async () => {
+    const data = rows([1, 2, undefined, null, Number.NaN, Number.POSITIVE_INFINITY, {}, true])
+    const xy = await run(
+      rings<Row>({ rank: 'tier', spacing: 0 }),
+      graphOf({ points: origin(data.length), data }),
+    )
+    const outer = distance(xy, 2)
+    for (const index of [3, 4, 5, 6, 7]) expect(distance(xy, index)).toBeCloseTo(outer, 3)
+    expect(outer).toBeGreaterThan(distance(xy, 1))
+    expect(distance(xy, 1)).toBeGreaterThan(distance(xy, 0))
+  })
+
+  it('grows a crowded ring so its nodes keep their gap', async () => {
+    const count = 40
+    const data = rows([1, 1, ...Array.from({ length: count }, () => 2)])
+    const graph = graphOf({ points: origin(count + 2), data })
+    const xy = await run(rings<Row>({ rank: 'tier', spacing: 6 }), graph)
+    const radius = distance(xy, 2)
+    expect(radius).toBeGreaterThanOrEqual(distance(xy, 0) + 10 + 6 - 1e-3)
+    let nearest = Number.POSITIVE_INFINITY
+    for (let a = 2; a < count + 2; a++) {
+      for (let b = a + 1; b < count + 2; b++) {
+        const [ax, ay] = point(xy, a)
+        const [bx, by] = point(xy, b)
+        nearest = Math.min(nearest, Math.hypot(ax - bx, ay - by))
+      }
+    }
+    expect(nearest).toBeGreaterThanOrEqual(10 + 6 - 1e-3)
+  })
+
+  it('keeps the center in the middle, out of its ring', async () => {
+    const data = rows([1, 1, 2])
+    const xy = await run(
+      rings<Row>({ rank: 'tier', center: 'n1', spacing: 0 }),
+      graphOf({
+        points: [
+          [10, 0],
+          [0, 0],
+          [20, 0],
+        ],
+        data,
+      }),
+    )
+    const middle = point(xy, 1)
+    expect(middle[0]).toBeCloseTo(10, 3)
+    expect(middle[1]).toBeCloseTo(0, 3)
+    expect(distance(xy, 0, middle)).toBeGreaterThanOrEqual(10 - 1e-3)
+    expect(distance(xy, 2, middle)).toBeGreaterThan(distance(xy, 0, middle))
+  })
+
+  it('rings a fixed center without moving it', async () => {
+    const data = rows([1, 1, 1, 2])
+    const xy = await run(
+      rings<Row>({ rank: 'tier', center: 'n0', spacing: 0 }),
+      graphOf({
+        points: [[100, 0], ...origin(3)],
+        fixed: [0],
+        data,
+      }),
+    )
+    expect(point(xy, 0)).toEqual([100, 0])
+    expect(distance(xy, 1, [100, 0])).toBeGreaterThanOrEqual(10 - 1e-3)
+    expect(distance(xy, 3, [100, 0])).toBeGreaterThan(distance(xy, 1, [100, 0]))
+  })
+
+  it('reads the rank from a function', async () => {
+    const data = [{ n: 1 }, { n: 2 }]
+    const xy = await run(
+      rings<{ n: number }>({ rank: (item) => -item.n, spacing: 0 }),
+      graphOf({ points: origin(2), data }),
+    )
+    expect(point(xy, 1)).toEqual([0, 0])
+    expect(distance(xy, 0)).toBeGreaterThanOrEqual(10 - 1e-3)
+  })
+
+  it('refuses a rank that is neither a field nor a function', () => {
+    expect(() => rings({ rank: 3 as never })).toThrow(TypeError)
+  })
+})
+
 describe('radial', () => {
   it('places nodes on rings by their distance from the root, children beside their parent', async () => {
     const graph = graphOf({ points: origin(4), edges: [0, 1, 1, 2] })
@@ -328,7 +491,8 @@ describe('layout options', () => {
 
 describe('instant layouts with groups', () => {
   it('lays each group out as a block and keeps the containers apart', async () => {
-    for (const layout of [grid(), rings(), radial()]) {
+    const ranked = rings({ rank: (item: unknown) => (item === undefined ? 1 : 0) })
+    for (const layout of [grid(), rings(), ranked, radial()]) {
       const { graph, members } = groupedGraph()
       const xy = await run(layout, graph)
       expect(smallestGap(graph, xy)).toBeGreaterThan(8)

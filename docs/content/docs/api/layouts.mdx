@@ -85,6 +85,11 @@ A number sets the gap between rows and between columns; `{ rows, columns }` sets
 
 <api-table path="layouts/index.ts" name="RingsOptions" />
 
+- Without `rank`, ring `n` holds up to `⌊2πn⌋` nodes in `order`, and the first node sits in the middle.
+- With `rank`, each distinct value of a finite number or a string is one ring. Rings go outward in the order of `ranks`, then numbers from the smallest, then strings by first appearance in the data. Nodes with any other value, or none, go on a last ring.
+- A ring is at least `spacing` beyond the borders of the previous ring, and wide enough for its nodes to sit `spacing` apart along it, counting each node's diameter. Its nodes are evenly spread, from the top, in `order`. A lone node on the first ring, with no `center`, sits in the middle.
+- `center` goes in the middle and is left out of the rings, whatever its rank. A fixed one keeps its place.
+
 ## radial
 
 <api-table path="layouts/index.ts" name="RadialOptions" />
