@@ -269,4 +269,5 @@ export type {
   WheelMode,
   WidthScale,
 } from './types'
+export { type WatchGraphsOptions, watchGraphs } from './watch-graphs'
 export { lineWaypoints } from './waypoints'

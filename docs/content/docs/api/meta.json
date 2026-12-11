@@ -18,6 +18,7 @@
     "graph-instance",
     "graph-core",
     "events",
+    "watch-graphs",
     "---@bruno00o/graph/analysis---",
     "analysis",
     "---@bruno00o/graph/react---",
