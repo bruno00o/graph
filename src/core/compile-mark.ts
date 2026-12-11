@@ -7,6 +7,7 @@ import type {
   NodeMark,
   NodeOptions,
   ShapeMark,
+  SizeScale,
 } from '../types'
 import { toAccessor } from './accessor'
 import { historyTime } from './history'
@@ -50,6 +51,7 @@ export interface CompiledNodeMark extends CompiledNodeLabel {
   readonly image: Read | null
   readonly badges: CompiledBadges
   readonly screenUnits: boolean
+  readonly sizeScale: SizeScale | undefined
   readonly parent: Read | null
   readonly container: CompiledContainer
 }
@@ -266,6 +268,7 @@ export function compileNodeMark(mark: NodeMark<unknown>): CompiledNodeMark {
       (options.units === undefined &&
         options.longitude !== undefined &&
         options.latitude !== undefined),
+    sizeScale: options.sizeScale,
     parent: channel(options.parent),
     container: {
       shape: style(container?.shape),

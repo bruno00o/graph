@@ -2,7 +2,7 @@ import { containerShape, type NodeColumns } from '../core/columns'
 import { type GlobeCamera, globeScale } from '../core/globe'
 import type { GraphChanges } from '../core/graph-model'
 import type { Hierarchy } from '../core/hierarchy'
-import { boundingRadius } from '../core/node-shape'
+import { boundingRadius, nodeUnit } from '../core/node-shape'
 import type { PositionReader, Positions } from '../core/positions'
 import type { ProjectionChanges } from '../core/projection'
 import { type Packing, PlaceStacks, packMembers, spreadStep, stepZoom } from '../core/spread'
@@ -593,7 +593,7 @@ export class SpreadHost {
       radius[at] = !screen
         ? r
         : nodes.screenUnits[index] === 1
-          ? r + (nodes.outlineWidth[index] ?? 0)
+          ? r * nodeUnit(nodes, index, s) + (nodes.outlineWidth[index] ?? 0)
           : r * s
     })
     const gap = root ? (this.#placeGap ?? 0) : (nodes.gap[container] ?? 0)

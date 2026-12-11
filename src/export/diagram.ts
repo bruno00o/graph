@@ -381,7 +381,8 @@ export function readDiagram(
     const main = nodes.label[index] ?? null
     const secondary = nodes.secondary[index] ?? null
     const joined = main && secondary ? `${main}\n${secondary}` : (main ?? secondary)
-    const size = (nodes.labelSize[index] || nodeLabelSize) * (unit === 1 ? 1 : shrink)
+    const size =
+      (nodes.labelSize[index] || nodeLabelSize) * (nodes.screenUnits[index] === 1 ? 1 : shrink)
     const weight = nodes.labelWeight[index] || 500
     const labelFont = nodes.labelFont[index] ?? null
     const label = text(

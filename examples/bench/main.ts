@@ -39,7 +39,10 @@ const multilevel = levels === 'off' ? false : levels === 'on' ? true : 'auto'
 const untangle = params.get('untangle') === 'off' ? false : undefined
 const flow = params.has('flow')
 const decor = params.has('decor')
-const screen = params.has('screen')
+const screen = params.has('screen') || params.has('sizescale')
+const sizeScale = params.has('sizescale')
+  ? { growth: Number(params.get('sizescale')) || 1.3 }
+  : null
 const timed = params.has('time')
 const periods = Math.max(1, Number(params.get('periods') ?? 1))
 const split = params.has('ends')
@@ -310,6 +313,7 @@ const define = (nodeData: readonly (Item | TimedItem)[], zoneData: typeof zones 
     ...(engine ? {} : { x: 'x', y: 'y' }),
     ...(timed ? { time: spanOf } : {}),
     ...(screen ? { units: 'screen' as const } : {}),
+    ...(sizeScale ? { sizeScale } : {}),
     color: 'group',
     size: 'weight',
     label: 'label',

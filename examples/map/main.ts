@@ -42,6 +42,9 @@ const switching = params.has('switch')
 const unplaced = Number(params.get('unplaced') ?? 0)
 const shared = Number(params.get('shared') ?? 0)
 const spreading = params.has('spread')
+const sizing = params.get('sizescale')
+const sizeScale =
+  sizing === null ? undefined : { zoom: 2 ** 3, growth: Number(sizing) || 1.3, min: 0.4, max: 3 }
 const generated = stack ? createStacks() : createPlaces(count, edgeCount)
 const places = generated.places
 const routes = winding ? withCrossing(generated.routes) : generated.routes
@@ -123,6 +126,7 @@ function definitionOf(mode: FarMode) {
         latitude: (place) => spotOf.get(place.id)?.latitude ?? Number.NaN,
         color: 'group',
         size: (place) => (small ? 10 + place.weight / 8 : 4 + place.weight / 10),
+        sizeScale,
         shape: boxes ? 'box' : 'circle',
         label: { text: 'label', background: small && !boxes },
         badges: {

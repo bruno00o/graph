@@ -1,6 +1,7 @@
 import { toAccessor } from './core/accessor'
 import { GroupIndex, GroupSource, type GroupSpec, registerGrouping } from './core/group-index'
 import { isLiveSource } from './core/live-source'
+import { checkSizeScale } from './core/size-scale'
 import { checkWidthScale } from './core/width-scale'
 import { withoutUndefined } from './core/without-undefined'
 import type {
@@ -65,6 +66,7 @@ export function nodes<T>(
   data: GraphData<T>,
   options: NodeOptions<T> = {},
 ): NodeMark<T, MarkName, MarkLayer> {
+  checkSizeScale('nodes', options)
   return Object.freeze({
     type: 'nodes',
     name: options.name,
@@ -199,6 +201,7 @@ export function groups<T>(
   data: GraphData<T>,
   options: GroupOptions<T>,
 ): NodeMark<NodeGroup<T>, MarkName, MarkLayer> {
+  checkSizeScale('groups', options)
   const { by, key, parent, min, folded, ...look } = options as GroupOptions<unknown>
   const spec: GroupSpec = {
     name: options.name ?? (typeof by === 'function' ? '' : String(by)),

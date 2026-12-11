@@ -299,6 +299,37 @@ export type EdgeArrow = 'none' | 'source' | 'target' | 'both'
  */
 export type WidthScale = 'screen' | 'shrink'
 
+/**
+ * How the drawn size of nodes in screen units follows the zoom. The node is drawn `size` times
+ * `clamp(growth ** log2(z / zoom), min, max)` pixels wide, where `z` is the zoom of the view. On
+ * a map, where the zoom of the graph is `2 ** mapZoom`, the factor is
+ * `clamp(growth ** (mapZoom - log2(zoom)), min, max)`: one map zoom level is one doubling.
+ */
+export interface SizeScale {
+  /**
+   * Zoom at which the node is drawn at its `size`, in screen pixels per world unit as in `View`.
+   * On a map, `2 ** z` for the map zoom `z`.
+   * @default 1
+   */
+  readonly zoom?: number | undefined
+  /**
+   * Factor applied to the size each time the zoom doubles, a positive number: `1.25` makes the
+   * node a quarter larger per doubling and a fifth smaller per halving, `1` keeps its size.
+   * @default 1.25
+   */
+  readonly growth?: number | undefined
+  /**
+   * Smallest factor, above 0 and at most 1.
+   * @default 0.5
+   */
+  readonly min?: number | undefined
+  /**
+   * Largest factor, finite and at least 1.
+   * @default 2
+   */
+  readonly max?: number | undefined
+}
+
 /** One end of an edge: `'source'` or `'target'`. */
 export type EdgeEnd = 'source' | 'target'
 
@@ -619,6 +650,15 @@ export interface NodeOptions<T, N extends MarkName = MarkName, L extends MarkLay
    * grouped nodes for `groups()`, and to `'world'` otherwise.
    */
   readonly units?: 'world' | 'screen' | undefined
+  /**
+   * Lets nodes in screen units grow when zooming in and shrink when zooming out, between a smallest
+   * and a largest factor, with nothing rewritten as the zoom changes. Picking, edges, badges,
+   * label places, anchors, hulls and exports follow the drawn size; label text keeps its size.
+   * Nodes in world units ignore it, as they already scale with the zoom. A group of `groups()`
+   * without `units` nor `sizeScale` takes the one of the nodes it groups. Defaults to none: the
+   * size stays the same at every zoom.
+   */
+  readonly sizeScale?: SizeScale | undefined
   /**
    * Key of the group that contains the node, `null` for a top-level node. A node with children is a
    * group: unfolded, it draws as a container behind them; folded, it hides them and draws as a node.

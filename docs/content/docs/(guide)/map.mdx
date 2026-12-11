@@ -62,6 +62,19 @@ On a map, a node with `longitude` and `latitude` is sized in screen pixels: `uni
 
 A node placed by `x` and `y` in world units, or without coordinates, defaults to `'world'` and is huge at the zooms of a map: set `units: 'screen'` on it. A `groups()` mark takes the units of its first member.
 
+Between the two, a node in screen pixels can grow a little as the map zooms in, and shrink as it zooms out, with [`sizeScale`](/docs/marks#sizes-and-zoom). The zoom of the graph is 2 to the power of the zoom of the map, so one doubling is one map zoom level: the drawn diameter is the `size` times `clamp(growth ** (mapZoom - log2(sizeScale.zoom)), min, max)`. Set `zoom: 2 ** 10` to draw the `size` at map zoom 10.
+
+```ts
+nodes(places, {
+  longitude: 'lng',
+  latitude: 'lat',
+  size: 12,
+  sizeScale: { zoom: 2 ** 10, growth: 1.2, min: 0.5, max: 2 },
+})
+```
+
+Here a marker is 12 pixels wide at map zoom 10, 14.4 at zoom 11, 10 at zoom 9, and between 6 and 24 pixels at every zoom. On the globe, the factor follows the local scale of the globe, like the other sizes in pixels.
+
 ## Nodes at one place
 
 Nodes at the very same `longitude` and `latitude` draw on top of each other. With `spread: true` in the definition, they move apart around their place, `gap` pixels apart, and keep their gaps as the map zooms, flat or on the globe. Their data keeps its coordinates. To gather them instead, put them in a [group](/docs/groups#spread-children) by place: its children spread while it is unfolded. See [Nodes at one place](/docs/positions#nodes-at-one-place).

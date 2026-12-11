@@ -1,5 +1,6 @@
 import { boxShape, containerShape, type NodeColumns } from '../core/columns'
 import type { Hierarchy } from '../core/hierarchy'
+import { worldLength } from '../core/node-shape'
 import type { Positions } from '../core/positions'
 import type { Bounds } from '../core/view'
 import type { ContainerFrame } from './renderer'
@@ -112,7 +113,7 @@ export class ContainerBoxes implements ContainerFrame {
     const half = (index: number, value: number): number => {
       if (nodes.screenUnits[index] !== 1) return value / 2
       screenUnits = true
-      return value / 2 / zoom
+      return worldLength(nodes, index, value / 2, zoom)
     }
     for (let slot = this.count - 1; slot >= 0; slot--) {
       const index = this.order[slot] ?? 0

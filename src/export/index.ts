@@ -270,17 +270,20 @@ async function prepare(
   )
   let screenHulls: HullInput | null = null
   const sightHulls = new Map<number, HullInput>()
+  const scaled = scene.nodes.sizeScales.any
   const hullsAt = (zoom: number): HullInput => {
     const sight = sightAt(zoom, shownWindow)
     const detail = detailStep(scene.nodes, scene.edges, sight)
-    if (shownWindow === snapshot.window && detail === screenDetail) {
+    const sameZoom = !scaled || zoom === snapshot.view.zoom
+    if (shownWindow === snapshot.window && detail === screenDetail && sameZoom) {
       screenHulls ??= frozenHulls(snapshot.hulls)
       return screenHulls
     }
-    let hulls = sightHulls.get(detail)
+    const key = scaled ? zoom : detail
+    let hulls = sightHulls.get(key)
     if (!hulls) {
       hulls = snapshot.hullsFor(sight, positions, containers)
-      sightHulls.set(detail, hulls)
+      sightHulls.set(key, hulls)
     }
     return hulls
   }

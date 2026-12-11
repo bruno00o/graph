@@ -18,6 +18,7 @@ import {
   secondaryFactor,
 } from '../core/label-metrics'
 import { labelWidth, primaryWeight, type TextWidth } from '../core/label-width'
+import { worldUnit } from '../core/node-shape'
 import type { PositionReader } from '../core/positions'
 import type { Key, LayoutGraph, LayoutGroups, LayoutWork } from '../types'
 
@@ -125,7 +126,7 @@ function extentsOf(
   const extents = new Float32Array(capacity * 2)
   for (let index = 0; index < capacity; index++) {
     if (alive[index] !== 1) continue
-    const unit = nodes.screenUnits[index] === 1 ? 1 / zoom : 1
+    const unit = worldUnit(nodes, index, zoom)
     const halfHeight = ((nodes.size[index] ?? 0) / 2) * unit
     extents[index * 2] =
       nodes.shape[index] === boxShape ? ((nodes.width[index] ?? 0) / 2) * unit : halfHeight
@@ -173,7 +174,7 @@ export function layoutGraph(
     if (alive[index] !== 1) continue
     xy[index * 2] = positions.x(index)
     xy[index * 2 + 1] = positions.y(index)
-    const unit = nodes.screenUnits[index] === 1 ? 1 / zoom : 1
+    const unit = worldUnit(nodes, index, zoom)
     const halfHeight = ((nodes.size[index] ?? 0) / 2) * unit
     if (nodes.shape[index] === boxShape) {
       const halfWidth = ((nodes.width[index] ?? 0) / 2) * unit

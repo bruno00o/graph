@@ -114,6 +114,7 @@ import type {
   ShapeLabelOptions,
   ShapeOptions,
   ShapeScalesOptions,
+  SizeScale,
   SourceSubscription,
   SpreadOptions,
   StateHalo,
@@ -343,6 +344,7 @@ interface Inputs {
   ShapeOptions: ShapeOptions<Item>
   ShapeScalesOptions: ShapeScalesOptions
   ShowPresenceOptions: ShowPresenceOptions<Item, string, 'muted'>
+  SizeScale: SizeScale
   SourceSubscription: SourceSubscription
   SpreadOptions: SpreadOptions
   SchemaInput: SchemaInput

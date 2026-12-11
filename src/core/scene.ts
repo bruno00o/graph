@@ -73,6 +73,7 @@ import { boxCornerShare } from './node-shape'
 import { Palette } from './palette'
 import { shapeKinds } from './shape-engine'
 import { ShapeStore } from './shape-store'
+import { sizeRuleOf, sizeSlots } from './size-scale'
 import { spreadGap } from './spread'
 import { leastWidth } from './width-scale'
 import { readMaxZoom, readMinZoom } from './zoom-range'
@@ -91,7 +92,7 @@ export interface SceneDirty {
 
 export interface SceneNodeRecord extends NodeRecord {
   readonly container?: boolean
-  readonly screenUnits?: boolean
+  readonly units?: NodeMark<unknown>
 }
 
 export interface SceneEdgeRecord extends EdgeRecord {
@@ -856,7 +857,7 @@ export function createScene(
     if (!record.container && nodes.containerLayouts.size > 0) nodes.containerLayouts.delete(index)
     const held = record.container
       ? writeContainer(index, mark, datum)
-      : writeLook(index, mark, datum, record.screenUnits ?? mark.screenUnits)
+      : writeLook(index, mark, datum, record.units)
     nodes.opacity[index] = Math.min(1, Math.max(0, finiteOr(mark.opacity?.(datum), 1)))
     nodes.zoom.set(index, readMinZoom(mark.minZoom?.(datum)), readMaxZoom(mark.maxZoom?.(datum)))
     if (mark.time) nodes.time.read(index, mark.time(datum))
@@ -942,7 +943,7 @@ export function createScene(
     index: number,
     mark: CompiledNodeMark,
     datum: unknown,
-    screenUnits: boolean,
+    units: NodeMark<unknown> | undefined,
   ): unknown {
     let held: unknown
     let fill = toColor(mark.fill?.(datum))
@@ -977,7 +978,13 @@ export function createScene(
       mark.outline && !outline
         ? 0
         : Math.max(0, finiteOr(mark.outlineWidth?.(datum), outline ? defaults.nodeOutlineWidth : 0))
-    nodes.screenUnits[index] = screenUnits ? 1 : 0
+    const follows = units ? compileNodeMark(units) : null
+    nodes.screenUnits[index] = (follows ?? mark).screenUnits ? 1 : 0
+    nodes.sizeRule[index] = mark.sizeScale
+      ? sizeRuleOf(nodeSlot, mark.sizeScale)
+      : units && follows?.sizeScale
+        ? sizeRuleOf(slots.get(units) ?? sizeSlots, follows.sizeScale)
+        : 0
     const image = readImage(mark.image?.(datum))
     nodes.image[index] = image?.src ?? null
     nodes.imageScale[index] = image?.scale ?? 1
@@ -1026,6 +1033,7 @@ export function createScene(
     )
     nodes.outlineWidth[index] = 0
     nodes.screenUnits[index] = 0
+    nodes.sizeRule[index] = 0
     nodes.image[index] = null
     nodes.imageScale[index] = 1
     nodes.imageColor[index] = swapColor(palette, nodes.imageColor[index] ?? noColor, null, noColor)
@@ -1549,6 +1557,9 @@ export function createScene(
       })
       edges.floors.set(
         layered.flatMap((mark) => (mark.type === 'edges' ? [leastWidth(mark.options)] : [])),
+      )
+      nodes.sizeScales.set(
+        layered.flatMap((mark) => (mark.type === 'nodes' ? [mark.options.sizeScale] : [])),
       )
       const changed =
         nextLayers.length !== layers.length ||
