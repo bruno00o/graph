@@ -1,5 +1,6 @@
 import { containerShape, noColor } from '../core/columns'
 import { globeScreen } from '../core/globe'
+import { drawnDiameter } from '../core/node-shape'
 import { builtInStates, freeStateNames } from '../core/state-names'
 import { edgeShown, nodeShown, type Sight, shapeShown } from '../core/visibility'
 import { selectLabels } from '../export/labels'
@@ -102,9 +103,7 @@ export class Frame {
   }
 
   diameter(index: number): number {
-    const nodes = this.shot.scene.nodes
-    const size = nodes.size[index] ?? 0
-    return Math.max(nodes.screenUnits[index] === 1 ? size : size * this.zoom, nodeCull * 2)
+    return Math.max(drawnDiameter(this.shot.scene.nodes, index, this.zoom), nodeCull * 2)
   }
 
   shown(kind: AgentElementKind, index: number): boolean {

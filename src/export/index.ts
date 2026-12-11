@@ -270,17 +270,20 @@ async function prepare(
   )
   let screenHulls: HullInput | null = null
   const sightHulls = new Map<number, HullInput>()
+  const scaled = scene.nodes.sizeScales.any
   const hullsAt = (zoom: number): HullInput => {
     const sight = sightAt(zoom, shownWindow)
     const detail = detailStep(scene.nodes, scene.edges, sight)
-    if (shownWindow === snapshot.window && detail === screenDetail) {
+    const sameZoom = !scaled || zoom === snapshot.view.zoom
+    if (shownWindow === snapshot.window && detail === screenDetail && sameZoom) {
       screenHulls ??= frozenHulls(snapshot.hulls)
       return screenHulls
     }
-    let hulls = sightHulls.get(detail)
+    const key = scaled ? zoom : detail
+    let hulls = sightHulls.get(key)
     if (!hulls) {
       hulls = snapshot.hullsFor(sight, positions, containers)
-      sightHulls.set(detail, hulls)
+      sightHulls.set(key, hulls)
     }
     return hulls
   }
@@ -422,12 +425,15 @@ async function imageSources(
   read: ImageReader,
 ): Promise<ReadonlyMap<string, SvgImage>> {
   const { nodes } = snapshot.scene
+  const states = snapshot.states
   const sources = new Set<string>()
   for (let index = 0; index < nodes.capacity; index++) {
     if (nodes.alive[index] !== 1) continue
     const src = nodes.image[index]
     if (src) sources.add(src)
-    for (const badge of nodes.badges[index] ?? []) if (badge.image) sources.add(badge.image)
+    for (const badge of states.nodeBadges(index, nodes.badges[index] ?? null) ?? []) {
+      if (badge.image) sources.add(badge.image)
+    }
   }
   const list = [...sources]
   const images = await Promise.all(list.map(async (src) => read(src)))

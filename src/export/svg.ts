@@ -11,6 +11,7 @@ import {
   boxBadgeInset,
   boxDistance,
   diamondReach,
+  drawnDiameter,
   endBox,
   isBox,
   loopShift,
@@ -1024,8 +1025,7 @@ export function writeSvg(scene: SvgScene): string {
         y: halfHeight - inset,
       }
     }
-    const size = nodes.size[index] ?? 0
-    const diameter = nodes.screenUnits[index] === 1 ? size : size * zoom
+    const diameter = drawnDiameter(nodes, index, zoom)
     const box = boxOf(index, sourceScratch)
     const x = box
       ? box.halfWidth - box.corner * boxBadgeInset
@@ -1042,7 +1042,7 @@ export function writeSvg(scene: SvgScene): string {
     const pills: string[] = []
     const texts: string[] = []
     for (const index of indices) {
-      const badges = nodes.badges[index]
+      const badges = states.nodeBadges(index, nodes.badges[index] ?? null)
       if (!badges || nodes.alive[index] !== 1 || nodeFade(index) === 0) continue
       const frame = badgeFrame(index)
       if (!frame) continue
@@ -1416,7 +1416,9 @@ export function writeSvg(scene: SvgScene): string {
   }
   const plain: number[] = []
   for (const index of drawOrder) {
-    if (nodes.badges[index] && !nodeRaised(index)) plain.push(index)
+    if (!nodeRaised(index) && states.nodeBadges(index, nodes.badges[index] ?? null)) {
+      plain.push(index)
+    }
   }
   drawBadges(plain)
   drawLabels(0)

@@ -10,6 +10,7 @@ import type {
 } from '../types'
 import { EdgeWaypoints } from './edge-waypoints'
 import { NodeOrder } from './node-order'
+import { SizeScales } from './size-scale'
 import { TimeSpans } from './time-range'
 import { WidthFloors } from './width-scale'
 import { ZoomRanges } from './zoom-range'
@@ -108,6 +109,7 @@ export class NodeColumns {
   outlineWidth: Float32Array = new Float32Array(0)
   opacity: Float32Array = new Float32Array(0)
   screenUnits: Uint8Array = new Uint8Array(0)
+  sizeRule: Uint8Array = new Uint8Array(0)
   label: (string | null)[] = []
   secondary: (string | null)[] = []
   labelBackground: Uint32Array = new Uint32Array(0)
@@ -131,6 +133,7 @@ export class NodeColumns {
   readonly zoom: ZoomRanges = new ZoomRanges()
   readonly time: TimeSpans = new TimeSpans()
   readonly order: NodeOrder = new NodeOrder()
+  readonly sizeScales: SizeScales = new SizeScales()
 
   reserve(index: number): void {
     if (index < this.capacity) return
@@ -155,6 +158,7 @@ export class NodeColumns {
     this.outlineWidth = grow(this.outlineWidth, capacity)
     this.opacity = grow(this.opacity, capacity)
     this.screenUnits = grow(this.screenUnits, capacity)
+    this.sizeRule = grow(this.sizeRule, capacity)
     this.labelBackground = growColor(this.labelBackground, capacity)
     this.labelColor = growColor(this.labelColor, capacity)
     this.labelSize = grow(this.labelSize, capacity)

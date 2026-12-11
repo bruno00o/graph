@@ -4,6 +4,8 @@
 
 `badges` takes one function per corner. A badge with `text` shows a count or a letter, a badge with `image` an icon, here a check mark tinted with `var(--graph-paper)`. On pictures, the count badges take a wider ring in the paper color, `stroke` and `strokeWidth`, so they stand out from the picture. `outline` and `outlineWidth` draw a colored ring outside the shape.
 
+The `flagged` state adds a badge of its own: `states: { flagged: { badges: { topLeft: { … } } } }`. **Flag half the nodes** puts half the nodes in it with `graph.states.set`. The state badge joins the badges of each node, and takes the place of its flag at the top left while the state applies.
+
 The **Add label backgrounds** button rebuilds the definition with `label: { text: 'label', background: true }` and passes it to `graph.update`. Labels then sit on a plate in `--graph-label-background`.
 
 ## Try it
@@ -11,4 +13,5 @@ The **Add label backgrounds** button rebuilds the definition with `label: { text
 - Switch the theme in the header: tinted icons, badges and outlines follow it.
 - Press **Add label backgrounds** to draw plates behind the labels.
 - Press **Fade half the nodes**: they fade with their images and badges.
+- Press **Flag half the nodes**: a warning badge appears at the top left, over the letter flags, and leaves with the state.
 - Zoom out: badge text disappears first, then the badges.

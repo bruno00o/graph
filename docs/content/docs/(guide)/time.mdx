@@ -321,6 +321,63 @@ By default, `historyFrom` reads entries that are already `{ key, time, values }`
 
 `graph.history.of({ kind: 'node', key })` lists the entries of an element, and `graph.history.instant()` returns the moment the values are read at.
 
+### Items that hold their latest state
+
+Data often keeps each item in its latest state, its fields in an object, and a journal that gives, for each change, the fields before and after it. Two options of `historyFrom` read it as it is:
+
+- `into` names the field of the items that holds the object: the values go into that object, not into the items themselves;
+- `before` names the field of the entries that holds the values before the change: each field of an element is then taken back to its value before its first change, and the entries apply from there.
+
+```ts
+import { defineGraph, nodes } from '@bruno00o/graph'
+import { historyFrom } from '@bruno00o/graph/history'
+
+interface State {
+  readonly state: 'idle' | 'active'
+  readonly level: number
+}
+
+interface Item {
+  readonly id: string
+  readonly data: State
+}
+
+interface Change {
+  readonly id: string
+  readonly node: string
+  readonly time: Date
+  readonly before: Partial<State> | null
+  readonly after: Partial<State>
+}
+
+declare const latest: Item[]
+declare const changes: Change[]
+
+const history = historyFrom(changes, {
+  key: 'node',
+  values: 'after',
+  before: 'before',
+  into: 'data',
+})
+
+const definition = defineGraph({
+  marks: [
+    nodes(latest, {
+      color: (item) => item.data.state,
+      size: (item) => item.data.level,
+      history,
+    }),
+  ],
+})
+```
+
+Before its first change, a node shows its item with the values before that change; at each change, it takes the values after it; after the last one, it shows its item, when the journal agrees with it. The values before also count in the [scales](#scales-over-the-whole-history).
+
+- Each field goes back to the value before the first entry that changes it, so entries that each name only the fields they change are enough. A field whose first change gives no value before keeps the value of the item.
+- An entry that only gives a [presence](#when-elements-are-there) changes no field; it can still carry values before.
+- With a live source, an entry that arrives earlier than the others moves the start of its element: the element is read again, whatever the window.
+- The item the graph reads is a copy of yours with a copy of the object in `data`; the other fields keep their objects. An item without an object in `data` gets a new one.
+
 ### One journal for the timeline and the graph
 
 A journal of changes is also a list of [events](#events): pass the same array to the timeline and to `historyFrom`. The timeline counts the changes and steps from one to the next, and the graph shows the values of each moment:
@@ -432,3 +489,14 @@ A [history](#values-over-time) costs work only where a step crosses entries. Mea
 | Without a history, any step | under 0.2 ms of work |
 
 The scales of the history are read once, then again only for the elements whose entries or items change: the steps above cost the same as without them. Marks without a history cost nothing more.
+
+The [`into` and `before`](#items-that-hold-their-latest-state) options cost a little more, on the same graph and journal, with the values in a `data` object read by functions and a value before in every entry:
+
+| Step | `into` | `before` | Both |
+| --- | --- | --- | --- |
+| First frame, more than without them | 100 to 150 ms | 230 to 330 ms | 400 to 500 ms |
+| A step of one hour | 5 to 5.5 ms of work | 5 to 6 ms | 5.5 to 6.5 ms |
+| A step of one day | 44 to 46 ms of work | 35 to 38 ms | 45 to 49 ms |
+| A jump of 20 days | 195 to 200 ms of work | 177 to 179 ms | 199 to 204 ms |
+
+Steps stay as direct as without them: the values before are read once per element, then only again when its entries or its item change.

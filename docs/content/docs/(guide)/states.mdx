@@ -56,7 +56,7 @@ An aggregated edge shows the states of any of its [merged edges](/docs/transform
 
 ## Style options
 
-A style sets any of the properties of [`StateStyle`](/docs/api/define-graph#state-styles): `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, which moves dashes along edges (see [Flows](/docs/marks#flows)), `raise` (see [Raise a state](#raise-a-state)), `hide` (see [Hide members](#hide-members)) and `others` (see [Style the others](#style-the-others)). Leave a property out and the element keeps its own value. An `opacity` of `0.2` pushes an element into the background.
+A style sets any of the properties of [`NodeStateStyle`](/docs/api/define-graph#state-styles): `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, which moves dashes along edges (see [Flows](/docs/marks#flows)), `badges` (see [Badges](#badges)), `raise` (see [Raise a state](#raise-a-state)), `hide` (see [Hide members](#hide-members)) and `others` (see [Style the others](#style-the-others)). Leave a property out and the element keeps its own value. An `opacity` of `0.2` pushes an element into the background.
 
 `label: true` shows the label of a member, but still hides it when it is smaller than 8 pixels. `label: 'always'` shows it at every zoom: see [Show labels at any size](#show-labels-at-any-size).
 
@@ -76,9 +76,36 @@ defineGraph({
 
 `color` takes any CSS color or theme token, and its alpha sets how strong the glow is next to the element. `width` is in screen pixels beyond the element, up to 255; a negative or non-finite width throws a `RangeError`. See [`StateHalo`](/docs/api/define-graph#halo-of-a-state). When an element is in several states, the first state that sets a halo gives its color and width, as for the other properties. Shapes have no glow. The PNG and SVG exports draw the same glow.
 
+## Badges
+
+`badges` adds badges to the member nodes, by corner, with the fields of the [`badges` of `nodes()`](/docs/images-and-badges#badges): `text`, `image`, `fill`, `color`, `stroke`, `strokeWidth` and `minSize`. A state reads no data, so each corner takes a badge with constant values, not a function. It suits a marker that follows a set of keys, such as a spinner while a node loads, an alert or a search hit, without touching the data or the marks.
+
+```ts
+states: {
+  loading: { badges: { topRight: { image: '/icons/spinner.svg' } } },
+  flagged: { badges: { topLeft: { text: '!', fill: 'var(--graph-cat-2)' } } },
+}
+
+graph.states.add('loading', { nodes: [key] })
+```
+
+The badges of a state join the badges of the node, which keeps its own at the other corners:
+
+- at a corner set by both, the badge of the state wins while the node is in the state;
+- `null` at a corner removes the badge of the node there while the state applies;
+- between states, the first one that sets a corner wins, in the [priority](#priority) order: `selected`, `hovered`, `focused`, then your states in the order you declared them.
+
+When the node leaves the state, its own badges come back. A state may also set its badges on `selected`, `hovered` or `focused`, which have none by default.
+
+Groups take the badges of their states as nodes do: at the corners of the container while the group is unfolded, of the folded group otherwise. A folded group shows the badges of `selected` while it holds a selected member, as it shows the selected look.
+
+`badges` is for nodes. The `edges` and `shapes` of a [style by kind](#style-nodes-and-edges-apart) take none, nor does `others`: they do not compile, and `defineGraph` throws a `TypeError` if they come anyway. In a style for every kind, `badges` reach the nodes only, as `outline` does. An unknown corner throws a `TypeError`, a negative or non-finite `strokeWidth`, `minSize` or image `scale` a `RangeError`.
+
+The badge layer is rebuilt when a node joins or leaves a state that has badges, never for the other states. The rebuild covers every node with badges, its own or from a state, and takes a few milliseconds per 10,000 of them: on a graph with many badges, keep badges off `hovered`, which changes at each move of the pointer. A graph whose states have no badges does no extra work. An icon of a state badge loads when the definition is applied, before any node joins the state, and counts among the [256 images](/docs/images-and-badges#images) once. State badges are drawn above the node and raised with it, follow its opacity and hide with it. The PNG and SVG exports draw them, and their `badges: false` option leaves them out with the others. Like every badge, they are not picked: a click reaches the node.
+
 ## Style the others
 
-`others` styles every element outside the state, as long as the state has a member. It takes the same properties as a style, except `raise` and `others`.
+`others` styles every element outside the state, as long as the state has a member. It takes the same properties as a style, except `raise`, `badges` and `others`.
 
 ```ts
 states: {
@@ -117,7 +144,7 @@ To keep the neighbors of the hovered node, fill a free state on `pointerenter` w
 
 ## Style nodes and edges apart
 
-A style can be split by kind: `nodes` styles the member nodes, `edges` the member edges and `shapes` the member [shapes](/docs/shapes#states), each with all the properties of a style, `raise`, `hide` and `others` included.
+A style can be split by kind: `nodes` styles the member nodes, `edges` the member edges and `shapes` the member [shapes](/docs/shapes#states), each with all the properties of a style, `raise`, `hide` and `others` included, and `badges` for the nodes only.
 
 ```ts
 states: {

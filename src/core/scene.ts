@@ -19,11 +19,9 @@ import type {
   ScalesOptions,
   ShapeMark,
 } from '../types'
+import { type BadgePaint, finiteOr, readBadge, readImage } from './badges'
 import {
   arrowCodes,
-  badgeImageScale,
-  badgeMinSize,
-  badgeRingWidth,
   boxShape,
   containerCodes,
   containerShape,
@@ -73,6 +71,7 @@ import { boxCornerShare } from './node-shape'
 import { Palette } from './palette'
 import { shapeKinds } from './shape-engine'
 import { ShapeStore } from './shape-store'
+import { sizeRuleOf, sizeSlots } from './size-scale'
 import { spreadGap } from './spread'
 import { leastWidth } from './width-scale'
 import { readMaxZoom, readMinZoom } from './zoom-range'
@@ -91,7 +90,7 @@ export interface SceneDirty {
 
 export interface SceneNodeRecord extends NodeRecord {
   readonly container?: boolean
-  readonly screenUnits?: boolean
+  readonly units?: NodeMark<unknown>
 }
 
 export interface SceneEdgeRecord extends EdgeRecord {
@@ -346,10 +345,6 @@ function toNumber(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : Number.NaN
 }
 
-function finiteOr(value: unknown, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value) ? value : fallback
-}
-
 function codeOf<T extends string>(codes: Readonly<Record<T, number>>, value: unknown): number {
   return typeof value === 'string' && Object.hasOwn(codes, value) ? codes[value as T] : 0
 }
@@ -357,46 +352,16 @@ function codeOf<T extends string>(codes: Readonly<Record<T, number>>, value: unk
 function readBadges(
   compiled: CompiledBadges,
   datum: unknown,
-  palette: Palette,
+  paint: BadgePaint,
   fallbacks: ColorFallbacks,
 ): NodeBadge[] | null {
   if (compiled.length === 0) return null
   const badges: NodeBadge[] = []
   for (const [corner, read] of compiled) {
-    const badge = read(datum)
-    if (typeof badge !== 'object' || badge === null) continue
-    const { text, fill, color, image, stroke, strokeWidth, minSize } = badge as Record<
-      string,
-      unknown
-    >
-    const icon = readImage(image, badgeImageScale)
-    badges.push({
-      corner: cornerCodes[corner],
-      text: typeof text === 'number' ? String(text) : toText(text) || null,
-      fill: swapColor(palette, noColor, toColor(fill), fallbacks.badgeFill),
-      color: swapColor(palette, noColor, toColor(color), fallbacks.badgeInk),
-      ring: swapColor(palette, noColor, toColor(stroke), fallbacks.badgeRing),
-      ringWidth: Math.max(0, finiteOr(strokeWidth, badgeRingWidth)),
-      image: icon?.src ?? null,
-      imageScale: icon?.scale ?? badgeImageScale,
-      imageColor: swapColor(palette, noColor, icon?.color ?? null, noColor),
-      minSize: Math.max(0, finiteOr(minSize, badgeMinSize)),
-    })
+    const badge = readBadge(cornerCodes[corner], read(datum), paint, fallbacks)
+    if (badge) badges.push(badge)
   }
   return badges.length === 0 ? null : badges
-}
-
-function readImage(
-  value: unknown,
-  scaleFallback = 1,
-): { src: string; scale: number; color: string | null } | null {
-  if (typeof value === 'string') {
-    return value === '' ? null : { src: value, scale: scaleFallback, color: null }
-  }
-  if (typeof value !== 'object' || value === null) return null
-  const { src, scale, color } = value as Record<string, unknown>
-  if (typeof src !== 'string' || src === '') return null
-  return { src, scale: Math.max(0, finiteOr(scale, scaleFallback)), color: toColor(color) }
 }
 
 class RecordBatch<R extends { readonly index: number }> {
@@ -573,6 +538,7 @@ export function createScene(
   const edges = new EdgeColumns()
   const palette = new Palette()
   const fallbacks = pinFallbacks(palette)
+  const paintBadge: BadgePaint = (color, fallback) => swapColor(palette, noColor, color, fallback)
   const lanes = createEdgeLanes()
   const markLayers = new MarkLayers()
   const shapes = new ShapeStore(palette, nodes)
@@ -856,7 +822,7 @@ export function createScene(
     if (!record.container && nodes.containerLayouts.size > 0) nodes.containerLayouts.delete(index)
     const held = record.container
       ? writeContainer(index, mark, datum)
-      : writeLook(index, mark, datum, record.screenUnits ?? mark.screenUnits)
+      : writeLook(index, mark, datum, record.units)
     nodes.opacity[index] = Math.min(1, Math.max(0, finiteOr(mark.opacity?.(datum), 1)))
     nodes.zoom.set(index, readMinZoom(mark.minZoom?.(datum)), readMaxZoom(mark.maxZoom?.(datum)))
     if (mark.time) nodes.time.read(index, mark.time(datum))
@@ -942,7 +908,7 @@ export function createScene(
     index: number,
     mark: CompiledNodeMark,
     datum: unknown,
-    screenUnits: boolean,
+    units: NodeMark<unknown> | undefined,
   ): unknown {
     let held: unknown
     let fill = toColor(mark.fill?.(datum))
@@ -977,7 +943,13 @@ export function createScene(
       mark.outline && !outline
         ? 0
         : Math.max(0, finiteOr(mark.outlineWidth?.(datum), outline ? defaults.nodeOutlineWidth : 0))
-    nodes.screenUnits[index] = screenUnits ? 1 : 0
+    const follows = units ? compileNodeMark(units) : null
+    nodes.screenUnits[index] = (follows ?? mark).screenUnits ? 1 : 0
+    nodes.sizeRule[index] = mark.sizeScale
+      ? sizeRuleOf(nodeSlot, mark.sizeScale)
+      : units && follows?.sizeScale
+        ? sizeRuleOf(slots.get(units) ?? sizeSlots, follows.sizeScale)
+        : 0
     const image = readImage(mark.image?.(datum))
     nodes.image[index] = image?.src ?? null
     nodes.imageScale[index] = image?.scale ?? 1
@@ -987,7 +959,7 @@ export function createScene(
       image?.color ?? null,
       noColor,
     )
-    nodes.badges[index] = readBadges(mark.badges, datum, palette, fallbacks)
+    nodes.badges[index] = readBadges(mark.badges, datum, paintBadge, fallbacks)
     return held
   }
 
@@ -1026,10 +998,11 @@ export function createScene(
     )
     nodes.outlineWidth[index] = 0
     nodes.screenUnits[index] = 0
+    nodes.sizeRule[index] = 0
     nodes.image[index] = null
     nodes.imageScale[index] = 1
     nodes.imageColor[index] = swapColor(palette, nodes.imageColor[index] ?? noColor, null, noColor)
-    nodes.badges[index] = readBadges(look.badges, datum, palette, fallbacks)
+    nodes.badges[index] = readBadges(look.badges, datum, paintBadge, fallbacks)
     const layout = readLayout(look.layout?.(datum))
     if (layout) nodes.containerLayouts.set(index, layout)
     else if (nodes.containerLayouts.size > 0) nodes.containerLayouts.delete(index)
@@ -1549,6 +1522,9 @@ export function createScene(
       })
       edges.floors.set(
         layered.flatMap((mark) => (mark.type === 'edges' ? [leastWidth(mark.options)] : [])),
+      )
+      nodes.sizeScales.set(
+        layered.flatMap((mark) => (mark.type === 'nodes' ? [mark.options.sizeScale] : [])),
       )
       const changed =
         nextLayers.length !== layers.length ||

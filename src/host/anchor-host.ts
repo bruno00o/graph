@@ -78,9 +78,8 @@ export function createAnchorHost(context: AnchorContext): AnchorHost {
           zoom = current.zoom
         }
         const boxes = nodes.shape[index] === containerShape ? context.containers()?.boxes : null
-        const size = nodes.size[index] ?? 0
         const outline = nodes.outlineWidth[index] ?? 0
-        const radius = (nodes.screenUnits[index] === 1 ? size / 2 : (size / 2) * zoom) + outline
+        const radius = ((nodes.size[index] ?? 0) / 2) * nodeUnit(nodes, index, zoom) + outline
         const halfWidth = boxes
           ? (boxes[index * 4] ?? 0) * zoom
           : isBox(nodes, index)

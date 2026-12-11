@@ -9,6 +9,7 @@ import { atlasFontSize } from '../core/label-metrics'
 import { type LayerFilter, maxLayerSlots } from '../core/mark-layers'
 import type { Positions } from '../core/positions'
 import type { ShapeLabelFrame, ShapeLayer } from '../core/shape-engine'
+import { type SizeScales, sizeRuleShift, sizeSlots } from '../core/size-scale'
 import { maxStates, noPaint, type StateBuffers, stateRow, stateRows } from '../core/state-buffers'
 import { openTime, type TimeFilter, type TimeSpans } from '../core/time-range'
 import { screenWidth, type WidthFloors, widthSlots } from '../core/width-scale'
@@ -367,7 +368,11 @@ function createRenderer(
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter)
   }
 
-  const frameBlock = new Float32Array(frameFloats + widthSlots * 2).fill(screenWidth, frameFloats)
+  const frameBlock = new Float32Array(frameFloats + widthSlots * 2 + sizeSlots * 4).fill(
+    screenWidth,
+    frameFloats,
+    frameFloats + widthSlots * 2,
+  )
   const frameWords = new Uint32Array(frameBlock.buffer)
   const frameBuffer = gl.createBuffer()
   gl.bindBuffer(gl.UNIFORM_BUFFER, frameBuffer)
@@ -376,6 +381,8 @@ function createRenderer(
   let shapeFloorsSent: WidthFloors | null = null
   let edgeFloorsVersion = -1
   let shapeFloorsVersion = -1
+  let sizeScalesSent: SizeScales | null = null
+  let sizeScalesVersion = -1
   gl.bindBufferBase(gl.UNIFORM_BUFFER, blocks.Frame, frameBuffer)
   const statesBlock = new ArrayBuffer(statesBlockSize)
   const statesBuffer = gl.createBuffer()
@@ -872,6 +879,9 @@ function createRenderer(
   let badgesStale = false
   let badgesOn = true
   let badgeGeneration = -1
+  let stateBadgeVersion = 0
+  let stateIconVersion = 0
+  let stateIcons: string[] = []
 
   function packNode(nodes: NodeColumns, index: number): void {
     for (const set of labelSets) set.layer.forgetNode(index)
@@ -883,7 +893,8 @@ function createRenderer(
       (boxed ? boxFlag : shape) |
       ((nodes.screenUnits[index] ?? 0) << 2) |
       ((nodes.alive[index] ?? 0) << 3) |
-      (Math.min(nodes.slot[index] ?? 0, maxLayerSlots) << 4)
+      (Math.min(nodes.slot[index] ?? 0, maxLayerSlots) << 4) |
+      ((nodes.sizeRule[index] ?? 0) << sizeRuleShift)
     nodeStyle.data[at] = nodes.size[index] ?? 0
     nodeStyle.data[at + 1] = nodes.strokeWidth[index] ?? 0
     nodeStyle.data[at + 2] = nodes.opacity[index] ?? 1
@@ -923,7 +934,7 @@ function createRenderer(
   function refreshImages(nodes: NodeColumns): void {
     const loaded = images.takeLoaded()
     if (!loaded) return
-    if (badgeImageNodes > 0) badgesStale = true
+    if (badgeImageNodes > 0 || stateIcons.length > 0) badgesStale = true
     let first = Number.POSITIVE_INFINITY
     let last = -1
     for (let index = 0; index < nodes.capacity; index++) {
@@ -947,12 +958,14 @@ function createRenderer(
     let words = new Uint32Array(badgeData)
     let floats = new Float32Array(badgeData)
     const order = nodes.order
+    const states = input.states
+    const stated = states.nodeBadgeBits !== 0 && states.badgedNodes.size > 0
+    const all = stated ? new Set([...badged, ...states.badgedNodes]) : badged
     const listed =
-      order.used && badged.size > 1
-        ? [...badged].sort((a, b) => order.rankOf(a) - order.rankOf(b))
-        : badged
+      order.used && all.size > 1 ? [...all].sort((a, b) => order.rankOf(a) - order.rankOf(b)) : all
     for (const index of listed) {
-      for (const badge of nodes.badges[index] ?? []) {
+      const own = nodes.badges[index] ?? null
+      for (const badge of (stated ? states.nodeBadges(index, own) : own) ?? []) {
         if ((badgeCount + 1) * badgeStride > badgeData.byteLength) {
           const grown = new ArrayBuffer(badgeData.byteLength * 2)
           new Uint8Array(grown).set(new Uint8Array(badgeData))
@@ -1121,7 +1134,7 @@ function createRenderer(
       const drawn = nodeCapacity > dataLimit ? list.filter((index) => index < dataLimit) : list
       arrayData(nodeIndices, drawn, gl.DYNAMIC_DRAW)
       nodeDrawCount = drawn.length
-      if (badged.size > 1) badgesStale = true
+      if (badged.size + next.states.badgedNodes.size > 1) badgesStale = true
       touch()
     }
     let first = Number.POSITIVE_INFINITY
@@ -1388,8 +1401,25 @@ function createRenderer(
     if (next.dirty.edges.size > 0 || next.full || next.positionsChanged) spansStale = true
   }
 
+  function syncStateBadges(states: RenderInput['states']): void {
+    if (states.badgeStyleVersion !== stateIconVersion) {
+      stateIconVersion = states.badgeStyleVersion
+      const icons: string[] = []
+      for (const set of states.stateBadges()) {
+        for (const badge of set ?? []) if (badge?.image) icons.push(badge.image)
+      }
+      for (const icon of icons) images.acquire(icon)
+      for (const icon of stateIcons) images.release(icon)
+      stateIcons = icons
+    }
+    if (states.badgeVersion === stateBadgeVersion) return
+    stateBadgeVersion = states.badgeVersion
+    badgesStale = true
+  }
+
   function syncStates(next: RenderInput): void {
     const states = next.states
+    syncStateBadges(states)
     if (states.tableVersion !== tableVersion || next.full) {
       tableVersion = states.tableVersion
       const rows = stateRows * 4
@@ -1730,6 +1760,13 @@ function createRenderer(
       shapeFloorsSent = shapes
       shapeFloorsVersion = shapes.version
       send = widthSlots * 2
+    }
+    const sizes = input?.scene.nodes.sizeScales ?? null
+    if (sizes && (sizes !== sizeScalesSent || sizes.version !== sizeScalesVersion)) {
+      frameBlock.set(sizes.rules, frameFloats + widthSlots * 2)
+      sizeScalesSent = sizes
+      sizeScalesVersion = sizes.version
+      send = widthSlots * 2 + sizeSlots * 4
     }
     return send
   }

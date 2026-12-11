@@ -90,6 +90,7 @@ import type {
   HullStateOptions,
   HullStyle,
   InteractionOptions,
+  KeyboardOptions,
   LabelOptions,
   LabelTextOptions,
   LassoOptions,
@@ -105,6 +106,7 @@ import type {
   NodeMark,
   NodeOptions,
   NodeScalesOptions,
+  NodeStateStyle,
   NumberScale,
   PathOptions,
   PositionResetOptions,
@@ -114,8 +116,10 @@ import type {
   ShapeLabelOptions,
   ShapeOptions,
   ShapeScalesOptions,
+  SizeScale,
   SourceSubscription,
   SpreadOptions,
+  StateBadges,
   StateHalo,
   StateKindStyles,
   StateLook,
@@ -129,6 +133,7 @@ import type {
   TransitionOptions,
   ViewLimitOptions,
   ViewOptions,
+  WatchGraphsOptions,
 } from './index'
 import type {
   GridOptions,
@@ -298,6 +303,7 @@ interface Inputs {
   LegendShapeSwatch: LegendShapeSwatch
   LegendTitles: NonNullable<LegendViewOptions['titles']>
   LegendViewOptions: LegendViewOptions<Marks>
+  KeyboardOptions: KeyboardOptions
   LassoOptions: LassoOptions
   LensInput: LensInput
   LensOptions: LensOptions
@@ -312,6 +318,7 @@ interface Inputs {
   MountGraphOptions: MountGraphOptions<'muted', Marks>
   NodeFields: NodeFields<Item>
   NodeImage: NodeImage
+  NodeStateStyle: NodeStateStyle
   NodeOptions: NodeOptions<Item>
   NodeRankOptions: NodeRankOptions<Marks>
   NodeScalesOptions: NodeScalesOptions
@@ -343,9 +350,11 @@ interface Inputs {
   ShapeOptions: ShapeOptions<Item>
   ShapeScalesOptions: ShapeScalesOptions
   ShowPresenceOptions: ShowPresenceOptions<Item, string, 'muted'>
+  SizeScale: SizeScale
   SourceSubscription: SourceSubscription
   SpreadOptions: SpreadOptions
   SchemaInput: SchemaInput
+  StateBadges: StateBadges
   StateHalo: StateHalo
   StateKindStyles: StateKindStyles
   StateLook: StateLook
@@ -373,6 +382,7 @@ interface Inputs {
   UseTimelineOptions: UseTimelineOptions
   ViewLimitOptions: ViewLimitOptions
   ViewOptions: ViewOptions
+  WatchGraphsOptions: WatchGraphsOptions
   WaysOptions: WaysOptions<Marks>
   WriteOptions: WriteOptions<Item, Link>
   Zoom: Exclude<InteractionOptions['zoom'], boolean | undefined>

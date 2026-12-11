@@ -1155,14 +1155,14 @@ export class Projection {
     const shown = this.#shownNode[record.index] ?? 0
     if (shown === 0) return undefined
     if (shown !== shownContainer) {
-      const screenUnits = this.#memberUnits(record)
-      if (screenUnits === undefined) return record
+      const units = this.#memberUnits(record)
+      if (units === undefined) return record
       return {
         key: record.key,
         index: record.index,
         datum: record.datum,
         mark: record.mark,
-        screenUnits,
+        units,
       }
     }
     return {
@@ -1174,7 +1174,7 @@ export class Projection {
     }
   }
 
-  #memberUnits(record: NodeRecord): boolean | undefined {
+  #memberUnits(record: NodeRecord): NodeMark<unknown> | undefined {
     if (record.mark !== this.#unitsMark) {
       this.#unitsMark = record.mark
       this.#unitsFollow =
@@ -1192,7 +1192,7 @@ export class Projection {
       mark = member.mark
       index = child
     }
-    return index === record.index ? undefined : compileNodeMark(mark).screenUnits
+    return index === record.index ? undefined : mark
   }
 
   #createView(): SceneModel {

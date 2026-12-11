@@ -7,8 +7,10 @@ import type {
   NodeMark,
   NodeOptions,
   ShapeMark,
+  SizeScale,
 } from '../types'
 import { toAccessor } from './accessor'
+import { badgeCorners } from './badges'
 import { historyTime } from './history'
 import { rawRead } from './raw'
 
@@ -50,6 +52,7 @@ export interface CompiledNodeMark extends CompiledNodeLabel {
   readonly image: Read | null
   readonly badges: CompiledBadges
   readonly screenUnits: boolean
+  readonly sizeScale: SizeScale | undefined
   readonly parent: Read | null
   readonly container: CompiledContainer
 }
@@ -190,8 +193,6 @@ function compileEnds(options: EdgeEndsOptions<unknown> | undefined): CompiledEnd
   }
 }
 
-const badgeCorners: readonly BadgeCorner[] = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight']
-
 const nodeCache = new WeakMap<NodeMark<unknown>, CompiledNodeMark>()
 const shapeCache = new WeakMap<ShapeMark<unknown>, CompiledShapeColor | null>()
 
@@ -266,6 +267,7 @@ export function compileNodeMark(mark: NodeMark<unknown>): CompiledNodeMark {
       (options.units === undefined &&
         options.longitude !== undefined &&
         options.latitude !== undefined),
+    sizeScale: options.sizeScale,
     parent: channel(options.parent),
     container: {
       shape: style(container?.shape),

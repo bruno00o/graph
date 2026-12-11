@@ -5,7 +5,7 @@ import { arcPolyline, arcStations } from '../core/geo-arc'
 import { outlineStride } from '../core/hull-geometry'
 import type { HullShape } from '../core/hull-layer'
 import type { LayerFilter } from '../core/mark-layers'
-import { halfWidthOf, isBox, loopShift, nodeUnit } from '../core/node-shape'
+import { drawnDiameter, halfWidthOf, isBox, loopShift, nodeUnit } from '../core/node-shape'
 import type { Positions } from '../core/positions'
 import { isDrawn } from '../core/shape-engine'
 import type { ShapeStore } from '../core/shape-store'
@@ -58,8 +58,7 @@ export interface FrameOptions {
 }
 
 export function screenRadius(nodes: NodeColumns, index: number, zoom: number): number {
-  const size = nodes.size[index] ?? 0
-  return Math.max((nodes.screenUnits[index] === 1 ? size : size * zoom) / 2, 1.25)
+  return Math.max(drawnDiameter(nodes, index, zoom) / 2, 1.25)
 }
 
 export function screenExtent(

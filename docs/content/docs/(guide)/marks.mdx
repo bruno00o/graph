@@ -50,6 +50,7 @@ Colors are CSS strings: hex values, `var(--graph-cat-3)`, `color-mix(…)`. They
 | `image` | style | URL, or `{ src, scale, color }`, or `null` |
 | `badges` | function per corner | `{ text, fill, color }` or `null` |
 | `units` | constant | `'world'` or `'screen'`. See [Screen units](#screen-units) |
+| `sizeScale` | constant | Nodes in screen units that grow a little with the zoom. See [Sizes and zoom](#sizes-and-zoom) |
 | `scales` | object | `color` and `size` scales of this mark alone. See [Scales](/docs/scales#scales-of-a-mark) |
 
 Without a color or a size, nodes take the theme color `--graph-node` and a diameter of 16. Defaults and details are in [`nodes`](/docs/api/nodes#options). See the [node shapes](/examples/node-shapes) example.
@@ -183,6 +184,33 @@ Without `units`, nodes placed by `longitude` and `latitude` are in screen units,
 
 Edge widths are in screen pixels, and can shrink when zooming out: see [widths and zoom](#widths-and-zoom). See the [screen units](/examples/screen-units) example.
 
+## Sizes and zoom
+
+A node in screen units keeps its size at every zoom level: zoomed far out, a crowd of markers covers the graph, and zoomed far in, a marker looks lost. With `sizeScale`, its drawn size grows a little each time the zoom doubles, between two bounds.
+
+```ts
+defineGraph({
+  marks: [nodes(items, { size: 12, units: 'screen', sizeScale: { growth: 1.25 } })],
+})
+```
+
+The drawn diameter is the `size` times a factor:
+
+```ts
+factor = clamp(growth ** log2(zoom / sizeScale.zoom), min, max)
+```
+
+- At the reference `zoom`, 1 by default, the factor is 1: the node is drawn at its `size`.
+- Each time the zoom doubles, the size is multiplied by `growth`, 1.25 by default; each time it halves, divided by it. A `growth` of 1 keeps the size, and below 1 the node shrinks when zooming in.
+- The factor stays between `min` and `max`, 0.5 and 2 by default: `min` is above 0 and at most 1, `max` is finite and at least 1.
+- On a [map](/docs/map), the zoom of the graph is 2 to the power of the zoom of the map, so one doubling is one map zoom level: `factor = clamp(growth ** (mapZoom - log2(sizeScale.zoom)), min, max)`. To keep the `size` at map zoom 10, set `zoom: 2 ** 10`.
+- Everything that reads the size of a node follows the drawn one: picking, edges that stop at the border and their arrows, badges, where labels sit and the `minScreenSize` of labels, [anchors](/docs/drawing-layers#anchored-html), [hulls](/docs/drawing-layers#hulls), the [lens](/docs/lens) at its own zoom, and the [exports](/docs/export) at the zoom of the export. The text of a label keeps its size.
+- Nodes in world units already follow the zoom and ignore the option.
+- A group of [`groups()`](/docs/transformations#group-items-by-a-field) without `units` nor its own `sizeScale` takes the one of the nodes whose units it takes.
+- The factor is computed on the GPU at each frame: zooming rewrites no node, and a mark without `sizeScale` costs nothing.
+- The legend and the minimap draw their own symbols, at a fixed size.
+- Only the first 128 node marks of a definition can scale their size.
+
 ## Widths and zoom
 
 Edge widths and shape outlines are in screen pixels: a 4 pixel edge stays 4 pixels wide at every zoom level. Zoomed far out, wide edges cover their nodes and each other. With `widthScale: 'shrink'`, a width is multiplied by the zoom below 1, and never drawn narrower than `minWidth`.
@@ -200,7 +228,7 @@ defineGraph({
 - Below zoom 1, the drawn width is the width times the zoom, and at least `minWidth`, 0.75 pixels by default. A line already narrower than `minWidth` keeps its width. An edge is never drawn narrower than half a pixel, whatever `minWidth` says; a shape outline with `minWidth: 0` follows the zoom all the way.
 - Everything that reads the width follows the drawn one: arrow heads, dashes, dots and flows, the gap between an edge and its label, [edge ends](#edge-ends) and the `strokeWidth` of [states](/docs/states), picking, and the [exports](/docs/export) at their own zoom. The [lens](/docs/lens) draws at its own zoom too. A halo keeps its width in pixels, around the drawn line.
 - [`shapes()`](/docs/shapes#style) takes the same two options for `strokeWidth`.
-- Node sizes don't take this option: [`units`](#screen-units) decides whether a node follows the zoom.
+- Node sizes don't take this option: [`units`](#screen-units) decides whether a node follows the zoom, and [`sizeScale`](#sizes-and-zoom) lets a node in screen units grow a little with it.
 - On a [map](/docs/map), the zoom of the graph is 2 to the power of the zoom of the map, 1 or more as soon as the map zoom is 0 or more: lines don't shrink there.
 - The legend and the minimap draw their own symbols, at a fixed width.
 - Only the first 128 edge marks and the first 128 shape marks of a definition can shrink.
