@@ -187,6 +187,8 @@ The width and height of a PNG are the 32-bit numbers at bytes 16 and 20. An `ima
 
 Create one graph per extract and destroy it once exported. Each graph works on one thread, so spread the extracts over `worker_threads`, one graph at a time per thread, each thread reading the font once. The script, the numbers and the macOS caveat are in [references/extracts-at-scale.md](references/extracts-at-scale.md); the repository runs the same script on every change (`pnpm docs:extracts`).
 
+`watchGraphs({ added, removed })` (main entry) also sees the graphs of `createGraph`, as a `GraphCore`, so a script can reach every graph it made without threading the instances through its helpers. With `fitOnResize: true` in the `view` of the definition, a graph of `createGraph` fits again when `update({ size })` changes its size, as long as no `view.set` or `view.zoomBy` moved the view since the last fit, so a script that changes the size and exports gets a framed graph without a `view.fit` of its own.
+
 ### What a graph without a page lacks
 
 Not available, and the types say so: `element`, `focus`, `anchors`, `lens`, `drawn`, `suspend`, `resume`, `drawsOnMap`, `exportPng`, the minimap, the devtools panel, the shape editor, `showPresence`, the other React components and map surfaces. `store.state.focused`, `hovered` and `lens` stay `null`, and `surface` is `'none'`. A function that takes a `GraphCore` takes a mounted graph as well, so write helpers against `GraphCore` and run them in both places.

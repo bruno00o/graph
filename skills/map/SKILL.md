@@ -110,6 +110,22 @@ requires:
 - `x` and `y` in world units work too (the world spans 512 units, longitude -180 at x 0). A node with neither starts near its neighbors placed by their coordinates, from the first data on, on a ring sized in pixels at the zoom of its arrival (a chain of such nodes hangs from the placed node it reaches); with no placed neighbor, it starts next to the placed node nearest the middle of the others. It stays there as the map zooms: give it coordinates, or drag it, to move it.
 - A node with `longitude` and `latitude` is sized in screen pixels (`units` defaults to `'screen'`): it keeps its size as the map zooms. `units: 'world'` scales it with the map (the world is 512 units wide at map zoom 0, so `size: 10` spans about 7 degrees). A node placed by `x` and `y`, or by neither, defaults to `'world'` and is huge at map zooms: give it `units: 'screen'`. A `groups()` mark takes the units of its first member. Edges are straight lines in Web Mercator unless they are great circles or have waypoints.
 - The map keeps its own camera at mount and the graph does not frame its nodes by itself. Call `graph.view.fit({ padding: 40 })` right after mounting; it waits until the map is measured. Every `fit` takes its own `padding` (32 pixels by default).
+- `sizeScale` on a node mark lets nodes in screen units grow a little when the map zooms in and shrink when it zooms out: the drawn size is `size × clamp(growth ** (mapZoom - log2(zoom)), min, max)`, so one map zoom level is one doubling. `growth` 1.25, `min` 0.5 and `max` 2 by default; `zoom: 2 ** 10` draws `size` at map zoom 10. The factor is computed on the GPU at each frame, and on the globe it follows the local scale like the other sizes in pixels. Picking, anchors, hulls and exports follow the drawn size.
+
+```ts
+import { nodes } from '@bruno00o/graph'
+
+type Place = { id: string; lng: number; lat: number }
+declare const places: Place[]
+
+const markers = nodes(places, {
+  longitude: 'lng',
+  latitude: 'lat',
+  size: 12,
+  sizeScale: { zoom: 2 ** 10, growth: 1.2, min: 0.5, max: 2 },
+})
+```
+
 - `geoToWorld({ longitude, latitude })` and `worldToGeo({ x, y })` convert between degrees and world units. The zoom of the graph is `2 ** map.getZoom()`.
 
 ### Know who moves what
@@ -383,6 +399,10 @@ mountMapGraph(map, { definition: onMap, ariaLabel: 'Places', initialPositions: p
 ### MEDIUM Expecting a node without coordinates to follow the zoom
 
 A node without coordinates starts on a ring around its placed neighbors, sized in pixels at the zoom of its arrival, then keeps that place in world units. Zoom far in and it drifts away from its neighbor; zoom out and it sits on top of it. Give it coordinates, even approximate ones, or a group with its neighbor.
+
+### MEDIUM Giving `sizeScale.zoom` a map zoom level
+
+The zoom of the graph is `2 ** mapZoom`, and `sizeScale.zoom` is in the same unit: `zoom: 10` is graph zoom 10, map zoom about 3.3, so markers drawn at their `size` there are far off from level 10 and sit on their `min` or `max` bound elsewhere. Write `zoom: 2 ** 10` for the level where `size` applies. Nodes in world units ignore `sizeScale` (it reads only with `units: 'screen'`, the default with `longitude` and `latitude`).
 
 ### MEDIUM Swapping longitude and latitude
 

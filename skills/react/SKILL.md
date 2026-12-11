@@ -88,7 +88,7 @@ Load the core skill first (`intent load @bruno00o/graph#core`): data, marks, sta
 
 ### Handle events with props
 
-Event props (`onClick`, `onSelectionChange`, `onLayoutEnd`, `onLoadingChange`, ...) are typed from the definition and always call the latest function, so they need no `useCallback`. `onContextMenu` does not stop the browser menu: call `event.originalEvent.preventDefault()` to show your own.
+Event props (`onClick`, `onSelectionChange`, `onLayoutEnd`, `onLoadingChange`, ...) are typed from the definition and always call the latest function, so they need no `useCallback`. `onContextMenu` does not stop the browser menu: call `event.originalEvent.preventDefault()` to show your own. `onCountChange({ count })` (also on `<MapGraph>`) fires when the shown counts change, with the object of `graph.count()`: a status line such as "1,204 of 100,000 nodes shown" follows folding, zoom ranges, the time window, layers and `hide` states, and the graph counts only while the prop is given.
 
 ```tsx
 import { defineGraph, edges, nodes } from '@bruno00o/graph'

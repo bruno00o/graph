@@ -18,11 +18,14 @@ sources:
   - src/marks.ts
   - src/theme/tokens.ts
   - src/core/node-order.ts
+  - src/core/size-scale.ts
+  - src/core/badges.ts
   - src/theme/theme.css
   - docs/content/docs/(guide)/marks.mdx
   - docs/content/docs/(guide)/labels.mdx
   - docs/content/docs/(guide)/scales.mdx
   - docs/content/docs/(guide)/images-and-badges.mdx
+  - docs/content/docs/(guide)/states.mdx
   - docs/content/docs/(guide)/theming.mdx
   - docs/content/docs/api/nodes.mdx
   - docs/content/docs/api/theme-tokens.mdx
@@ -231,7 +234,7 @@ const rings = nodes(items, {
 - On a box, `size` is the height. `width` is `'label'` by default (the longer label line plus half the height on each side, never narrower than tall), or a number in the units of `size`; a fixed width cuts the label with an ellipsis unless it sets its own `maxWidth`. `cornerRadius` defaults to a quarter of the height. Give a label with two lines a box tall enough for both. Edges, picking, hulls and exports follow the box border.
 - A label drawn inside its node (always on a box, on other shapes with `placement: 'center'` when it fits) has no halo, and without a `color` its text takes `--graph-ink` or `--graph-paper`, whichever contrasts more with the fill, in both themes.
 - `stroke` and `strokeWidth` draw a contour inside the shape (1 pixel, `--graph-node-ring` by default). `outline` and `outlineWidth` draw a ring outside it, in screen pixels. `outline` alone is 2 pixels wide, `outlineWidth` alone takes `--graph-node-ring` (the page color, so it reads as a gap), and an `outline` that returns `null` draws none whatever the width. A state halo (`halo: true`, or `{ color, width }` per state, interaction skill) starts outside the outline.
-- `units: 'screen'` keeps the node size in pixels at every zoom, for markers. Edge widths and shape outlines (`strokeWidth` of `shapes()`) are screen pixels at every zoom, unless the mark sets `widthScale: 'shrink'`, which narrows them below zoom 1 down to `minWidth` (edges skill); a state halo stays in pixels and nodes have no such option. Nodes placed by `longitude` and `latitude` are in screen units by default.
+- `units: 'screen'` keeps the node size in pixels at every zoom, for markers; `sizeScale: { zoom, growth, min, max }` lets it grow a little with the zoom (`size × clamp(growth ** log2(z / zoom), min, max)`, defaults 1, 1.25, 0.5 and 2, label text keeps its size, [reference](references/state-badges-and-size-scale.md)). Edge widths and shape outlines (`strokeWidth` of `shapes()`) are screen pixels at every zoom, unless the mark sets `widthScale: 'shrink'`, which narrows them below zoom 1 down to `minWidth` (edges skill); a state halo stays in pixels and nodes have no such option. Nodes placed by `longitude` and `latitude` are in screen units by default.
 
 - Nodes of a mark draw in the order they arrived. `order` (a field name or a function of the item) draws nodes with a lower value first, under the others, and the top node is the one a click picks. A node without a value counts as 0, and equal values keep the usual order. It holds inside each mark and each layer and in the PNG and SVG exports; a raised node (selected, hovered) still draws above every mark, and labels keep their own priority, by size. Sorting again after a change of order costs about 20 ms at 500,000 nodes.
 
@@ -284,6 +287,8 @@ const icons = nodes(items, {
 - Badges sit in the corners `topLeft`, `topRight`, `bottomLeft` and `bottomRight`: each corner is a function that returns `{ text, image, fill, color, stroke, strokeWidth, minSize }` or `null`. `text` is a string or a number, `fill` the pill color (`--graph-badge-fill`) and `color` the text color (`--graph-badge-ink`). Without `text` nor `image` a badge is a dot. `image` puts an icon at the start of the pill, before the text, which grows to hold both: a URL or `{ src, scale, color }` like a node image, cropped to a circle as high as the pill, `scale` 0.7 by default (1 covers the circle, for a picture), `color` painting it as a mask that follows the theme. `stroke` and `strokeWidth` set the ring around the pill (`--graph-node-ring`, 1.5 pixels; `0` for none), wider on a dark node or a busy map. The pill is 0.55 times the node diameter high on screen, up to 18 pixels, and hides while it is under `minSize` pixels high (10 by default); its text shows from `minSize` and 12 pixels at least. Badges are not picked, and a click on one reaches the node. On a box they sit on its corners; a group shows its badges folded, and unfolded only with `container.badges` (groups skill).
 - Badge icons share the 256 images of node images: an icon used by both counts once.
 - Pair an image with `outline` or a label `background` so it reads over its neighbors and edges.
+
+A state can add badges to its member nodes, by corner, with constant values: `states: { loading: { badges: { topRight: { image: '/icons/spinner.svg' } } } }`. They join the node's badges, win at a shared corner, and `null` removes the node's badge there. Details, rules and costs: [references/state-badges-and-size-scale.md](references/state-badges-and-size-scale.md).
 
 Example: [images and badges](https://bruno00o.github.io/graph/examples/images-and-badges).
 
@@ -441,6 +446,14 @@ const swatch = { kind: 'nodes', fill: 'var(--graph-cat-1)' } as const
 const entries = [{ id: 'heavy', label: 'Heavy', swatch, nodes: heavy }]
 createLegend(graph, { entries: [{ title: 'Weight', entries }] })
 ```
+
+### MEDIUM Badges on a state that changes with the pointer
+
+Giving `hovered` `badges` rebuilds the badge layer, for every node with badges, each time the hovered node changes, which is every move of the pointer over a graph with many badges. Keep badges on states that change rarely (`loading`, `flagged`, a search hit) and style `hovered` with `outline` or `halo`. Edges, shapes and `others` take no badges at all.
+
+### MEDIUM A `sizeScale` on nodes in world units
+
+`sizeScale` is read only with `units: 'screen'`. A node in world units already grows with the zoom and ignores the option without an error, so the markers stay as they were. Add `units: 'screen'` (the default only with `longitude` and `latitude`), and on a map write `zoom: 2 ** n` for map zoom `n`.
 
 ### MEDIUM One image per node
 

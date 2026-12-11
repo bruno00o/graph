@@ -26,6 +26,7 @@ sources:
   - src/preview/hover.ts
   - src/preview/react.tsx
   - src/devtools/index.ts
+  - src/watch-graphs.ts
   - src/devtools/react.tsx
   - docs/content/docs/(guide)/minimap-and-legend.mdx
   - docs/content/docs/(guide)/lens.mdx
@@ -119,6 +120,7 @@ In React, `<Minimap corner="bottomLeft" />` inside `<Graph>`; with `corner={null
 The legend is read from the scales and the marks, not written, for nodes, edges and the shapes of `shapes()` marks. `createLegend` keeps its state in a store; `mountLegend` renders it as plain HTML styled by the theme tokens.
 
 - `legend.store.state` holds sections: `color` (categories with the nodes, edges and, in a graph with a shape mark, shapes drawn in each, or a ramp for a sequential scale), `size` and `width` (the ends of the domain and a rounded value between), `marks` (the sections of marks with `scales` of their own, nodes first, then edges, then shapes; ids `n0`, `e1`, `s0`), `looks` (node shapes and images, edge line patterns, and shapes split into areas and lines by pattern with their fill and outline, ids like `s:0:area:0`; shown for a kind of element drawn with more than one look), `layers`, `hovered` and `off` (the ids switched off). `legend.keys(id)` has `shapes` only in a graph with a shape mark.
+- A mark with `sizeScale` (styling skill) still draws its legend symbols at a fixed size, as the minimap does with its nodes.
 - Raw colors (`raw()`) and `fill` or `stroke` colors have no category: those elements count only under their look. At most 64 categories are listed, plus the ones switched off.
 - A category that no element draws at the moment stays listed with counts of zero: a value of a `domain`, or a value that a `history` (time skill) gives at other moments, since the scales of a mark with a history cover its whole journal. `createLegend(graph, { empty: 'hide' })` (also `<Legend empty="hide" />` and `useLegend({ empty: 'hide' })`) leaves them out; `'show'` is the default. Counts are those of the moment.
 - `mountLegend` writes no text of its own. Titles come from `titles`, values from `format`, looks from `lookText`, layers from `layerText`, and the scales of a mark from `markTitle` or its `name`. Pass `sections` to choose and order them. `view.destroy()` removes the legend element and leaves the legend itself. A helper that takes the graph types it `GraphInstance` (`import type { GraphInstance } from '@bruno00o/graph'`) or `ReturnType` of the function that mounts it; `createLegend` itself takes a `GraphCore`, so it also reads a graph made by `createGraph` without a page (headless skill). Items are toggle buttons unless `toggle: false`; `[data-graph-legend]` marks the element and `[data-item]` its items.
@@ -311,6 +313,7 @@ export function Devtools() {
 - `@tanstack/devtools` (vanilla) and `@tanstack/devtools-utils` (React entry) are optional peer dependencies: install them. Create the plugin once, outside the render, as above.
 - Without the shell, `GraphDevtoolsPanel` (React) or `new GraphDevtoolsCore().mount(element, { theme })` render the panel anywhere. `theme` is `'dark'` or `'light'` (dark by default).
 - Every text comes from `messages` (`title`, `number`, and the rest): pass only the ones to replace. Keep the `messages` object stable in React, since a new one mounts the panel again.
+- `watchGraphs({ added, removed })` from the main entry is how the panel finds the graphs, and the public way to list the graphs of the page without the devtools packages: a panel of your own, a test harness or an error reporter. `added` runs for each graph alive when watching starts, then for each graph built by `mountGraph`, `mountMapGraph`, `<Graph>`, `<MapGraph>` or `createGraph` (a `GraphInstance`, or a `GraphCore` for `createGraph`); `removed` runs as `destroy` starts, when the graph already answers as destroyed. It returns a function that stops, a throwing callback is reported and stops nothing, and graphs of another copy of the package are not seen.
 - Times are main-thread times, not GPU times. Leave the panel out of production builds like the rest of TanStack Devtools.
 
 Example: [devtools](https://bruno00o.github.io/graph/examples/devtools).

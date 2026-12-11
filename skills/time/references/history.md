@@ -1,6 +1,47 @@
-# History: scales, legend, React and costs
+# History: items in their latest state, scales, legend, React and costs
 
-The journal behind `history` is read once and indexed by element. This page covers what the main skill leaves out: what the scales and the legend do with it, how entries that arrive later behave, entries that say when an element is there, how to keep it stable in React, and what it costs.
+The journal behind `history` is read once and indexed by element. This page covers what the main skill leaves out: journals that keep items in their latest state (`into` and `before`), what the scales and the legend do with it, how entries that arrive later behave, entries that say when an element is there, how to keep it stable in React, and what it costs.
+
+## Items in their latest state
+
+Data often keeps each item in its latest state, its fields in an object, with a journal that gives the fields before and after each change. Two options of `historyFrom` read it as it is. `into` names the field of the items that holds the object: the values go into that object, not into the items. `before` names the field of the entries (or a function of the entry) that holds the values before the change.
+
+```ts
+import { defineGraph, nodes } from '@bruno00o/graph'
+import { historyFrom } from '@bruno00o/graph/history'
+
+type State = { state: 'idle' | 'active'; level: number }
+type Item = { id: string; data: State }
+type Change = {
+  node: string
+  time: Date
+  before: Partial<State> | null
+  after: Partial<State>
+}
+declare const latest: Item[]
+declare const changes: Change[]
+
+const history = historyFrom(changes, { key: 'node', values: 'after', before: 'before', into: 'data' })
+
+export const definition = defineGraph({
+  marks: [
+    nodes(latest, {
+      color: (item) => item.data.state,
+      size: (item) => item.data.level,
+      history,
+    }),
+  ],
+})
+```
+
+- `into` is one field name, a non-empty string (`historyFrom` throws a `TypeError` otherwise), not a path. The history is typed `HistorySource<HistoryInto<'data', V>>`, and the mark accepts it when `V` fits the type of `data` (`HistoryValuesFor<T>` is the type of the `history` option). The element reads a copy of its item with a copy of that object only, with the same prototypes, frozen when the copied object is; the other fields keep their objects. An item with no object in that field gets a new one.
+- With `before`, each field of an element goes back to the value its first change gives before, then the entries apply from there: before its first change a node shows its item with the values before, at each change it takes the values after, and after the last one it shows its item, when the journal agrees with it. Entries that each name only the fields they change are enough. A field whose first change gives no value before keeps the item's value, so an entry without values before changes nothing before its moment.
+- An entry that only gives a `present` changes no field, and can still carry values before. Values before never touch the `key` and `time` fields of the mark, and they count in the scales over the whole journal.
+- With a live source, any change to the entries of an element (one arriving, changing or going away) reads that element again whatever the window, because its start depends on all its entries.
+- `graph.history.of` lists `before` on each entry; with `into`, `values` and `before` are listed under the field, as `{ data: { … } }`.
+- Cost on 100,000 nodes and 1,000,000 entries: `into` adds 100 to 150 ms to the first frame and `before` 230 to 330 ms (both 400 to 500 ms); steps stay on the direct path: an hour 5 to 6.5 ms, a day 35 to 49 ms, a jump of 20 days 177 to 204 ms.
+
+A channel written as a field name reads the item, not the object that `into` fills: `color: 'state'` looks for `item.state`, which the values never set. Read the fields with a function, as above (`(item) => item.data.state`).
 
 ## Scales cover the whole journal
 

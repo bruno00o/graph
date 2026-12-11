@@ -114,6 +114,17 @@ Without `initialView`, the graph fits every node (and every shape, so a graph of
 
 `initialView` in the options of `mountGraph` starts somewhere else, within the limits.
 
+`fitOnResize: true` (default `false`) fits the view again, at once, each time the graph element changes size, as long as the view has not moved since the last fit: the automatic one or a `view.fit`. It frames the same nodes with the same `padding` and `maxZoom`. A gesture, `view.set` or `view.zoomBy` stops it and the next fit starts it again, as for `autoFit: 'layouts'`; a graph mounted with `initialView` has no fit to repeat until one runs. A graph of `createGraph` fits again when its `size` changes, and on a map it does nothing.
+
+```ts
+import { defineGraph, nodes } from '@bruno00o/graph'
+
+type Item = { id: string }
+declare const items: Item[]
+
+const definition = defineGraph({ marks: [nodes(items)], view: { fitOnResize: true } })
+```
+
 ### Limit the zoom and the area
 
 ```ts
@@ -344,9 +355,13 @@ An outgoing mark with `maxZoom: t` and an incoming one with `minZoom: t` leave a
 
 `graph.layout.run()` resolves when the run ends, but a `view.fit()` called right after launching it frames the positions of that moment, and the nodes end up elsewhere. Pass `fit: true` or fit options to `layout.run` (it frames the result), or set `autoFit: 'layouts'` in the `view` of the definition and let the graph follow every run until the view is moved.
 
+### MEDIUM Expecting `fitOnResize` after the user moved the view
+
+`fitOnResize` follows the size only while the view is still where a fit left it. After a drag, a wheel notch, `view.set` or `view.zoomBy`, a resize keeps the center and the zoom until the next `view.fit`, so a panel that grows then shows more around the same nodes. Call `view.fit()` yourself where you want to frame again, such as a "reset view" button; it also becomes the framing a later resize repeats.
+
 ### MEDIUM Setting `view` limits or `padding` on a map
 
-While the graph is on a map, the map owns the camera and its limits: `minZoom`, `maxZoom`, `bounds`, `padding` and `autoFit` of the definition change nothing, `update({ view })` moves nothing, and each `fit` takes its own `padding`. They apply again when the graph is back on its canvas. See the map skill.
+While the graph is on a map, the map owns the camera and its limits: `minZoom`, `maxZoom`, `bounds`, `padding`, `autoFit` and `fitOnResize` of the definition change nothing, `update({ view })` moves nothing, and each `fit` takes its own `padding`. They apply again when the graph is back on its canvas. See the map skill.
 
 ### MEDIUM Giving the view of one surface to the other
 
@@ -357,7 +372,7 @@ A `view` read on the canvas, given with `update({ surface: map, view })` as it i
 The task is done when:
 
 - every `fit` call passes an options object (`{ nodes }`, `{ edges }`, a path or a selection), never a list;
-- limits, `padding` and `autoFit` live in the `view` of `defineGraph`, and none of them is set for a map graph, whose views are converted when a graph moves between surfaces;
+- limits, `padding`, `autoFit` and `fitOnResize` live in the `view` of `defineGraph`, and none of them is set for a map graph, whose views are converted when a graph moves between surfaces;
 - a controlled view is mounted with both `view` and `onViewChange`, and the handler always calls `update({ view })`;
 - elements that show by zoom use `minZoom` and `maxZoom` on the marks, with handovers offset by `2 ** 0.25`;
 - `tsc` accepts the code with no cast on `View`, targets or options.

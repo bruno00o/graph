@@ -133,6 +133,7 @@ export function control(graph: GraphInstance) {
   graph.groups.set(['g'])
   console.log(graph.groups.folded(), graph.groups.isFolded('g'))
   console.log(graph.groups.parent('a'), graph.groups.children('g'))
+  console.log(graph.groups.shownAs('a'), graph.isShown({ kind: 'node', key: 'a' }))
   return graph.on('foldchange', ({ folded }) => console.log(folded))
 }
 ```
@@ -141,8 +142,9 @@ export function control(graph: GraphInstance) {
 - `fold()` and `unfold()` without keys act on every group, nested ones included. A folded group inside a folded group stays folded when its parent opens. A folded key that names no node yet applies when the group arrives. `initialFolded` is the same at mount.
 - `initialFolded` also takes a function of the group node, called once for each group when it first has a child, before it is drawn: at mount and for every group that arrives later, from new data or a live source. A group it folds stays folded until you unfold it, a group already decided is not asked again (even after it leaves and comes back), and `foldchange` reports the groups it folds. With controlled `folded`, the function folds the group at once and sends the request to `onFoldChange`, so keep it in your state. An error it throws is reported and leaves the group unfolded.
 - Pass an array of keys, never a string: the types refuse `fold('group-1')` (`KeyList` takes a list), and in plain JavaScript it folds `'g'`, `'r'`, `'o'`... and warns once in development.
+- `graph.groups.shownAs(key)` gives the key of the node that draws a node now: the node itself while it shows, or the outermost folded group that hides it (a group of `groups()` too), and `undefined` for a key that is no node. Use it to anchor, focus or `view.fit` from a search box or a list beside the graph. Only folding counts: a node hidden by a layer, a zoom range, the time window or a `hide` state answers with its own key, and `graph.isShown` tells whether that node shows.
 - A folded group hides its children and draws as a node. Edges into hidden children draw to the outermost folded group; edges inside one folded group disappear. Unfolding brings everything back as it was.
-- A hidden node can stay selected (`selection.set`, controlled `selection`, a list beside the graph): the outermost folded group holding it then draws as selected (look, `raise`, picked first, not dimmed by the `others` of `selected`). Only the selection reaches the group, never hover, focus or free states, and the selection still lists the hidden keys, never the group key: read `graph.selection.get()`, not the drawn look. With `selected: { hide: true }`, the group stays as it is.
+- A hidden node can stay selected (`selection.set`, controlled `selection`, a list beside the graph): the outermost folded group holding it then draws as selected (look, `raise`, picked first, not dimmed by the `others` of `selected`). Only the selection reaches the group, never hover, focus or free states, and the selection still lists the hidden keys, never the group key: read `graph.selection.get()`, not the drawn look. With `selected: { hide: true }`, the group stays as it is. The same holds for badges: a state with `badges` (styling skill) shows them on the group it names, and a folded group also shows those of `selected` while it holds a selected member.
 - `interaction.fold` (on by default): double-click a group, or Enter on a focused group, toggles it. A `doubleclick` handler that calls `event.originalEvent.preventDefault()` keeps the group as it is. Turn it off with `interaction: { fold: false }`.
 - Dragging an unfolded container moves its descendants. Dragging a folded group, or `positions.set` on its key, moves its hidden members by the same amount (data-placed ones too), and `positionchange` and the drag `keys` list those members, plus the group key only when its own data places it (`parent` groups with `x`/`y` or `longitude`/`latitude`, never `groups()` groups); a layout run moves the group alone. A folded group needs no position: it starts at the center of its members.
 
@@ -214,7 +216,7 @@ graph.groups.unfold([key])
 - The key of a group node is internal and never collides with a data key. Read it from `target.key`, `group.key`, `graph.groups.parent(key)` or `graph.groups.folded()`, or ask `graph.groups.keyOf(name, value, parent?)`, which works before the group exists (for `initialFolded`). `name` is the mark's `name`, or the field of `by` when it has none. Never build the key by hand.
 - An item with a `parent` in the data leaves that group for its group by value. Give `groups()` the same `parent` to make groups within each group of the data and nest in it: `groups(items, { by: 'sector', parent: 'team' })`.
 - With a live source, an item that changes its value moves to its new group, and a group left with fewer than `min` members disappears.
-- Without `units`, a group node takes the units of its first member (screen pixels for nodes placed by `longitude` and `latitude`).
+- Without `units`, a group node takes the units of its first member (screen pixels for nodes placed by `longitude` and `latitude`), and without `sizeScale` of its own, the `sizeScale` of the mark of that member (styling skill).
 - `groups()` called again with the same data, `name`, `by`, `key`, `parent` and `min` reuses its groups; a `by` function is compared by identity, so declare it once (as `bySector`), not inline in a definition rebuilt on every render.
 
 ### Merge parallel edges
@@ -378,6 +380,10 @@ The key of a group node made by `groups()` is internal, so guessing it (`'sector
 ### HIGH Expecting folding or merging to relayout
 
 Folding, unfolding and a change of `groups()` or `merge` place only the nodes that appear (a group with `container.layout` also arranges its own members as it unfolds). For the whole layout to run again, set `relayout: true`; otherwise call `graph.layout.run()`.
+
+### MEDIUM Reading `shownAs` as visibility
+
+`graph.groups.shownAs(key)` answers for folding only. A node that a layer, a zoom range, the time window or a `hide` state hides still gives its own key, so anchoring or fitting on that answer points at nothing drawn. Check `graph.isShown({ kind: 'node', key: shown })` on the key it returns before pointing at it.
 
 ### MEDIUM Giving `groups()` a different array than the items mark
 
