@@ -135,6 +135,17 @@ mountGraph(element, {
 
 With `interaction.fold`, on by default, double-clicking a group, or pressing Enter on a focused group, folds or unfolds it. A `doubleclick` handler that calls `originalEvent.preventDefault()` keeps the group as it is.
 
+### Find the node that stands for a hidden node
+
+`graph.groups.shownAs(key)` gives the key of the node that draws a node now: the node itself while it shows, or the outermost folded group that hides it, a group of `groups()` too. Use it to point at a node from a search box or a list beside the graph, wherever it is folded: anchor a callout to it, focus it or frame it.
+
+```ts
+const shown = graph.groups.shownAs('n42')
+if (shown !== undefined) graph.view.fit({ nodes: [shown], maxZoom: 2 })
+```
+
+A key that is no node gives `undefined`. Only folding counts: a node hidden by a layer, a zoom range, the time window or a `hide` state is its own answer, and [`graph.isShown`](/docs/api/graph-instance#shown-elements) tells whether it shows.
+
 ### Selected nodes inside a folded group
 
 A node hidden in a folded group can still be selected, from `graph.selection.set`, a controlled `selection`, or a view beside the graph that shows the members. The folded group then draws as selected: the look of the `selected` state, above the other nodes as `raise` says, picked first like a selected node, and not dimmed by the `others` of the selection. Only the selection shows this way: hovered, focused and free states of hidden members do not reach the group. With nested folded groups, the outermost one shows it.

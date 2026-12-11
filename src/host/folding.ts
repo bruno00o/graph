@@ -423,6 +423,13 @@ export class FoldControl {
         }
         return children.reverse()
       },
+      shownAs: (key) => {
+        prepare()
+        const record = model.node(key)
+        if (!record) return undefined
+        const shown = projection.active ? hierarchy.representative(record.index) : record.index
+        return shown === record.index ? record.key : hierarchy.keys[shown]
+      },
       keyOf: (name, value, parent) => groupKey(name, value, parent),
     }
   }

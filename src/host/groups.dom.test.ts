@@ -132,6 +132,26 @@ describe('groups', () => {
     expect(seen).toEqual([['g'], ['g', 'h'], ['h'], []])
   })
 
+  it('gives the node that stands for a node, through nested folded groups', () => {
+    const nested: Item[] = [
+      ...placed.map((item) => (item.id === 'h' ? { ...item, parent: 'g' } : item)),
+    ]
+    const graph = mount(definition(nested))
+    expect(graph.groups.shownAs('c')).toBe('c')
+    expect(graph.groups.shownAs('nope')).toBeUndefined()
+    graph.groups.fold(['h'])
+    expect(graph.groups.shownAs('c')).toBe('h')
+    expect(graph.groups.shownAs('h')).toBe('h')
+    graph.groups.fold(['g'])
+    expect(graph.groups.shownAs('c')).toBe('g')
+    expect(graph.groups.shownAs('h')).toBe('g')
+    expect(graph.groups.shownAs('g')).toBe('g')
+    graph.groups.unfold(['g'])
+    expect(graph.groups.shownAs('c')).toBe('h')
+    expect(graph.groups.shownAs('a')).toBe('a')
+    graph.destroy()
+  })
+
   it('sizes containers around their children and centers them', () => {
     const graph = mount()
     const center = graph.positions.get('g')
