@@ -9,6 +9,7 @@ import type {
   ShapeMark,
 } from '../types'
 import { toAccessor } from './accessor'
+import { badgeCorners } from './badges'
 import { historyTime } from './history'
 import { rawRead } from './raw'
 
@@ -189,8 +190,6 @@ function compileEnds(options: EdgeEndsOptions<unknown> | undefined): CompiledEnd
     styled: styled(source) || styled(target),
   }
 }
-
-const badgeCorners: readonly BadgeCorner[] = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight']
 
 const nodeCache = new WeakMap<NodeMark<unknown>, CompiledNodeMark>()
 const shapeCache = new WeakMap<ShapeMark<unknown>, CompiledShapeColor | null>()

@@ -58,6 +58,7 @@ const smoothOutline = params.get('outline') === 'smooth'
 const pinCount = Number(params.get('pinned') ?? 0)
 const editing = params.has('edit')
 const badgeKind = params.get('badges')
+const stateBadges = params.has('statebadges')
 const halo = params.get('halo')
 const ordering = params.get('order')
 const journalSize = Number(params.get('history') ?? 0)
@@ -414,6 +415,14 @@ const define = (nodeData: readonly (Item | TimedItem)[], zoneData: typeof zones 
             ? true
             : { color: 'var(--graph-cat-2)', width: halo === 'wide' ? 12 : 6 },
       },
+      flagged: stateBadges
+        ? {
+            badges: {
+              topLeft: { text: '!', fill: 'var(--graph-cat-2)' },
+              bottomRight: { image: { src: icon, color: 'white' } },
+            },
+          }
+        : {},
     },
     hulls:
       hullCount > 0

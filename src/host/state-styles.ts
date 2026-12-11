@@ -1,10 +1,12 @@
+import { type BadgeFallbacks, badgeCorners, readBadge } from '../core/badges'
+import { cornerCodes, type NodeBadge } from '../core/columns'
 import { flowSpeed } from '../core/flow'
-import type { ResolvedStateStyle, StateBuffers } from '../core/state-buffers'
+import type { ResolvedStateStyle, StateBadgeSet, StateBuffers } from '../core/state-buffers'
 import { isBuiltInState, styleFor } from '../core/state-names'
 import { withoutUndefined } from '../core/without-undefined'
 import type { ResolvedDefinition } from '../resolved-definition'
 import { builtInStyles, defaults, haloLimit, haloWidth } from '../theme/tokens'
-import type { StateLook } from '../types'
+import type { StateBadges, StateLook } from '../types'
 import type { StateRegistry } from './state-registry'
 
 function haloOf(halo: StateLook['halo']): number | undefined {
@@ -36,6 +38,27 @@ export function resolveStyle(
   }
 }
 
+function resolveBadges(
+  badges: StateBadges | undefined,
+  id: (color: string) => number,
+): StateBadgeSet | null {
+  if (!badges) return null
+  const paint = (color: string | null, fallback: number) => (color === null ? fallback : id(color))
+  const fallbacks: BadgeFallbacks = {
+    badgeFill: id(defaults.badgeFill),
+    badgeInk: id(defaults.badgeInk),
+    badgeRing: id(defaults.badgeRing),
+  }
+  const set: (NodeBadge | null | undefined)[] = [undefined, undefined, undefined, undefined]
+  for (const corner of badgeCorners) {
+    const badge = badges[corner]
+    if (badge === undefined) continue
+    const code = cornerCodes[corner]
+    set[code] = badge === null ? null : readBadge(code, badge, paint, fallbacks)
+  }
+  return set
+}
+
 export function applyStateStyles(
   states: ResolvedDefinition['states'],
   registry: StateRegistry,
@@ -57,8 +80,12 @@ export function applyStateStyles(
         style ? resolveStyle(style, id) : null,
         others ? resolveStyle({ ...others, raise: undefined }, id) : null,
       )
+      if (kind === 'nodes') buffers.setBadges(bit, resolveBadges(style?.badges, id))
     })
-    for (let bit = registry.names.length; bit < 32; bit++) buffers.setStyle(kind, bit, null)
+    for (let bit = registry.names.length; bit < 32; bit++) {
+      buffers.setStyle(kind, bit, null)
+      if (kind === 'nodes') buffers.setBadges(bit, null)
+    }
   }
   if (buffers.edgeHide !== edgeHide && grouped) registry.refresh()
 }

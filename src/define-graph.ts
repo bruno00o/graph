@@ -1,3 +1,4 @@
+import { badgeCorners } from './core/badges'
 import { historyEngineOf } from './core/history'
 import { maxLayerSlots } from './core/mark-layers'
 import { shapeEngineOf } from './core/shape-engine'
@@ -23,6 +24,8 @@ import { themeColor } from './theme/tokens'
 import type {
   AutoFit,
   BackgroundOptions,
+  Badge,
+  BadgeCorner,
   BridgeOptions,
   FitPadding,
   GraphDefinition,
@@ -31,8 +34,10 @@ import type {
   LassoOptions,
   LensOptions,
   Mark,
+  NodeStateStyle,
   PixelRatioOption,
   SpreadOptions,
+  StateBadges,
   StateKindStyles,
   StateLook,
   StateStyle,
@@ -309,24 +314,66 @@ function freezeLook<T extends StateLook>(style: T): T {
   return { ...own, halo: Object.freeze(withoutUndefined(halo)) }
 }
 
-function freezeStyle(style: StateStyle | undefined): StateStyle {
-  const own = freezeLook(style ?? {})
+function freezeBadge(corner: string, badge: unknown): Badge | null {
+  if (badge === null) return null
+  if (typeof badge !== 'object') {
+    throw new TypeError(`defineGraph: the ${corner} badge of a state must be a badge or null`)
+  }
+  const own = withoutUndefined(badge as Badge)
+  if (own.strokeWidth !== undefined) atLeastZero(own.strokeWidth, 'state badge strokeWidth')
+  if (own.minSize !== undefined) atLeastZero(own.minSize, 'state badge minSize')
+  const image = own.image
+  if (typeof image !== 'object') return Object.freeze(own)
+  if (image.scale !== undefined) atLeastZero(image.scale, 'state badge image.scale')
+  return Object.freeze({ ...own, image: Object.freeze(withoutUndefined(image)) })
+}
+
+function freezeBadges(badges: unknown): StateBadges {
+  if (typeof badges !== 'object' || badges === null) {
+    throw new TypeError('defineGraph: the badges of a state must be an object of corners')
+  }
+  const frozen: Partial<Record<BadgeCorner, Badge | null>> = {}
+  for (const [corner, badge] of Object.entries(badges)) {
+    if (!(badgeCorners as readonly string[]).includes(corner)) {
+      throw new TypeError(
+        `defineGraph: the badges of a state take the corners ${badgeCorners.join(', ')}, not "${corner}"`,
+      )
+    }
+    if (badge !== undefined) frozen[corner as BadgeCorner] = freezeBadge(corner, badge)
+  }
+  return Object.freeze(frozen)
+}
+
+function freezeStyle(
+  style: NodeStateStyle | undefined,
+  kind: 'nodes' | 'edges' | 'shapes' | null,
+): NodeStateStyle {
+  const { badges, ...rest } = withoutUndefined(style ?? {})
+  if (badges !== undefined && (kind === 'edges' || kind === 'shapes')) {
+    throw new TypeError(`defineGraph: badges are for nodes, ${kind} of a state take none`)
+  }
+  const look = freezeLook(rest)
+  const own = badges === undefined ? look : { ...look, badges: freezeBadges(badges) }
   const others = style?.others
-  return Object.freeze(others ? { ...own, others: Object.freeze(freezeLook(others)) } : own)
+  if (!others) return Object.freeze(own)
+  if ((others as NodeStateStyle).badges !== undefined) {
+    throw new TypeError('defineGraph: others of a state take no badges')
+  }
+  return Object.freeze({ ...own, others: Object.freeze(freezeLook(others)) })
 }
 
 function freezeStates<S extends string>(states: StateStyles<S>): StateStyles<S> {
-  const frozen: Record<string, StateStyle | StateKindStyles> = {}
+  const frozen: Record<string, NodeStateStyle | StateKindStyles> = {}
   for (const name of Object.keys(states)) {
-    const style = (states as Record<string, StateStyle | StateKindStyles | undefined>)[name]
+    const style = (states as Record<string, NodeStateStyle | StateKindStyles | undefined>)[name]
     if (style && byKind(style)) {
-      const kinds: { nodes?: StateStyle; edges?: StateStyle; shapes?: StateStyle } = {}
-      if (style.nodes) kinds.nodes = freezeStyle(style.nodes)
-      if (style.edges) kinds.edges = freezeStyle(style.edges)
-      if (style.shapes) kinds.shapes = freezeStyle(style.shapes)
+      const kinds: { nodes?: NodeStateStyle; edges?: StateStyle; shapes?: StateStyle } = {}
+      if (style.nodes) kinds.nodes = freezeStyle(style.nodes, 'nodes')
+      if (style.edges) kinds.edges = freezeStyle(style.edges, 'edges')
+      if (style.shapes) kinds.shapes = freezeStyle(style.shapes, 'shapes')
       frozen[name] = Object.freeze(kinds)
     } else {
-      frozen[name] = freezeStyle(style)
+      frozen[name] = freezeStyle(style, null)
     }
   }
   return Object.freeze(frozen) as StateStyles<S>
