@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1.0](https://github.com/bruno00o/graph/compare/1.0.0...1.1.0) (2026-12-11)
+
+
+### Features
+
+* add badges to the state styles of nodes ([#348](https://github.com/bruno00o/graph/issues/348)) ([6215896](https://github.com/bruno00o/graph/commit/62158966bcba1aa09a9122f4b95654ea4be4d129))
+* fit the view again when the graph element is resized ([#344](https://github.com/bruno00o/graph/issues/344)) ([c4c7498](https://github.com/bruno00o/graph/commit/c4c7498f15e09059679db883944194de2678f1e6))
+* follow the graphs of the page with watchGraphs ([#343](https://github.com/bruno00o/graph/issues/343)) ([105cc3c](https://github.com/bruno00o/graph/commit/105cc3cacfbe7266187f711dd9067c97a817a7b3))
+* give rings one ring per value of a rank ([#350](https://github.com/bruno00o/graph/issues/350)) ([e5c3e9d](https://github.com/bruno00o/graph/commit/e5c3e9d74ce047ccddb68f9afd6758080cd99735))
+* let nodes in screen units grow and shrink with the zoom ([#349](https://github.com/bruno00o/graph/issues/349)) ([d4cdab5](https://github.com/bruno00o/graph/commit/d4cdab5b7d5836981261620ca47e9017d18d0524))
+* read history values into a field of the items and from the values before each change ([#346](https://github.com/bruno00o/graph/issues/346)) ([7c6ea56](https://github.com/bruno00o/graph/commit/7c6ea562a6c8218030ba7bee7c62714e06c2e2c8))
+* tell when the shown counts change with countchange ([#345](https://github.com/bruno00o/graph/issues/345)) ([697c627](https://github.com/bruno00o/graph/commit/697c6271ef49bbd4e360afb48a601f6b5d68ddc8))
+* tell which node draws a node hidden in folded groups ([#342](https://github.com/bruno00o/graph/issues/342)) ([16275ec](https://github.com/bruno00o/graph/commit/16275ec9c6f39951ea63ca7b6c87bca43827e951))
+* turn off the zoom, fit or escape keys of the keyboard one by one ([#341](https://github.com/bruno00o/graph/issues/341)) ([314090c](https://github.com/bruno00o/graph/commit/314090ca67c911255da8759e3cc80e394aef7506))
+
 ## [1.0.0](https://github.com/bruno00o/graph/compare/0.41.1...1.0.0) (2026-12-11)
 
 
