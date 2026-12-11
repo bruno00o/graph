@@ -39,6 +39,14 @@ defineGraph({ marks, layout: force(), relayout: true, view: { autoFit: 'layouts'
 
 The [relayout on fold](/examples/relayout-on-fold) example frames the graph after each fold this way.
 
+### Fit again on resize
+
+By default, a resize keeps the center and the zoom, so a graph in a panel that grows shows more around the same nodes. `fitOnResize: true` fits the view again, at once, each time the graph element changes size, as long as the view has not moved since the last fit, automatic or from `view.fit`: it frames the same nodes, with the same padding and `maxZoom`. A gesture, `view.set` or `view.zoomBy` stops it, and the next fit starts it again, as with `autoFit: 'layouts'`. A graph of [`createGraph`](/docs/api/create-graph) fits again when its `size` changes. On a [map](/docs/map), it does nothing.
+
+```ts
+defineGraph({ marks, view: { fitOnResize: true } })
+```
+
 ## Fit
 
 `fit` frames the given nodes, edges and [shapes](/docs/shapes), or every node and shape without them. An edge counts through its two ends as drawn, and a node hidden in a folded group frames that group.

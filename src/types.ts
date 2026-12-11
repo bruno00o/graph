@@ -1846,6 +1846,13 @@ export interface ViewLimitOptions {
    * @default 'first'
    */
   readonly autoFit?: AutoFit | undefined
+  /**
+   * Fits the view again, at once, when the graph element changes size, as long as the view has not
+   * moved since the last fit: the automatic one, or a `view.fit`. A gesture, `view.set` or
+   * `view.zoomBy` stops it until the next fit. No effect on a map.
+   * @default false
+   */
+  readonly fitOnResize?: boolean | undefined
 }
 
 /**

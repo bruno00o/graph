@@ -214,6 +214,7 @@ function resolveView(options: ViewLimitOptions = {}): ResolvedViewLimits {
     bounds: resolveBounds(options.bounds ?? null),
     padding: resolveViewPadding(options.padding),
     autoFit,
+    fitOnResize: options.fitOnResize ?? false,
   })
 }
 

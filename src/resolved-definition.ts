@@ -56,6 +56,7 @@ export interface ResolvedViewLimits {
   readonly bounds: ViewBounds | null
   readonly padding: ResolvedPadding
   readonly autoFit: AutoFit
+  readonly fitOnResize: boolean
 }
 
 export interface ResolvedTransitions {
