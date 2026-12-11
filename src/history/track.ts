@@ -24,6 +24,8 @@ export interface EntryReader {
   time(entry: unknown): number
   values(entry: unknown): unknown
   present(entry: unknown): unknown
+  readonly into: string | null
+  readonly before: ((entry: unknown) => unknown) | null
   skipped(count: number): void
 }
 
@@ -64,6 +66,7 @@ function readable(values: unknown): values is Record<string, unknown> {
 }
 
 const noValues: Readonly<Record<string, unknown>> = Object.freeze({})
+const noGuard: readonly string[] = Object.freeze([])
 const absent = 0
 const present = 1
 const unknown = -1
@@ -89,8 +92,10 @@ export function addEntry(
     return false
   }
   const given = readable(values) ? values : noValues
-  if (entry === undefined) index.load(key, time, given, flag)
-  else index.add(key, time, given, flag, entry)
+  const prior = reader.before ? reader.before(datum) : undefined
+  const kept = readable(prior) ? prior : undefined
+  if (entry === undefined) index.load(key, time, given, flag, kept)
+  else index.add(key, time, given, flag, kept, entry)
   return true
 }
 
@@ -110,6 +115,9 @@ export class Track implements HistoryTrack {
   readonly #index: HistoryIndex
   readonly #reader: EntryReader
   readonly #guard: readonly string[]
+  readonly #written: readonly string[]
+  readonly #into: string | null
+  readonly #prior: boolean
   readonly #host: HistoryHost
   #subscription: SourceSubscription | null = null
   #unwatch: (() => void) | null = null
@@ -125,6 +133,9 @@ export class Track implements HistoryTrack {
   #base: unknown[] = []
   #presence: (Float64Array | null | undefined)[] = []
   #rows: unknown[] = []
+  #start: unknown[] = []
+  #startRow: unknown[] = []
+  readonly #seen: string[] = []
   #moved: Int32Array = new Int32Array(0)
   #ids: Int32Array = new Int32Array(0)
   #records: StepRecords | null = null
@@ -149,6 +160,9 @@ export class Track implements HistoryTrack {
     this.#index = index ?? new HistoryIndex()
     this.#reader = reader
     this.#guard = guard
+    this.#into = reader.into
+    this.#prior = reader.before !== null
+    this.#written = reader.into === null ? guard : noGuard
     this.#host = host
     this.live = data
     if (!data) return
@@ -312,16 +326,19 @@ export class Track implements HistoryTrack {
 
   #effectiveOf(element: number, row: unknown): unknown {
     const count = this.#active[element] ?? 0
-    if (!readable(row) || (count === 0 && !this.#periods(element))) {
-      if (this.#base[element] !== undefined) {
-        this.#base[element] = undefined
-        this.#effective[element] = undefined
-      }
+    if (!readable(row)) {
+      this.#forget(element)
       return row
     }
+    const start = this.#startOf(element, row)
+    if (count === 0 && !this.#periods(element)) {
+      this.#forget(element)
+      return start
+    }
+    const origin = start as Record<string, unknown>
     let from = 0
     let out: Record<string, unknown>
-    if (this.#base[element] === row) {
+    if (this.#base[element] === origin) {
       const built = this.#built[element] ?? 0
       if (built === count) return this.#effective[element]
       const previous = this.#effective[element]
@@ -329,16 +346,97 @@ export class Track implements HistoryTrack {
         from = built
         out = this.#copy(previous)
       } else {
-        out = this.#copy(row)
+        out = this.#copy(origin)
       }
     } else {
-      out = this.#copy(row)
+      out = this.#copy(origin)
     }
-    for (let at = from; at < count; at++) this.#merge(out, this.#index.at(element, at))
-    if (Object.isFrozen(row)) Object.freeze(out)
-    this.#base[element] = row
+    const frozen = this.#frozenInner(out, row)
+    const target = this.#inner(out)
+    for (let at = from; at < count; at++) this.#merge(target, this.#index.at(element, at))
+    this.#seal(out, target, frozen, row)
+    this.#base[element] = origin
     this.#built[element] = count
     this.#effective[element] = out
+    return out
+  }
+
+  #forget(element: number): void {
+    if (this.#base[element] !== undefined) {
+      this.#base[element] = undefined
+      this.#effective[element] = undefined
+    }
+  }
+
+  #frozenInner(out: Record<string, unknown>, row: Record<string, unknown>): boolean {
+    const into = this.#into
+    if (into === null) return false
+    const held = out[into]
+    return readable(held) ? Object.isFrozen(held) : Object.isFrozen(row)
+  }
+
+  #inner(out: Record<string, unknown>): Record<string, unknown> {
+    const into = this.#into
+    if (into === null) return out
+    const held = out[into]
+    const inner = readable(held) ? this.#copy(held) : {}
+    out[into] = inner
+    return inner
+  }
+
+  #seal(
+    out: Record<string, unknown>,
+    target: Record<string, unknown>,
+    frozen: boolean,
+    row: Record<string, unknown>,
+  ): void {
+    if (frozen) Object.freeze(target)
+    if (Object.isFrozen(row)) Object.freeze(out)
+  }
+
+  #startOf(element: number, row: Record<string, unknown>): unknown {
+    if (!this.#prior) return row
+    if (this.#startRow[element] === row) return this.#start[element]
+    const start = this.#baseOf(element, row)
+    this.#startRow[element] = row
+    this.#start[element] = start
+    return start
+  }
+
+  #baseOf(element: number, row: Record<string, unknown>): Record<string, unknown> {
+    const index = this.#index
+    const befores = index.befores
+    const count = element < 0 ? 0 : index.count(element)
+    if (!befores || count === 0) return row
+    const written = this.#written
+    const seen = this.#seen
+    seen.length = 0
+    let out: Record<string, unknown> | null = null
+    let target: Record<string, unknown> | null = null
+    let frozen = false
+    for (let at = 0; at < count; at++) {
+      const id = index.at(element, at)
+      const prior = befores[id]
+      if (readable(prior)) {
+        for (const name of Object.keys(prior)) {
+          const value = prior[name]
+          if (value === undefined || written.includes(name) || seen.includes(name)) continue
+          seen.push(name)
+          if (!target) {
+            out = this.#copy(row)
+            frozen = this.#frozenInner(out, row)
+            target = this.#inner(out)
+          }
+          target[name] = value
+        }
+      }
+      const values = index.values[id] as Record<string, unknown>
+      for (const name of Object.keys(values)) {
+        if (values[name] !== undefined && !seen.includes(name)) seen.push(name)
+      }
+    }
+    if (!out || !target) return row
+    this.#seal(out, target, frozen, row)
     return out
   }
 
@@ -352,15 +450,20 @@ export class Track implements HistoryTrack {
       const id = index.at(element, at)
       const time: TimeInstant = index.times[id] ?? 0
       const flag = index.presence[id] ?? unknown
-      entries.push(
-        Object.freeze(
-          flag === unknown
-            ? { key, time, values: index.values[id] }
-            : { key, time, values: index.values[id], present: flag === present },
-        ),
-      )
+      const entry: { -readonly [K in keyof HistoryEntry]: HistoryEntry[K] } =
+        flag === unknown
+          ? { key, time, values: this.#wrap(index.values[id]) }
+          : { key, time, values: this.#wrap(index.values[id]), present: flag === present }
+      const prior = index.befores?.[id]
+      if (prior !== undefined) entry.before = this.#wrap(prior)
+      entries.push(Object.freeze(entry))
     }
     return Object.freeze(entries)
+  }
+
+  #wrap(values: unknown): unknown {
+    const into = this.#into
+    return into === null ? values : Object.freeze({ [into]: values })
   }
 
   element(key: Key): number {
@@ -377,22 +480,27 @@ export class Track implements HistoryTrack {
     visit: (datum: unknown, time: number) => void,
     fields: boolean,
   ): void {
-    visit(row, -Infinity)
     const index = this.#index
     const count = element < 0 ? 0 : index.count(element)
-    if (count === 0 || !readable(row)) return
+    if (count === 0 || !readable(row)) {
+      visit(row, -Infinity)
+      return
+    }
+    const start = this.#startOf(element, row) as Record<string, unknown>
+    visit(start, -Infinity)
     const times = index.times
-    if (fields) {
+    if (fields && this.#into === null) {
       for (let at = 0; at < count; at++) {
         const id = index.at(element, at)
         visit(this.#unguarded(id), times[id] ?? 0)
       }
       return
     }
-    const out = this.#copy(row)
+    const out = this.#copy(start)
+    const target = this.#inner(out)
     for (let at = 0; at < count; at++) {
       const id = index.at(element, at)
-      this.#merge(out, id)
+      this.#merge(target, id)
       visit(out, times[id] ?? 0)
     }
   }
@@ -411,7 +519,7 @@ export class Track implements HistoryTrack {
 
   #merge(out: Record<string, unknown>, id: number): void {
     const values = this.#index.values[id] as Record<string, unknown>
-    const guard = this.#guard
+    const guard = this.#written
     for (const name of Object.keys(values)) {
       const value = values[name]
       if (value !== undefined && !guard.includes(name)) out[name] = value
@@ -423,7 +531,13 @@ export class Track implements HistoryTrack {
     const keys = this.#index.keys
     const active = this.#active
     for (let element = 0; element < active.length; element++) {
-      if ((active[element] ?? 0) > 0 || this.#periods(element)) visit(keys[element] as Key)
+      if (
+        (active[element] ?? 0) > 0 ||
+        this.#periods(element) ||
+        (this.#prior && this.#index.count(element) > 0)
+      ) {
+        visit(keys[element] as Key)
+      }
     }
   }
 
@@ -458,6 +572,10 @@ export class Track implements HistoryTrack {
     extend(this.#base, length)
     extend(this.#effective, length)
     extend(this.#presence, length)
+    if (this.#prior) {
+      extend(this.#start, length)
+      extend(this.#startRow, length)
+    }
   }
 
   #receive(changes: ReadonlyArray<SourceChange<unknown>>): void {
@@ -492,6 +610,7 @@ export class Track implements HistoryTrack {
     for (const [element, earliest] of changed) {
       this.#journal[element] = ++serial
       this.#presence[element] = undefined
+      if (this.#prior) this.#startRow[element] = undefined
       if (!before(earliest, cut)) {
         mark(index.keys[element] as Key, true)
         continue

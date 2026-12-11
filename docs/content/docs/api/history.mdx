@@ -6,37 +6,58 @@ description: Read a journal of changes as the history of the nodes, edges or sha
 ```ts
 import { historyFrom } from '@bruno00o/graph/history'
 
-function historyFrom<V>(
+function historyFrom<V, I extends string | undefined = undefined>(
   data: Iterable<HistoryEntry<V>> | LiveSource<HistoryEntry<V>>,
-  options?: HistoryFromOptions<HistoryEntry<V>, V>,
-): HistorySource<V>
-function historyFrom<T, V>(
+  options?: HistoryFromOptions<HistoryEntry<V>, V> & {
+    values?: 'values'
+    before?: 'before'
+    into?: I
+  },
+): HistorySource<ValuesInto<I, V>>
+function historyFrom<T, V, I extends string | undefined = undefined>(
   data: Iterable<T> | LiveSource<T>,
-  options: HistoryFromOptions<T, V> & { values: Accessor<T, V> },
-): HistorySource<V>
-function historyFrom<T, F extends keyof T>(
+  options: HistoryFromOptions<T, V> & {
+    values: Accessor<T, V>
+    before?: BeforeFieldOf<T, V> | Accessor<T, V | null | undefined>
+    into?: I
+  },
+): HistorySource<ValuesInto<I, V>>
+function historyFrom<T, F extends keyof T, I extends string | undefined = undefined>(
   data: Iterable<T> | LiveSource<T>,
-  options: HistoryFromOptions<T> & { values: F },
-): HistorySource<NonNullable<T[F]>>
+  options: HistoryFromOptions<T> & {
+    values: F
+    before?: BeforeFieldOf<T, NonNullable<T[F]>> | Accessor<T, NonNullable<T[F]> | null | undefined>
+    into?: I
+  },
+): HistorySource<ValuesInto<I, NonNullable<T[F]>>>
 function historyFrom<T>(
   data: Iterable<T> | LiveSource<T>,
   options: HistoryFromOptions<T, never> & {
     present: keyof T | Accessor<T, boolean | null | undefined>
     values?: undefined
+    before?: undefined
   },
 ): HistorySource<NoValues>
+
+type ValuesInto<I extends string | undefined, V> = [I] extends [string] ? HistoryInto<I, V> : V
+type BeforeFieldOf<T, V> = {
+  [K in keyof T]-?: T[K] extends V | null | undefined ? K : never
+}[keyof T]
 ```
 
 Returns the history to pass to the `history` option of [`nodes()`](/docs/api/nodes#options), [`edges()`](/docs/api/edges#options) or [`shapes()`](/docs/api/shapes). Each entry gives the key of an element, a moment and values: from that moment on, the element reads as its item with those values. See [Values over time](/docs/time#values-over-time) for a walkthrough.
 
 ```ts
 type HistoryValues<T> = { readonly [K in keyof T]?: T[K] | undefined }
+type HistoryValuesFor<T> =
+  | HistoryValues<T>
+  | { [F in keyof T]-?: HistoryInto<F, HistoryValues<NonNullable<T[F]>>> }[keyof T]
 type NoValues = { readonly [K in never]?: never }
 ```
 
 The last form reads a journal whose entries only tell when elements are there, and change no field: see [When elements are there](/docs/time#when-elements-are-there).
 
-The values of a history must fit the items of the mark they are passed to: a `HistorySource<V>` is accepted where `V` is assignable to `HistoryValues<T>`. A field the items do not have, or a value of another type, is refused.
+The values of a history must fit the items of the mark they are passed to: a `HistorySource<V>` is accepted where `V` is assignable to `HistoryValuesFor<T>`. A field the items do not have, or a value of another type, is refused. With the `into` option, the values must fit the object held by that field of the items: `historyFrom(changes, { values: 'after', into: 'data' })` returns a `HistorySource<HistoryInto<'data', V>>`, which a mark accepts when `V` is assignable to `HistoryValues` of the type of `data`.
 
 ## Options
 
@@ -51,7 +72,12 @@ The values of a history must fit the items of the mark they are passed to: a `Hi
 - The values are read at the end of the [time window](/docs/time#the-time-window): an entry counts when its moment comes before the end, or at the end with a single-moment window. Without a window, or with an open end, every entry counts.
 - The entries of an element apply in the order of their moments, then in the order they arrive. Each entry sets the fields it names: `undefined` leaves a field as it was, `null` sets it to `null`. The fields named by the `key` and `time` options of the mark never change.
 - Values may change any other field: the label, the color, the `source` and `target` of an edge, the `parent` of a node, `x` and `y`, the geometry of a shape.
-- The item the graph reads is a copy of yours with the values applied, with the same prototype, and frozen when your item is. `datumOf`, events, accessors, the legend and the exports all see it. An element without entries before the moment keeps your item itself, unless the journal gives it a presence.
+- The item the graph reads is a copy of yours with the values applied, with the same prototype, and frozen when your item is. `datumOf`, events, accessors, the legend and the exports all see it. An element without entries before the moment keeps your item itself, unless the journal gives it a presence or values before.
+- With `into`, the values go into the object held by that field of the item, and the item the graph reads is a copy with a copy of that object only: the other fields keep the same objects. The copy of that object has the same prototype, and is frozen when the object is. An item without an object in that field gets a new plain object. The `key` and `time` fields of the mark are fields of the item, so the values can set any field of the object.
+- With `before`, an element starts from its item with each field taken back to the value its first change gives before, then its entries apply as usual. A field whose first change gives no value before keeps the value of the item: an entry without values before changes nothing before its moment. Values before apply into the same field as the values with `into`, and never to the `key` and `time` fields of the mark.
+- Entries with a presence can carry values before too, read like those of any entry; an entry that only gives a presence names no field, so it does not count as a change of any field. The presence still decides when the element shows.
+- With `before`, an entry of a live source that arrives, changes or goes away reads its element again whatever its moment: the start of an element depends on all its entries.
+- `history.of` lists the values before of each entry in `before`. With `into`, `values` and `before` are listed under the field, as `{ data: { … } }`.
 - Entries whose `present` is `true` or `false` turn the journal into periods of presence of their element, read from every entry whatever the window: the first `true` means the element was not there before, the first `false` that it was. The element exists when it is there by the journal and by the `time` of the mark, and shows when that meets the window. `history.of` lists `present` on these entries.
 - Moving the window reads again only the elements whose entries the move crosses.
 - An entry without a key, with a moment that is not a valid time, or whose values are not an object and that gives no presence, is ignored, with one warning per history in development. Nothing goes to [`issues`](/docs/api/graph-instance#issues).
@@ -62,3 +88,7 @@ The values of a history must fit the items of the mark they are passed to: a `Hi
 ## HistorySource
 
 The type returned by `historyFrom`, to pass on as is. `defineGraph` throws a `TypeError` for a `history` that `historyFrom` did not make.
+
+## HistoryInto
+
+The values of a history made with `into`, as a type only: `HistoryInto<F, V>` says that `V` goes into the object held by the field `F` of the items. `historyFrom` throws a `TypeError` for an `into` that is not a non-empty string.
