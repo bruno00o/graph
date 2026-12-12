@@ -1,6 +1,7 @@
 import { toAccessor } from '../../core/accessor'
 import { groupGap, separateGroups } from '../../core/group-separation'
 import { groupTree } from '../../core/group-tree'
+import { slotsOf } from '../../core/layout-slots'
 import { dev } from '../../dev'
 import type { Channel, Key, KeyList, Layout, LayoutGraph } from '../../types'
 import { centroid, instant, isPlain, movers, rootKeys } from '../shared'
@@ -670,5 +671,6 @@ function separate(graph: LayoutGraph, xy: Float32Array, axis: 'x' | 'y'): void {
     rounds: 64,
     nodes: 'moved',
     axis,
+    slots: slotsOf(graph),
   })
 }

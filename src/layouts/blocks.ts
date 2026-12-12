@@ -1,5 +1,6 @@
 import { groupGap, separateGroups } from '../core/group-separation'
 import { type GroupTree, groupTree } from '../core/group-tree'
+import { slotsOf } from '../core/layout-slots'
 import type { Key, LayoutBlocks, LayoutGraph } from '../types'
 
 interface Box {
@@ -87,6 +88,7 @@ class Blocks<T> {
       groupSpacing: groupGap,
       rounds: 64,
       nodes: 'moved',
+      slots: slotsOf(graph),
     })
     for (let index = 0; index < graph.capacity; index++) {
       if (graph.alive[index] === 1) continue

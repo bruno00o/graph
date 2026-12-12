@@ -1,4 +1,5 @@
 import { type GroupTree, groupTree } from '../../core/group-tree'
+import { slotsOf } from '../../core/layout-slots'
 import type { LayoutGraph } from '../../types'
 import { BarnesHut } from './barnes-hut'
 import { Collider } from './collider'
@@ -7,6 +8,7 @@ import { jitterOf, xorshift32 } from './random'
 
 export type ForceGraph = Omit<LayoutGraph, 'keys' | 'datum' | 'blocks' | 'container'> & {
   readonly mass?: Float32Array | undefined
+  readonly slots?: Uint32Array | undefined
 }
 
 /**
@@ -212,6 +214,7 @@ const containerStepsBelow = 1000
 
 export function forceGraphOf(graph: LayoutGraph): ForceGraph {
   const { capacity, alive, movable, xy, radius, edges, groups, blocks } = graph
+  const slots = slotsOf(graph)
   const plain: ForceGraph = {
     capacity,
     alive,
@@ -220,6 +223,7 @@ export function forceGraphOf(graph: LayoutGraph): ForceGraph {
     radius,
     edges,
     ...(groups ? { groups } : {}),
+    ...(slots ? { slots } : {}),
   }
   if (!blocks) return plain
   const mass = new Float32Array(capacity)

@@ -349,6 +349,8 @@ export interface LayoutComputeOptions {
   readonly keys?: KeyList | undefined
   /**
    * What the nodes left out of `keys` are to the layout: `'anchors'` or `'ignored'`, as for a run.
+   * With `'ignored'`, the layout receives only the keys and the edges between them, so a call
+   * costs what its keys cost.
    * @default 'anchors'
    */
   readonly others?: LayoutOthers | undefined
