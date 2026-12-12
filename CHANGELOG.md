@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.2.0](https://github.com/bruno00o/graph/compare/1.1.0...1.2.0) (2026-12-12)
+
+
+### Features
+
+* let aggregated edges hold only the edges in the time window ([#358](https://github.com/bruno00o/graph/issues/358)) ([13235df](https://github.com/bruno00o/graph/commit/13235df294d306d4f679fed49c36742b03bb5c39))
+* make room around groups that grow and give it back when they fold ([#352](https://github.com/bruno00o/graph/issues/352)) ([9a14ebb](https://github.com/bruno00o/graph/commit/9a14ebbc9ba46c448767796a8fa08e41e3117240))
+
+
+### Bug Fixes
+
+* make room around unfolded groups for nodes that glided before ([#356](https://github.com/bruno00o/graph/issues/356)) ([f2c097e](https://github.com/bruno00o/graph/commit/f2c097edec732ee9760cb4d5e23b96b25ce814a4))
+* take only the members of a merged edge that meet the time window in paths ([#357](https://github.com/bruno00o/graph/issues/357)) ([ca73a4e](https://github.com/bruno00o/graph/commit/ca73a4e6db4dff08db2be302fe29f7dfa97eb2fc))
+
+
+### Performance Improvements
+
+* read a single time period without merging ([#355](https://github.com/bruno00o/graph/issues/355)) ([e9cdf48](https://github.com/bruno00o/graph/commit/e9cdf4870517aecb9c78fb4a10286d58aa80eb61))
+* size layout.compute to its keys when the others are ignored ([#353](https://github.com/bruno00o/graph/issues/353)) ([e09fbd6](https://github.com/bruno00o/graph/commit/e09fbd6f29132dc887c772420734202e5a1bb0e1))
+
 ## [1.1.0](https://github.com/bruno00o/graph/compare/1.0.0...1.1.0) (2026-12-11)
 
 
