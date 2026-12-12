@@ -278,6 +278,13 @@ export const messages = {
     `État conservé\u00a0: ${formatNumber(kept)} sur ${formatNumber(total)}`,
   suspendTour: 'Tout parcourir',
   suspendResume: (time: number): string => `Reprise en ${milliseconds(time)}`,
+  headlessPng: 'PNG sans page',
+  headlessPngPending: 'Export en cours…',
+  headlessPngResult: (where: string, pixels: number, time: number): string =>
+    `${where}\u00a0: ${formatNumber(pixels)} ${plural(pixels, 'pixel différent', 'pixels différents')} du graphe monté, ${milliseconds(time)}`,
+  headlessPngFailed: (where: string, reason: string): string => `${where}\u00a0: ${reason}`,
+  headlessPngMain: 'Fil principal',
+  headlessPngWorker: 'Worker',
 }
 
 function milliseconds(value: number): string {

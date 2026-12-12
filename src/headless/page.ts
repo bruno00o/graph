@@ -1,3 +1,4 @@
+import { canChain, cancelTurn, defer, type Turn } from '../core/chain'
 import type { TextWidths } from '../dom/text-width'
 import type { ColorSource, FrameClock } from '../host/environment'
 import type { FlowWatch } from '../host/flows'
@@ -40,24 +41,25 @@ export interface TimerClock extends FrameClock {
 }
 
 export function timerClock(delay: number): TimerClock {
-  const timers = new Map<number, ReturnType<typeof setTimeout>>()
+  const timers = new Map<number, Turn>()
+  const chained = delay === 0 && canChain()
   let next = 0
   return {
     request(frame) {
       const id = ++next
-      const timer = setTimeout(() => {
+      const run = () => {
         timers.delete(id)
         frame(performance.now())
-      }, delay)
-      timers.set(id, timer)
+      }
+      timers.set(id, chained ? defer(run, true) : setTimeout(run, delay))
       return id
     },
     cancel(request) {
-      clearTimeout(timers.get(request))
+      cancelTurn(timers.get(request))
       timers.delete(request)
     },
     clear() {
-      for (const timer of timers.values()) clearTimeout(timer)
+      for (const timer of timers.values()) cancelTurn(timer)
       timers.clear()
     },
   }

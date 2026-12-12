@@ -25,7 +25,7 @@ import type { TimeControl } from './time-control'
 export interface ExposureRatio {
   readonly pixelRatio: number
   readonly software: boolean | null
-  ratioFor(software: boolean): number
+  ratioFor(): number
 }
 
 export interface ExposureSource {
@@ -160,7 +160,7 @@ export function exposeGraph(graph: object, source: ExposureSource): void {
       globe: source.camera.sphere(),
       title: source.title(),
       color: (css) => colors.color(css),
-      ratioFor: (software) => render.ratioFor(software),
+      ratioFor: () => render.ratioFor(),
       hullsFor(sight, at, boxes) {
         const hulls = decorations.hullsFor(sight, at, boxes)
         if (scene.palette.version !== palette.version) palette.resolve(false)

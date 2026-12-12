@@ -1,4 +1,5 @@
 import { BridgeFinder, BridgeSet } from '../core/bridges'
+import { cancelTurn, defer, type Turn } from '../core/chain'
 import { boxShape, type EdgeColumns, type NodeColumns } from '../core/columns'
 import type { EdgePaths } from '../core/edge-paths'
 import type { Positions } from '../core/positions'
@@ -19,6 +20,7 @@ export interface BridgeContext {
   readonly sight: () => Sight
   readonly quiet: number
   readonly slice: number
+  readonly chained: boolean
 }
 
 export class BridgeHost {
@@ -35,7 +37,7 @@ export class BridgeHost {
     trim: 0,
   }
   #options: ResolvedBridges | null = null
-  #timer: ReturnType<typeof setTimeout> | undefined
+  #timer: Turn | undefined
   #finder: BridgeFinder | null = null
   #stamp = ''
   #warned = false
@@ -98,7 +100,7 @@ export class BridgeHost {
   }
 
   #stop(): void {
-    clearTimeout(this.#timer)
+    cancelTurn(this.#timer)
     this.#timer = undefined
     this.#finder = null
   }
@@ -138,7 +140,7 @@ export class BridgeHost {
       if (this.#finder !== finder) return
       const done = finder.step(performance.now() + this.#context.slice, this.set)
       if (!done) {
-        this.#timer = setTimeout(loop, 0)
+        this.#timer = defer(loop, this.#context.chained)
         return
       }
       this.#finder = null

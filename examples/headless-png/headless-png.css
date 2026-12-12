@@ -1,0 +1,11 @@
+.png-graph {
+  position: relative;
+  height: 60vh;
+  --graph-font: Arial, "Liberation Sans", Helvetica, sans-serif;
+}
+
+.png-results {
+  display: grid;
+  gap: 4px;
+  padding: 8px 16px;
+}

@@ -1,4 +1,5 @@
 import { createStore } from '@tanstack/store'
+import { cancelTurn, chaining, defer, type Turn, turns } from '../core/chain'
 import { compileEdgeMark } from '../core/compile-mark'
 import type { GlobeCamera } from '../core/globe'
 import { createGraphModel, type GraphChanges, type GraphModel } from '../core/graph-model'
@@ -264,6 +265,7 @@ export function createGraphCore<
   page: HostPage,
 ): GraphCore<S, M, L> {
   const { home, colors, textWidths, still, work, quiet, frames } = environment
+  const chained = chaining(work)
   let surface: HostSurface = hostSurfaceOf(options.surface) ?? home
   let given: ResolvedDefinition = options.definition as unknown as ResolvedDefinition<S, M>
   let definition: ResolvedDefinition = surface.adapt(given)
@@ -328,7 +330,8 @@ export function createGraphCore<
   const lifetime = new AbortController()
   let endReason: unknown = null
   const settling: Waiter[] = []
-  let settleCheck: ReturnType<typeof setTimeout> | undefined
+  let settleCheck: Turn | undefined
+  let checked = 0
   const scheduler = new FrameScheduler(
     frame,
     () => surface,
@@ -529,6 +532,7 @@ export function createGraphCore<
     sight: () => sight(),
     quiet,
     slice: work.slice,
+    chained,
   })
   const decorations = createDecorations({
     ...base,
@@ -1194,7 +1198,10 @@ export function createGraphCore<
     flushPending()
     if (destroyed) return
     if (!idle()) {
-      settleCheck = setTimeout(checkSettled, 0)
+      const now = turns()
+      const chain = chained && now > checked
+      settleCheck = defer(checkSettled, chain)
+      checked = chain ? now + 1 : now
       return
     }
     for (const waiter of settling.splice(0)) waiter.resolve()
@@ -1509,25 +1516,28 @@ export function createGraphCore<
       const time = seen.time
       const members = time !== null && projection.active
       if (!members && !filtered(scene.nodes, seen) && !filtered(scene.edges, seen)) return null
+      let lastCarrier = -1
+      let lastShown = false
       return {
         node: (index) => nodeShown(scene.nodes, index, seen),
         edge: (index) => {
-          const own = edgeOwnShown(scene.edges, index, seen)
-          if (!members || time === null) return own
+          if (!members || time === null) return edgeOwnShown(scene.edges, index, seen)
           const drawn = scene.edges.alive[index] === 1
-          if (drawn && projection.aggregateAt(index) === null) return own
+          if (drawn && !projection.mergedAt(index)) return edgeOwnShown(scene.edges, index, seen)
           const record = model.edgeAt(index)
-          if (!record) return own
+          if (!record) return edgeOwnShown(scene.edges, index, seen)
           if (record.mark !== timedMark) {
             timedMark = record.mark
             timedRead = compileEdgeMark(record.mark).time
           }
           if (!memberTimeShown(timedRead, record.datum, time)) return false
-          const carrier = drawn ? index : projection.edgeIndexOf(record.key)
-          if (carrier < 0 || (carrier === index && projection.aggregateAt(index) === null)) {
-            return own
+          const carrier = drawn ? index : projection.carrierAt(index)
+          const judged = carrier < 0 ? index : carrier
+          if (judged !== lastCarrier) {
+            lastCarrier = judged
+            lastShown = edgeOwnShown(scene.edges, judged, seen)
           }
-          return carrier === index ? own : edgeOwnShown(scene.edges, carrier, seen)
+          return lastShown
         },
       }
     },
@@ -1743,7 +1753,7 @@ export function createGraphCore<
       endReason ??= destroyedReason()
       unregister()
       probe = null
-      clearTimeout(settleCheck)
+      cancelTurn(settleCheck)
       clearTimeout(countLater)
       for (const waiter of settling.splice(0)) waiter.reject(endReason)
       layouts.destroy(endReason)
