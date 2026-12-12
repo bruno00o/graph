@@ -330,3 +330,53 @@ nodes(places, {
 ```
 
 The order holds inside each mark and each [layer](/docs/multilayer), in the PNG and SVG exports, and among raised elements: a selected node still draws above every mark. Labels keep their own priority, by size. Without `order`, nothing is sorted. With it, a change of order sorts again: about 20 ms for 500,000 nodes, and about 4 ms when a handful of nodes change.
+
+## Restyle a few elements
+
+Functions compare by identity, so a mark rebuilt with new functions restyles every element of the mark: on 100,000 nodes and 200,000 edges, with about twenty functions per mark, 180 to 240 ms per rebuild, whether you touched 1 % of the elements or all of them (Apple M4 Pro, Chrome, up to the second frame). To style a few elements for a while, such as a live measure on some edges, a marker on a group that loads, or an overlay the user switches on and off, keep the functions and change what they read.
+
+Write each function once, reading a registry that your app owns, and call [`graph.refresh`](/docs/api/graph-instance#read-again) with the keys that changed:
+
+```ts
+import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
+
+const overlay = new Map<string, { stroke: string; width: number }>()
+
+const definition = defineGraph({
+  marks: [
+    edges(links, {
+      source: 'from',
+      target: 'to',
+      stroke: (link) => overlay.get(link.id)?.stroke ?? 'var(--graph-edge)',
+      width: (link) => overlay.get(link.id)?.width ?? link.weight,
+      scales: { width: { domain: [0, 10], range: [1, 6] } },
+    }),
+    nodes(items, { color: 'group' }),
+  ],
+})
+
+const graph = mountGraph(element, { definition, ariaLabel: 'Sample graph' })
+
+function setOverlay(next: ReadonlyMap<string, { stroke: string; width: number }>) {
+  const touched = new Set([...overlay.keys(), ...next.keys()])
+  overlay.clear()
+  for (const [key, look] of next) overlay.set(key, look)
+  graph.refresh({ edges: touched })
+}
+```
+
+Refresh the old keys too, or the elements that leave the overlay keep its look. The graph reads again every channel and style of the given elements at the next frame, and leaves the others alone, so the cost follows the number of elements: on the same graph, a toggle costs about 8 ms at 1 % of the nodes and edges, 33 ms at 10 % and 174 ms at 100 %, counting the frame that draws it. Build the registry before the definition, and keep the definition itself unchanged: a new one with new functions brings back the full restyle.
+
+### Keep the overlay out of the scales
+
+A value that goes through a scaled channel (`color`, `size` or `width`) takes part in the extent of its scale. When the overlay moves that extent, every element that uses the scale is written again, and the toggle at 1 % costs about 52 ms instead of 8. A value that goes through `color` also takes a category, which changes the colors of the elements that appear later. Three ways to keep the overlay out:
+
+- Colors: use the styles, `fill` on nodes and `stroke` on edges, as above. They are used as given and never enter a scale.
+- Fix the scale with a `domain`, as above: it needs no extent, so a value outside it is clamped and moves nothing. Give the registry values in the unit of the data.
+- Wrap the channel in [`raw()`](/docs/scales#size-and-width) to give the width in pixels, or the diameter of a node: raw values stay out of the extent. A raw channel replaces the scale for every element of the mark, so write the base values in pixels too.
+
+### When a state fits better
+
+A [state](/docs/states) gives a look that is the same for every member, a color, an outline, a halo, an opacity, badges or hiding, whatever the data. Setting members writes a mask per element and no column: about 0.3 µs per key, and nothing to read again in the frame. It also paints above the channels, so selection and hover stay visible over an overlay, and it can fade the rest of the graph with `others`. Use a state when the look is constant for a name, such as a marker or a highlighted subset.
+
+States carry no value per element, no `size`, `dash`, `arrow`, image or label text. A color drawn from a measure, a width per edge or a text per element goes through the registry and `refresh`.
