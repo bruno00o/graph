@@ -25,6 +25,7 @@ export interface GraphSnapshot {
   readonly theme: ResolvedTheme
   readonly view: View
   readonly window: TimeFilter | null
+  readonly windowMembers: boolean
   readonly layers: LayerFilter | null
   readonly fade: number
   readonly width: number

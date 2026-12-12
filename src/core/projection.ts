@@ -28,10 +28,11 @@ import { type Grouping, groupingOf } from './group-index'
 import { Hierarchy } from './hierarchy'
 import { historyTime } from './history'
 import { IndexSet } from './index-set'
+import { MemberTimes } from './member-times'
 import { raw, rawRead } from './raw'
 import { sameOptions } from './same-options'
 import type { SceneEdgeRecord, SceneModel, SceneNodeRecord } from './scene'
-import { noPeriods, readBounds, readPeriods } from './time-range'
+import { keepTime, noPeriods, readBounds, readPeriods, type TimeFilter } from './time-range'
 import { withoutUndefined } from './without-undefined'
 
 const none = -1
@@ -99,6 +100,14 @@ function sameLook(a: object | undefined, b: object | undefined): boolean {
   return a === b || (a !== undefined && b !== undefined && sameOptions(a, b))
 }
 
+function timeReadOf(mark: EdgeMark<unknown>): Read | null {
+  const options = mark.options
+  if (options.aggregateMembers !== 'window') return null
+  return historyTime(options.history, options.time === undefined ? null : toAccessor(options.time))
+}
+
+function ignore(): void {}
+
 function isEdgeMark(mark: Mark): mark is EdgeMark<unknown> {
   return mark.type === 'edges'
 }
@@ -117,9 +126,10 @@ function groupingsOf(marks: readonly Mark[]): Grouping[] {
 }
 
 const looks = new WeakMap<EdgeMark<unknown>, EdgeMark<unknown>>()
+const everyone = new WeakMap<AggregateEdge, readonly unknown[]>()
 
 function first(read: Read): (aggregate: AggregateEdge) => unknown {
-  return (aggregate) => read(aggregate.data[0])
+  return (aggregate) => read(aggregate.count > 0 ? aggregate.data[0] : everyone.get(aggregate)?.[0])
 }
 
 function single(read: Read): (aggregate: AggregateEdge) => unknown {
@@ -143,6 +153,35 @@ function spanning(read: Read): (aggregate: AggregateEdge) => unknown {
       start: start === Number.NEGATIVE_INFINITY ? null : start,
       end: end === Number.POSITIVE_INFINITY ? null : end,
     }
+  }
+}
+
+function joined(read: Read): (aggregate: AggregateEdge) => unknown {
+  const known = new WeakMap<readonly unknown[], unknown>()
+  return (aggregate) => {
+    const all = everyone.get(aggregate) ?? aggregate.data
+    if (known.has(all)) return known.get(all)
+    const periods: { start: number | null; end: number | null }[] = []
+    let time: unknown = periods
+    for (const datum of all) {
+      const count = readPeriods(read(datum))
+      if (count === noPeriods) {
+        time = null
+        break
+      }
+      const bounds = readBounds(count)
+      for (let at = 0; at < bounds.length; at += 2) {
+        const start = bounds[at] ?? 0
+        const end = bounds[at + 1] ?? 0
+        periods.push({
+          start: start === Number.NEGATIVE_INFINITY ? null : start,
+          end: end === Number.POSITIVE_INFINITY ? null : end,
+        })
+      }
+    }
+    if (time) keepTime(periods)
+    known.set(all, time)
+    return time
   }
 }
 
@@ -238,7 +277,7 @@ export function aggregateLook(mark: EdgeMark<unknown>): EdgeMark<unknown> {
     options.history,
     options.time === undefined ? null : toAccessor(options.time),
   )
-  if (time) fallback.time = spanning(time)
+  if (time) fallback.time = options.aggregateMembers === 'window' ? joined(time) : spanning(time)
   if (options.waypoints !== undefined) fallback.waypoints = first(toAccessor(options.waypoints))
   if (options.label !== undefined) fallback.label = liftedLabel(options.label)
   if (options.ends !== undefined) fallback.ends = liftedEnds(options.ends)
@@ -362,6 +401,13 @@ export class Projection {
   #looks: (object | undefined)[] = []
   #lifts: boolean[] = []
   #lifting = false
+  #timeReads: (Read | null)[] = []
+  #times: MemberTimes | null = null
+  #filter: TimeFilter | null = null
+  readonly #rewindow = new Set<number>()
+  #shifted: IndexSet = new IndexSet()
+  readonly #all: (readonly unknown[] | undefined)[] = []
+  readonly #ids: (string | undefined)[] = []
   #endSource = none
   #endTarget = none
   #merging = false
@@ -406,6 +452,7 @@ export class Projection {
     const rules: (MergeRule | null)[] = []
     const looks: (object | undefined)[] = []
     const lifts: boolean[] = []
+    const timeReads: (Read | null)[] = []
     let merging = false
     let lifting = false
     let foldedOnes = false
@@ -423,6 +470,9 @@ export class Projection {
       lifts.push(lift)
       if (lift) lifting = true
       if (lift !== (this.#lifts[slot] ?? false)) this.#relift.add(slot)
+      const timeRead = timeReadOf(mark)
+      timeReads.push(timeRead)
+      if (!timeRead !== !this.#timeReads[slot]) this.#rewindow.add(slot)
       if (!sameRule(rule, known)) this.#remerge.add(slot)
       if (rule?.min !== known?.min) this.#restyle.add(slot)
       if (!sameLook(mark.options.aggregate, this.#looks[slot])) this.#restyle.add(slot)
@@ -435,6 +485,7 @@ export class Projection {
     this.#rules = rules
     this.#looks = looks
     this.#lifts = lifts
+    this.#timeReads = timeReads
     this.#lifting = lifting
     this.#merging = merging
     this.#foldedOnes = foldedOnes
@@ -490,6 +541,19 @@ export class Projection {
     return aggregate >= 0 ? (this.#merges.carrier[aggregate] ?? none) : none
   }
 
+  windowed(): boolean {
+    return this.#active && (this.#times?.size ?? 0) > 0
+  }
+
+  holds(key: Key): boolean {
+    const times = this.#times
+    if (!times || !this.#active) return true
+    const index = this.#model.edge(key)?.index ?? none
+    if (index < 0 || this.#mode[index] !== merged || this.#shownEdge[index] === shownOwn)
+      return true
+    return times.shown(index)
+  }
+
   keysAt(index: number, end?: EdgeEnd): readonly Key[] | null {
     const aggregate = this.aggregateAt(index)
     if (!aggregate) return null
@@ -527,6 +591,7 @@ export class Projection {
         this.#remerge.clear()
         this.#relift.clear()
         this.#restyle.clear()
+        this.#rewindow.clear()
         return this.#passThrough(changes)
       }
       return this.#activate(changes)
@@ -563,6 +628,7 @@ export class Projection {
       } else if (this.#rules[this.#edgeSlot[index] ?? none]?.by) {
         this.#project(index)
       }
+      this.#trackTime(index)
       this.#dataEdges.add(index)
     }
     this.#refreshRules()
@@ -599,6 +665,7 @@ export class Projection {
     this.#remerge.clear()
     this.#relift.clear()
     this.#restyle.clear()
+    this.#rewindow.clear()
     this.#regrouped.clear()
     for (const { index } of this.#groupings) index.takeMoved()
     const model = this.#model
@@ -629,6 +696,14 @@ export class Projection {
     const remerge = this.#remerge
     const relift = this.#relift
     const restyle = this.#restyle
+    const rewindow = this.#rewindow
+    if (rewindow.size > 0) {
+      for (const record of this.#model.edges()) {
+        if (rewindow.has(this.#edgeSlot[record.index] ?? none)) this.#trackTime(record.index)
+      }
+      for (const slot of rewindow) restyle.add(slot)
+      rewindow.clear()
+    }
     if (remerge.size === 0 && relift.size === 0 && restyle.size === 0) return
     if (remerge.size > 0 || relift.size > 0) {
       for (const record of this.#model.edges()) {
@@ -668,6 +743,7 @@ export class Projection {
     this.#looks.push(mark.options.aggregate)
     const lift = mark.options.betweenGroups === 'groups'
     this.#lifts.push(lift)
+    this.#timeReads.push(timeReadOf(mark))
     if (lift) this.#lifting = true
     if (rule) this.#merging = true
     if (rule?.foldedAsOne) this.#foldedOnes = true
@@ -733,7 +809,34 @@ export class Projection {
     if (inFirst >= 0) this.#inPrevious[inFirst] = index
     this.#inHead[to] = index
     this.#mode[index] = absent
+    this.#trackTime(index)
     this.#project(index)
+  }
+
+  #trackTime(index: number): void {
+    const read = this.#timeReads[this.#edgeSlot[index] ?? none]
+    if (!read) {
+      this.#times?.forget(index)
+      return
+    }
+    if (!this.#times) {
+      this.#times = new MemberTimes()
+      this.#times.window(this.#filter, ignore)
+    }
+    this.#times.track(index, read(this.#model.edgeAt(index)?.datum))
+  }
+
+  window(filter: TimeFilter | null): boolean {
+    this.#filter = filter
+    let touched = false
+    this.#times?.window(filter, (index) => {
+      if (!this.#active || this.#mode[index] !== merged) return
+      const aggregate = this.#merges.of[index] ?? none
+      if (aggregate < 0 || this.#merges.open[aggregate] === 1) return
+      this.#shifted.add(aggregate)
+      touched = true
+    })
+    return touched
   }
 
   #unlinkEdge(index: number): void {
@@ -752,6 +855,7 @@ export class Projection {
     if (inNext >= 0) this.#inPrevious[inNext] = inPrevious
     const left = this.#merges.leave(index)
     if (left >= 0) this.#touchedAggregates.add(left)
+    this.#times?.forget(index)
     this.#mode[index] = absent
     this.#touchedEdges.add(index)
   }
@@ -992,6 +1096,14 @@ export class Projection {
     }
     const touched = this.#touchedEdges
     const touchedAggregates = this.#touchedAggregates
+    if (this.#times) {
+      for (const aggregate of touchedAggregates.indices()) {
+        this.#all[aggregate] = undefined
+        this.#ids[aggregate] = undefined
+      }
+      for (const aggregate of this.#shifted.indices()) touchedAggregates.add(aggregate)
+      this.#shifted = new IndexSet()
+    }
     for (const aggregate of touchedAggregates.indices()) {
       this.#records[aggregate] = undefined
       this.#data[aggregate] = undefined
@@ -1088,7 +1200,11 @@ export class Projection {
     const merges = this.#merges
     const hierarchy = this.hierarchy
     const source = merges.source[aggregate] ?? none
-    const split = this.#rules[merges.slot[aggregate] ?? none]?.directed === false
+    const slot = merges.slot[aggregate] ?? none
+    const split = this.#rules[slot]?.directed === false
+    const times = this.#timeReads[slot] ? this.#times : null
+    let every = times ? this.#all[aggregate] : undefined
+    const gathered: unknown[] | null = times && !every ? [] : null
     const keys: Key[] = []
     const data: unknown[] = []
     const sides: [Members, Members] | null = split ? [members(), members()] : null
@@ -1096,6 +1212,8 @@ export class Projection {
       const key = this.#edgeKeys[at]
       if (key === undefined) continue
       const datum = this.#model.edgeAt(at)?.datum
+      gathered?.push(datum)
+      if (times && !times.shown(at)) continue
       keys.push(key)
       data.push(datum)
       if (sides) this.#endsOf(at)
@@ -1109,7 +1227,6 @@ export class Projection {
     const value = merges.value(aggregate)
     const from = hierarchy.keys[source] as Key
     const to = hierarchy.keys[merges.target[aggregate] ?? none] as Key
-    const slot = merges.slot[aggregate] ?? none
     const name = this.#model.edgeAt(merges.carrier[aggregate] ?? none)?.mark.name
     const datum: AggregateEdge = Object.freeze({
       source: from,
@@ -1118,8 +1235,16 @@ export class Projection {
       forward,
       backward,
       ...(value !== undefined ? { value } : {}),
-      id: aggregateId(name ?? slot, from, to, split, value, merges.whole(aggregate)),
+      id:
+        (times && this.#ids[aggregate]) ||
+        aggregateId(name ?? slot, from, to, split, value, merges.whole(aggregate)),
     })
+    if (times) this.#ids[aggregate] = datum.id
+    if (gathered) {
+      every = Object.freeze(gathered)
+      this.#all[aggregate] = every
+    }
+    if (every) everyone.set(datum, every)
     this.#data[aggregate] = datum
     return datum
   }

@@ -193,6 +193,13 @@ function same(aHigh: number, aLow: number, bHigh: number, bLow: number): boolean
 
 let serials = 0
 
+const keptTimes = new WeakSet<object>()
+
+export function keepTime<T extends object>(value: T): T {
+  keptTimes.add(value)
+  return value
+}
+
 export class TimeFilter {
   readonly start: number
   readonly end: number
@@ -317,6 +324,7 @@ export class TimeSpans {
   readonly swaps: ChangeLog = new ChangeLog()
   readonly #lists: (Float64Array | undefined)[] = []
   readonly #listed: Set<number> = new Set()
+  readonly #kept: (object | undefined)[] = []
   #placing: TimeFilter | null = null
   readonly #boundaries: Boundaries = new Boundaries(exactBoundaries, (visit) => {
     for (let index = 0; index < this.start.length; index++) {
@@ -369,6 +377,7 @@ export class TimeSpans {
   }
 
   set(index: number, start: number, end: number): void {
+    if (this.#kept[index] !== undefined) this.#kept[index] = undefined
     const timed = start > Number.NEGATIVE_INFINITY || end < Number.POSITIVE_INFINITY
     if (index >= this.start.length) {
       if (!timed) return
@@ -410,6 +419,7 @@ export class TimeSpans {
       this.reserve(index + 1)
       this.#grow(this.#capacity)
     }
+    if (this.#kept[index] !== undefined) this.#kept[index] = undefined
     const old = this.#lists[index]
     const before = this.timed(index)
     if (old) for (const bound of old) this.#boundaries.remove(bound)
@@ -437,6 +447,7 @@ export class TimeSpans {
   }
 
   read(index: number, value: unknown): void {
+    if (value !== undefined && this.#kept[index] === value) return
     if (!listed(value)) {
       if (parseSpan(value)) this.set(index, spanStart, spanEnd)
       else this.clear(index)
@@ -447,6 +458,7 @@ export class TimeSpans {
     else if (count === 0) this.set(index, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY)
     else if (count === 1) this.set(index, merged[0] ?? 0, merged[1] ?? 0)
     else this.#setList(index, merged, count * 2)
+    if (keptTimes.has(value)) this.#kept[index] = value
   }
 
   clear(index: number): void {

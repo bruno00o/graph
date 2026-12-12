@@ -1,0 +1,10 @@
+## How it works
+
+Each link has its own period, and the links of a pair merge into one line with `merge: { directed: false }`. `aggregateMembers: 'window'` makes each line hold only the links that the window shows: `aggregate.count` gives the width and the label, so both follow the window. A pair with no link in the window has no line.
+
+The timeline counts each line over the union of the periods of its links, so the histogram stays the same whichever lines hold.
+
+## Try it
+
+- Press **Play** to slide the window over the year: lines thicken, thin out and disappear.
+- Switch to **Lines: all links** to keep every link on its line: the counts no longer move, and a line shows while any of its links exists.

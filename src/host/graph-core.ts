@@ -285,6 +285,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
       emitter,
       readAt: (window) => {
         model.readAt(cutOf(window))
+        if (projection.window(timeWindow.filter)) request(true)
         selectTimes()
       },
     },
@@ -344,6 +345,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
   }
   const buffers = new StateBuffers()
   const projection = new Projection(model)
+  projection.window(timeWindow.filter)
   const support = new SupportIndex(model)
   const hierarchy = projection.hierarchy
   const containerBoxes = new ContainerBoxes()
@@ -980,7 +982,10 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
       const index = model.node(element.key)?.index ?? -1
       return index >= 0 && !projection.nodeShown(index)
     }
-    return model.edge(element.key) !== undefined && projection.edgeIndexOf(element.key) < 0
+    return (
+      model.edge(element.key) !== undefined &&
+      (projection.edgeIndexOf(element.key) < 0 || !projection.holds(element.key))
+    )
   }
 
   function frame(now: number): void {
@@ -1174,6 +1179,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     bundles.setBundling(definition.bundling, definition.routing)
     bridges.setOptions(definition.bridges)
     timeWindow.refreshFade()
+    if (projection.window(timeWindow.filter)) request(true)
     layers.arrange()
     layers.refresh()
     const reshaped = registry.setShaped(scene.shapes.marked)

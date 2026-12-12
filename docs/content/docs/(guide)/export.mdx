@@ -40,6 +40,8 @@ Elements outside the [time window](/docs/time) of the graph are left out, as on 
 await exportSvg(graph, { region: 'graph', window: null })
 ```
 
+Aggregated edges with [`aggregateMembers: 'window'`](/docs/transformations#merged-edges-and-the-time-window) keep the edges of the window on screen in such an export: they show or hide with the other window, but their counts, labels and widths are those of the view.
+
 Elements pinned with [`graph.anchors`](/docs/drawing-layers#anchored-html) or `<Anchor>` are HTML over the canvas, not part of the scene: no export draws them.
 
 ```ts

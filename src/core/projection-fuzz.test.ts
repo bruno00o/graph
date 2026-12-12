@@ -2,14 +2,22 @@ import { describe, expect, it } from 'vitest'
 import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
 import { resolvedOf } from '../resolved-definition'
-import type { AggregateEdge, GraphDefinitionOptions, Key } from '../types'
+import type { AggregateEdge, GraphDefinitionOptions, Key, TimeValue } from '../types'
 import { containerShape } from './columns'
 import { createGraphModel } from './graph-model'
 import { Projection } from './projection'
 import { createScene } from './scene'
+import { type TimeFilter, timeFilter } from './time-range'
 
 type Item = { id: string; parent: string | null; weight: number; kind: string }
-type Link = { id: string; from: string; to: string; kind: string; weight: number }
+type Link = {
+  id: string
+  from: string
+  to: string
+  kind: string
+  weight: number
+  time?: TimeValue | TimeValue[] | undefined
+}
 
 function random(seed: number) {
   let state = seed >>> 0 || 1
@@ -28,7 +36,29 @@ const leafIds = ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6']
 let mergeMode = 0
 let betweenGroups: 'members' | 'groups' = 'members'
 let foldedAsOne = false
+let members: 'all' | 'window' = 'all'
+let filter: TimeFilter | null = null
 const seeds = 80
+
+function timeOf(next: () => number): Link['time'] {
+  const at = () => Math.floor(next() * 20)
+  const span = () => {
+    const start = at()
+    return next() < 0.2 ? start : { start, end: start + Math.floor(next() * 6) }
+  }
+  const roll = next()
+  if (roll < 0.15) return undefined
+  if (roll < 0.3) return [span(), span()]
+  if (roll < 0.35) return []
+  return span()
+}
+
+function windowOf(next: () => number): TimeFilter | null {
+  if (next() < 0.15) return null
+  const start = Math.floor(next() * 22)
+  const end = next() < 0.2 ? start : start + 1 + Math.floor(next() * 8)
+  return timeFilter({ start, end }, next() < 0.2 ? 3 : 0)
+}
 
 function definition(items: Item[], links: Link[], directed: boolean): GraphDefinitionOptions {
   return {
@@ -47,6 +77,8 @@ function definition(items: Item[], links: Link[], directed: boolean): GraphDefin
               : undefined,
         aggregate: { width: (aggregate: AggregateEdge<Link>) => aggregate.count, stroke: 'black' },
         betweenGroups,
+        time: 'time',
+        aggregateMembers: members,
       }),
     ],
     scales: { color: { domain: kinds } },
@@ -57,6 +89,7 @@ function build(options: GraphDefinitionOptions, folded: Key[]) {
   const model = createGraphModel()
   const scene = createScene()
   const projection = new Projection(model)
+  projection.window(filter)
   projection.setFolded(folded)
   const render = (next: GraphDefinitionOptions) => {
     const defined = defineGraph(next)
@@ -73,8 +106,14 @@ function build(options: GraphDefinitionOptions, folded: Key[]) {
     scene.apply(projection.view, result.scene)
     scene.takeDirty()
   }
+  const window = (next: TimeFilter | null) => {
+    projection.window(next)
+    const result = projection.apply(model.flush())
+    scene.apply(projection.view, result.scene)
+    scene.takeDirty()
+  }
   render(options)
-  return { model, scene, projection, render, fold }
+  return { model, scene, projection, render, fold, window }
 }
 
 type Built = ReturnType<typeof build>
@@ -101,11 +140,27 @@ function picture({ scene, projection }: Built, directed: boolean) {
     const target = scene.edges.target[index] ?? 0
     const ends = [scene.nodes.keys[source], scene.nodes.keys[target]].map(String)
     const pair = directed ? ends.join('>') : [...ends].sort().join('-')
-    const members = [...(projection.keysAt(index) ?? [scene.edges.keys[index]])].map(String)
+    const held = [...(projection.keysAt(index) ?? [scene.edges.keys[index]])].map(String)
+    const time = scene.edges.time
+    const span = time.timed(index)
+      ? (time.list(index) ?? [time.start[index], time.end[index]])
+      : ['none']
+    const shown = time.opacity(index, filter) > 0
+    if (
+      filter &&
+      members === 'window' &&
+      projection.keysAt(index) &&
+      !(filter.point && filter.fade > 0) &&
+      shown !== held.length > 0
+    ) {
+      held.push('visibility mismatch')
+    }
     edgeRows.push(
       [
         pair,
-        members.join(','),
+        held.join(','),
+        [...span].join(':'),
+        shown,
         color(scene.edges.color[index]),
         (scene.edges.width[index] ?? 0).toFixed(3),
         scene.edges.bundle[index],
@@ -168,7 +223,14 @@ function mutate(
       items,
       links: [
         ...links,
-        { id: `e${serial.value}`, from: pick(ends), to: pick(ends), kind: pick(kinds), weight: 1 },
+        {
+          id: `e${serial.value}`,
+          from: pick(ends),
+          to: pick(ends),
+          kind: pick(kinds),
+          weight: 1,
+          time: timeOf(next),
+        },
       ],
     }
   }
@@ -184,11 +246,13 @@ function mutate(
       links: links.map((link) =>
         link.id !== id
           ? link
-          : next() < 0.5
+          : next() < 0.4
             ? { ...link, from: link.to, to: link.from }
-            : next() < 0.5
+            : next() < 0.4
               ? { ...link, kind: pick(kinds) }
-              : { ...link, to: pick(ends) },
+              : next() < 0.5
+                ? { ...link, time: timeOf(next) }
+                : { ...link, to: pick(ends) },
       ),
     }
   }
@@ -218,7 +282,14 @@ function initial(next: () => number) {
   const ends = [...leafIds, ...groupIds]
   const links: Link[] = []
   for (let at = 0; at < 10; at++) {
-    links.push({ id: `l${at}`, from: pick(ends), to: pick(ends), kind: pick(kinds), weight: 1 })
+    links.push({
+      id: `l${at}`,
+      from: pick(ends),
+      to: pick(ends),
+      kind: pick(kinds),
+      weight: 1,
+      time: timeOf(next),
+    })
   }
   return { items, links }
 }
@@ -233,6 +304,8 @@ describe('incremental projection and scene against a fresh build', () => {
         mergeMode = Math.floor(next() * 3)
         betweenGroups = next() < 0.5 ? 'groups' : 'members'
         foldedAsOne = next() < 0.5
+        members = next() < 0.6 ? 'window' : 'all'
+        filter = windowOf(next)
         if (next() < 0.3) {
           items = items.map((item) => ({ ...item, parent: null }))
           mergeMode = 2
@@ -241,8 +314,12 @@ describe('incremental projection and scene against a fresh build', () => {
         const serial = { value: 0, stash: [] as Item[] }
         const live = build(definition(items, links, directed), folded)
         for (let step = 0; step < 30; step++) {
-          if (next() < 0.1) {
+          if (next() < 0.2) {
+            filter = windowOf(next)
+            live.window(filter)
+          } else if (next() < 0.1) {
             mergeMode = Math.floor(next() * 3)
+            if (next() < 0.3) members = members === 'all' ? 'window' : 'all'
             if (next() < 0.5) foldedAsOne = !foldedAsOne
             if (next() < 0.5) betweenGroups = betweenGroups === 'groups' ? 'members' : 'groups'
             live.render(definition(items, links, directed))
@@ -263,7 +340,7 @@ describe('incremental projection and scene against a fresh build', () => {
             })
             failures.push(
               [
-                `seed ${seed} step ${step} folded ${folded}`,
+                `seed ${seed} step ${step} folded ${folded} members ${members} window ${filter?.start}-${filter?.end}/${filter?.fade}`,
                 `items ${items.map((item) => `${item.id}<${item.parent}`).join(' ')}`,
                 `links ${links.map((link) => `${link.id}:${link.from}>${link.to}:${link.kind}`).join(' ')}`,
                 `nodes ${JSON.stringify(diff('nodes'))}`,

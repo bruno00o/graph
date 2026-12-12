@@ -1,7 +1,8 @@
 import type { NodeColumns } from '../core/columns'
 import type { Positions } from '../core/positions'
-import { readWindow, timeFilter } from '../core/time-range'
+import { readWindow, type TimeFilter, timeFilter } from '../core/time-range'
 import { detailStep, type Sight } from '../core/visibility'
+import { dev } from '../dev'
 import type { Rgba } from '../dom/theme'
 import { type GraphSnapshot, onPage, takeSnapshot } from '../host/export-source'
 import type { GraphCore, GraphInstance } from '../host/mount-graph'
@@ -233,6 +234,29 @@ function checkPadding(padding: number | undefined): number {
   return padding
 }
 
+const warnedWindows = new WeakSet<object>()
+
+function exportWindow(
+  graph: object,
+  snapshot: GraphSnapshot,
+  input: TimeWindowInput | null | undefined,
+): TimeFilter | null {
+  if (input === undefined) return snapshot.window
+  const filter = timeFilter(readWindow(input), snapshot.fade)
+  if (
+    dev &&
+    snapshot.windowMembers &&
+    !warnedWindows.has(graph) &&
+    (filter?.start !== snapshot.window?.start || filter?.end !== snapshot.window?.end)
+  ) {
+    warnedWindows.add(graph)
+    console.warn(
+      'graph: merged edges that hold the edges of the time window keep those of the view in an export with another window',
+    )
+  }
+  return filter
+}
+
 async function prepare(
   graph: object,
   options: ExportOptions,
@@ -253,10 +277,7 @@ async function prepare(
   const region = options.region ?? 'view'
   const labels = options.labels ?? 'visible'
   const measure = page ? new GlyphAtlas(snapshot.theme.font) : widthMeasure(scene.textWidth)
-  const shownWindow =
-    options.window === undefined
-      ? snapshot.window
-      : timeFilter(readWindow(options.window), snapshot.fade)
+  const shownWindow = exportWindow(graph, snapshot, options.window)
   const sightAt = (zoom: number, time: Sight['time']): Sight => ({
     zoom,
     time,
@@ -599,10 +620,7 @@ function diagramOf<S extends string>(graph: GraphCore<S>, options: DiagramExport
     bundles: snapshot.bundles,
     palette: snapshot.palette,
     theme: snapshot.theme,
-    window:
-      options.window === undefined
-        ? snapshot.window
-        : timeFilter(readWindow(options.window), snapshot.fade),
+    window: exportWindow(graph, snapshot, options.window),
     layerFilter: snapshot.layers,
     title: snapshot.title,
     background: snapshot.color(options.background ?? themeColor('paper')),
