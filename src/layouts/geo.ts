@@ -2,6 +2,7 @@ import { toAccessor } from '../core/accessor'
 import { projectLatitude, projectLongitude } from '../core/geo'
 import { groupGap, separateGroups } from '../core/group-separation'
 import { groupTree } from '../core/group-tree'
+import { slotsOf } from '../core/layout-slots'
 import { offsetAt } from '../core/spread'
 import type { Channel, GeoPoint, Layout, LayoutGraph } from '../types'
 import { CellTable, Occupancy } from './occupancy'
@@ -522,5 +523,6 @@ function separateInGroups(graph: LayoutGraph, xy: Float32Array, spacing: number)
     groupSpacing: groupGap,
     rounds: groupRounds,
     nodes: 'all',
+    slots: slotsOf(graph),
   })
 }

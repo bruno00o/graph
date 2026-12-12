@@ -28,7 +28,7 @@ export function settle(
   settings: ForceSettings,
 ): void {
   if (!tree) {
-    separate(graph.radius, graph.alive, fixed, xy, settings.spacing, separationRounds)
+    separate(graph.radius, graph.alive, fixed, xy, settings.spacing, separationRounds, graph.slots)
     return
   }
   separateGroups(tree, graph.alive, graph.radius, fixed, xy, {
@@ -36,6 +36,7 @@ export function settle(
     groupSpacing: settings.groupSpacing,
     rounds: groupRounds,
     nodes: 'all',
+    slots: graph.slots,
   })
 }
 

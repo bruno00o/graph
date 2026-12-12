@@ -1,3 +1,5 @@
+import { slotOf } from '../../core/layout-slots'
+
 const primeX = 73856093
 const primeY = 19349663
 const goldenTurn = 2.399963229728653
@@ -316,6 +318,7 @@ export function separate(
   xy: Float32Array,
   spacing: number,
   rounds: number,
+  slots?: Uint32Array,
 ): void {
   const capacity = Math.min(radius.length, alive.length, xy.length >> 1)
   const nodes = new Int32Array(capacity)
@@ -350,7 +353,7 @@ export function separate(
     let d2 = dx * dx + dy * dy
     if (d2 >= reach * reach * (1 - 1e-9)) return
     if (d2 === 0) {
-      const turn = Math.min(a, b) * goldenTurn
+      const turn = Math.min(slotOf(slots, a), slotOf(slots, b)) * goldenTurn
       dx = Math.cos(turn) * 1e-3
       dy = Math.sin(turn) * 1e-3
       d2 = 1e-6

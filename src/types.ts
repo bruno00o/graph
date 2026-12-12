@@ -1967,7 +1967,8 @@ export type StateStyles<S extends string> = {
 
 /**
  * What a layout reads: copies of the graph in typed arrays, indexed by the internal index of each
- * node. `T` is the type of the items of the nodes.
+ * node, or renumbered from 0 in that order when `layout.compute` hands only its `keys`. `T` is the
+ * type of the items of the nodes.
  * @experimental A port of the graph, outside the semver promise: it may change in a minor version.
  */
 export interface LayoutGraph<T = unknown> {

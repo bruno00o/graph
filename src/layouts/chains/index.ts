@@ -1,3 +1,4 @@
+import { type SlotIndexed, slotIndices, slotsOf } from '../../core/layout-slots'
 import { withoutUndefined } from '../../core/without-undefined'
 import type { Key, KeyList, Layout, LayoutGraph, LayoutListener, LayoutRun } from '../../types'
 import { inBlocks } from '../blocks'
@@ -100,7 +101,8 @@ export function chains<T = unknown>(options: ChainsOptions<T>): Layout<T> {
   return layout
 }
 
-function heartGraph<T>(graph: LayoutGraph<T>, plan: ChainsPlan): LayoutGraph<T> {
+function heartGraph<T>(graph: LayoutGraph<T>, plan: ChainsPlan): LayoutGraph<T> & SlotIndexed {
+  const slots = slotsOf(graph)
   const alive = new Uint8Array(graph.capacity)
   for (const index of plan.heart) alive[index] = 1
   const ends: number[] = []
@@ -126,5 +128,6 @@ function heartGraph<T>(graph: LayoutGraph<T>, plan: ChainsPlan): LayoutGraph<T> 
     keys: graph.keys,
     ...(graph.work !== undefined ? { work: graph.work } : {}),
     datum: graph.datum,
+    ...(slots ? { [slotIndices]: slots } : {}),
   }
 }
