@@ -142,6 +142,16 @@ function mergeFound(): number {
   return length + 1
 }
 
+const lone = new Float32Array(4)
+
+export function spanShown(value: unknown, filter: TimeFilter): boolean | null {
+  if (listed(value)) return null
+  if (!parseSpan(value)) return true
+  packTime(spanStart, lone, 0)
+  packTime(spanEnd, lone, 2)
+  return filter.covers(lone, 0)
+}
+
 export const noPeriods = -1
 
 export function readPeriods(value: unknown): number {
