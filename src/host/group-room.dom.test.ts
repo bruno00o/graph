@@ -59,6 +59,31 @@ async function settle(): Promise<void> {
   }
 }
 
+function spotsAt(spots: readonly (readonly [Key, Point])[]): Layout {
+  const table = new Map(spots)
+  return {
+    name: 'spots',
+    options: {},
+    start: (layoutGraph, listener) => {
+      const xy = Float32Array.from(layoutGraph.xy)
+      for (let index = 0; index < layoutGraph.capacity; index++) {
+        const point = table.get(layoutGraph.keys[index] ?? '')
+        if (layoutGraph.movable[index] !== 1 || !point) continue
+        xy[index * 2] = point.x
+        xy[index * 2 + 1] = point.y
+      }
+      queueMicrotask(() => listener.end(xy))
+      return { pin: () => {}, stop: () => {} }
+    },
+  }
+}
+
+async function waitGlide(): Promise<void> {
+  await settle()
+  await new Promise((resolve) => setTimeout(resolve, 40))
+  await settle()
+}
+
 function at(graph: GraphInstance, key: Key): Point {
   const point = graph.positions.get(key)
   if (!point) throw new Error(`no position for ${String(key)}`)
@@ -259,6 +284,69 @@ describe('room for groups that grow', () => {
     graph.groups.fold(['g'])
     await settle()
     expect(at(graph, 'e')).toEqual({ x: 0, y: 0 })
+    graph.destroy()
+  })
+
+  it('pushes a neighbor that glided before when a group unfolds, without the option', async () => {
+    const items: Item[] = [
+      { id: 'g' },
+      { id: 'a', parent: 'g' },
+      { id: 'b', parent: 'g' },
+      { id: 'e' },
+    ]
+    const graph = mount(
+      define(items, {
+        room: false,
+        layout: spotsAt([
+          ['a', { x: -20, y: 0 }],
+          ['b', { x: 20, y: 0 }],
+          ['e', { x: 0, y: 0 }],
+        ]),
+        glide: 20,
+      }),
+    )
+    await waitGlide()
+    graph.groups.fold(['g'])
+    await waitGlide()
+    graph.groups.unfold(['g'])
+    await waitGlide()
+    expect(at(graph, 'e')).not.toEqual({ x: 0, y: 0 })
+    graph.destroy()
+  })
+
+  it('keeps the room made on unfold local to the unfolded group', async () => {
+    const items: Item[] = [
+      { id: 'g' },
+      { id: 'a', parent: 'g' },
+      { id: 'b', parent: 'g' },
+      { id: 'e' },
+      { id: 'h' },
+      { id: 'c', parent: 'h' },
+      { id: 'd', parent: 'h' },
+      { id: 'p' },
+    ]
+    const graph = mount(
+      define(items, {
+        room: false,
+        layout: spotsAt([
+          ['a', { x: -20, y: 0 }],
+          ['b', { x: 20, y: 0 }],
+          ['e', { x: 0, y: 0 }],
+          ['c', { x: 1000, y: 0 }],
+          ['d', { x: 1010, y: 0 }],
+          ['p', { x: 1005, y: 0 }],
+        ]),
+        glide: 20,
+      }),
+    )
+    await waitGlide()
+    graph.groups.fold(['g'])
+    await waitGlide()
+    graph.groups.unfold(['g'])
+    await waitGlide()
+    expect(at(graph, 'e')).not.toEqual({ x: 0, y: 0 })
+    expect(at(graph, 'p')).toEqual({ x: 1005, y: 0 })
+    expect(at(graph, 'c')).toEqual({ x: 1000, y: 0 })
     graph.destroy()
   })
 
