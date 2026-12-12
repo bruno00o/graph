@@ -169,11 +169,11 @@ function rgba(color: readonly number[]): readonly number[] {
 const softwareCrowd = 20_000
 
 export function createWebglRenderer(
-  canvas: HTMLCanvasElement,
+  canvas: HTMLCanvasElement | OffscreenCanvas,
   invalidate: () => void = () => {},
 ): Renderer {
   freshenContexts()
-  const context = canvas.getContext('webgl2', {
+  const context = (canvas as OffscreenCanvas).getContext('webgl2', {
     alpha: true,
     antialias: false,
     stencil: true,

@@ -5,7 +5,7 @@ import { detailStep, type Sight } from '../core/visibility'
 import { dev } from '../dev'
 import type { Rgba } from '../dom/theme'
 import { type GraphSnapshot, onPage, takeSnapshot } from '../host/export-source'
-import type { GraphCore, GraphInstance } from '../host/mount-graph'
+import type { GraphCore } from '../host/mount-graph'
 import type { ContainerFrame, HullInput, LabelMode, Renderer } from '../host/renderer'
 import { themeColor } from '../theme/tokens'
 import type { Key, PixelRatioOption, TimeWindowInput } from '../types'
@@ -16,7 +16,7 @@ import { writeDrawio } from './drawio'
 import { type ExportFrame, exportFrame } from './frame'
 import { frozenContainers, frozenHulls, frozenPositions, withoutDrafts } from './frozen'
 import { fitLabels } from './labels'
-import { openCanvas, type PngCanvas, renderPng } from './png'
+import { openCanvas, type PngCanvas, renderPng, scriptRenderer } from './png'
 import { exportRatio } from './ratio'
 import { checkSize, fitZoom } from './size'
 import { type SvgImage, writeSvg } from './svg'
@@ -123,7 +123,8 @@ export interface PngExportOptions extends ExportOptions {
    * for a value that is not a number, a `RangeError` for a number that is not finite or not above
    * 0. Large images are drawn in tiles, so the size is bounded by memory, not by the GPU, and the
    * drawing buffer limits of the device do not cap the ratio. Defaults to the ratio the graph draws
-   * at: the `pixelRatio` of its definition, capped by those limits.
+   * at: the `pixelRatio` of its definition, capped by those limits; 1 for a graph made by
+   * `createGraph`.
    */
   readonly pixelRatio?: PixelRatioOption | undefined
 }
@@ -511,28 +512,25 @@ export async function exportSvg<S extends string>(
 /**
  * Draws the graph offscreen at the chosen pixel ratio and encodes it as a PNG. The drawing uses a
  * WebGL context of its own, freed at the end, and tiles past 4,096 pixels. A graph made by
- * `createGraph` has no WebGL: rasterize its `exportSvg` document instead. Without WebGL2, it
- * rejects with a `DOMException` named `NotSupportedError`.
+ * `createGraph` draws on an `OffscreenCanvas`, in a page or a worker; where there is none, as in
+ * Node, it rejects with a `TypeError`. Without WebGL2, it rejects with a `DOMException` named
+ * `NotSupportedError`.
  */
 export async function exportPng<S extends string>(
-  graph: GraphInstance<S>,
+  graph: GraphCore<S>,
   options: PngExportOptions = {},
 ): Promise<Blob> {
-  if (onPage(graph) === false) {
-    throw new TypeError(
-      'graph: exportPng needs a page; for a graph made by createGraph, rasterize the document of ' +
-        'exportSvg, as the server-side extracts guide shows',
-    )
-  }
+  const own = onPage(graph) === false ? await scriptRenderer() : null
   const probe: { canvas: PngCanvas | null } = { canvas: null }
   try {
     const prepared = await prepare(graph, options, (taken) => {
       const option = options.pixelRatio
       if (option !== undefined && option !== 'auto') return exportRatio(option, false)
+      if (own && option === undefined) return 1
       if (taken.software !== null) {
         return option === undefined ? taken.pixelRatio : exportRatio(option, taken.software)
       }
-      const opened = openCanvas(taken)
+      const opened = openCanvas(taken, own)
       probe.canvas = opened
       const software = softwareOf(opened.renderer)
       return option === undefined ? taken.ratioFor(software) : exportRatio(option, software)
@@ -544,7 +542,7 @@ export async function exportPng<S extends string>(
       containers,
       hulls,
     })
-    const opened = probe.canvas ?? openCanvas(snapshot)
+    const opened = probe.canvas ?? openCanvas(snapshot, own)
     probe.canvas = null
     return await renderPng(() => held(takeSnapshot(graph)), held(snapshot), opened, {
       frame,

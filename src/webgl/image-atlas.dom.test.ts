@@ -200,3 +200,74 @@ describe('ImageAtlas', () => {
     expect(created).toEqual(['keep.png'])
   })
 })
+
+describe('ImageAtlas without Image nor document', () => {
+  const drawn: unknown[] = []
+  const uploaded: unknown[] = []
+  const closed: string[] = []
+
+  class FakeOffscreen {
+    width: number
+    height: number
+    constructor(width: number, height: number) {
+      this.width = width
+      this.height = height
+    }
+    getContext(kind: string) {
+      if (kind !== '2d') return null
+      return {
+        clearRect: () => {},
+        drawImage: (...args: unknown[]) => drawn.push(args),
+      }
+    }
+  }
+
+  function recordingGl(): WebGL2RenderingContext {
+    return new Proxy({} as WebGL2RenderingContext, {
+      get: (_, name) => {
+        if (typeof name === 'string' && /^[A-Z_0-9]+$/.test(name)) return 0
+        if (name === 'texSubImage3D') return (...args: unknown[]) => uploaded.push(args.at(-1))
+        return () => ({})
+      },
+    })
+  }
+
+  beforeEach(() => {
+    drawn.length = 0
+    uploaded.length = 0
+    closed.length = 0
+    vi.stubGlobal('Image', undefined)
+    vi.stubGlobal('document', undefined)
+    vi.stubGlobal('OffscreenCanvas', FakeOffscreen)
+    vi.stubGlobal('fetch', async (src: string) => ({
+      ok: !src.startsWith('missing'),
+      blob: async () => ({ src }),
+    }))
+    vi.stubGlobal('createImageBitmap', async (blob: { src: string }) => ({
+      width: 32,
+      height: 16,
+      close: () => closed.push(blob.src),
+    }))
+  })
+
+  it('fetches, decodes to a bitmap and crops it on an offscreen canvas', async () => {
+    const atlas = new ImageAtlas(recordingGl(), () => {}, 4)
+    atlas.acquire('wide.png')
+    await atlas.settled()
+    atlas.flush()
+    expect(atlas.layer('wide.png')).toBe(0)
+    expect(drawn).toHaveLength(1)
+    expect(drawn[0]).toEqual([expect.objectContaining({ width: 32 }), -128, 0, 512, 256])
+    expect(uploaded[0]).toBeInstanceOf(FakeOffscreen)
+    expect(closed).toEqual(['wide.png'])
+  })
+
+  it('fails an image whose fetch is not ok', async () => {
+    const atlas = new ImageAtlas(recordingGl(), () => {}, 4)
+    atlas.acquire('missing.png')
+    await atlas.settled()
+    atlas.flush()
+    expect(atlas.layer('missing.png')).toBe(-1)
+    expect(console.warn).toHaveBeenCalledWith('graph: cannot load the image missing.png')
+  })
+})
