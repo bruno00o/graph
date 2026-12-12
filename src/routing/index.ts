@@ -1,4 +1,5 @@
-import type { BundleListener, BundleRun, EdgeRouting, RouteGraph } from '../types'
+import { cancelTurn, chaining, defer, type Turn } from '../core/chain'
+import type { BundleListener, BundleRun, EdgeRouting, LayoutWork, RouteGraph } from '../types'
 import { OrthogonalRouter, type OrthogonalSettings, type RouteAxis } from './orthogonal'
 import type { FromWorker, ToWorker } from './protocol'
 import RouteWorker from './worker?worker&inline'
@@ -73,21 +74,23 @@ function edgeLimit(value: number | undefined): number {
   return Math.max(0, Math.floor(finiteOr(value, defaultMaxEdges, 0, maxLimit)))
 }
 
-function inline(message: ToWorker, listener: BundleListener, budget = inlineBudget): BundleRun {
+function inline(message: ToWorker, listener: BundleListener, work?: LayoutWork): BundleRun {
+  const budget = work?.slice ?? inlineBudget
+  const chained = chaining(work)
   const router = new OrthogonalRouter(message, message.settings)
   let stopped = false
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let timer: Turn | undefined
   const loop = () => {
     if (stopped) return
     const paths = router.step(performance.now() + budget)
     if (paths) listener.end(paths)
-    else timer = setTimeout(loop, 0)
+    else timer = defer(loop, chained)
   }
-  timer = setTimeout(loop, 0)
+  timer = defer(loop, chained)
   return {
     stop() {
       stopped = true
-      clearTimeout(timer)
+      cancelTurn(timer)
     },
   }
 }
@@ -113,7 +116,7 @@ function start(
     ends: graph.ends,
     settings,
   }
-  if (graph.work?.workers === false) return inline(message, listener, graph.work.slice)
+  if (graph.work?.workers === false) return inline(message, listener, graph.work)
   const worker = spawn()
   if (!worker) return inline(message, listener)
   let stopped = false

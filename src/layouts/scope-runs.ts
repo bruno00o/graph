@@ -1,3 +1,4 @@
+import { chaining, defer } from '../core/chain'
 import { report } from '../host/isolate'
 import type { Layout, LayoutGraph, LayoutListener, LayoutRun } from '../types'
 
@@ -25,6 +26,7 @@ export function scopeRunOf(layout: Layout): ScopeRunner | null {
 interface Entry {
   readonly task: SliceTask
   readonly budget: number
+  readonly chained: boolean
   stopped: boolean
 }
 
@@ -32,8 +34,8 @@ const queue: Entry[] = []
 let head = 0
 let scheduled = false
 
-export function sliced(task: SliceTask, budget: number = sliceBudget): Slice {
-  const entry: Entry = { task, budget, stopped: false }
+export function sliced(task: SliceTask, budget: number = sliceBudget, chained = false): Slice {
+  const entry: Entry = { task, budget, chained, stopped: false }
   queue.push(entry)
   if (!scheduled) {
     scheduled = true
@@ -70,7 +72,7 @@ function work(): void {
     head = 0
   }
   if (head < queue.length) {
-    setTimeout(work, 0)
+    defer(work, queue[head]?.chained ?? false)
   } else {
     scheduled = false
     queue.length = 0
@@ -119,6 +121,7 @@ export function instantRun(
       },
     },
     graph.work?.slice,
+    chaining(graph.work),
   )
   return { pin() {}, stop: () => slice.stop() }
 }

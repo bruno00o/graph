@@ -50,7 +50,8 @@ Without a page, the graph works on the calling thread and keeps no frame loop:
 - layouts, edge bundling, edge routing and the triangulation of large shapes run in slices of 50 ms, never in a Web Worker, and give the event loop back between two slices;
 - animations end at once: a `view.set` or `view.fit` with a `duration`, the glide of a layout result, a position that moves in the data;
 - edge bundling, edge routing and bridges start as soon as nothing moves, instead of 150 ms later;
-- the work of a frame runs in a macrotask, after the calls of the current task.
+- the work of a frame runs in a macrotask, after the calls of the current task;
+- in a Web Worker, and on the main thread of a hidden tab, the slices and the checks of `settled()` follow one another through a message channel, because browsers delay the timers of a hidden tab to one a second: a 2,000-node force layout takes 1.7 s instead of 19 s on a hidden tab. A visible page, Node, Deno and Bun keep their timers, and the result is the same bit for bit.
 
 `await graph.settled()` waits for all of it: see [Settled](/docs/api/graph-core#settled).
 

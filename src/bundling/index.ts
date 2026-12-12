@@ -1,4 +1,5 @@
-import type { BundleGraph, BundleListener, BundleRun, EdgeBundling } from '../types'
+import { cancelTurn, chaining, defer, type Turn } from '../core/chain'
+import type { BundleGraph, BundleListener, BundleRun, EdgeBundling, LayoutWork } from '../types'
 import { DensityBundler, type DensitySettings, densityDefaults } from './density'
 import type { FromWorker, ToWorker } from './protocol'
 import BundleWorker from './worker?worker&inline'
@@ -60,24 +61,26 @@ function inline(
   ends: Uint32Array,
   settings: DensitySettings,
   listener: BundleListener,
-  budget = inlineBudget,
+  work?: LayoutWork,
 ): BundleRun {
+  const budget = work?.slice ?? inlineBudget
+  const chained = chaining(work)
   const bundler = new DensityBundler(xy, ends, settings)
   let stopped = false
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let timer: Turn | undefined
   const loop = () => {
     if (stopped) return
     const until = performance.now() + budget
     do bundler.step()
     while (!bundler.done && performance.now() < until)
     if (bundler.done) listener.end(bundler.paths())
-    else timer = setTimeout(loop, 0)
+    else timer = defer(loop, chained)
   }
-  timer = setTimeout(loop, 0)
+  timer = defer(loop, chained)
   return {
     stop() {
       stopped = true
-      clearTimeout(timer)
+      cancelTurn(timer)
     },
   }
 }
@@ -93,7 +96,7 @@ function spawn(): Worker | null {
 
 function start(graph: BundleGraph, settings: DensitySettings, listener: BundleListener): BundleRun {
   if (graph.work?.workers === false) {
-    return inline(graph.xy, graph.ends, settings, listener, graph.work.slice)
+    return inline(graph.xy, graph.ends, settings, listener, graph.work)
   }
   const worker = spawn()
   if (!worker) return inline(graph.xy, graph.ends, settings, listener)
