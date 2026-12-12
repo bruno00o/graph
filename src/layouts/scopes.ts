@@ -1,3 +1,4 @@
+import { cancelTurn, chaining, defer, type Turn } from '../core/chain'
 import { groupGap, separateGroups } from '../core/group-separation'
 import { type GroupTree, groupTree } from '../core/group-tree'
 import {
@@ -381,7 +382,7 @@ class Composite implements LayoutRun {
   #heldHead = 0
   #starts = 0
   #pumping = false
-  #later: ReturnType<typeof setTimeout> | undefined
+  #later: Turn | undefined
   #stopped = false
   #base: Float32Array | null = null
 
@@ -429,7 +430,7 @@ class Composite implements LayoutRun {
 
   stop(): void {
     this.#stopped = true
-    clearTimeout(this.#later)
+    cancelTurn(this.#later)
     for (const { run } of this.#running.values()) run?.stop()
     this.#running.clear()
   }
@@ -441,10 +442,10 @@ class Composite implements LayoutRun {
     try {
       while (!this.#stopped) {
         if (this.#head < this.#queue.length && performance.now() >= until) {
-          this.#later = setTimeout(() => {
+          this.#later = defer(() => {
             this.#later = undefined
             this.#pump()
-          }, 0)
+          }, chaining(this.#structure.graph.work))
           break
         }
         if (this.#head < this.#queue.length) {

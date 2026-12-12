@@ -1,4 +1,5 @@
 import { createStore } from '@tanstack/store'
+import { cancelTurn, chaining, defer, type Turn, turns } from '../core/chain'
 import { compileEdgeMark } from '../core/compile-mark'
 import type { GlobeCamera } from '../core/globe'
 import { createGraphModel, type GraphChanges, type GraphModel } from '../core/graph-model'
@@ -255,6 +256,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
   page: HostPage,
 ): GraphCore<S, M> {
   const { home, colors, textWidths, still, work, quiet, frames } = environment
+  const chained = chaining(work)
   let surface: HostSurface = hostSurfaceOf(options.surface) ?? home
   let given: ResolvedDefinition = options.definition as ResolvedDefinition<S, M>
   let definition: ResolvedDefinition = surface.adapt(given)
@@ -319,7 +321,8 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
   const lifetime = new AbortController()
   let endReason: unknown = null
   const settling: Waiter[] = []
-  let settleCheck: ReturnType<typeof setTimeout> | undefined
+  let settleCheck: Turn | undefined
+  let checked = 0
   const scheduler = new FrameScheduler(
     frame,
     () => surface,
@@ -517,6 +520,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     sight: () => sight(),
     quiet,
     slice: work.slice,
+    chained,
   })
   const decorations = createDecorations({
     ...base,
@@ -1158,7 +1162,10 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     flushPending()
     if (destroyed) return
     if (!idle()) {
-      settleCheck = setTimeout(checkSettled, 0)
+      const now = turns()
+      const chain = chained && now > checked
+      settleCheck = defer(checkSettled, chain)
+      checked = chain ? now + 1 : now
       return
     }
     for (const waiter of settling.splice(0)) waiter.resolve()
@@ -1684,7 +1691,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
       endReason ??= destroyedReason()
       unregister()
       probe = null
-      clearTimeout(settleCheck)
+      cancelTurn(settleCheck)
       clearTimeout(countLater)
       for (const waiter of settling.splice(0)) waiter.reject(endReason)
       layouts.destroy(endReason)
