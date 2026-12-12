@@ -63,7 +63,7 @@ afterEach(() => {
   dom.restore()
 })
 
-function mount(suspended: boolean): GraphInstance {
+function mount(suspended: boolean, pixelRatio?: number, buffer = 8192): GraphInstance {
   const container = document.createElement('div')
   document.body.append(container)
   graph = createGraphHost(
@@ -72,13 +72,14 @@ function mount(suspended: boolean): GraphInstance {
       definition: defineGraph({
         marks: [nodes([{ id: 'a', x: 0, y: 0 }], { x: 'x', y: 'y' })],
         layout: null,
+        pixelRatio,
       }),
       ariaLabel: 'graph',
       suspended,
     },
     (): Renderer => ({
       ...fakeRenderer(),
-      limits: () => ({ drawingBuffer: 8192, pathPoints: 8192 * 1024, software: true }),
+      limits: () => ({ drawingBuffer: buffer, pathPoints: 8192 * 1024, software: true }),
       render: (frame) => {
         exported.push(frame)
         return -1
@@ -90,28 +91,42 @@ function mount(suspended: boolean): GraphInstance {
 }
 
 describe('default pixel ratio of a PNG export in software', () => {
-  it('draws one pixel per CSS pixel for a graph mounted suspended', async () => {
+  it('takes the device ratio for a graph mounted suspended', async () => {
     const shown = mount(true)
     exported.length = 0
     await exportPng(shown, { region: 'view' })
     expect(exported.length).toBeGreaterThan(0)
-    expect(exported[0]?.pixelRatio).toBe(1)
+    expect(exported[0]?.pixelRatio).toBe(2)
   })
 
-  it('draws one pixel per CSS pixel for a graph drawn on screen', async () => {
+  it('takes the device ratio for a graph drawn on screen', async () => {
     const shown = mount(false)
     exported.length = 0
     await exportPng(shown, { region: 'view' })
-    expect(exported[0]?.pixelRatio).toBe(1)
+    expect(exported[0]?.pixelRatio).toBe(2)
   })
 
-  it('keeps one pixel per CSS pixel once a drawn graph is suspended', async () => {
+  it('takes the device ratio once a drawn graph is suspended', async () => {
     const shown = mount(false)
     shown.suspend()
     dom.flushFrames()
     exported.length = 0
     await exportPng(shown, { region: 'view' })
-    expect(exported[0]?.pixelRatio).toBe(1)
+    expect(exported[0]?.pixelRatio).toBe(2)
+  })
+
+  it('follows a numeric pixelRatio of the definition', async () => {
+    const shown = mount(false, 1.5)
+    exported.length = 0
+    await exportPng(shown, { region: 'view' })
+    expect(exported[0]?.pixelRatio).toBe(1.5)
+  })
+
+  it('caps the default by the drawing buffer', async () => {
+    const shown = mount(false, undefined, 1000)
+    exported.length = 0
+    await exportPng(shown, { region: 'view' })
+    expect(exported[0]?.pixelRatio).toBeLessThan(2)
   })
 
   it('keeps the ratio a call asks for', async () => {
