@@ -1,5 +1,6 @@
 import { badgeCorners } from './core/badges'
 import { historyEngineOf } from './core/history'
+import { maxLooks } from './core/looks'
 import { maxLayerSlots } from './core/mark-layers'
 import { shapeEngineOf } from './core/shape-engine'
 import { type SizeScaleOptions, sizeSlots } from './core/size-scale'
@@ -75,6 +76,7 @@ const defaultLensKey = 'Alt'
 const defaultBridgeSize = 8
 const defaultBridgeEdges = 100_000
 const defaultDataWait = 10_000
+const noLooks: readonly string[] = Object.freeze([])
 
 function atLeastZero(value: number, name: string): number {
   if (!(value >= 0) || !Number.isFinite(value)) {
@@ -333,6 +335,23 @@ function resolveSupport(
   return carriers === null && carried === null ? null : Object.freeze({ carriers, carried })
 }
 
+function resolveLooks(looks: readonly string[] | undefined): readonly string[] {
+  if (looks === undefined) return noLooks
+  const names = [...looks]
+  for (const name of names) {
+    if (typeof name !== 'string' || name === '') {
+      throw new TypeError('defineGraph: a look name must be a non-empty string')
+    }
+  }
+  if (new Set(names).size !== names.length) {
+    throw new TypeError('defineGraph: each look name must appear once')
+  }
+  if (names.length > maxLooks) {
+    throw new RangeError(`defineGraph: at most ${maxLooks} looks`)
+  }
+  return Object.freeze(names)
+}
+
 function freezeLook<T extends StateLook>(style: T): T {
   const own = withoutUndefined(style)
   const halo = own.halo
@@ -411,9 +430,11 @@ function freezeStates<S extends string>(states: StateStyles<S>): StateStyles<S> 
  * become the state names accepted by the instance, and the item types and names of the marks type
  * the targets of its events and state.
  */
-export function defineGraph<S extends string = never, M extends Mark = never>(
-  options: GraphDefinitionOptions<S, M>,
-): GraphDefinition<S, M> {
+export function defineGraph<
+  S extends string = never,
+  M extends Mark = never,
+  L extends string = never,
+>(options: GraphDefinitionOptions<S, M, L>): GraphDefinition<S, M, L> {
   for (const mark of options.marks) {
     if (mark?.type === 'shapes') {
       if (!shapeEngineOf(mark)) {
@@ -456,6 +477,7 @@ export function defineGraph<S extends string = never, M extends Mark = never>(
     marks: Object.freeze([...options.marks]),
     scales: Object.freeze(withoutUndefined(options.scales ?? {})),
     states,
+    looks: resolveLooks(options.looks),
     layout: options.layout ?? null,
     relayout: options.relayout ?? false,
     groupRoom: options.groupRoom ?? false,
@@ -473,5 +495,5 @@ export function defineGraph<S extends string = never, M extends Mark = never>(
     support: resolveSupport(options.support as SupportStateOptions | null | undefined, free),
     pixelRatio: resolveRatio(options.pixelRatio),
   })
-  return definition as unknown as GraphDefinition<S, M>
+  return definition as unknown as GraphDefinition<S, M, L>
 }

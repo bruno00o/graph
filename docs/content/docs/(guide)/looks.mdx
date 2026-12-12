@@ -1,0 +1,104 @@
+---
+title: Looks
+description: Restyle a set of nodes and edges by key, with plain values drawn over the marks, without reading the data again.
+---
+
+A look is a named set of nodes and edges, each with its own values: a fill, a width, a label, badges. You declare the names in `defineGraph` and set them from code. Setting a look writes only the elements whose look changes: the graph reads no item again and no scale moves, so marking a few nodes of a large graph costs a few nodes.
+
+Looks suit styles that follow data outside the items, such as the elements a stream just updated, the nodes still loading, or the results of a search.
+
+<LiveExample slug="live-overlay" />
+
+## Declare the names
+
+```ts
+const definition = defineGraph({
+  marks: [
+    edges(links, { source: 'from', target: 'to' }),
+    nodes(items, { color: 'group', label: 'label' }),
+  ],
+  looks: ['loading', 'changed'],
+})
+```
+
+The names become types: `graph.looks` accepts `'loading'` and `'changed'` only, and another name throws a `TypeError`. At most 32 names. Their order is their priority: where two looks set the same property of an element, the first name wins. Each property is decided on its own, so a node can take its outline from one look and its opacity from another.
+
+## Set a look
+
+`graph.looks.set(name, { nodes, edges })` gives each kind a `Map` from key to look, or a rule: a list of keys and one look, or a function of the item.
+
+```ts
+graph.looks.set('changed', {
+  nodes: { keys: updated, look: { outline: 'var(--graph-accent)', outlineWidth: 3 } },
+  edges: new Map([['e12', { stroke: 'var(--graph-accent)', flow: true }]]),
+})
+
+graph.looks.set('loading', {
+  nodes: { keys: pending, look: (item) => (item.weight > 50 ? { opacity: 0.3 } : null) },
+})
+
+graph.looks.clear('loading')
+```
+
+`set` replaces everything the name held, nodes and edges together: a kind left out has no look under the name any more. The graph compares the new looks with the old ones key by key, and draws again only the elements whose look changed: a key with the same look object, or a look equal by content, costs a comparison. Passing the same `Map` or rule object again does nothing, so never change one in place: pass a new one. A function is called for each element when the look is set, and again each time the element is written, such as when its item changes. It returns a look or `null`.
+
+`get(name)` lists the keys given to a name, `has(name, element)` tells whether one was. A key can take a look before its element exists: the element takes it when it arrives, and keeps it if it leaves and comes back.
+
+The properties are listed in [`NodeLook`](/docs/api/define-graph#looks) and [`EdgeLook`](/docs/api/define-graph#looks). Leave a property out and the element keeps its own value.
+
+## What a look draws
+
+A look holds plain values, never field names, and never goes through a [scale](/docs/scales):
+
+- colors are CSS colors or theme tokens, drawn as given;
+- `size` is a diameter, as the number literal of `size` is; `width` and `strokeWidth` are in screen pixels;
+- `opacity` replaces the opacity of the element, it does not multiply it;
+- `label` takes a text, `null` for no label, or an object that changes the style of the label and keeps its text;
+- `badges` sets badges by corner, and `null` removes the badge the node has at that corner;
+- `outline: null` removes the ring outside the node, and a color without `outlineWidth` keeps the width of the node, or 2 pixels.
+
+The scales, the [legend](/docs/minimap-and-legend#legend) and the extents keep the values of the marks: a node with a look counts under the color of its mark.
+
+## Order
+
+An element is drawn with the values of its mark, then its looks, then its [states](/docs/states). A selected or hovered element keeps the look of the selection or the hover, and `others` of a state fades elements with a look as the rest. Use a look for what the data says and a state for what the user does.
+
+| | State | Look |
+| --- | --- | --- |
+| Holds | Keys | Keys and a look per key |
+| Values | One style for all members | Any value per element |
+| Drawn | On the GPU, over the looks | In the columns of the marks |
+| Others | Can style the elements outside it | No |
+| Cost of a change | A buffer update | Only the elements whose look changes |
+
+## Groups and merged edges
+
+A folded group shows the look of its own key, never the looks of its members: they come back with their looks when it unfolds. An unfolded group takes `fill`, `stroke`, `strokeWidth`, `opacity`, `label` and `badges`; size, shape, image and outline stay those of the container. A `'box'` node keeps its shape.
+
+An [aggregated edge](/docs/transformations#merge-parallel-edges) takes the look of its first merged edge that has one, under each name; its halves share it. On an edge whose [ends](/docs/marks#edge-ends) have their own style, `stroke`, `width` and `dash` set both ends.
+
+## What a change costs
+
+Setting a look reads no item and recomputes no scale: each element whose look changes is written again, then drawn in the next frame. A [history](/docs/time#values-over-time) step or a data change writes its elements with their looks.
+
+Measured on 100,000 nodes and 200,000 edges (Chrome, M4 Pro), work on the main thread from the call to the end of the next frame, against the same change made by re-reading the items with `graph.refresh` and by a state:
+
+| Elements that change | Set a look | Clear it | `refresh` | State |
+| --- | --- | --- | --- | --- |
+| 1 % | 15 ms | 16 ms | 16 to 19 ms | 7 to 9 ms |
+| 10 % | 21 to 31 ms | 17 to 29 ms | 32 to 35 ms | 14 to 30 ms |
+| 100 % | 82 to 101 ms | 38 to 59 ms | 156 to 168 ms | 84 to 96 ms |
+
+A graph whose definition declares no look does no extra work.
+
+## Exports and React
+
+PNG, SVG, draw.io and Visio exports draw the looks, as they draw the marks.
+
+In React, the `looks` prop of [`<Graph>`](/docs/api/graph-component#looks) and `<MapGraph>` sets each name from state. Keep the object of a name stable: a new object costs a comparison per key.
+
+```tsx
+const changed = useMemo(() => ({ nodes: { keys: updated, look: marked } }), [updated])
+
+<Graph definition={definition} ariaLabel="Sample graph" looks={{ changed }} />
+```

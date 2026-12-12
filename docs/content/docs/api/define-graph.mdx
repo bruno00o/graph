@@ -4,12 +4,12 @@ description: Build a frozen graph definition from marks, scales, states and opti
 ---
 
 ```ts
-function defineGraph<S extends string = never, M extends Mark = never>(
-  options: GraphDefinitionOptions<S, M>,
-): GraphDefinition<S, M>
+function defineGraph<S extends string = never, M extends Mark = never, L extends string = never>(
+  options: GraphDefinitionOptions<S, M, L>,
+): GraphDefinition<S, M, L>
 ```
 
-Returns a frozen definition. `S` is inferred from the keys of `states` and types the state methods of the instance. `M` is inferred from `marks`, the union of their types: the item types and names of the marks type the targets of events and of the state. See [TypeScript](/docs/typescript).
+Returns a frozen definition. `S` is inferred from the keys of `states` and types the state methods of the instance. `M` is inferred from `marks`, the union of their types: the item types and names of the marks type the targets of events and of the state. `L` is inferred from `looks` and types the methods of [`graph.looks`](/docs/api/graph-instance#looks). See [TypeScript](/docs/typescript).
 
 ## Options
 
@@ -69,6 +69,22 @@ Each corner takes a [`Badge`](/docs/api/nodes#badges) with constant values, or `
 A style is either by kind or for every kind. On `selected`, `hovered` and `focused`, each kind merges with its default. `nodes` takes a `NodeStateStyle`, with `badges`; `edges` and `shapes` take a `StateStyle`, without. See [Style nodes and edges apart](/docs/states#style-nodes-and-edges-apart).
 
 See [States](/docs/states#priority) for the order in which states apply.
+
+## Looks
+
+`looks` lists the names that [`graph.looks`](/docs/api/graph-instance#looks) sets, at most 32, in priority order. A name repeated, or not a non-empty string, throws a `TypeError`; more than 32 names a `RangeError`. See [Looks](/docs/looks).
+
+<api-table path="index.ts" name="NodeLook" />
+
+<api-table path="index.ts" name="NodeLookLabel" />
+
+```ts
+type LookBadges = Readonly<Partial<Record<BadgeCorner, Badge | null | undefined>>>
+```
+
+<api-table path="index.ts" name="EdgeLook" />
+
+<api-table path="index.ts" name="LookLabel" />
 
 ## Layout
 
@@ -259,12 +275,13 @@ type PixelRatioOption = 'auto' | 'device' | number
 
 ## Result
 
-`defineGraph` returns a `GraphDefinition<S, M>`: a frozen object whose only readable field is `marks`. The options are checked and resolved once, then read by the graph alone, so keep in your own variables any option your code needs to read again. `S`, the union of the state names, and `M`, the union of the marks, carry the types to `mountGraph`, `createGraph` and `<Graph>`, and can be read back from the type of a definition:
+`defineGraph` returns a `GraphDefinition<S, M, L>`: a frozen object whose only readable field is `marks`. The options are checked and resolved once, then read by the graph alone, so keep in your own variables any option your code needs to read again. `S`, the union of the state names, `M`, the union of the marks, and `L`, the union of the look names, carry the types to `mountGraph`, `createGraph` and `<Graph>`, and can be read back from the type of a definition:
 
 ```ts
 import type { GraphDefinition, GraphInstance } from '@bruno00o/graph'
 
-type InstanceOf<D> = D extends GraphDefinition<infer S, infer M> ? GraphInstance<S, M> : never
+type InstanceOf<D> =
+  D extends GraphDefinition<infer S, infer M, infer L> ? GraphInstance<S, M, L> : never
 ```
 
 Only `defineGraph` makes a definition: an object written by hand does not type as one.

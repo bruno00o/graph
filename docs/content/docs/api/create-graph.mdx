@@ -6,12 +6,12 @@ description: Create a graph that runs without a page, such as in Node or a worke
 ```ts
 import { createGraph } from '@bruno00o/graph/headless'
 
-function createGraph<S extends string = string, M extends Mark = Mark>(
-  options: CreateGraphOptions<S, M>,
-): GraphCore<S, M>
+function createGraph<S extends string = string, M extends Mark = Mark, L extends string = never>(
+  options: CreateGraphOptions<S, M, L>,
+): GraphCore<S, M, L>
 ```
 
-Returns a [`GraphCore`](/docs/api/graph-core) built from the same definition as a mounted graph: it reads the data and the live sources, lays them out, bundles or routes the edges, and answers `pick`, `positions`, `paths`, `count`, the selection, the states, the time window and the history. It touches no DOM global and creates no WebGL context, so it runs in Node, a worker, or a page that only needs the numbers; it is tested in Node 24. `S` and `M` come from the definition.
+Returns a [`GraphCore`](/docs/api/graph-core) built from the same definition as a mounted graph: it reads the data and the live sources, lays them out, bundles or routes the edges, and answers `pick`, `positions`, `paths`, `count`, the selection, the states, the looks, the time window and the history. It touches no DOM global and creates no WebGL context, so it runs in Node, a worker, or a page that only needs the numbers; it is tested in Node 24. `S`, `M` and `L` come from the definition.
 
 ```ts
 import { readFileSync } from 'node:fs'

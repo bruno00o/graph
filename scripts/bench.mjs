@@ -783,6 +783,102 @@ async function benchTime(page, out) {
   )
 }
 
+async function benchLooks(page, out) {
+  await page.evaluate('__bench.settle()')
+  const results = {
+    date: new Date().toISOString(),
+    params: options.params,
+    renderer: await page.evaluate(`(() => {
+      const gl = document.createElement('canvas').getContext('webgl2')
+      const info = gl?.getExtension('WEBGL_debug_renderer_info')
+      return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null
+    })()`),
+    load: await page.evaluate('window.bench.timings'),
+  }
+  const run = (share, method) => `(async () => {
+    const { graph, items, links, nextFrame, refreshed } = window.bench
+    graph.view.fit()
+    await __bench.settle()
+    const step = Math.max(1, Math.round(1 / ${share}))
+    const nodes = items.filter((_, at) => at % step === 0).map((item) => item.id)
+    const edges = links.filter((_, at) => at % step === 0).map((link) => link.id)
+    const apply = () => {
+      if ('${method}' === 'looks') {
+        graph.looks.set('live', {
+          nodes: { keys: nodes, look: { fill: 'var(--graph-accent)', outline: 'var(--graph-ink)' } },
+          edges: { keys: edges, look: { stroke: 'var(--graph-accent)' } },
+        })
+      } else if ('${method}' === 'states') {
+        graph.states.set('muted', { nodes, edges })
+      } else {
+        for (const key of nodes) refreshed.add(key)
+        for (const key of edges) refreshed.add(key)
+        graph.refresh({ nodes, edges })
+      }
+    }
+    const undo = () => {
+      if ('${method}' === 'looks') graph.looks.clear('live')
+      else if ('${method}' === 'states') graph.states.clear('muted')
+      else {
+        refreshed.clear()
+        graph.refresh({ nodes, edges })
+      }
+    }
+    const timed = async (change) => {
+      const { frameCosts } = window.bench
+      const from = frameCosts.length
+      const t0 = performance.now()
+      change()
+      const call = performance.now() - t0
+      await nextFrame()
+      await nextFrame()
+      __bench.finish()
+      const total = performance.now() - t0
+      const frames = frameCosts.slice(from).reduce((sum, cost) => sum + cost, 0)
+      return { call, host: call + frames, total }
+    }
+    const sets = []
+    const clears = []
+    for (let round = 0; round < 5; round++) {
+      sets.push(await timed(apply))
+      await __bench.settle()
+      clears.push(await timed(undo))
+      await __bench.settle()
+    }
+    const median = (list, field) => __bench.stats(list.map((entry) => entry[field])).median
+    return {
+      nodes: nodes.length,
+      edges: edges.length,
+      set: { call: median(sets, 'call'), host: median(sets, 'host'), total: median(sets, 'total') },
+      clear: { call: median(clears, 'call'), host: median(clears, 'host'), total: median(clears, 'total') },
+    }
+  })()`
+  for (const share of [0.01, 0.1, 1]) {
+    for (const method of ['looks', 'refresh', 'states']) {
+      results[`${method}${share * 100}`] = await page.evaluate(run(share, method))
+    }
+  }
+  results.errors = page.errors
+  writeFileSync(join(out, 'looks.json'), `${JSON.stringify(results, null, 2)}\n`)
+  const ms = (value) => `${value.toFixed(1)} ms`
+  const lines = [
+    `${nodeCount} nodes, ${edgeCount} edges, ${results.renderer}`,
+    '',
+    '| change | share | set call | set host | set total | clear call | clear host | clear total |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- |',
+  ]
+  for (const share of [0.01, 0.1, 1]) {
+    for (const method of ['looks', 'refresh', 'states']) {
+      const entry = results[`${method}${share * 100}`]
+      lines.push(
+        `| ${method} | ${share * 100} % | ${ms(entry.set.call)} | ${ms(entry.set.host)} | ${ms(entry.set.total)} | ${ms(entry.clear.call)} | ${ms(entry.clear.host)} | ${ms(entry.clear.total)} |`,
+      )
+    }
+  }
+  lines.push('', `errors ${results.errors.length}, results in ${out}`)
+  console.log(lines.join('\n'))
+}
+
 async function benchHistory(page, out) {
   await page.evaluate('__bench.settle()')
   await page.send('HeapProfiler.enable')
@@ -1046,6 +1142,7 @@ try {
   else if (options.layout) await benchLayout(page, out)
   else if (new URLSearchParams(options.params).has('edit')) await benchEdit(page, out)
   else if (new URLSearchParams(options.params).has('history')) await benchHistory(page, out)
+  else if (new URLSearchParams(options.params).has('looks')) await benchLooks(page, out)
   else if (new URLSearchParams(options.params).has('pairs')) await benchAggregates(page, out)
   else if (new URLSearchParams(options.params).has('time')) await benchTime(page, out)
   else await benchRender(page, out)
