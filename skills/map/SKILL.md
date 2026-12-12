@@ -355,7 +355,7 @@ Hulls and groups work, on the globe too. A group needs no coordinates: its conta
 
 ### HIGH Expecting a layout to place nodes on a map
 
-While the graph is on a map, a `layout` in the definition is ignored (a development warning once), and `graph.layout.run` rejects with an `Error`. Give every node a `longitude` and a `latitude`, or `x` and `y` in world units. The same goes for `background`, `bundling`, `routing` and `bridges`, and for `container.layout`. They come back when the graph moves back to its canvas.
+While the graph is on a map, a `layout` in the definition is ignored (a development warning once), and `graph.layout.run` rejects with an `Error`. Give every node a `longitude` and a `latitude`, or `x` and `y` in world units. The same goes for `background`, `bundling`, `routing` and `bridges`, for `container.layout`, and for `groupRoom` (a development warning once). They come back when the graph moves back to its canvas.
 
 ### HIGH Removing the map before the graph
 

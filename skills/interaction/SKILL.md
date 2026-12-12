@@ -85,7 +85,7 @@ const definition = defineGraph({
 
 ### Select, and control the selection
 
-A click selects the element alone; with `'multiple'` (the default), Shift, Cmd or Ctrl adds it or removes it; a click on the background clears. A click on a merged edge selects all the edges it merges, or, with `halves` (groups skill), the edges of the direction under the pointer. A click on a shape (shapes skill) selects it the same way, after nodes, edges and containers drawn over it. A press released within 4 pixels (10 for a touch) is a click. Read and change the selection from code:
+A click selects the element alone; with `'multiple'` (the default), Shift, Cmd or Ctrl adds it or removes it; a click on the background clears. A click on a merged edge selects all the edges it merges (only those the time window shows with `aggregateMembers: 'window'`, and `target.key` is the first of them), or, with `halves` (groups skill), the edges of the direction under the pointer. A click on a shape (shapes skill) selects it the same way, after nodes, edges and containers drawn over it. A press released within 4 pixels (10 for a touch) is a click. Read and change the selection from code:
 
 ```ts
 import { defineGraph, mountGraph, nodes } from '@bruno00o/graph'

@@ -32,6 +32,7 @@ sources:
   - src/host/graph-instance.ts
   - src/host/layout-session.ts
   - src/host/layout-graph.ts
+  - src/core/layout-slots.ts
   - src/layouts/scopes.ts
   - src/host/data-status.ts
   - docs/content/docs/(guide)/layout.mdx
@@ -201,7 +202,7 @@ console.log(completed)
 
 - `run()` lays out every free node with the layout of the definition, from where nodes are, after applying pending data changes. A layout passed to `run` serves that run only.
 - `keys` limits the run to those nodes; the others stay still and act as anchors. The run starts with less energy and without the pull to the center, so moved nodes stay near the rest.
-- `others` says what the nodes left out of `keys` are: `'anchors'` (default) keeps them in the graph the layout reads, still; `'ignored'` leaves them out with their edges, so the keys are laid out as a whole graph of their own, with the full energy and the pull to the center of a `force` run on everything. Use `'ignored'` for what a filter leaves on screen (`graph.shown().nodes`, core skill). Any other value rejects with a `TypeError`.
+- `others` says what the nodes left out of `keys` are: `'anchors'` (default) keeps them in the graph the layout reads, still; `'ignored'` leaves them out with their edges, so the keys are laid out as a whole graph of their own, with the full energy and the pull to the center of a `force` run on everything. Use `'ignored'` for what a filter leaves on screen (`graph.shown().nodes`, core skill). Any other value rejects with a `TypeError`. With `compute`, `keys` and `'ignored'`, a call reads only the keys, the edges between them and the unfolded groups that hold them, so it costs what its keys cost, not the graph: 50 calls of 30 keys with `layers` take about 6 ms in 200,000 nodes, against 400 ms when every call read it all. `'anchors'` (the default), no `keys`, `run({ keys })` and groups with `container.layout` read the whole graph.
 - `fit` frames the result: `true`, or fit options (`nodes`, `edges`, `padding`, `maxZoom`, `duration`). It aims at the final positions, so the view moves with the nodes.
 - `duration` is the glide of a result reported at once, in milliseconds; default `transitions.layout` (400); `0` places nodes at once. It does not affect `force`, which animates by itself.
 - `signal` stops the run when it aborts, as `stop()` does; already aborted, nothing starts.
@@ -231,7 +232,7 @@ export async function sideBySide(graph: GraphInstance, parts: readonly (readonly
 ```
 
 - `placed(positions)` takes entries of key and point (a `Map`, `positions.snapshot()`, a `compute` result; a `Map` is used as it is, so leave it alone after the call), or a function of the item that returns a point, `null` or `undefined` (`placed<Item>((item) => item.home ?? null)`). Positions are in world units. A free node without a position, or with a non-finite one, stays; nodes with `x` and `y` in the data, dragged nodes and nodes outside `keys` never move.
-- `compute(layout?, { keys, others, signal })` resolves to a `Map` of the nodes it lays out. It applies pending data first, starts from where nodes are (or glide to), emits nothing and leaves a run in progress going. It resolves to an empty map when no node is free, and rejects without a layout, on a map, when `signal` aborts (with its reason), when the layout throws (with its error) and when the graph is destroyed.
+- `compute(layout?, { keys, others, signal })` resolves to a `Map` of the nodes it lays out (with `others: 'ignored'` it costs what its keys cost, above). It applies pending data first, starts from where nodes are (or glide to), emits nothing and leaves a run in progress going. It resolves to an empty map when no node is free, and rejects without a layout, on a map, when `signal` aborts (with its reason), when the layout throws (with its error) and when the graph is destroyed.
 
 ### Follow the progress
 
@@ -248,7 +249,7 @@ Without a page (`createGraph`, headless skill), layouts run on the calling threa
 - A definition with another layout, or the same layout with other options, lays out every free node again on the next frame. Options are compared one by one, so calling `force({ edgeLength: 60 })` again in a render restarts nothing.
 - `layout: null` (the default) stops an automatic run and leaves nodes where they are.
 - The view follows only the first run. Set `view: { autoFit: 'layouts' }` to frame every run, until the user pans or zooms.
-- After a fold, an unfold or a change of `groups()` or `merge`, only the new nodes are placed; `relayout: true` in the definition runs the whole layout again. A group with a layout of its own (next section) arranges its members as it unfolds.
+- After a fold, an unfold or a change of `groups()` or `merge`, only the new nodes are placed; `relayout: true` in the definition runs the whole layout again. A group with a layout of its own (next section) arranges its members as it unfolds. With `groupRoom: true`, a group that grows (members arrive, or a `run({ keys })` ends) pushes its neighbors aside and gives the room back when it folds (groups skill); on a map it is ignored like the layouts.
 
 ### Which nodes move
 
@@ -327,7 +328,7 @@ export function circle(radius = 300): Layout {
 }
 ```
 
-- `start(graph, listener)` receives a `LayoutGraph`: typed arrays indexed by the internal node index (`capacity`, `alive`, `movable`, `xy`, `radius`, `extents` when some node is a box, `edges` as pairs of indices with loops left out, `keys`, `groups`, and `work`: `{ slice, workers }`, the longest stretch in ms before giving the event loop back and whether a Web Worker may start, 8 ms with workers on a page and 50 ms without on a graph from `createGraph`; read it instead of hard-coding a budget or a `Worker`) and `datum(index)` for the item; `edgeDatum?.(edge)` gives the item of an edge ([reading edges in layers](references/layer-edges.md)).
+- `start(graph, listener)` receives a `LayoutGraph`: typed arrays indexed by the internal node index (`capacity`, `alive`, `movable`, `xy`, `radius`, `extents` when some node is a box, `edges` as pairs of indices with loops left out, `keys`, `groups`, and `work`: `{ slice, workers }`, the longest stretch in ms before giving the event loop back and whether a Web Worker may start, 8 ms with workers on a page and 50 ms without on a graph from `createGraph`; read it instead of hard-coding a budget or a `Worker`) and `datum(index)` for the item; `edgeDatum?.(edge)` gives the item of an edge ([reading edges in layers](references/layer-edges.md)). When `compute` hands only its `keys`, the indices are renumbered from 0 in graph order: never keep an index from one call to the next, keep `keys[index]`.
 - Report with `listener.progress(xy, progress)` as often as you like, then `listener.end(xy)` once. Each array holds `capacity × 2` numbers, every node, and non-movable nodes must stay where they are. Ending without `progress`, or with `listener.end(xy, { glide: true })`, makes nodes glide to the result. A run that fails later (in a worker, a timer) calls `listener.fail?.(error)` instead of `end`: `completed: false`, the `error` on `layoutend`, nodes left in place. A throw from `start` itself ends the run the same way.
 - Return `pin(index, x, y)` (a node was dragged or set during the run) and `stop()` (never call the listener after it). A layout that ends at once can leave `pin` empty, as above.
 - `name` and `options` decide whether a new definition lays out again, compared one by one; keep options a flat object.
@@ -415,6 +416,16 @@ export async function arrange(graph: GraphInstance) {
   return graph.layout.run(placed(result), { fit: true })
 }
 ```
+
+### MEDIUM Computing many small parts without ignoring the rest
+
+Each `compute({ keys })` with the default `others: 'anchors'` reads the whole graph, so a loop over thousands of small structures costs the graph each time. When the parts are independent, `others: 'ignored'` makes a call cost what its keys cost, with the same positions as a graph made of the keys.
+
+Write `graph.layout.compute(layers(), { keys, others: 'ignored' })` for each part, as in the side-by-side example above.
+
+### MEDIUM Keeping a node index in a custom layout
+
+A `compute` with `keys` and `others: 'ignored'` hands the layout the indices renumbered from 0, so an index kept in a cache or a closure from one call to the next names another node. Key the cache by `graph.keys[index]`, or by `datum(index)`.
 
 ### MEDIUM `grid` or `rings` with `order` inside `defineGraph`
 

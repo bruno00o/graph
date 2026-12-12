@@ -178,7 +178,8 @@ By default queries run on the data: every node and edge, inside a folded group o
 
 - nodes and edges outside the time window or their zoom range are left out;
 - a folded group stands for the nodes it hides, an end hidden in a folded group is replaced by the group, and the edges inside a folded group are left out;
-- an edge between two groups, drawn as one merged edge, is reported by the key of one of its members: put that key in a state and the merged edge takes the state.
+- an edge between two groups, drawn as one merged edge, is reported by the key of one of its members: put that key in a state and the merged edge takes the state;
+- with a time window, a member of a merged edge counts only when the merged edge is shown and its own `time` meets the window (the same for `/analysis` and `/ways` with `visible: true`); a member hidden alone by a `hide` state in a shown merged edge stays usable.
 
 ```ts
 import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'

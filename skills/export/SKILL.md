@@ -92,7 +92,7 @@ In React, read the graph with `useGraph()` inside `<Graph>`, or keep the instanc
 | `badges` | `false` leaves the badges of the nodes out, those that a state adds included; nodes keep their size and labels | `true` |
 | `background` | Any CSS color resolved with the current theme, a `--graph-*` token, or `'transparent'` | `'var(--graph-paper)'` |
 | `time` | Moment, in milliseconds after they start, of the dashes of `flow` edges. The image is still | `0` |
-| `window` | Time window of the export (`{ start, end }`), or `null` for every element whatever its time | The window of the graph |
+| `window` | Time window of the export (`{ start, end }`), or `null` for every element whatever its time. Merged edges that hold only the edges of the window (`aggregateMembers`) keep those of the screen | The window of the graph |
 | `pixelRatio` (PNG) | Image pixels per CSS pixel: a number above 0, `'device'` (the device ratio) or `'auto'` (the device ratio, 1 in software) | The ratio the graph draws at (1 in software with `pixelRatio: 'auto'`) |
 | `embedImages` (SVG) | Copy every node image into the document as a data URL | `true` |
 | `images` (SVG) | `(src) => { href, width, height } \| null`, async allowed: reads each image URL once, the icons of state badges included, and gives the URL to write and the size, or `null` to leave it out. It replaces loading and `embedImages`; made for a graph without a page, which loads nothing | none |
@@ -210,6 +210,20 @@ declare const graph: GraphInstance
 
 await exportPng(graph, { region: 'graph', zoom: 2, size: { width: 640 } }).catch((error) => console.log(error))
 await exportPng(graph, { region: 'graph', size: { width: 640 } })
+```
+
+### MEDIUM Exporting another window and expecting its merged-edge counts
+
+The export hides and shows elements for its own `window`, but an aggregated edge of a mark with `aggregateMembers: 'window'` keeps the members, count, label and width of the window on screen, with a development warning once per graph. Move the graph window first, then export without `window`.
+
+```ts
+import type { GraphInstance } from '@bruno00o/graph'
+import { exportSvg } from '@bruno00o/graph/export'
+
+export async function exportWindow(graph: GraphInstance, start: number, end: number) {
+  graph.time.set({ start, end })
+  return exportSvg(graph, { region: 'graph' })
+}
 ```
 
 ### MEDIUM Expecting the selection in a diagram
