@@ -1,0 +1,28 @@
+.example-panel.png-gallery {
+  width: auto;
+}
+
+.png-gallery ul {
+  display: grid;
+  grid-template-columns: repeat(2, 112px);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.png-gallery a {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border: 1px solid color-mix(in srgb, var(--graph-ink) 13%, var(--graph-paper));
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--graph-paper);
+}
+
+.png-gallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

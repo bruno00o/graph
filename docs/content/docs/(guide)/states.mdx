@@ -58,6 +58,8 @@ An aggregated edge shows the states of any of its [merged edges](/docs/transform
 
 A style sets any of the properties of [`NodeStateStyle`](/docs/api/define-graph#state-styles): `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, which moves dashes along edges (see [Flows](/docs/marks#flows)), `badges` (see [Badges](#badges)), `raise` (see [Raise a state](#raise-a-state)), `hide` (see [Hide members](#hide-members)) and `others` (see [Style the others](#style-the-others)). Leave a property out and the element keeps its own value. An `opacity` of `0.2` pushes an element into the background.
 
+A state gives the same look to all its members. For a value that differs by element, such as a color drawn from a measure, see [Restyle a few elements](/docs/marks#restyle-a-few-elements).
+
 `label: true` shows the label of a member, but still hides it when it is smaller than 8 pixels. `label: 'always'` shows it at every zoom: see [Show labels at any size](#show-labels-at-any-size).
 
 ### Halo color and width

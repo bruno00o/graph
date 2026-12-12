@@ -45,6 +45,7 @@ const examples = join(root, 'dist-examples')
 const buildExamples = ['pnpm', ['exec', 'vite', 'build']]
 const lowCapsPages = ['vanilla', 'routing', 'ends', 'bundling', 'layout']
 const noWebglPages = ['vanilla', 'react']
+const pngPages = ['headless-png']
 const queryPages = [
   { name: 'map-stack', page: 'map', query: 'stack' },
   { name: 'map-waypoints', page: 'map', query: 'waypoints&projection=mercator' },
@@ -63,7 +64,11 @@ function examplePages(directory) {
   return readdirSync(directory, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && entry.name !== 'assets' && entry.name !== 'bench')
     .filter((entry) => existsSync(join(directory, entry.name, 'index.html')))
-    .map((entry) => ({ name: entry.name, path: `/${entry.name}/` }))
+    .map((entry) => ({
+      name: entry.name,
+      path: `/${entry.name}/`,
+      ...(pngPages.includes(entry.name) ? { png: true } : {}),
+    }))
 }
 
 const docs = await docsExamples()
@@ -324,7 +329,51 @@ async function neighborsFollow(page, point, key) {
   }
 }
 
+async function visitPng(browser, name, suite, entry) {
+  const id = `${suite.name}/${entry.name}`
+  const errors = []
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1 })
+  await isolate(context)
+  const page = await context.newPage()
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('pageerror', (error) => errors.push(`uncaught: ${error.message}`))
+  const started = performance.now()
+  const result = { id, browser: name, status: 'pass', reason: '', drawn: 0, warnings: [], time: 0 }
+  try {
+    await page.goto(`${servers.get(suite.directory).origin}${entry.path}`, { waitUntil: 'load' })
+    await page
+      .waitForFunction(() => window.__png?.done === true, null, { timeout: 120000, polling: 200 })
+      .catch(() => {
+        throw new Failure('the PNG exports did not finish')
+      })
+    const results = await page.evaluate(() => window.__png.results)
+    for (const { where, pixels, error } of results) {
+      if (error) {
+        const refused =
+          where === 'worker' &&
+          name === 'webkit' &&
+          platform() === 'linux' &&
+          error.name === 'NotSupportedError'
+        if (!refused) throw new Failure(`${where}: ${error.name}: ${error.message}`)
+      } else if (pixels !== 0) {
+        throw new Failure(`${where}: ${pixels} pixels differ from the mounted graph`)
+      }
+    }
+    if (errors.length > 0) throw new Failure(`console: ${errors[0]}`)
+  } catch (error) {
+    result.status = 'fail'
+    result.reason = error instanceof Failure ? error.message : String(error?.message ?? error)
+  }
+  result.errors = errors
+  result.time = Math.round(performance.now() - started)
+  await context.close()
+  return result
+}
+
 async function visit(browser, name, suite, entry) {
+  if (entry.png) return visitPng(browser, name, suite, entry)
   const id = `${suite.name}/${entry.name}`
   const expect = expectations[id] ?? {}
   const folder = join(out, name)

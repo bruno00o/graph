@@ -7,7 +7,7 @@ description: Save a graph as a PNG image, a standalone SVG document, or an edita
 import { exportDrawio, exportPng, exportSvg, exportVsdx } from '@bruno00o/graph/export'
 
 function exportPng<S extends string>(
-  graph: GraphInstance<S>,
+  graph: GraphCore<S>,
   options?: PngExportOptions,
 ): Promise<Blob>
 
@@ -29,7 +29,7 @@ function exportVsdx<S extends string>(
 
 `exportPng` draws the graph offscreen in a WebGL context of its own and resolves to a `Blob` of type `image/png`. `exportSvg` writes an SVG document from the scene, without reading pixels back, and resolves to its text. On a page, both wait for the images of the nodes and for the fonts of the page. `exportDrawio` resolves to the text of an uncompressed draw.io file and `exportVsdx` to a `Blob` of type `application/vnd.ms-visio.drawing`, a Visio drawing; in both, shapes and connectors stay editable. See [Export](/docs/export) for a walkthrough, [draw.io diagrams](/docs/export#drawio-diagrams) and [Visio drawings](/docs/export#visio-drawings) for what the diagrams hold.
 
-`exportSvg`, `exportDrawio` and `exportVsdx` also take a graph made by [`createGraph`](/docs/api/create-graph), without a page. Their labels, plates and label bounds then follow the text measure of the graph, `measureText`, and `exportSvg` writes the URL of each image as it is, drawn square, unless its `images` option reads them. `exportPng` needs WebGL: see [Server-side extracts](/docs/server-side-extracts) to turn the SVG into a PNG.
+All four also take a graph made by [`createGraph`](/docs/api/create-graph), without a page. Their labels, plates and label bounds then follow the text measure of the graph, `measureText`, and `exportSvg` writes the URL of each image as it is, drawn square, unless its `images` option reads them. `exportPng` draws such a graph on an `OffscreenCanvas` it creates, in a page or a Web Worker, at one image pixel per CSS pixel by default; where there is no `OffscreenCanvas`, as in Node, see [Server-side extracts](/docs/server-side-extracts) to turn the SVG into a PNG.
 
 ## Types
 
@@ -80,7 +80,7 @@ The images and the diagrams have different defaults: see [Defaults side by side]
 
 - A graph that was not created by `mountGraph` or `createGraph`, or that is destroyed, throws an `Error`.
 - A `zoom` or a `pixelRatio` that is a number but not a positive one throws a `RangeError`, and a `pixelRatio` that is neither `'auto'`, `'device'` nor a number a `TypeError`, as does an area smaller than one pixel, a `size` with no side or a side that is not a finite number of pixels, 1 or more, and a `size` given with a `zoom`.
-- Without WebGL2, `exportPng` rejects with a `DOMException` named `NotSupportedError`; when the browser refuses a drawing buffer, with an `Error`. Given a graph made by `createGraph`, it rejects with a `TypeError` that points to the SVG.
+- Without WebGL2, `exportPng` rejects with a `DOMException` named `NotSupportedError`; when the browser refuses a drawing buffer, with an `Error`. Given a graph made by `createGraph` where there is no `OffscreenCanvas`, as in Node, Deno or Bun, it rejects with a `TypeError` that points to the SVG.
 - An `images` function that throws or rejects makes `exportSvg` reject with its error.
 - `exportDrawio` and `exportVsdx` throw a `TypeError` for an unknown `states`.
 
