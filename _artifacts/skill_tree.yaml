@@ -142,6 +142,7 @@ skills:
       - src/host/graph-instance.ts
       - src/host/layout-session.ts
       - src/host/layout-graph.ts
+      - src/core/layout-slots.ts
       - src/layouts/scopes.ts
       - src/host/data-status.ts
       - docs/content/docs/(guide)/layout.mdx
@@ -206,8 +207,9 @@ skills:
       Use when nesting @bruno00o/graph nodes in groups with a parent field or by
       a field value with groups(), styling group containers, folding and
       unfolding groups from code, from a double-click or from React state,
-      giving a group a layout of its own, merging parallel edges, the edges
-      between groups or the edges toward a folded group into one, hiding
+      giving a group a layout of its own, making room around a group that grows,
+      merging parallel edges, the edges between groups or the edges toward a
+      folded group into one, merged edges that follow the time window, hiding
       elements with a state without removing their data, or finding why a group
       does not fold, a key does not match or the layout ignores a fold.
     sources:
@@ -218,6 +220,8 @@ skills:
       - src/core/projection.ts
       - src/core/hierarchy.ts
       - src/host/folding.ts
+      - src/host/room.ts
+      - src/core/member-times.ts
       - src/host/picking.ts
       - src/host/element-keys.ts
       - docs/content/docs/(guide)/groups.mdx
@@ -229,8 +233,11 @@ skills:
       Groups and the transformations that change what is drawn while the data
       stays as it is: parent channels, containers, spreading, fold and unfold
       (instance and controlled), groups() by a field, merge and aggregate for
-      edges, betweenGroups, and hide states, with the key, layout and typing
-      mistakes that go with them.
+      edges (aggregateMembers in a time window), betweenGroups, groupRoom, and
+      hide states, with the key, layout and typing mistakes that go with them.
+    references:
+      - references/group-room.md
+      - references/windowed-aggregates.md
   - name: multilayer
     slug: multilayer
     domain: structure

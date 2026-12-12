@@ -230,7 +230,7 @@ Scope decisions:
 
 #### Failure mode inventory
 
-##### layouts (17)
+##### layouts (19)
 
 | #   | Mistake                                              | Priority | Source                            | Cross-skill |
 | --- | ---------------------------------------------------- | -------- | --------------------------------- | ----------- |
@@ -251,6 +251,8 @@ Scope decisions:
 | 15  | Expecting arcs from exits that do not link           | MEDIUM   | layout and paths guides           | paths       |
 | 16  | Field names on `layers` without the edge type        | MEDIUM   | layouts API                       |             |
 | 17  | Expecting `edgeSpan` or `last` to act with `rank`    | MEDIUM   | layout guide                      |             |
+| 18  | Computing many small parts without ignoring the rest | MEDIUM   | layout guide, `layout-graph.ts`   |             |
+| 19  | Keeping a node index in a custom layout              | MEDIUM   | layout guide, `layout-slots.ts`   |             |
 
 ##### edges (12)
 
@@ -269,7 +271,7 @@ Scope decisions:
 | 11  | Expecting the halo to shrink with the line                      | MEDIUM   | marks guide                   | interaction   |
 | 12  | Looking for `widthScale` on nodes, or giving it a wrong value   | MEDIUM   | marks guide, `width-scale.ts` | styling       |
 
-##### groups (10)
+##### groups (12)
 
 | #   | Mistake                                         | Priority | Source                                          | Cross-skill |
 | --- | ----------------------------------------------- | -------- | ----------------------------------------------- | ----------- |
@@ -283,6 +285,8 @@ Scope decisions:
 | 8   | Expecting merged edges across marks             | MEDIUM   | transformations guide                           | multilayer  |
 | 9   | Identifying an aggregated edge by its first key | MEDIUM   | groups and transformations guides               | interaction |
 | 10  | Expecting `foldedAsOne` to merge without `by`   | MEDIUM   | transformations guide, `src/core/projection.ts` |             |
+| 11  | Expecting room from a run without `keys`        | MEDIUM   | groups guide, `layout-session.ts`               | layouts     |
+| 12  | Expecting `count` to follow the time window     | MEDIUM   | transformations guide, `member-times.ts`        | time        |
 
 ##### multilayer (7)
 

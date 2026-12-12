@@ -96,7 +96,7 @@ const visits = nodes(items, {
 ```
 
 - Periods that overlap or touch merge, so `[{ start: 1, end: 5 }, { start: 5, end: 9 }]` is one period from 1 to 9, and a moment inside a period merges into it. The element shows when one of its periods meets the window. With a fade it takes the fade of the period that goes deepest into the window.
-- An edge exists where its own periods meet those of both ends. A merged edge spans from the earliest start to the latest end of its members, so it also shows in their common gaps.
+- An edge exists where its own periods meet those of both ends. A merged edge spans from the earliest start to the latest end of its members, so it also shows in their common gaps and its `count` does not move with the window. With `aggregateMembers: 'window'` on `edges()` it holds only the members the window shows, each by its own `time`, hides when none is in the window, and has the union of their periods as its time (groups skill, windowed aggregates).
 - The timeline counts an element once in a bin that two of its periods meet, and leaves out its gaps.
 - A journal can give the periods instead, with entries that say when an element is there (`present`, see below).
 - At 100,000 nodes and 200,000 edges, three periods per node against one: first frame 370 to 375 ms (300 to 310), a frame while playing 4.8 to 5.8 ms (3.4 to 4.5), first histogram 134 to 140 ms (43 to 48).

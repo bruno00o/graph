@@ -124,7 +124,7 @@ Every step moves at once (`duration` 0) unless it asks for a `duration`. Moves m
 - `screen` is in CSS pixels from the top left of the canvas, `size` the diameter drawn.
 - `look` holds the colors resolved for the element, states applied, as hex; `dimmed` is there when a state lowers its opacity, as the `others` of a state does.
 - `labelShown` says whether the label is drawn; `labelHidden` says why not: `state` (a state hides it), `too-small` (under 8 pixels on screen), `node-too-small` (the node is under `minScreenSize`), `off-screen`, `overlap` (an earlier label holds the place), `edge-too-short`, `limit` (the view holds its most labels). `labelDrawn` is the text drawn when it differs from the label, cut by `maxWidth`. `view.labelsDrawn` counts the labels drawn.
-- `degree` is the degree drawn: an edge merged with others counts once, the edges of a folded group count on the group.
+- `degree` is the degree drawn: an edge merged with others counts once and its `key` is its first merged edge (the first in the time window with `aggregateMembers: 'window'`), the edges of a folded group count on the group.
 - A group node of `groups()` has a key written `{ "group": { "name", "value", "parent" } }`; pass it back as is, or as `group:<name>=<value>` to the command.
 - `data` holds up to six text, number or boolean fields of the item, cut at 60 characters.
 

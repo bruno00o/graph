@@ -335,6 +335,7 @@ skills:
       - placed
       - chains
       - layout.compute and others
+      - compute sized to its keys and compact indices
       - initialPositions
       - container.layout and arrangement at unfolding
       - saving a whole arrangement
@@ -449,6 +450,26 @@ skills:
         correct_pattern: |
           await graph.layout.run(placed(await graph.layout.compute(grid())))
         source: docs/content/docs/(guide)/layout.mdx, src/host/layout-session.ts
+        priority: MEDIUM
+        status: active
+      - mistake: Computing many small parts without ignoring the rest
+        mechanism: compute with keys and the default anchors reads the whole graph on every call, so a loop over many small structures costs the graph each time, where others ignored hands the layout only the keys and the edges between them.
+        wrong_pattern: |
+          await graph.layout.compute(layers(), { keys })
+        correct_pattern: |
+          await graph.layout.compute(layers(), { keys, others: 'ignored' })
+        source: docs/content/docs/(guide)/layout.mdx, src/host/layout-graph.ts
+        priority: MEDIUM
+        status: active
+      - mistake: Keeping a node index in a custom layout
+        mechanism: compute with keys and others ignored hands the layout indices renumbered from 0 in graph order, so an index kept from one call to the next names another node.
+        wrong_pattern: |
+          const seen = new Map<number, Point>()
+          seen.set(index, point)
+        correct_pattern: |
+          const seen = new Map<Key, Point>()
+          seen.set(graph.keys[index], point)
+        source: docs/content/docs/(guide)/layout.mdx, src/core/layout-slots.ts
         priority: MEDIUM
         status: active
       - mistake: A group layout with a new function option on every render
@@ -669,6 +690,8 @@ skills:
       - container drag, label and badges
       - initialFolded as a function
       - spread of the definition left to nodes outside groups
+      - groupRoom
+      - aggregateMembers
     tasks:
       - Nest nodes in groups with a parent field
       - Group items by a field with groups()
@@ -779,6 +802,24 @@ skills:
         correct_pattern: |
           const shown = graph.groups.shownAs(key); if (shown !== undefined && graph.isShown({ kind: 'node', key: shown })) graph.view.fit({ nodes: [shown] })
         source: src/host/folding.ts, docs/content/docs/(guide)/groups.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Expecting room around a group from a run without keys
+        mechanism: groupRoom makes room when a group unfolds, when members arrive and when a run with keys ends, not for a run without keys, a layout that places every node again or positions.set, which put nodes exactly where they say.
+        wrong_pattern: |
+          await graph.layout.run(force())
+        correct_pattern: |
+          await graph.layout.run(force(), { keys: graph.groups.children(group) })
+        source: docs/content/docs/(guide)/groups.mdx, src/host/layout-session.ts
+        priority: MEDIUM
+        status: active
+      - mistake: Expecting the count of an aggregated edge to follow the time window
+        mechanism: An aggregated edge holds every merged edge by default, so its count, width and label never move with the window until aggregateMembers is set to window.
+        wrong_pattern: |
+          edges(links, { source: 'from', target: 'to', time: 'time', merge: true, aggregate: { width: (aggregate) => aggregate.count } })
+        correct_pattern: |
+          edges(links, { source: 'from', target: 'to', time: 'time', merge: true, aggregateMembers: 'window', aggregate: { width: (aggregate) => aggregate.count } })
+        source: docs/content/docs/(guide)/transformations.mdx, src/core/member-times.ts
         priority: MEDIUM
         status: active
   - name: multilayer
@@ -2529,6 +2570,16 @@ skills:
         correct_pattern: |
           await exportDrawio(mapGraph, { size: { width: 2000 } })
         source: docs/content/docs/(guide)/export.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Exporting another window and expecting its merged-edge counts
+        mechanism: An export with a window other than the one on screen hides and shows elements for its own window, but an aggregated edge of a mark with aggregateMembers window keeps the members of the view, so its count, label and width are those of the screen.
+        wrong_pattern: |
+          await exportSvg(graph, { window: { start, end } })
+        correct_pattern: |
+          graph.time.set({ start, end })
+          await exportSvg(graph)
+        source: docs/content/docs/(guide)/export.mdx, src/export/index.ts
         priority: MEDIUM
         status: active
   - name: shapes

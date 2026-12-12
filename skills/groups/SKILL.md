@@ -4,8 +4,9 @@ description: >
   Use when nesting @bruno00o/graph nodes in groups with a parent field or by a
   field value with groups(), styling group containers, folding and unfolding
   groups from code, from a double-click or from React state, giving a group a
-  layout of its own, merging parallel edges, the edges between groups or the
-  edges toward a folded group into one, hiding elements with a state
+  layout of its own, making room around a group that grows, merging parallel
+  edges, the edges between groups or the edges toward a folded group into one,
+  merged edges that follow the time window, hiding elements with a state
   without removing their data, or finding why a group does not fold, a key does
   not match or the layout ignores a fold.
 metadata:
@@ -13,7 +14,8 @@ metadata:
     Groups and the transformations that change what is drawn while the data
     stays as it is: parent channels, containers, spreading, fold and unfold
     (instance and controlled), groups() by a field, merge and aggregate for
-    edges, betweenGroups, and hide states, with the key, layout and typing
+    edges (aggregateMembers in a time window), betweenGroups, groupRoom, and
+    hide states, with the key, layout and typing
     mistakes that go with them.
   type: sub-skill
   library: '@bruno00o/graph'
@@ -25,6 +27,8 @@ sources:
   - src/core/projection.ts
   - src/core/hierarchy.ts
   - src/host/folding.ts
+  - src/host/room.ts
+  - src/core/member-times.ts
   - src/host/picking.ts
   - src/host/element-keys.ts
   - docs/content/docs/(guide)/groups.mdx
@@ -252,8 +256,12 @@ edges(links, {
 - `min` governs parallel edges between visible nodes and edges into folded groups only. With `betweenGroups: 'groups'`, every edge that rises to a pair of groups draws as an aggregated edge, even a single one, whatever `min`.
 - Merging is per mark, so an aggregated edge stays in the layer of its mark. Without `merge`, an edge pair A to B and B to A is two curves.
 - Without `aggregate`, an aggregated edge takes the look of its first merged edge; labels (end labels too) show only when it stands for one edge. The first edge is the first to have reached the graph and stays while it is in the data.
-- Picking returns the first edge with `target.aggregate` holding all of them: `graph.on('click', ({ target }) => target?.kind === 'edge' && target.aggregate?.keys)`. `aggregate.id` names the aggregated edge itself: built from the mark, its two visible ends (in a fixed order when `merge.directed` is `false`) and the `by` value (`null` with `foldedAsOne`), it stays the same while the edge joins the same ends, whichever edges it merges. Key a panel or a tooltip on it, not on `target.key` or `keys[0]`, which change when the first edge leaves. Clicking selects every merged edge, hovering hovers them all, and an aggregated edge shows the states of any of its edges. It hides when all its edges hide.
+- Picking returns the first edge with `target.aggregate` holding all of them (the first in the window with `aggregateMembers: 'window'`): `graph.on('click', ({ target }) => target?.kind === 'edge' && target.aggregate?.keys)`. `aggregate.id` names the aggregated edge itself: built from the mark, its two visible ends (in a fixed order when `merge.directed` is `false`) and the `by` value (`null` with `foldedAsOne`), it stays the same while the edge joins the same ends, whichever edges it merges. Key a panel or a tooltip on it, not on `target.key` or `keys[0]`, which change when the first edge leaves. Clicking selects every merged edge, hovering hovers them all, and an aggregated edge shows the states of any of its edges. It hides when all its edges hide.
 - Keep a `by` function stable, as for `groups()`.
+
+### Merged edges and the time window
+
+`aggregateMembers: 'window'` on `edges()` (default `'all'`) makes an aggregated edge hold only the merged edges the time window shows, each by its own `time`: `count`, `keys`, `data`, `forward`, `backward`, clicks, states, `hide`, `shown()`, the legend and the agent bridge follow it, and an aggregated edge with none in the window is hidden. `aggregate.id` stays, `merge.min` counts every edge, an export with another `window` keeps the view's members. See [references/windowed-aggregates.md](references/windowed-aggregates.md).
 
 ### One direction per half
 
@@ -346,6 +354,10 @@ A legend whose `hidden` option names a `hide: true` state filters the graph from
 ### Lay out again after a change
 
 A fold, an unfold, or a change of `groups()` or `merge` changes what the layout sees. By default only nodes that appear are placed, and an unfolded group pushes its neighbors aside. Set `relayout: true` in `defineGraph` to run the layout again over every node it may move. Nodes with `x` and `y` and the node being dragged never move. Every layout keeps unfolded groups whole at every level, padding included; see the layouts skill.
+
+### Room for groups that grow
+
+`groupRoom: true` in `defineGraph` (off by default) makes an unfolded group push aside the free nodes and containers it covers when members arrive in it or a `layout.run` with `keys` moves its members, and gives the room back when the group, or one around it, folds, except to nodes moved since. A run without `keys`, a layout that places every node again, `positions.set` and the first data make none; on a map the option does nothing. Unfolding makes room with a layout in the definition or in a group (with the option, with none too), only around the group and the ones around it, and also pushes nodes that glided before. Details, limits and cost: [references/group-room.md](references/group-room.md).
 
 ### Positions and unfolding
 
@@ -461,6 +473,7 @@ The task is done when:
 - controlled folding is initialized before the first render and answers every `onFoldChange`;
 - a two-way line that must select one direction per click has `merge: { directed: false, halves: true }`, and handlers treat a target without `direction` as the whole line;
 - a group that needs its own arrangement has `container.layout`, and `foldedAsOne` sits next to a `by`;
+- a group that must push its neighbors as it grows has `groupRoom: true`, and a count that must follow the time window has `aggregateMembers: 'window'`;
 - merge options and `by` functions are declared once, panels on aggregated edges are keyed by `aggregate.id`, and `tsc` passes with no cast on `AggregateEdge`.
 
 ## References
