@@ -145,15 +145,23 @@ function mergeFound(): number {
 export const noPeriods = -1
 
 export function readPeriods(value: unknown): number {
+  if (!listed(value)) {
+    if (spanOf(value) !== validSpan) return noPeriods
+    merged[0] = spanStart
+    merged[1] = spanEnd
+    return 1
+  }
   found.length = 0
-  if (listed(value)) {
-    for (const item of value) {
-      const kind = spanOf(item)
-      if (kind === openSpan) return noPeriods
-      if (kind === validSpan) found.push(spanStart, spanEnd)
-    }
-  } else if (spanOf(value) === validSpan) found.push(spanStart, spanEnd)
-  else return noPeriods
+  for (const item of value) {
+    const kind = spanOf(item)
+    if (kind === openSpan) return noPeriods
+    if (kind === validSpan) found.push(spanStart, spanEnd)
+  }
+  if (found.length === 2) {
+    merged[0] = found[0] ?? 0
+    merged[1] = found[1] ?? 0
+    return 1
+  }
   const count = mergeFound()
   if (
     count === 1 &&
