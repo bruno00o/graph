@@ -106,13 +106,17 @@ const timelineViewKeys: Known<TimelineViewOptions> = {
 }
 
 /**
- * Instance of the enclosing `<Graph>` or `<MapGraph>`. Throws outside them. Pass the state names
- * and the marks of its definition as type arguments to type the instance.
+ * Instance of the enclosing `<Graph>` or `<MapGraph>`. Throws outside them. Pass the state names,
+ * the marks and the look names of its definition as type arguments to type the instance.
  */
-export function useGraph<S extends string = string, M extends Mark = Mark>(): GraphInstance<S, M> {
+export function useGraph<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+>(): GraphInstance<S, M, L> {
   const graph = useContext(GraphContext)
   if (!graph) throw new Error('useGraph: call it inside <Graph> or <MapGraph>')
-  return graph as unknown as GraphInstance<S, M>
+  return graph as unknown as GraphInstance<S, M, L>
 }
 
 interface Selected<T, S extends string, M extends Mark> {

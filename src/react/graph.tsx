@@ -23,6 +23,7 @@ import type {
   Key,
   KeyList,
   LayerName,
+  LooksByName,
   Mark,
   Point,
   TimeWindowInput,
@@ -124,11 +125,20 @@ export const eventProps: Readonly<Record<GraphEventName, keyof GraphEventProps>>
   loadingchange: 'onLoadingChange',
 }
 
-/** Props of `<Graph>`. `S` and `M` come from the definition. */
-export interface GraphProps<S extends string = string, M extends Mark = Mark>
-  extends GraphEventProps<M> {
+/** Props of `<Graph>`. `S`, `M` and `L` come from the definition. */
+export interface GraphProps<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+> extends GraphEventProps<M> {
   /** What to draw: the result of `defineGraph`. Applied with `update` when it changes. */
-  readonly definition: GraphDefinition<S, M>
+  readonly definition: GraphDefinition<S, M, L>
+  /**
+   * Looks by name, applied with `graph.looks` after the definition: a name whose value is a new
+   * object is set again, and only the elements whose look changes are drawn again. `null` clears a
+   * name; a name left out is left to `graph.looks`.
+   */
+  readonly looks?: LooksByName<L, M> | undefined
   /** Accessible name of the graph element. Applied with `update` when it changes. */
   readonly ariaLabel: string
   /**
@@ -168,7 +178,7 @@ export interface GraphProps<S extends string = string, M extends Mark = Mark>
    * it folds when it first has a child, before it is drawn. The function of the latest render is
    * called.
    */
-  readonly initialFolded?: MountGraphOptions<S, M>['initialFolded']
+  readonly initialFolded?: MountGraphOptions<S, M, L>['initialFolded']
   /**
    * Makes folding controlled when given at mount: `onFoldChange` receives the requests, and only
    * this prop changes the folded groups.
@@ -210,7 +220,7 @@ export interface GraphProps<S extends string = string, M extends Mark = Mark>
    * `GraphInstance` works too.
    */
   readonly ref?:
-    | Ref<GraphInstance<NoInfer<S>, NoInfer<M>> | null>
+    | Ref<GraphInstance<NoInfer<S>, NoInfer<M>, NoInfer<L>> | null>
     | RefObject<GraphInstance | null>
     | undefined
   /** Overlays drawn above the canvas, rendered once the graph is mounted. */
@@ -219,21 +229,22 @@ export interface GraphProps<S extends string = string, M extends Mark = Mark>
 
 const fill: CSSProperties = { position: 'absolute', inset: 0 }
 const surfaces = new WeakMap<object, GraphSurface | null>()
+const appliedLooks = new WeakMap<object, Map<string, unknown>>()
 
-type BoundProps<S extends string, M extends Mark> = Omit<
-  GraphProps<S, M>,
+type BoundProps<S extends string, M extends Mark, L extends string> = Omit<
+  GraphProps<S, M, L>,
   'initialView' | 'className' | 'style' | 'children' | 'suspended' | 'keepFrame'
 >
 
-type SharedOptions<S extends string, M extends Mark> = Omit<
-  MountGraphOptions<S, M>,
+type SharedOptions<S extends string, M extends Mark, L extends string> = Omit<
+  MountGraphOptions<S, M, L>,
   'initialView' | 'view' | 'onViewChange' | 'signal' | 'surface'
 >
 
-function foldedAtMount<S extends string, M extends Mark>(
-  initial: MountGraphOptions<S, M>['initialFolded'],
-  latest: { readonly current: BoundProps<S, M> },
-): MountGraphOptions<S, M>['initialFolded'] {
+function foldedAtMount<S extends string, M extends Mark, L extends string>(
+  initial: MountGraphOptions<S, M, L>['initialFolded'],
+  latest: { readonly current: BoundProps<S, M, L> },
+): MountGraphOptions<S, M, L>['initialFolded'] {
   if (typeof initial !== 'function') return initial
   return (group) => {
     const current = latest.current.initialFolded
@@ -241,9 +252,9 @@ function foldedAtMount<S extends string, M extends Mark>(
   }
 }
 
-export function sharedOptions<S extends string, M extends Mark>(latest: {
-  readonly current: BoundProps<S, M>
-}): SharedOptions<S, M> {
+export function sharedOptions<S extends string, M extends Mark, L extends string>(latest: {
+  readonly current: BoundProps<S, M, L>
+}): SharedOptions<S, M, L> {
   const initial = latest.current
   return {
     definition: initial.definition,
@@ -264,13 +275,31 @@ export function sharedOptions<S extends string, M extends Mark>(latest: {
   }
 }
 
-export function useGraphBinding<S extends string, M extends Mark>(
-  graph: GraphInstance<S, M> | null,
-  props: BoundProps<S, M>,
-  latest: { readonly current: BoundProps<S, M> },
+function applyLooks<L extends string, M extends Mark>(
+  graph: GraphInstance<string, M, L>,
+  looks: LooksByName<L, M>,
+): void {
+  let applied = appliedLooks.get(graph)
+  if (!applied) {
+    applied = new Map()
+    appliedLooks.set(graph, applied)
+  }
+  for (const name of Object.keys(looks) as L[]) {
+    const input = looks[name]
+    if (input === undefined || applied.get(name) === input) continue
+    applied.set(name, input)
+    if (input === null) graph.looks.clear(name)
+    else graph.looks.set(name, input)
+  }
+}
+
+export function useGraphBinding<S extends string, M extends Mark, L extends string>(
+  graph: GraphInstance<S, M, L> | null,
+  props: BoundProps<S, M, L>,
+  latest: { readonly current: BoundProps<S, M, L> },
   surface: GraphSurface | null | undefined,
 ): void {
-  const { definition, ariaLabel, selection, folded, view, time, hiddenLayers, ref } = props
+  const { definition, looks, ariaLabel, selection, folded, view, time, hiddenLayers, ref } = props
 
   useLayoutEffect(() => {
     graph?.update({ ariaLabel })
@@ -299,6 +328,9 @@ export function useGraphBinding<S extends string, M extends Mark>(
     surfaces.set(graph, surface)
     graph.update({ definition, surface })
   }, [graph, definition, surface])
+  useLayoutEffect(() => {
+    if (graph && looks) applyLooks(graph, looks)
+  }, [graph, looks])
 
   useEffect(() => {
     if (!graph) return
@@ -333,9 +365,11 @@ export function useGraphBinding<S extends string, M extends Mark>(
     return graph.on('countchange', (event) => latest.current.onCountChange?.(event))
   }, [graph, latest, counting])
 
-  useImperativeHandle<GraphInstance<S, M> | null, GraphInstance<S, M> | null>(ref, () => graph, [
-    graph,
-  ])
+  useImperativeHandle<GraphInstance<S, M, L> | null, GraphInstance<S, M, L> | null>(
+    ref,
+    () => graph,
+    [graph],
+  )
 }
 
 /**
@@ -343,13 +377,13 @@ export function useGraphBinding<S extends string, M extends Mark>(
  * position given by its class or style, and is positioned relative when it has none. It needs a
  * height from the page. The graph mounts once and is destroyed on unmount.
  */
-export function Graph<S extends string = string, M extends Mark = Mark>(
-  props: GraphProps<S, M>,
+export function Graph<S extends string = string, M extends Mark = Mark, L extends string = never>(
+  props: GraphProps<S, M, L>,
 ): JSX.Element {
   const { className, style, children } = props
   const wrapper = useRef<HTMLDivElement>(null)
   const host = useRef<HTMLDivElement>(null)
-  const [graph, setGraph] = useState<GraphInstance<S, M> | null>(null)
+  const [graph, setGraph] = useState<GraphInstance<S, M, L> | null>(null)
   const latest = useLatest(props)
   const given = style?.position
   const forced = useRef(false)

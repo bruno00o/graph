@@ -12,8 +12,8 @@ import { MapGraph, useMapSurface } from '@bruno00o/graph/map/react'
 ```
 
 ```ts
-function MapGraph<S extends string = string, M extends Mark = Mark>(
-  props: MapGraphProps<S, M>,
+function MapGraph<S extends string = string, M extends Mark = Mark, L extends string = never>(
+  props: MapGraphProps<S, M, L>,
 ): ReactNode
 
 function useMapSurface(map: Map | null | undefined, options?: MapSurfaceOptions): GraphSurface | null

@@ -114,7 +114,7 @@ function CallbackRef(): JSX.Element {
   return (
     <Graph
       ref={(graph) => {
-        expectTypeOf(graph).toEqualTypeOf<GraphInstance<'muted', Marks> | null>()
+        expectTypeOf(graph).toEqualTypeOf<GraphInstance<'muted', Marks, never> | null>()
       }}
       definition={definition}
       ariaLabel="graph"
@@ -223,7 +223,7 @@ describe('typed React adapter', () => {
   it('types the event props of <Graph> from the definition', () => {
     expectTypeOf(Events).returns.toEqualTypeOf<JSX.Element>()
     expectTypeOf<Parameters<typeof Graph<'muted', Marks>>[0]>().toEqualTypeOf<
-      GraphProps<'muted', Marks>
+      GraphProps<'muted', Marks, never>
     >()
   })
 

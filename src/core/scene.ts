@@ -66,6 +66,7 @@ import {
   type TextWidth,
 } from './label-width'
 import { readLayout } from './layout-scopes'
+import type { LookParts, LookRegistry } from './looks'
 import { MarkLayers } from './mark-layers'
 import { boxCornerShare } from './node-shape'
 import { Palette } from './palette'
@@ -155,7 +156,68 @@ export interface Scene {
   apply(model: SceneModel, changes: GraphChanges): void
   remeasure(): boolean
   setGroupFillOpacity(opacity: number | null): boolean
+  setLooks(looks: LookRegistry | null): void
+  restyle(model: SceneModel, nodes: Iterable<number>, edges: Iterable<number>): void
   takeDirty(): SceneDirty
+}
+
+const savedFill = 1
+const savedStroke = 2
+const savedStrokeWidth = 4
+const savedOutline = 8
+const savedOpacity = 16
+const savedSize = 32
+const savedShape = 64
+const savedImage = 128
+const savedLabel = 256
+const savedBadges = 512
+const savedWidth = 1024
+const savedDash = 2048
+const savedArrow = 4096
+const savedFlow = 8192
+const savedEnds = 16384
+
+class SavedLook {
+  mask = 0
+  fill = noColor
+  stroke = noColor
+  strokeWidth = 0
+  outline = noColor
+  outlineWidth = 0
+  opacity = 1
+  size = 0
+  shape = 0
+  image: string | null = null
+  imageScale = 1
+  imageColor = noColor
+  label: string | null = null
+  secondary: string | null = null
+  labelColor = noColor
+  labelSize = 0
+  labelWeight = 0
+  labelBackground = noColor
+  badges: readonly NodeBadge[] | null = null
+  width = 0
+  dash = 0
+  arrow = 0
+  flow = 0
+  sourceColor = noColor
+  targetColor = noColor
+  sourceWidth = 0
+  targetWidth = 0
+  sourceDash = 0
+  targetDash = 0
+}
+
+function labelTouched(look: LookParts): boolean {
+  return (
+    look.text !== undefined ||
+    look.secondary !== undefined ||
+    look.labelColor !== undefined ||
+    look.labelSize !== undefined ||
+    look.labelWeight !== undefined ||
+    look.background !== undefined
+  )
 }
 
 function sameList(a: readonly unknown[] | undefined, b: readonly unknown[] | undefined): boolean {
@@ -598,6 +660,13 @@ export function createScene(
   const endWidthValues: number[] = []
   let endsSeen = false
   let past: PastScales | null = null
+  let looks: LookRegistry | null = null
+  const savedNodes: (SavedLook | undefined)[] = []
+  const savedEdges: (SavedLook | undefined)[] = []
+  let savedNodeCount = 0
+  let savedEdgeCount = 0
+  let restyled = new Uint32Array(0)
+  let restyleStamp = 0
   function probeEnd(end: CompiledEdgeMark | CompiledEnd, datum: unknown, sink: PastSink): void {
     if (end.width && !end.widthRaw) sink.number(toNumber(end.width(datum)))
     if (end.color && !end.colorRaw) sink.color(end.color(datum))
@@ -852,7 +921,368 @@ export function createScene(
       nodeColor.hold(held)
       previous.release(before)
     }
+    if (savedNodeCount > 0) forgetNode(index)
+    if (looks !== null && looks.nodeCount > 0) paintNode(index, record)
     dirtyNodes.add(index)
+  }
+
+  function holdBadges(badges: readonly NodeBadge[] | null): void {
+    if (!badges) return
+    for (const badge of badges) {
+      palette.reuse(badge.fill)
+      palette.reuse(badge.color)
+      palette.reuse(badge.ring)
+      palette.reuse(badge.imageColor)
+    }
+  }
+
+  function releaseBadges(badges: readonly NodeBadge[] | null): void {
+    if (!badges) return
+    for (const badge of badges) {
+      palette.drop(badge.fill)
+      palette.drop(badge.color)
+      palette.drop(badge.ring)
+      palette.drop(badge.imageColor)
+    }
+  }
+
+  function saveLabel(
+    saved: SavedLook,
+    columns: NodeColumns | EdgeColumns,
+    index: number,
+    secondary: (string | null)[] | null,
+  ): void {
+    saved.mask |= savedLabel
+    saved.label = columns.label[index] ?? null
+    saved.secondary = secondary?.[index] ?? null
+    saved.labelColor = palette.reuse(columns.labelColor[index] ?? noColor)
+    saved.labelSize = columns.labelSize[index] ?? 0
+    saved.labelWeight = columns.labelWeight[index] ?? 0
+    saved.labelBackground = palette.reuse(columns.labelBackground[index] ?? noColor)
+  }
+
+  function paintLabel(
+    look: LookParts,
+    columns: NodeColumns | EdgeColumns,
+    index: number,
+    secondary: (string | null)[] | null,
+  ): void {
+    if (look.text !== undefined) columns.label[index] = look.text
+    if (secondary && look.secondary !== undefined) secondary[index] = look.secondary
+    if (look.labelColor !== undefined) {
+      columns.labelColor[index] = swapColor(
+        palette,
+        columns.labelColor[index] ?? noColor,
+        look.labelColor,
+        noColor,
+      )
+    }
+    if (look.labelSize !== undefined) columns.labelSize[index] = look.labelSize
+    if (look.labelWeight !== undefined) columns.labelWeight[index] = look.labelWeight
+    const plate = look.background
+    if (plate !== undefined) {
+      columns.labelBackground[index] = swapColor(
+        palette,
+        columns.labelBackground[index] ?? noColor,
+        typeof plate === 'string' ? plate : null,
+        plate === true ? fallbacks.labelBackground : noColor,
+      )
+    }
+  }
+
+  function restoreLabel(
+    saved: SavedLook,
+    columns: NodeColumns | EdgeColumns,
+    index: number,
+    secondary: (string | null)[] | null,
+  ): void {
+    columns.label[index] = saved.label
+    if (secondary) secondary[index] = saved.secondary
+    palette.drop(columns.labelColor[index] ?? noColor)
+    columns.labelColor[index] = saved.labelColor
+    columns.labelSize[index] = saved.labelSize
+    columns.labelWeight[index] = saved.labelWeight
+    palette.drop(columns.labelBackground[index] ?? noColor)
+    columns.labelBackground[index] = saved.labelBackground
+  }
+
+  function paintNode(index: number, record: SceneNodeRecord): void {
+    const look = (looks as LookRegistry).node(record.key, record.datum)
+    if (!look) return
+    const saved = new SavedLook()
+    const plain = nodes.shape[index] !== containerShape
+    if (look.fill !== undefined) {
+      saved.mask |= savedFill
+      saved.fill = palette.reuse(nodes.fill[index] ?? noColor)
+      nodes.fill[index] = swapColor(palette, nodes.fill[index] ?? noColor, look.fill, noColor)
+    }
+    if (look.stroke !== undefined) {
+      saved.mask |= savedStroke
+      saved.stroke = palette.reuse(nodes.stroke[index] ?? noColor)
+      nodes.stroke[index] = swapColor(palette, nodes.stroke[index] ?? noColor, look.stroke, noColor)
+    }
+    if (look.strokeWidth !== undefined) {
+      saved.mask |= savedStrokeWidth
+      saved.strokeWidth = nodes.strokeWidth[index] ?? 0
+      nodes.strokeWidth[index] = look.strokeWidth
+    }
+    if (plain && (look.outline !== undefined || look.outlineWidth !== undefined)) {
+      saved.mask |= savedOutline
+      saved.outline = palette.reuse(nodes.outline[index] ?? noColor)
+      saved.outlineWidth = nodes.outlineWidth[index] ?? 0
+      if (look.outline === null) nodes.outlineWidth[index] = 0
+      else {
+        if (look.outline !== undefined) {
+          nodes.outline[index] = swapColor(
+            palette,
+            nodes.outline[index] ?? noColor,
+            look.outline,
+            noColor,
+          )
+        }
+        nodes.outlineWidth[index] =
+          look.outlineWidth ??
+          (saved.outlineWidth > 0 ? saved.outlineWidth : defaults.nodeOutlineWidth)
+      }
+    }
+    if (look.opacity !== undefined) {
+      saved.mask |= savedOpacity
+      saved.opacity = nodes.opacity[index] ?? 1
+      nodes.opacity[index] = look.opacity
+    }
+    if (plain && look.size !== undefined) {
+      saved.mask |= savedSize
+      saved.size = nodes.size[index] ?? 0
+      nodes.size[index] = look.size
+    }
+    if (plain && look.shape !== undefined && nodes.shape[index] !== boxShape) {
+      saved.mask |= savedShape
+      saved.shape = nodes.shape[index] ?? 0
+      nodes.shape[index] = look.shape
+    }
+    if (plain && look.image !== undefined) {
+      saved.mask |= savedImage
+      saved.image = nodes.image[index] ?? null
+      saved.imageScale = nodes.imageScale[index] ?? 1
+      saved.imageColor = palette.reuse(nodes.imageColor[index] ?? noColor)
+      const image = look.image
+      nodes.image[index] = image?.src ?? null
+      nodes.imageScale[index] = image?.scale ?? 1
+      nodes.imageColor[index] = swapColor(
+        palette,
+        nodes.imageColor[index] ?? noColor,
+        image?.color ?? null,
+        noColor,
+      )
+    }
+    if (labelTouched(look)) {
+      saveLabel(saved, nodes, index, nodes.secondary)
+      paintLabel(look, nodes, index, nodes.secondary)
+    }
+    const corners = look.badges
+    if (corners) {
+      saved.mask |= savedBadges
+      const base = nodes.badges[index] ?? null
+      saved.badges = base
+      holdBadges(base)
+      const next: NodeBadge[] = []
+      for (const badge of base ?? []) {
+        if (corners[badge.corner] === undefined) next.push(badge)
+      }
+      dropBadges(index)
+      holdBadges(next)
+      for (let corner = 0; corner < corners.length; corner++) {
+        const value = corners[corner]
+        if (value === undefined || value === null) continue
+        const badge = readBadge(corner, value, paintBadge, fallbacks)
+        if (badge) next.push(badge)
+      }
+      nodes.badges[index] = next.length === 0 ? null : next
+    }
+    if (nodes.fitLabel[index] === 1) nodes.width[index] = fitWidth(index)
+    if (saved.mask === 0) return
+    savedNodes[index] = saved
+    savedNodeCount++
+  }
+
+  function restoreNode(index: number): void {
+    const saved = savedNodes[index]
+    if (!saved) return
+    savedNodes[index] = undefined
+    savedNodeCount--
+    const mask = saved.mask
+    if (mask & savedFill) {
+      palette.drop(nodes.fill[index] ?? noColor)
+      nodes.fill[index] = saved.fill
+    }
+    if (mask & savedStroke) {
+      palette.drop(nodes.stroke[index] ?? noColor)
+      nodes.stroke[index] = saved.stroke
+    }
+    if (mask & savedStrokeWidth) nodes.strokeWidth[index] = saved.strokeWidth
+    if (mask & savedOutline) {
+      palette.drop(nodes.outline[index] ?? noColor)
+      nodes.outline[index] = saved.outline
+      nodes.outlineWidth[index] = saved.outlineWidth
+    }
+    if (mask & savedOpacity) nodes.opacity[index] = saved.opacity
+    if (mask & savedSize) nodes.size[index] = saved.size
+    if (mask & savedShape) nodes.shape[index] = saved.shape
+    if (mask & savedImage) {
+      nodes.image[index] = saved.image
+      nodes.imageScale[index] = saved.imageScale
+      palette.drop(nodes.imageColor[index] ?? noColor)
+      nodes.imageColor[index] = saved.imageColor
+    }
+    if (mask & savedLabel) restoreLabel(saved, nodes, index, nodes.secondary)
+    if (mask & savedBadges) {
+      dropBadges(index)
+      nodes.badges[index] = saved.badges
+    }
+    if (nodes.fitLabel[index] === 1) nodes.width[index] = fitWidth(index)
+  }
+
+  function forgetNode(index: number): void {
+    const saved = savedNodes[index]
+    if (!saved) return
+    savedNodes[index] = undefined
+    savedNodeCount--
+    const mask = saved.mask
+    if (mask & savedFill) palette.drop(saved.fill)
+    if (mask & savedStroke) palette.drop(saved.stroke)
+    if (mask & savedOutline) palette.drop(saved.outline)
+    if (mask & savedImage) palette.drop(saved.imageColor)
+    if (mask & savedLabel) {
+      palette.drop(saved.labelColor)
+      palette.drop(saved.labelBackground)
+    }
+    if (mask & savedBadges) releaseBadges(saved.badges)
+  }
+
+  function edgeLookOf(record: SceneEdgeRecord): LookParts | null {
+    const registry = looks as LookRegistry
+    if (!record.look) return registry.edge(record.key, record.datum)
+    const aggregate = record.datum as { readonly keys?: readonly Key[]; readonly data?: unknown[] }
+    return registry.members(aggregate.keys ?? [], aggregate.data ?? [])
+  }
+
+  function paintEdge(index: number, record: SceneEdgeRecord): void {
+    const look = edgeLookOf(record)
+    if (!look) return
+    const saved = new SavedLook()
+    const ends = edges.ends
+    const styled = ends !== null && ends.styled[index] === 1
+    if (
+      ends !== null &&
+      styled &&
+      (look.stroke !== undefined || look.width !== undefined || look.dash !== undefined)
+    ) {
+      saved.mask |= savedEnds
+      const at = index * 2
+      saved.sourceColor = palette.reuse(ends.color[at] ?? noColor)
+      saved.targetColor = palette.reuse(ends.color[at + 1] ?? noColor)
+      saved.sourceWidth = ends.width[at] ?? 0
+      saved.targetWidth = ends.width[at + 1] ?? 0
+      saved.sourceDash = ends.dash[at] ?? 0
+      saved.targetDash = ends.dash[at + 1] ?? 0
+    }
+    if (look.stroke !== undefined) {
+      saved.mask |= savedStroke
+      saved.stroke = palette.reuse(edges.color[index] ?? noColor)
+      edges.color[index] = swapColor(palette, edges.color[index] ?? noColor, look.stroke, noColor)
+      if (ends !== null && styled) {
+        for (let id = index * 2; id < index * 2 + 2; id++) {
+          ends.color[id] = swapColor(palette, ends.color[id] ?? noColor, look.stroke, noColor)
+        }
+      }
+    }
+    if (look.width !== undefined) {
+      saved.mask |= savedWidth
+      saved.width = edges.width[index] ?? 0
+      edges.width[index] = look.width
+      if (ends !== null && styled) {
+        ends.width[index * 2] = look.width
+        ends.width[index * 2 + 1] = look.width
+      }
+    }
+    if (look.dash !== undefined) {
+      saved.mask |= savedDash
+      saved.dash = edges.dash[index] ?? 0
+      edges.dash[index] = look.dash
+      if (ends !== null && styled) {
+        ends.dash[index * 2] = look.dash
+        ends.dash[index * 2 + 1] = look.dash
+      }
+    }
+    if (look.arrow !== undefined) {
+      saved.mask |= savedArrow
+      saved.arrow = edges.arrow[index] ?? 0
+      edges.arrow[index] = look.arrow
+    }
+    if (look.opacity !== undefined) {
+      saved.mask |= savedOpacity
+      saved.opacity = edges.opacity[index] ?? 1
+      edges.opacity[index] = look.opacity
+    }
+    if (look.flow !== undefined) {
+      saved.mask |= savedFlow
+      saved.flow = edges.flow[index] ?? 0
+      edges.setFlow(index, look.flow)
+    }
+    if (labelTouched(look)) {
+      saveLabel(saved, edges, index, null)
+      paintLabel(look, edges, index, null)
+    }
+    if (saved.mask === 0) return
+    savedEdges[index] = saved
+    savedEdgeCount++
+  }
+
+  function restoreEdge(index: number): void {
+    const saved = savedEdges[index]
+    if (!saved) return
+    savedEdges[index] = undefined
+    savedEdgeCount--
+    const mask = saved.mask
+    if (mask & savedStroke) {
+      palette.drop(edges.color[index] ?? noColor)
+      edges.color[index] = saved.stroke
+    }
+    if (mask & savedWidth) edges.width[index] = saved.width
+    if (mask & savedDash) edges.dash[index] = saved.dash
+    if (mask & savedArrow) edges.arrow[index] = saved.arrow
+    if (mask & savedOpacity) edges.opacity[index] = saved.opacity
+    if (mask & savedFlow) edges.setFlow(index, saved.flow)
+    if (mask & savedLabel) restoreLabel(saved, edges, index, null)
+    const ends = edges.ends
+    if ((mask & savedEnds) !== 0 && ends) {
+      const at = index * 2
+      palette.drop(ends.color[at] ?? noColor)
+      palette.drop(ends.color[at + 1] ?? noColor)
+      ends.color[at] = saved.sourceColor
+      ends.color[at + 1] = saved.targetColor
+      ends.width[at] = saved.sourceWidth
+      ends.width[at + 1] = saved.targetWidth
+      ends.dash[at] = saved.sourceDash
+      ends.dash[at + 1] = saved.targetDash
+    }
+  }
+
+  function forgetEdge(index: number): void {
+    const saved = savedEdges[index]
+    if (!saved) return
+    savedEdges[index] = undefined
+    savedEdgeCount--
+    const mask = saved.mask
+    if (mask & savedStroke) palette.drop(saved.stroke)
+    if (mask & savedLabel) {
+      palette.drop(saved.labelColor)
+      palette.drop(saved.labelBackground)
+    }
+    if (mask & savedEnds) {
+      palette.drop(saved.sourceColor)
+      palette.drop(saved.targetColor)
+    }
   }
 
   function fitWidth(index: number): number {
@@ -1097,6 +1527,8 @@ export function createScene(
     }
     previous.release(nearBefore)
     previous.release(farBefore)
+    if (savedEdgeCount > 0) forgetEdge(index)
+    if (looks !== null && looks.edgeCount > 0) paintEdge(index, record)
     dirtyEdges.add(index)
   }
 
@@ -1163,6 +1595,7 @@ export function createScene(
 
   function removeNode(index: number): void {
     const slot = nodes.slot[index] ?? 0
+    if (savedNodeCount > 0) forgetNode(index)
     if (nodes.alive[index] === 1) dropNodeColors(index)
     const color = nodeColors[slot] ?? sharedColor
     const held = nodeHeld[index]
@@ -1182,6 +1615,7 @@ export function createScene(
 
   function removeEdge(index: number): void {
     const slot = edges.slot[index] ?? 0
+    if (savedEdgeCount > 0) forgetEdge(index)
     if (edges.alive[index] === 1) {
       edges.time.touch(index)
       dropEdgeColors(index)
@@ -1453,6 +1887,36 @@ export function createScene(
 
     get layers() {
       return layers
+    },
+
+    setLooks(next) {
+      looks = next
+    },
+
+    restyle(model, nodeIndices, edgeIndices) {
+      for (const index of nodeIndices) {
+        if (nodes.alive[index] !== 1) continue
+        const record = model.nodeAt(index)
+        if (!record || record.key !== nodes.keys[index]) continue
+        restoreNode(index)
+        if (looks !== null && looks.nodeCount > 0) paintNode(index, record)
+        dirtyNodes.add(index)
+      }
+      if (restyled.length < edges.alive.length) {
+        const grown = new Uint32Array(edges.alive.length)
+        grown.set(restyled)
+        restyled = grown
+      }
+      const stamp = ++restyleStamp
+      for (const index of edgeIndices) {
+        if (edges.alive[index] !== 1 || restyled[index] === stamp) continue
+        restyled[index] = stamp
+        const record = model.edgeAt(index)
+        if (!record) continue
+        restoreEdge(index)
+        if (looks !== null && looks.edgeCount > 0) paintEdge(index, record)
+        dirtyEdges.add(index)
+      }
     },
 
     scales() {

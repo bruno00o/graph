@@ -176,6 +176,8 @@ A style by kind merges with the default of that kind, and a kind left out keeps 
 
 An element can be in several states at once. Each property comes from the first state that sets it, in this order: `selected`, `hovered`, `focused`, then your states in the order you declared them. The opacity of the winning state multiplies the element's own.
 
+States draw over [looks](/docs/looks), which draw over the values of the marks.
+
 For an element outside an active state, the `others` style of that state takes its place in the same order. With `hovered: { others: { opacity: 0.3 } }`, a selected node fades while another node is hovered, since `selected` sets no opacity. A property set by a state declared earlier wins over the `others` of a later one.
 
 Selected, hovered and focused elements are drawn again above all others, so they stay visible inside a dense cluster.

@@ -78,6 +78,7 @@ export interface ResolvedDefinition<S extends string = string, M extends Mark = 
   extends GraphDefinition<S, M> {
   readonly scales: ScalesOptions
   readonly states: StateStyles<S>
+  readonly looks: readonly string[]
   readonly layout: Layout<NodeDatum<M>> | null
   readonly relayout: boolean
   readonly groupRoom: boolean

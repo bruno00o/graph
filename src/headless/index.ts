@@ -27,9 +27,12 @@ export type { GraphToken } from '../theme/tokens'
 export type { GraphTheme, GraphThemeBase, GraphThemeOptions } from './colors'
 export { type FontFile, type ReadFontOptions, readFont } from './read-font'
 
-/** Options of `createGraph`. `S` and `M` come from the definition. */
-export interface CreateGraphOptions<S extends string = string, M extends Mark = Mark>
-  extends GraphOptions<S, M> {
+/** Options of `createGraph`. `S`, `M` and `L` come from the definition. */
+export interface CreateGraphOptions<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+> extends GraphOptions<S, M, L> {
   /**
    * Size of the view, in CSS pixels: `pick`, `view.toScreen`, `view.fit` and the first fit work on
    * it. `update({ size })` changes it.
@@ -60,9 +63,11 @@ const scriptWork: LayoutWork = Object.freeze({ slice: 50, workers: false })
  * graph. Layouts, edge bundling, edge routing and shape fills run on the calling thread in slices
  * of 50 ms, animations end at once, and `await graph.settled()` waits for all of them.
  */
-export function createGraph<S extends string = string, M extends Mark = Mark>(
-  options: CreateGraphOptions<S, M>,
-): GraphCore<S, M> {
+export function createGraph<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = never,
+>(options: CreateGraphOptions<S, M, L>): GraphCore<S, M, L> {
   const size = checkSize(options.size ?? defaultSize)
   const signal = options.signal
   if (signal?.aborted) {

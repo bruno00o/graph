@@ -6,6 +6,7 @@ import type { Hierarchy } from '../core/hierarchy'
 import { cutOf, noEntries } from '../core/history'
 import type { ContainerSource } from '../core/hull-layer'
 import { checkLists, stringCheck } from '../core/key-list'
+import { type LookChanges, LookRegistry } from '../core/looks'
 import { memberTimeShown } from '../core/member-time'
 import { createPathQueries } from '../core/path-query'
 import { type PathSource, registerPathSource } from '../core/path-registry'
@@ -160,7 +161,11 @@ export interface PageApi {
   resume(): void
 }
 
-export type CoreOptions<S extends string = string, M extends Mark = Mark> = GraphOptions<S, M> & {
+export type CoreOptions<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+> = GraphOptions<S, M, L> & {
   readonly surface?: GraphSurface | null | undefined
   readonly suspended?: boolean | undefined
 }
@@ -249,14 +254,18 @@ const idleBundling = Object.freeze({ running: false })
 const rebaseDistance = 2 ** 20
 const countPace = 10
 
-export function createGraphCore<S extends string = string, M extends Mark = Mark>(
-  options: CoreOptions<S, M>,
+export function createGraphCore<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+>(
+  options: CoreOptions<S, M, L>,
   environment: GraphEnvironment,
   page: HostPage,
-): GraphCore<S, M> {
+): GraphCore<S, M, L> {
   const { home, colors, textWidths, still, work, quiet, frames } = environment
   let surface: HostSurface = hostSurfaceOf(options.surface) ?? home
-  let given: ResolvedDefinition = options.definition as ResolvedDefinition<S, M>
+  let given: ResolvedDefinition = options.definition as unknown as ResolvedDefinition<S, M>
   let definition: ResolvedDefinition = surface.adapt(given)
   const controlled = options.selection !== undefined
   const viewControlled = options.view !== undefined
@@ -346,6 +355,9 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     if (restore.size === 0) restore = null
   }
   const buffers = new StateBuffers()
+  const looks = new LookRegistry(report)
+  looks.define(definition.looks)
+  scene.setLooks(looks)
   const projection = new Projection(model)
   projection.window(timeWindow.filter)
   const support = new SupportIndex(model)
@@ -872,6 +884,30 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     if (born) emitter.emit('foldchange', { folded: born })
   }
 
+  function restyle(changes: LookChanges | null): void {
+    if (!changes || changes.nodes.length + changes.edges.length === 0) return
+    const nodeIndices: number[] = []
+    const edgeIndices: number[] = []
+    for (const key of changes.nodes) {
+      const index = model.node(key)?.index ?? -1
+      if (index >= 0) nodeIndices.push(index)
+    }
+    for (const key of changes.edges) {
+      const index = projection.edgeIndexOf(key)
+      if (index >= 0) edgeIndices.push(index)
+    }
+    if (nodeIndices.length + edgeIndices.length === 0) return
+    scene.restyle(projection.view, nodeIndices, edgeIndices)
+    sceneVersion++
+    decorations.changed()
+    request()
+  }
+
+  function declaredLook(name: string): string {
+    if (!looks.declared(name)) throw new TypeError(`graph: unknown look "${name}"`)
+    return name
+  }
+
   function tellCount(): void {
     const seen = sight()
     const stale = reads.countStale(seen, sceneVersion)
@@ -1177,6 +1213,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     projection.setMarks(definition.marks)
     support.setMarks(definition.marks)
     scene.setDefinition(definition)
+    restyle(looks.define(definition.looks))
     decorations.setDefinition(definition)
     bundles.setBundling(definition.bundling, definition.routing)
     bridges.setOptions(definition.bridges)
@@ -1529,6 +1566,31 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     view,
     selection: selection.selectionApi(),
     states: selection.statesApi(),
+    looks: {
+      set: (name, input) => {
+        const declared = declaredLook(name)
+        if (typeof input !== 'object' || input === null) {
+          throw new TypeError('graph: looks.set takes an object of nodes and edges')
+        }
+        for (const kind of ['nodes', 'edges'] as const) {
+          const given = input[kind] as { readonly keys?: unknown } | undefined
+          if (given && !(given instanceof Map))
+            check(given.keys, `looks.set(name, { ${kind}: { keys } })`)
+        }
+        restyle(looks.set(declared, input))
+      },
+      clear: (name) => {
+        const names = name === undefined ? looks.names : [declaredLook(name)]
+        for (const each of names) restyle(looks.clear(each))
+      },
+      get: (name) => {
+        const declared = declaredLook(name)
+        const keys = { nodes: looks.keys(declared, 'nodes'), edges: looks.keys(declared, 'edges') }
+        return (registry.shaped ? { ...keys, shapes: [] } : keys) as never
+      },
+      has: (name, element) =>
+        looks.holds(declaredLook(name), element.kind === 'node' ? 'nodes' : 'edges', element.key),
+    },
     positions: positionsApi,
     layout: layouts.api(),
     groups: folds.api(),
@@ -1803,5 +1865,5 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
       },
     })
   render.settled = true
-  return guarded as unknown as GraphCore<S, M>
+  return guarded as unknown as GraphCore<S, M, L>
 }

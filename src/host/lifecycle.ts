@@ -89,6 +89,7 @@ export function coreAfterDestroy<S extends string, M extends Mark>(
       has: (name, target) => has(state().states[name], target.kind, target.key),
       get: (name) => state().states[name] ?? emptyKeys(shaped()),
     },
+    looks: { set: nothing, clear: nothing, get: () => emptyKeys(shaped()), has: () => false },
     positions: { get: () => undefined, set: nothing, reset: nothing, snapshot: () => new Map() },
     layout: {
       run: () => Promise.resolve(false),

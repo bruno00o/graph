@@ -1,0 +1,15 @@
+## How it works
+
+`looks` in the definition declares two names, `changed` and `loading`, in priority order. A look holds plain values, drawn over the values of the marks: a CSS color, a width, an opacity, a label, badges. It goes through no scale, so the colors of the groups and the sizes by weight never move.
+
+Each update calls `graph.looks.set('changed', …)` with the nodes that changed and the edges that leave them. The graph compares the new keys and looks with the last ones and writes only the elements whose look changed: the items are not read again, and a node that stays marked is left alone. The marked edges take the accent and flow.
+
+Load group writes the `loading` look on every node of a group: they fade and take a badge until `graph.looks.clear('loading')` brings their own look back. A node both changed and loading takes the outline of `changed` and the opacity of `loading`: each property comes from the first look that sets it.
+
+States still draw over looks: a selected or hovered node keeps the look of the selection.
+
+## Try it
+
+- Press Stream updates: every 700 milliseconds, about 4 % of the nodes are marked.
+- Load a group while the stream runs: both looks combine on the nodes they share.
+- Hover a marked node: the hover style draws over its look.
