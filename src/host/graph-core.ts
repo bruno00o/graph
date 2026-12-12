@@ -1,10 +1,12 @@
 import { createStore } from '@tanstack/store'
+import { compileEdgeMark } from '../core/compile-mark'
 import type { GlobeCamera } from '../core/globe'
 import { createGraphModel, type GraphChanges, type GraphModel } from '../core/graph-model'
 import type { Hierarchy } from '../core/hierarchy'
 import { cutOf, noEntries } from '../core/history'
 import type { ContainerSource } from '../core/hull-layer'
 import { checkLists, stringCheck } from '../core/key-list'
+import { memberTimeShown } from '../core/member-time'
 import { createPathQueries } from '../core/path-query'
 import { type PathSource, registerPathSource } from '../core/path-registry'
 import {
@@ -34,7 +36,7 @@ import {
 } from '../core/visibility'
 import { dev } from '../dev'
 import type { ResolvedDefinition } from '../resolved-definition'
-import type { Key, KeyList, Layout, Mark, NodeOptions, Point, View } from '../types'
+import type { EdgeMark, Key, KeyList, Layout, Mark, NodeOptions, Point, View } from '../types'
 import type { AnchorHost } from './anchor-host'
 import { BridgeHost } from './bridges'
 import { BundleHost } from './bundles'
@@ -1461,14 +1463,35 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     },
   }
 
+  let timedMark: EdgeMark<unknown> | null = null
+  let timedRead: ((datum: unknown) => unknown) | null = null
   const pathSource: PathSource = {
     model,
     shown: () => {
       const seen = sight()
-      if (!filtered(scene.nodes, seen) && !filtered(scene.edges, seen)) return null
+      const time = seen.time
+      const members = time !== null && projection.active
+      if (!members && !filtered(scene.nodes, seen) && !filtered(scene.edges, seen)) return null
       return {
         node: (index) => nodeShown(scene.nodes, index, seen),
-        edge: (index) => edgeOwnShown(scene.edges, index, seen),
+        edge: (index) => {
+          const own = edgeOwnShown(scene.edges, index, seen)
+          if (!members || time === null) return own
+          const drawn = scene.edges.alive[index] === 1
+          if (drawn && projection.aggregateAt(index) === null) return own
+          const record = model.edgeAt(index)
+          if (!record) return own
+          if (record.mark !== timedMark) {
+            timedMark = record.mark
+            timedRead = compileEdgeMark(record.mark).time
+          }
+          if (!memberTimeShown(timedRead, record.datum, time)) return false
+          const carrier = drawn ? index : projection.edgeIndexOf(record.key)
+          if (carrier < 0 || (carrier === index && projection.aggregateAt(index) === null)) {
+            return own
+          }
+          return carrier === index ? own : edgeOwnShown(scene.edges, carrier, seen)
+        },
       }
     },
     prepare: flushPending,
