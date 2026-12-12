@@ -84,13 +84,30 @@ export function composite(pixels: Uint8Array, length: number, background: Rgba):
 }
 
 export interface PngCanvas {
-  readonly canvas: HTMLCanvasElement
+  readonly canvas: HTMLCanvasElement | OffscreenCanvas
   readonly renderer: Renderer
 }
 
-export function openCanvas(snapshot: GraphSnapshot): PngCanvas {
-  const canvas = document.createElement('canvas')
+export type OwnRenderer = (canvas: OffscreenCanvas) => Renderer
+
+export async function scriptRenderer(): Promise<OwnRenderer> {
+  if (typeof OffscreenCanvas === 'undefined') {
+    throw new TypeError(
+      'graph: exportPng needs OffscreenCanvas and WebGL2 to draw a graph made by createGraph; ' +
+        'elsewhere, rasterize the document of exportSvg, as the server-side extracts guide shows',
+    )
+  }
+  const { createWebglRenderer } = await import('../webgl/renderer')
+  return (canvas) => createWebglRenderer(canvas)
+}
+
+export function openCanvas(snapshot: GraphSnapshot, own: OwnRenderer | null): PngCanvas {
   try {
+    if (own) {
+      const canvas = new OffscreenCanvas(1, 1)
+      return { canvas, renderer: own(canvas) }
+    }
+    const canvas = document.createElement('canvas')
     return { canvas, renderer: snapshot.createRenderer(canvas, () => {}) }
   } catch (error) {
     if (!(error instanceof DOMException) || error.name !== 'NotSupportedError') throw error
@@ -116,7 +133,7 @@ export async function renderPng(
   try {
     canvas.width = Math.min(width, tileLimit)
     canvas.height = Math.min(height, tileLimit)
-    const gl = canvas.getContext('webgl2')
+    const gl = canvas.getContext('webgl2') as WebGL2RenderingContext | null
     if (!gl) throw new Error('graph: WebGL2 is not available')
     const viewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array
     const limit = Math.min(
@@ -128,7 +145,7 @@ export async function renderPng(
     const shapes = first.scene.shapes
     load(renderer, first, grid, frame.window ?? null)
     shapes.fillHidden()
-    await Promise.all([renderer.ready?.(), document.fonts?.ready, shapes.settled()])
+    await Promise.all([renderer.ready?.(), fontsReady(), shapes.settled()])
     load(renderer, take(), grid, frame.window ?? null)
     const strip = Math.max(1, Math.min(limit, height, Math.floor(stripPixels / width)))
     const cssWidth = width / pixelRatio
@@ -191,4 +208,9 @@ export async function renderPng(
   } finally {
     renderer.destroy()
   }
+}
+
+function fontsReady(): Promise<unknown> | undefined {
+  const fonts = (globalThis as { fonts?: FontFaceSet }).fonts ?? globalThis.document?.fonts
+  return !fonts || fonts.status === 'loaded' ? undefined : fonts.ready
 }

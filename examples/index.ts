@@ -26,6 +26,7 @@ for (const [href, text] of [
   ['./multilayer/', messages.multilayer],
   ['./transforms/', messages.transforms],
   ['./suspend/', messages.suspend],
+  ['./headless-png/', messages.headlessPng],
 ] as const) {
   const item = document.createElement('li')
   const link = document.createElement('a')
