@@ -75,7 +75,7 @@ await exportSvg(graph, { region: 'graph', size: { width: 320 } })
 
 ## Pixel ratio
 
-`pixelRatio` is the number of image pixels per CSS pixel. It defaults to the pixel ratio the graph draws at, so the image is as sharp as the screen: the device pixel ratio, unless the [`pixelRatio`](/docs/api/define-graph#pixel-ratio) of the definition sets another, or WebGL runs in software and the graph draws one pixel per CSS pixel. Raise it for print.
+`pixelRatio` is the number of image pixels per CSS pixel. It defaults to the pixel ratio the graph draws at, so the image is as sharp as the screen: the device pixel ratio, unless the [`pixelRatio`](/docs/api/define-graph#pixel-ratio) of the definition sets another, or WebGL runs in software and the graph draws one pixel per CSS pixel. A graph made by `createGraph` draws at 1 by default, the same image on every machine. Raise it for print.
 
 It takes the values of the `pixelRatio` of the [definition](/docs/api/define-graph#pixel-ratio): a number above 0 sets the ratio, `'device'` is the device pixel ratio, and `'auto'` is the device pixel ratio too, lowered to 1 when WebGL runs in software. Unlike the default, these three ignore the `pixelRatio` of the definition and the limits of the drawing buffer, since the image is drawn in tiles.
 
@@ -143,7 +143,9 @@ Text uses the font of the theme. A viewer without that font falls back to anothe
 
 ## Without a page
 
-`exportSvg`, `exportDrawio` and `exportVsdx` also take a graph made by [`createGraph`](/docs/api/create-graph), in Node or a worker. The SVG then measures its labels with the text measure of the graph, and keeps the URL of each image as it is, drawn square, unless `images` reads them. `exportPng` needs WebGL and rejects such a graph: rasterize the SVG instead. [Server-side extracts](/docs/server-side-extracts) shows the whole script, with resvg and one font file for both the widths and the drawing.
+Every export also takes a graph made by [`createGraph`](/docs/api/create-graph), in Node or a worker. The SVG then measures its labels with the text measure of the graph, and keeps the URL of each image as it is, drawn square, unless `images` reads them.
+
+In a page or a Web Worker, `exportPng` draws such a graph with WebGL2 on an `OffscreenCanvas` it creates for the export, with every option of a mounted graph. It needs no frame of the page, so it goes on in a tab in the background, and a worker keeps the page free: [In a browser or a worker](/docs/server-side-extracts#in-a-browser-or-a-worker) shows the recipe for many images. `pixelRatio` defaults to 1, since such a graph draws nothing on screen: `size` gives the pixels. In Node, Deno or Bun, which have no `OffscreenCanvas`, `exportPng` rejects with a `TypeError`: rasterize the SVG instead. [Server-side extracts](/docs/server-side-extracts) shows the whole script, with resvg and one font file for both the widths and the drawing.
 
 ## draw.io diagrams
 

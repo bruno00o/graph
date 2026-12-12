@@ -233,11 +233,11 @@ declare const links: Link[]
 edges(links, { arrow: 'target' })
 ```
 
-### HIGH Calling `exportPng` on a graph without a page
+### HIGH Calling `exportPng` in Node
 
-The PNG export draws in WebGL, so it does not compile for a `GraphCore` and rejects with a `TypeError` for one made by `createGraph`. Export the SVG and rasterize it.
+The PNG export draws with WebGL2 on an `OffscreenCanvas`: it works in a page and in a worker, and rejects with a `TypeError` in Node, Deno or Bun. Export the SVG there and rasterize it.
 
-```ts expect-error=TS2740
+```ts
 import { exportPng } from '@bruno00o/graph/export'
 import type { GraphCore } from '@bruno00o/graph'
 

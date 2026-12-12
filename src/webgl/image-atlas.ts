@@ -32,14 +32,14 @@ export class ImageAtlas {
   #capacity = 0
   #next = 0
   #loaded = new Set<string>()
-  #decoded: Array<readonly [string, Entry, HTMLImageElement]> = []
+  #decoded: Array<readonly [string, Entry, Decoded]> = []
   #queue: string[] = []
   #head = 0
   #queued = 0
   #flying = 0
   readonly #loading = new Set<Promise<void>>()
   #mipsStale = false
-  #canvas: HTMLCanvasElement | null = null
+  #canvas: HTMLCanvasElement | OffscreenCanvas | null = null
   #warnedFull = false
   #destroyed = false
 
@@ -170,19 +170,15 @@ export class ImageAtlas {
     if (!entry) return
     entry.state = State.Loading
     this.#flying++
-    const image = new Image()
-    image.crossOrigin = 'anonymous'
-    image.decoding = 'async'
-    image.src = src
-    const loading = image.decode().then(
-      () => this.#receive(src, entry, image),
+    const loading = decodeImage(src).then(
+      (image) => this.#receive(src, entry, image),
       () => this.#fail(src, entry),
     )
     this.#loading.add(loading)
     void loading.finally(() => this.#loading.delete(loading))
   }
 
-  #receive(src: string, entry: Entry, image: HTMLImageElement): void {
+  #receive(src: string, entry: Entry, image: Decoded): void {
     this.#flying--
     if (this.#destroyed) return
     if (this.#entries.get(src) === entry) {
@@ -203,7 +199,7 @@ export class ImageAtlas {
     this.#pump()
   }
 
-  #store(src: string, entry: Entry, image: HTMLImageElement): void {
+  #store(src: string, entry: Entry, image: Decoded): void {
     if (this.#destroyed || this.#entries.get(src) !== entry || entry.state !== State.Decoded) return
     const layer = this.#free.pop() ?? this.#next
     if (layer >= this.#capacity && !this.#grow()) {
@@ -212,6 +208,7 @@ export class ImageAtlas {
     }
     if (layer === this.#next) this.#next++
     const canvas = this.#draw(image)
+    if ('close' in image) image.close()
     const gl = this.#gl
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.#texture)
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
@@ -243,16 +240,19 @@ export class ImageAtlas {
     this.#loaded.add(src)
   }
 
-  #draw(image: HTMLImageElement): HTMLCanvasElement {
-    this.#canvas ??= Object.assign(document.createElement('canvas'), {
-      width: imageSize,
-      height: imageSize,
-    })
-    const context = this.#canvas.getContext('2d')
+  #draw(image: Decoded): HTMLCanvasElement | OffscreenCanvas {
+    this.#canvas ??=
+      typeof document === 'undefined'
+        ? new OffscreenCanvas(imageSize, imageSize)
+        : Object.assign(document.createElement('canvas'), { width: imageSize, height: imageSize })
+    const context = this.#canvas.getContext('2d') as
+      | CanvasRenderingContext2D
+      | OffscreenCanvasRenderingContext2D
+      | null
     if (context) {
       context.clearRect(0, 0, imageSize, imageSize)
-      const width = image.naturalWidth
-      const height = image.naturalHeight
+      const width = 'naturalWidth' in image ? image.naturalWidth : image.width
+      const height = 'naturalHeight' in image ? image.naturalHeight : image.height
       const scale = width > 0 && height > 0 ? imageSize / Math.min(width, height) : 0
       const drawnWidth = scale > 0 ? width * scale : imageSize
       const drawnHeight = scale > 0 ? height * scale : imageSize
@@ -295,4 +295,20 @@ export class ImageAtlas {
     this.#mipsStale = true
     return true
   }
+}
+
+type Decoded = HTMLImageElement | ImageBitmap
+
+async function decodeImage(src: string): Promise<Decoded> {
+  if (typeof Image === 'undefined') {
+    const response = await fetch(src)
+    if (!response.ok) throw new Error(`graph: cannot load the image ${src}`)
+    return createImageBitmap(await response.blob())
+  }
+  const image = new Image()
+  image.crossOrigin = 'anonymous'
+  image.decoding = 'async'
+  image.src = src
+  await image.decode()
+  return image
 }
