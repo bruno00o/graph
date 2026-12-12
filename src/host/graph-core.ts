@@ -1472,25 +1472,28 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
       const time = seen.time
       const members = time !== null && projection.active
       if (!members && !filtered(scene.nodes, seen) && !filtered(scene.edges, seen)) return null
+      let lastCarrier = -1
+      let lastShown = false
       return {
         node: (index) => nodeShown(scene.nodes, index, seen),
         edge: (index) => {
-          const own = edgeOwnShown(scene.edges, index, seen)
-          if (!members || time === null) return own
+          if (!members || time === null) return edgeOwnShown(scene.edges, index, seen)
           const drawn = scene.edges.alive[index] === 1
-          if (drawn && projection.aggregateAt(index) === null) return own
+          if (drawn && !projection.mergedAt(index)) return edgeOwnShown(scene.edges, index, seen)
           const record = model.edgeAt(index)
-          if (!record) return own
+          if (!record) return edgeOwnShown(scene.edges, index, seen)
           if (record.mark !== timedMark) {
             timedMark = record.mark
             timedRead = compileEdgeMark(record.mark).time
           }
           if (!memberTimeShown(timedRead, record.datum, time)) return false
-          const carrier = drawn ? index : projection.edgeIndexOf(record.key)
-          if (carrier < 0 || (carrier === index && projection.aggregateAt(index) === null)) {
-            return own
+          const carrier = drawn ? index : projection.carrierAt(index)
+          const judged = carrier < 0 ? index : carrier
+          if (judged !== lastCarrier) {
+            lastCarrier = judged
+            lastShown = edgeOwnShown(scene.edges, judged, seen)
           }
-          return carrier === index ? own : edgeOwnShown(scene.edges, carrier, seen)
+          return lastShown
         },
       }
     },

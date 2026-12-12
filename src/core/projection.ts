@@ -533,12 +533,23 @@ export class Projection {
   }
 
   edgeIndexOf(key: Key): number {
-    const index = this.#model.edge(key)?.index ?? none
+    return this.carrierAt(this.#model.edge(key)?.index ?? none)
+  }
+
+  carrierAt(index: number): number {
     if (index < 0 || !this.#active) return index
     if (this.#shownEdge[index] === shownOwn) return index
     if (this.#mode[index] !== merged) return none
     const aggregate = this.#merges.of[index] ?? none
     return aggregate >= 0 ? (this.#merges.carrier[aggregate] ?? none) : none
+  }
+
+  mergedAt(index: number): boolean {
+    return (
+      this.#active &&
+      this.#shownEdge[index] === shownMerged &&
+      (this.#shownAggregate[index] ?? none) >= 0
+    )
   }
 
   windowed(): boolean {

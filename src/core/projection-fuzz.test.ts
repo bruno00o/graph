@@ -183,6 +183,19 @@ function picture({ scene, projection }: Built, directed: boolean) {
   }
 }
 
+function lookups({ model, projection }: Built): string[] {
+  const bad: string[] = []
+  for (const record of model.edges()) {
+    if (projection.carrierAt(record.index) !== projection.edgeIndexOf(record.key)) {
+      bad.push(`carrier of ${String(record.key)}`)
+    }
+    if (projection.mergedAt(record.index) !== (projection.aggregateAt(record.index) !== null)) {
+      bad.push(`merged ${String(record.key)}`)
+    }
+  }
+  return bad
+}
+
 function mutate(
   next: () => number,
   items: Item[],
@@ -333,6 +346,11 @@ describe('incremental projection and scene against a fresh build', () => {
           const fresh = build(definition(items, links, directed), folded)
           const got = picture(live, directed)
           const want = picture(fresh, directed)
+          const bad = lookups(live)
+          if (bad.length > 0) {
+            failures.push(`seed ${seed} step ${step} ${bad.join(', ')}`)
+            break
+          }
           if (JSON.stringify(got) !== JSON.stringify(want)) {
             const diff = (key: 'nodes' | 'edges' | 'lanes') => ({
               extra: got[key].filter((row) => !want[key].includes(row)),
