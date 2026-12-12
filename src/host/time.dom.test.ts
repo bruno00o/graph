@@ -270,3 +270,279 @@ describe('time window', () => {
     expect(scene.nodes.time.count).toBe(1)
   })
 })
+
+interface Span {
+  readonly id: string
+  readonly from: string
+  readonly to: string
+  readonly kind?: string
+  readonly time?: TimeValue | readonly TimeValue[]
+}
+
+const hubs: Item[] = [
+  { id: 'a', x: -100, y: 0, group: 'north' },
+  { id: 'b', x: 100, y: 0, group: 'north' },
+  { id: 'c', x: 0, y: 100, group: 'south' },
+]
+
+const spans: Span[] = [
+  { id: 'e1', from: 'a', to: 'b', time: { start: 0, end: 10 } },
+  { id: 'e2', from: 'a', to: 'b', time: { start: 20, end: 30 } },
+  { id: 'e3', from: 'a', to: 'b', time: { start: 40, end: 50 } },
+]
+
+function mountSpans(
+  data: readonly Span[],
+  window: { start: number; end: number },
+  merge: Record<string, unknown> | boolean = { min: 2 },
+) {
+  const definition = defineGraph({
+    marks: [
+      edges<Span>(data, { source: 'from', target: 'to', time: 'time', merge }),
+      nodes<Item>(hubs, {
+        x: 'x',
+        y: 'y',
+        parent: (item) => item.parent ?? null,
+      }),
+    ],
+    states: { off: { hide: true } },
+  })
+  return mount({ definition, initialTime: window }, hubs)
+}
+
+function between(graph: GraphInstance, from: string, to: string): readonly string[] {
+  return (graph.paths.shortest(from, to, { visible: true })?.edges ?? []).map(String)
+}
+
+describe('paths over merged edges in a time window', () => {
+  beforeEach(() => {
+    dom = installDom()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    dom.restore()
+  })
+
+  it('takes the members that meet the window, not the carrier', () => {
+    const graph = mountSpans(spans, { start: 41, end: 45 })
+    expect(graph.count().shown.edges).toBe(1)
+    expect(between(graph, 'a', 'b')).toEqual(['e3'])
+    graph.time.set({ start: 21, end: 22 })
+    expect(between(graph, 'a', 'b')).toEqual(['e2'])
+    graph.time.set({ start: 0, end: 5 })
+    expect(between(graph, 'a', 'b')).toEqual(['e1'])
+    expect(graph.paths.reach('a', { visible: true }).edges).toEqual(['e1'])
+    graph.time.set({ start: 42, end: 60 })
+    expect(graph.paths.reach('b', { visible: true }).edges).toEqual(['e3'])
+    graph.destroy()
+  })
+
+  it('leaves no way across the gap between the members', () => {
+    const graph = mountSpans(spans, { start: 12, end: 15 })
+    expect(graph.count().shown.edges).toBe(1)
+    expect(graph.paths.shortest('a', 'b', { visible: true })).toBeNull()
+    expect(graph.paths.reach('a', { visible: true }).nodes).toEqual(['a'])
+    expect(graph.paths.shortest('a', 'b')?.cost).toBe(1)
+    graph.destroy()
+  })
+
+  it('reads every period of a member', () => {
+    const periods: Span[] = [
+      {
+        id: 'e1',
+        from: 'a',
+        to: 'b',
+        time: [
+          { start: 0, end: 10 },
+          { start: 40, end: 50 },
+        ],
+      },
+      { id: 'e2', from: 'a', to: 'b', time: { start: 20, end: 30 } },
+    ]
+    const graph = mountSpans(periods, { start: 42, end: 44 })
+    expect(between(graph, 'a', 'b')).toEqual(['e1'])
+    graph.time.set({ start: 22, end: 24 })
+    expect(between(graph, 'a', 'b')).toEqual(['e2'])
+    graph.time.set({ start: 12, end: 14 })
+    expect(between(graph, 'a', 'b')).toEqual([])
+    graph.destroy()
+  })
+
+  it('keeps members without a time and open periods', () => {
+    const open: Span[] = [
+      { id: 'e1', from: 'a', to: 'b', time: { start: 40 } },
+      { id: 'e2', from: 'a', to: 'b' },
+    ]
+    const graph = mountSpans(open, { start: 0, end: 5 })
+    expect(between(graph, 'a', 'b')).toEqual(['e2'])
+    graph.time.set({ start: 45, end: 46 })
+    expect(new Set(graph.paths.reach('a', { visible: true }).edges)).toEqual(new Set(['e1', 'e2']))
+    graph.destroy()
+  })
+
+  it('leaves the edges unmerged alone', () => {
+    const graph = mountSpans(spans, { start: 41, end: 45 }, false)
+    expect(between(graph, 'a', 'b')).toEqual(['e3'])
+    graph.time.set({ start: 12, end: 15 })
+    expect(between(graph, 'a', 'b')).toEqual([])
+    graph.destroy()
+  })
+
+  it('goes over a merged edge only while it is not hidden', () => {
+    const graph = mountSpans(spans, { start: 0, end: 60 })
+    expect(between(graph, 'a', 'b')).toHaveLength(1)
+    graph.states.set('off', { edges: ['e1', 'e2', 'e3'] })
+    expect(graph.paths.shortest('a', 'b', { visible: true })).toBeNull()
+    graph.states.set('off', { edges: ['e1', 'e2'] })
+    expect(between(graph, 'a', 'b')).toHaveLength(1)
+    graph.states.set('off', { edges: [] })
+    graph.time.set({ start: 21, end: 22 })
+    expect(between(graph, 'a', 'b')).toEqual(['e2'])
+    graph.states.set('off', { edges: ['e1', 'e2', 'e3'] })
+    expect(graph.paths.shortest('a', 'b', { visible: true })).toBeNull()
+    graph.destroy()
+  })
+
+  it('takes the members of an edge that stands for a folded group', () => {
+    const folded: Item[] = [
+      { id: 'a1', x: -100, y: 0, group: 'north', parent: 'g' },
+      { id: 'a2', x: -100, y: 50, group: 'north', parent: 'g' },
+      { id: 'g', x: -100, y: 25, group: 'north' },
+      { id: 'b', x: 100, y: 0, group: 'south' },
+    ]
+    const links: Span[] = [
+      { id: 'e1', from: 'a1', to: 'b', time: { start: 0, end: 10 } },
+      { id: 'e2', from: 'a2', to: 'b', time: { start: 20, end: 30 } },
+      { id: 'e3', from: 'a1', to: 'b', time: { start: 40, end: 50 } },
+    ]
+    const definition = defineGraph({
+      marks: [
+        edges<Span>(links, { source: 'from', target: 'to', time: 'time' }),
+        nodes<Item>(folded, { x: 'x', y: 'y', parent: (item) => item.parent ?? null }),
+      ],
+    })
+    const graph = mount({ definition, initialFolded: ['g'], initialTime: { start: 22, end: 25 } })
+    expect(graph.paths.shortest('g', 'b', { visible: true })?.edges).toEqual(['e2'])
+    graph.time.set({ start: 41, end: 45 })
+    expect(graph.paths.shortest('g', 'b', { visible: true })?.edges).toEqual(['e3'])
+    graph.time.set({ start: 12, end: 15 })
+    expect(graph.paths.shortest('g', 'b', { visible: true })).toBeNull()
+    graph.destroy()
+  })
+
+  it('takes the members of an edge merged into one for a folded group', () => {
+    const folded: Item[] = [
+      { id: 'a1', x: -100, y: 0, group: 'north', parent: 'g' },
+      { id: 'a2', x: -100, y: 50, group: 'north', parent: 'g' },
+      { id: 'g', x: -100, y: 25, group: 'north' },
+      { id: 'b', x: 100, y: 0, group: 'south' },
+    ]
+    const links: Span[] = [
+      { id: 'e1', from: 'a1', to: 'b', kind: 'x', time: { start: 0, end: 10 } },
+      { id: 'e2', from: 'a2', to: 'b', kind: 'y', time: { start: 20, end: 30 } },
+      { id: 'e3', from: 'a1', to: 'b', kind: 'z', time: { start: 40, end: 50 } },
+    ]
+    const definition = defineGraph({
+      marks: [
+        edges<Span>(links, {
+          source: 'from',
+          target: 'to',
+          time: 'time',
+          merge: { by: 'kind', foldedAsOne: true },
+        }),
+        nodes<Item>(folded, { x: 'x', y: 'y', parent: (item) => item.parent ?? null }),
+      ],
+    })
+    const graph = mount({ definition, initialFolded: ['g'], initialTime: { start: 22, end: 25 } })
+    expect(graph.count().shown.edges).toBe(1)
+    expect(graph.paths.shortest('g', 'b', { visible: true })?.edges).toEqual(['e2'])
+    graph.time.set({ start: 41, end: 45 })
+    expect(graph.paths.shortest('g', 'b', { visible: true })?.edges).toEqual(['e3'])
+    graph.time.set({ start: 12, end: 15 })
+    expect(graph.paths.shortest('g', 'b', { visible: true })).toBeNull()
+    graph.groups.unfold(['g'])
+    expect(graph.paths.shortest('a1', 'b', { visible: true })).toBeNull()
+    graph.destroy()
+  })
+  it('matches a plain search over the members in the window on random graphs', () => {
+    let state = 7
+    const random = (): number => {
+      state = (state * 1664525 + 1013904223) >>> 0
+      return state / 4294967296
+    }
+    const count = 8
+    const people: Item[] = Array.from({ length: count }, (_, at) => ({
+      id: `n${at}`,
+      x: at * 40,
+      y: (at % 3) * 40,
+      group: 'north',
+    }))
+    let bad = 0
+    for (let round = 0; round < 25; round++) {
+      const data: Span[] = []
+      for (let at = 0; at < 22; at++) {
+        const from = Math.floor(random() * count)
+        let to = Math.floor(random() * count)
+        if (to === from) to = (to + 1) % count
+        const pick = random()
+        let time: Span['time']
+        if (pick > 0.2) {
+          const start = Math.floor(random() * 80)
+          const first = { start, end: start + 1 + Math.floor(random() * 15) }
+          if (pick > 0.6) {
+            const later = first.end + 1 + Math.floor(random() * 20)
+            time = [first, { start: later, end: later + 1 + Math.floor(random() * 10) }]
+          } else time = first
+        }
+        data.push({ id: `e${at}`, from: `n${from}`, to: `n${to}`, ...(time ? { time } : {}) })
+      }
+      const definition = defineGraph({
+        marks: [
+          edges<Span>(data, { source: 'from', target: 'to', time: 'time', merge: true }),
+          nodes<Item>(people, { x: 'x', y: 'y' }),
+        ],
+      })
+      const start = Math.floor(random() * 90)
+      const window = { start, end: start + 1 + Math.floor(random() * 12) }
+      const graph = mount({ definition, initialTime: window }, people)
+      const meets = (link: Span): boolean => {
+        if (link.time === undefined) return true
+        const list = Array.isArray(link.time) ? link.time : [link.time]
+        return list.some((period) => {
+          const span = period as { start: number; end: number }
+          return span.start < window.end && span.end > window.start
+        })
+      }
+      const alive = data.filter(meets)
+      const from = `n${Math.floor(random() * count)}`
+      const levels = new Map<string, number>([[from, 0]])
+      for (let queue = [from]; queue.length > 0; ) {
+        const next: string[] = []
+        for (const at of queue) {
+          for (const link of alive) {
+            const other = link.from === at ? link.to : link.to === at ? link.from : null
+            if (other === null || levels.has(other)) continue
+            levels.set(other, (levels.get(at) ?? 0) + 1)
+            next.push(other)
+          }
+        }
+        queue = next
+      }
+      const reach = graph.paths.reach(from, { visible: true })
+      const ids = new Set(alive.map((link) => link.id))
+      if (new Set(reach.nodes).size !== levels.size) bad++
+      if (reach.nodes.some((key) => !levels.has(String(key)))) bad++
+      if (reach.edges.some((key) => !ids.has(String(key)))) bad++
+      for (let to = 0; to < count; to++) {
+        const found = graph.paths.shortest(from, `n${to}`, { visible: true })
+        const expected = levels.get(`n${to}`)
+        if ((found?.cost ?? null) !== (expected ?? null)) bad++
+        if (found?.edges.some((key) => !ids.has(String(key)))) bad++
+      }
+      graph.destroy()
+    }
+    expect(bad).toBe(0)
+  })
+})
