@@ -3,7 +3,7 @@ title: Server-side extracts
 description: Lay out graphs in Node and write them as SVG and PNG files, many at a time, without a browser.
 ---
 
-A graph made by [`createGraph`](/docs/api/create-graph) runs in Node without a browser or a GPU, and [`exportSvg`](/docs/api/export) writes it as an SVG document. A rasterizer then turns the document into a PNG: this guide uses [resvg](https://github.com/linebender/resvg) through `@resvg/resvg-js`. The library ships no rasterizer of its own, so the options that matter, the fonts and the size of the image, stay in your hands.
+A graph made by [`createGraph`](/docs/api/create-graph) runs in Node without a browser or a GPU, and [`exportSvg`](/docs/api/export) writes it as an SVG document. A rasterizer then turns the document into a PNG: this guide uses [resvg](https://github.com/linebender/resvg) through `@resvg/resvg-js`. The library ships no rasterizer of its own, so the options that matter, the fonts and the size of the image, stay in your hands. In a browser, `exportPng` draws the same graph itself, on the main thread or in a Web Worker: see [In a browser or a worker](#in-a-browser-or-a-worker).
 
 ## One extract
 
@@ -47,7 +47,7 @@ await writeFile('graph.png', png)
 - The force layout gives the same positions on every machine and every run: its last pass, which [untangles crossed edges](/docs/layout#untangle-crossed-edges), stops after a set amount of work, not after a time. Give it no `budget`, or the result depends on the load of the server.
 - `region: 'graph'` frames every node with its labels, and `size` sets the image size in pixels: with the width alone, the height follows the shape of the graph. See [Exact size](/docs/export#exact-size).
 - Labels follow the rules of the screen: a label smaller than 8 pixels in the image is left out, so a large graph fitted into a small image may show none. `labels: 'all'` draws them all.
-- `exportPng` needs WebGL, and rejects a graph made by `createGraph` with a pointer to this guide.
+- In Node, `exportPng` rejects a graph made by `createGraph` with a `TypeError` that points to this guide: it draws with WebGL2 on an `OffscreenCanvas`, which Node, Deno and Bun lack.
 
 The same code runs in a Web Worker of a page, which has no DOM either: the [layout in a Web Worker](/examples/layout-in-a-worker) example lays a graph out and exports its SVG there, then mounts the graph from the positions with `initialPositions`.
 
@@ -122,6 +122,67 @@ Graphs per second, from the start of the threads to the last graph done, with th
 | 8 | 248 | 54 | 30 | 19 |
 
 At 200 nodes, the layout takes 17 ms and the SVG 3 ms, while resvg takes about 70 ms to draw the image and 25 ms to encode the PNG. At 2,000 nodes, the layout takes about half of the time. On macOS, resvg threads that load the same font file slow each other down: at 200 nodes, the rate with the PNG stays near 24 graphs per second from four threads on, and a copy of the file for each thread brings eight threads to 42.
+
+## In a browser or a worker
+
+In a page or a Web Worker, `exportPng` draws a graph made by `createGraph` with WebGL2, on an `OffscreenCanvas` it creates for the export and frees at the end. No rasterizer is needed, every option of `exportPng` works, and the image is the one a mounted graph gives, to the pixel, when the text is measured with a canvas. The renderer is loaded at the first export, about 22 kB gzip, unless the page already mounts graphs.
+
+An export in bulk belongs in a worker. The graph needs no frame of the page, but it works in slices between timers, and a tab in the background spaces the timers of its main thread to about one a second: at 2,000 nodes, a graph laid out and exported on the main thread of a hidden tab took 23 seconds, against 4.6 to 5.0 seconds in a worker, and a mounted graph waits for frames that a hidden tab no longer draws.
+
+```ts
+import { defineGraph } from '@bruno00o/graph'
+import { exportPng } from '@bruno00o/graph/export'
+import { createGraph, type TextWidth } from '@bruno00o/graph/headless'
+import { force } from '@bruno00o/graph/layouts/force'
+
+const family = 'Inter'
+const loaded = new FontFace(family, 'url(/fonts/Inter-Regular.woff2)')
+  .load()
+  .then((face) => self.fonts.add(face))
+
+const context = new OffscreenCanvas(1, 1).getContext('2d')
+const measureText: TextWidth = (text, weight, font) => {
+  if (!context) return text.length * 0.6
+  context.font = `${weight} 24px ${font ?? family}`
+  return context.measureText(text).width / 24
+}
+
+self.addEventListener('message', async ({ data }) => {
+  await loaded
+  for (const job of data.jobs) {
+    const graph = createGraph({
+      definition: defineGraph({ marks: marksOf(job), layout: force() }),
+      theme: { font: family },
+      measureText,
+    })
+    await graph.settled()
+    const png = await exportPng(graph, { region: 'graph', size: { width: 1600 } })
+    graph.destroy()
+    self.postMessage({ job, png })
+  }
+})
+```
+
+- `pixelRatio` defaults to 1, since the graph draws nothing on screen: `size` gives the pixels of the image, the same on every machine. `'device'` and `'auto'` read the device pixel ratio of the page, which a worker does not know: there, they are 1 too.
+- A worker draws labels in the fonts of the system and the faces added to `self.fonts`. Load the font of `theme.font` with `FontFace`, add it, and measure the text in it, so that the frame fits the drawn labels; `exportPng` waits for the fonts that are still loading.
+- Images of the nodes are fetched and decoded with `createImageBitmap` in a worker. No browser decodes an SVG image there: such an image is left out, with a warning in development. Use PNG or WebP images, or export from the page.
+- Without WebGL2 in the worker, as in WebKit on Linux or with a GPU the browser blocks, `exportPng` rejects with a `DOMException` named `NotSupportedError`: fall back to `exportSvg`.
+- Each export creates a WebGL2 context for its time only. On the main thread, it counts among the [WebGL contexts of the page](/docs/browser-support#many-graphs-on-a-page) while it draws; in a worker, it does not.
+
+The [PNG exports in a Web Worker](/examples/png-in-a-worker) example draws one PNG per group of a graph in a worker, while the page keeps its own graph.
+
+Measured on an M4 Pro in Chrome, a tab in sight, with the force layout, labels and arrows, and an image 1,600 pixels wide at a ratio of 1:
+
+| Graph | Layout | Export | A mounted graph, from mount to PNG |
+| --- | --- | --- | --- |
+| 200 nodes, main thread | 41 ms | 110 ms | 632 ms |
+| 200 nodes, worker | 46 ms | 106 ms | |
+| 2,000 nodes, main thread | 236 ms | 163 ms | 491 ms |
+| 2,000 nodes, worker | 243 ms | 164 ms | |
+
+About half of the export is the PNG encoding. Firefox and WebKit draw the same images, in 160 to 180 ms and 110 to 130 ms at 200 nodes.
+
+A page can also rasterize the SVG itself: decode the text of `exportSvg` as an image and draw it on a canvas. It is faster, since the browser encodes the PNG natively, but it works on the main thread only, no browser decodes an SVG image in a worker, it draws with the fonts of the system only, never those of the page, and images must be written as data URLs with `images`.
 
 ## What changes without a page
 

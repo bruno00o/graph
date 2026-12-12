@@ -11,7 +11,7 @@ function createGraph<S extends string = string, M extends Mark = Mark>(
 ): GraphCore<S, M>
 ```
 
-Returns a [`GraphCore`](/docs/api/graph-core) built from the same definition as a mounted graph: it reads the data and the live sources, lays them out, bundles or routes the edges, and answers `pick`, `positions`, `paths`, `count`, the selection, the states, the time window and the history. It touches no DOM global and creates no WebGL context, so it runs in Node, a worker, or a page that only needs the numbers; it is tested in Node 24. `S` and `M` come from the definition.
+Returns a [`GraphCore`](/docs/api/graph-core) built from the same definition as a mounted graph: it reads the data and the live sources, lays them out, bundles or routes the edges, and answers `pick`, `positions`, `paths`, `count`, the selection, the states, the time window and the history. It touches no DOM global and creates no WebGL context of its own, so it runs in Node, a worker, or a page that only needs the numbers; it is tested in Node 24. Only `exportPng` opens a WebGL2 context, on an `OffscreenCanvas`, for the time of an export. `S` and `M` come from the definition.
 
 ```ts
 import { readFileSync } from 'node:fs'
@@ -72,4 +72,6 @@ For text drawn in another font, read its file with [`readFont`](/docs/api/read-f
 
 ## What needs a page
 
-`createLegend`, `createTimeline`, `exportSvg`, `exportDrawio`, `exportVsdx` and `persistPositions` take a `GraphCore`, and so do the `graph` option of `useGraphState`, `useGraphEvent`, `useLegend` and `useTimeline`, and the `graph` prop of `<Legend>` and `<Timeline>`. The rest needs a mounted graph: the element, the focus, the lens, the anchors, `drawn`, `suspend` and `resume`, `exportPng`, the minimap, the devtools panel, the shape editor, `showPresence`, the other React components and map surfaces. For a PNG, rasterize the SVG, as in [Server-side extracts](/docs/server-side-extracts).
+`createLegend`, `createTimeline`, `exportPng`, `exportSvg`, `exportDrawio`, `exportVsdx` and `persistPositions` take a `GraphCore`, and so do the `graph` option of `useGraphState`, `useGraphEvent`, `useLegend` and `useTimeline`, and the `graph` prop of `<Legend>` and `<Timeline>`. The rest needs a mounted graph: the element, the focus, the lens, the anchors, `drawn`, `suspend` and `resume`, the minimap, the devtools panel, the shape editor, `showPresence`, the other React components and map surfaces.
+
+`exportPng` draws with WebGL2 on an `OffscreenCanvas`, so it works in a page and in a Web Worker, not in Node, Deno or Bun, where it rejects with a `TypeError`: rasterize the SVG there, as in [Server-side extracts](/docs/server-side-extracts). In a worker, the labels are drawn in the fonts the worker has: load the font of `theme.font` with `FontFace` and add it to `self.fonts` before the export. See [In a browser or a worker](/docs/server-side-extracts#in-a-browser-or-a-worker).

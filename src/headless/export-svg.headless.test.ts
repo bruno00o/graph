@@ -137,12 +137,12 @@ describe('exportSvg without a page', () => {
     graph.destroy()
   })
 
-  it('rejects a PNG with a pointer to the SVG recipe', async () => {
+  it('rejects a PNG without OffscreenCanvas with a pointer to the SVG recipe', async () => {
     const graph = graphOf()
     await graph.settled()
-    // @ts-expect-error
+    expect(typeof OffscreenCanvas).toBe('undefined')
     await expect(exportPng(graph)).rejects.toThrow(TypeError)
-    // @ts-expect-error
+    await expect(exportPng(graph)).rejects.toThrow('needs OffscreenCanvas and WebGL2')
     await expect(exportPng(graph)).rejects.toThrow('rasterize the document of exportSvg')
     graph.destroy()
     await expect(exportSvg(graph)).rejects.toThrow('graph: cannot export a destroyed graph')

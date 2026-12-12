@@ -114,11 +114,13 @@ The first frame takes 2 to 2.5 seconds in Chrome from 1,000 to 50,000 nodes, and
 Every pull request opens each example of this site and of the repository in Chromium, Firefox and WebKit, on Linux without a GPU, and a few of them again with the WebGL2 minimum limits. Each page must draw, pick the node under the pointer, select it on click and zoom on the wheel, with no error in the console.
 
 - **Firefox on Linux** creates no WebGL context without a display server, even when headless: the graph mounts there [without drawing](#without-webgl2). To test the drawing of a page in headless Firefox on Linux, run it under a virtual display.
-- **WebKit on Linux** has no WebGL2 in workers, so the [force layout](/docs/layout) runs on the CPU there.
+- **WebKit on Linux** has no WebGL2 in workers, so the [force layout](/docs/layout) runs on the CPU there, and `exportPng` of a graph made by `createGraph` in a worker rejects with a `NotSupportedError`.
+
+A test page draws the same graph three ways, mounted, made by `createGraph` on the main thread, and made by `createGraph` in a worker, the last two measuring their text with a canvas, and checks that the three PNG files have the same pixels, in the three browsers.
 
 ## Without a browser
 
-[`createGraph`](/docs/api/create-graph) of `@bruno00o/graph/headless` makes a graph that needs neither a browser nor WebGL: it reads no DOM global and creates no worker. It is tested in Node 24, and uses no API that Deno, Bun or a web worker lack. Its layouts, edge bundling and edge routing run on the calling thread, in slices of 50 ms. A test suite runs it in Node with every global of the DOM replaced by a getter that throws, so that a change that would reach for the page fails the build. The [layout in a Web Worker](/examples/layout-in-a-worker) example runs it in a worker of the page. Such a graph exports SVG, draw.io and Visio files, not PNG: [Server-side extracts](/docs/server-side-extracts) rasterizes the SVG with resvg.
+[`createGraph`](/docs/api/create-graph) of `@bruno00o/graph/headless` makes a graph that needs neither a browser nor WebGL: it reads no DOM global and creates no worker. It is tested in Node 24, and uses no API that Deno, Bun or a web worker lack. Its layouts, edge bundling and edge routing run on the calling thread, in slices of 50 ms. A test suite runs it in Node with every global of the DOM replaced by a getter that throws, so that a change that would reach for the page fails the build. The [layout in a Web Worker](/examples/layout-in-a-worker) example runs it in a worker of the page. Such a graph exports SVG, draw.io and Visio files everywhere. It exports PNG wherever `OffscreenCanvas` and WebGL2 exist, on the main thread of a page or in a worker: in Node, [Server-side extracts](/docs/server-side-extracts) rasterizes the SVG with resvg.
 
 ## Device pixel ratio and size
 
@@ -145,6 +147,7 @@ The work done off the main thread uses workers and `OffscreenCanvas`, which the 
 | Feature | In a worker | Without |
 | --- | --- | --- |
 | GPU engine of the force layout | WebGL2 on an `OffscreenCanvas` | The layout runs on the CPU |
+| PNG export of a graph made by `createGraph` | WebGL2 on an `OffscreenCanvas` | Rejects with a `NotSupportedError`; export SVG |
 | CPU engine of the force layout, edge bundling | Plain worker | Runs on the main thread in slices |
 | Triangulation of large shape batches | Plain workers | Runs on the main thread in slices |
 | Minimap | 2D `OffscreenCanvas`, each frame sent to the page as an `ImageBitmap` | Drawn on the page |
