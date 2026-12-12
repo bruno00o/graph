@@ -1,4 +1,5 @@
 import type { GroupTree } from './group-tree'
+import { slotOf } from './layout-slots'
 
 export const groupGap = 16
 
@@ -9,6 +10,7 @@ export interface SeparationOptions {
   readonly nodes: 'all' | 'moved'
   readonly axis?: 'x' | 'y' | undefined
   readonly seeds?: Uint8Array | undefined
+  readonly slots?: Uint32Array | undefined
 }
 
 export interface ContainerShapes {
@@ -542,7 +544,9 @@ export class GroupSeparation {
       const d2 = dx * dx + dy * dy
       if (d2 >= reach * reach) return 0
       if (d2 === 0) {
-        const turn = Math.min(level.ref[a] ?? 0, level.ref[b] ?? 0) * goldenTurn
+        const slots = this.#options.slots
+        const turn =
+          Math.min(slotOf(slots, level.ref[a] ?? 0), slotOf(slots, level.ref[b] ?? 0)) * goldenTurn
         nx = Math.cos(turn)
         ny = Math.sin(turn)
         depth = reach

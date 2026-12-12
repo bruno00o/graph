@@ -1,4 +1,4 @@
-import type { GraphChanges, GraphModel } from '../core/graph-model'
+import { type GraphChanges, type GraphModel, linkStride } from '../core/graph-model'
 import { checkLists, type StringCheck, stringCheck } from '../core/key-list'
 import { type ArrangedPlaces, sameLayout, scopeEngine } from '../core/layout-scopes'
 import type { Positions } from '../core/positions'
@@ -31,7 +31,7 @@ import type {
 } from './graph-instance'
 import { checkDuration, checkFit } from './inputs'
 import { report } from './isolate'
-import { layoutGraph } from './layout-graph'
+import { type KeyedScope, keyedLayoutGraph, layoutGraph } from './layout-graph'
 import { positionEvent } from './position-event'
 import type { PositionMotion } from './position-motion'
 import { clearRoom, RoomLedger, same } from './room'
@@ -89,6 +89,7 @@ export interface LayoutSource {
   readonly bundles: BundleHost
   readonly emitter: Emitter
   readonly work: LayoutWork
+  sceneVersion(): number
   state(): GraphState
   patch(next: Partial<GraphState>): void
   definition(): ResolvedDefinition
@@ -110,7 +111,14 @@ interface Launch {
   readonly movable: Uint8Array
   readonly partial: boolean
   readonly scoped?: boolean
+  readonly keys?: readonly (Key | undefined)[]
   start(listener: LayoutListener): LayoutRun
+}
+
+interface Outgoing {
+  readonly version: number
+  readonly start: Int32Array
+  readonly edges: Int32Array
 }
 
 let engineLoad: Promise<void> | null = null
@@ -170,6 +178,7 @@ export class LayoutHost {
   #paused: Set<number> | null = null
   #ledger: RoomLedger | null = null
   #warnedRoom = false
+  #outgoing: Outgoing | null = null
 
   constructor(source: LayoutSource) {
     this.#source = source
@@ -1012,14 +1021,100 @@ export class LayoutHost {
     for (const index of indices) run.pin(index, positions.x(index), positions.y(index))
   }
 
-  #keyed(keys: LayoutRunOptions['keys']): ((index: number) => boolean) | null {
-    if (!keys) return null
+  #indices(keys: NonNullable<LayoutRunOptions['keys']>): Set<number> {
     const indices = new Set<number>()
     for (const key of keys) {
       const record = this.#source.model.node(key)
       if (record) indices.add(record.index)
     }
+    return indices
+  }
+
+  #keyed(keys: LayoutRunOptions['keys']): ((index: number) => boolean) | null {
+    if (!keys) return null
+    const indices = this.#indices(keys)
     return (index) => indices.has(index)
+  }
+
+  #edgesFrom(): KeyedScope['outgoing'] {
+    const { model, projection, scene } = this.#source
+    if (!projection.active) {
+      const { nodeEnd, endHead, links, edgeAt } = model.adjacency()
+      return (index, visit) => {
+        const end = nodeEnd[index] ?? -1
+        let id = end < 0 ? -1 : (endHead[end] ?? -1)
+        while (id !== -1) {
+          const at = id * linkStride
+          const outgoing = links[at] === end
+          if (outgoing) {
+            const record = edgeAt(id)
+            if (record) visit(record.index)
+          }
+          id = links[at + (outgoing ? 2 : 4)] ?? -1
+        }
+      }
+    }
+    const version = this.#source.sceneVersion()
+    let outgoing = this.#outgoing
+    if (outgoing?.version !== version) {
+      const { nodes, edges } = scene
+      const start = new Int32Array(nodes.capacity + 1)
+      for (let edge = 0; edge < edges.capacity; edge++) {
+        const source = edges.source[edge] ?? 0
+        if (edges.alive[edge] === 1 && source < nodes.capacity) {
+          start[source + 1] = (start[source + 1] ?? 0) + 1
+        }
+      }
+      for (let index = 0; index < nodes.capacity; index++) {
+        start[index + 1] = (start[index + 1] ?? 0) + (start[index] ?? 0)
+      }
+      const listed = new Int32Array(start[nodes.capacity] ?? 0)
+      const fill = start.slice(0, nodes.capacity)
+      for (let edge = 0; edge < edges.capacity; edge++) {
+        const source = edges.source[edge] ?? 0
+        if (edges.alive[edge] !== 1 || source >= nodes.capacity) continue
+        listed[fill[source] ?? 0] = edge
+        fill[source] = (fill[source] ?? 0) + 1
+      }
+      outgoing = { version, start, edges: listed }
+      this.#outgoing = outgoing
+    }
+    const { start, edges } = outgoing
+    return (index, visit) => {
+      const end = start[index + 1] ?? 0
+      for (let at = start[index] ?? 0; at < end; at++) visit(edges[at] ?? 0)
+    }
+  }
+
+  #keyedLaunch(layout: Layout, keys: NonNullable<LayoutRunOptions['keys']>): Launch | null {
+    const { scene, model, projection, spread, motion } = this.#source
+    const dragged = this.#dragged()
+    const graph = keyedLayoutGraph(
+      scene.nodes,
+      scene.edges,
+      motion.settled(),
+      this.#source.state().view.zoom,
+      (index) => !dragged?.has(index) && !spread.owns(index),
+      (key) => model.node(key)?.datum,
+      { indices: this.#indices(keys), outgoing: this.#edgesFrom() },
+      (index) => projection.aggregateAt(index) ?? model.edgeAt(index)?.datum,
+      projection.active
+        ? {
+            indices: projection.containers,
+            hierarchy: projection.hierarchy,
+            measure: scene.textWidth,
+          }
+        : undefined,
+      this.#source.work,
+    )
+    if (!graph.movable.includes(1)) return null
+    return {
+      name: layout.name,
+      movable: graph.movable,
+      partial: false,
+      keys: graph.keys,
+      start: (listener) => layout.start(graph, listener),
+    }
   }
 
   #compute(layout: Layout | undefined, options: LayoutComputeOptions): Promise<Map<Key, Point>> {
@@ -1053,10 +1148,15 @@ export class LayoutHost {
     }
     this.#check(options.keys, 'layout.compute({ keys })')
     this.#source.prepare()
-    const keyed = this.#keyed(options.keys) ?? (() => true)
-    const launch = this.#prepare(chosen, keyed, alone ? keyed : null, false, layout ?? null, null)
+    let launch: Launch | null
+    if (alone && options.keys && chosen && !this.#scopes()) {
+      launch = this.#keyedLaunch(chosen, options.keys)
+    } else {
+      const keyed = this.#keyed(options.keys) ?? (() => true)
+      launch = this.#prepare(chosen, keyed, alone ? keyed : null, false, layout ?? null, null)
+    }
     if (!launch) return Promise.resolve(new Map())
-    const keys = this.#source.scene.nodes.keys.slice(0, launch.movable.length)
+    const keys = launch.keys ?? this.#source.scene.nodes.keys.slice(0, launch.movable.length)
     return new Promise<Map<Key, Point>>((resolve, reject) => {
       let run: LayoutRun | null = null
       let done = false

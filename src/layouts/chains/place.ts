@@ -1,5 +1,6 @@
 import { type Adjacency, linkStride } from '../../core/graph-model'
 import { stringCheck } from '../../core/key-list'
+import { slotsOf } from '../../core/layout-slots'
 import { offsetAt } from '../../core/spread'
 import type { Key, KeyList, LayoutGraph } from '../../types'
 import { type ChainFound, type WaysFound, WaysSearch } from '../../ways/ways'
@@ -811,6 +812,6 @@ export function compute<T>(
     if (r > maxRadius) maxRadius = r
   }
   const gapFinal = Math.min(gap, Math.max(0, 0.6 * step - 2 * maxRadius))
-  separate(radius, alive, fixed, out, gapFinal, 40)
+  separate(radius, alive, fixed, out, gapFinal, 40, slotsOf(graph))
   return out
 }

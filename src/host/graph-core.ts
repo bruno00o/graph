@@ -587,6 +587,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     bundles,
     emitter,
     work,
+    sceneVersion: () => sceneVersion,
     dragging: () => pointer.dragging(),
     boundsAfter: (indices, to, keys) =>
       withShapes(

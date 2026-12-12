@@ -1,3 +1,4 @@
+import { slotOf } from '../../core/layout-slots'
 import { type CellFrame, CellTrace, CrossingCount, crosses, frameOf, traceCells } from './crossings'
 import type { ForceGraph, ForceSettings } from './simulation'
 import type { UntangleJob } from './untangle-stage'
@@ -233,6 +234,7 @@ export class UntanglePass implements UntangleJob {
   #spent = 0
   #worked = 0
   #done = false
+  readonly #slots: Uint32Array | undefined
 
   constructor(graph: ForceGraph, xy: Float32Array, settings: ForceSettings) {
     const { capacity, alive, movable, radius } = graph
@@ -240,6 +242,7 @@ export class UntanglePass implements UntangleJob {
     this.#budget = settings.untangleBudget
     this.#xy = xy
     this.#capacity = capacity
+    this.#slots = graph.slots
     this.#radius = radius
     this.#edgeLength = settings.edgeLength
     this.#spacing = settings.spacing
@@ -908,7 +911,7 @@ export class UntanglePass implements UntangleJob {
     bx /= degree
     by /= degree
     const rest = this.#edgeLength + (this.#radius[v] ?? 0) * 2
-    const turn = this.#rounds * 0.7 + v * goldenTurn
+    const turn = this.#rounds * 0.7 + slotOf(this.#slots, v) * goldenTurn
     out.push(bx, by)
     if (degree === 1) {
       const u = this.#other[start] ?? 0
