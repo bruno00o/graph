@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/bruno00o/graph/compare/1.2.0...1.2.1) (2026-12-12)
+
+
+### Performance Improvements
+
+* find the carrier of a merged edge by index in paths ([#360](https://github.com/bruno00o/graph/issues/360)) ([d116f05](https://github.com/bruno00o/graph/commit/d116f05b814a1b28214d0466717473d83eaea394))
+
 ## [1.2.0](https://github.com/bruno00o/graph/compare/1.1.0...1.2.0) (2026-12-12)
 
 
