@@ -66,7 +66,9 @@ createGraph({ definition, theme: { base: 'dark', colors: { accent: '#7a3ff2' } }
 
 ## Text widths
 
-Label boxes, the choice of the labels shown, the room `layers` leaves for labels and the bounds of the diagram exports depend on the width of the text. Without a page, nothing measures it: `measureText` gives it, in em. By default, the graph uses the advance widths of Arial, which Liberation Sans and Helvetica share, for the Latin letters, digits and signs; wide CJK characters count 1 em and other characters 0.5 em. Bold text counts 6 % wider. The default font of the theme is that family: `Arial, "Liberation Sans", Helvetica, sans-serif`.
+Label boxes, the choice of the labels shown, the room `layers` leaves for labels and the bounds of the diagram exports depend on the width of the text. `measureText` gives it, in em. Without it, in a browser or a worker with `OffscreenCanvas` and a 2D context, the graph measures with the canvas, in the font of the theme, as a mounted graph does: the label boxes and the framing of an export match what the page draws. Load web fonts first, since widths measured before a font loads are kept.
+
+Elsewhere (Node, Deno, Bun), nothing measures it, and the graph uses the advance widths of Arial, which Liberation Sans and Helvetica share, for the Latin letters, digits and signs; wide CJK characters count 1 em and other characters 0.5 em. Bold text counts 6 % wider. The default font of the theme is that family: `Arial, "Liberation Sans", Helvetica, sans-serif`.
 
 For text drawn in another font, read its file with [`readFont`](/docs/api/read-font) and pass both its family and its widths, so that the boxes fit the text drawn.
 
