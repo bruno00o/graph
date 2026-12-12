@@ -377,14 +377,13 @@ export class LayoutHost {
   }
 
   makeRoom(moving: readonly number[], to: readonly number[], hold = false, only = false): void {
-    const grown = this.rooms() ? this.#holders(moving) : null
+    const rooms = this.rooms()
+    const grown = rooms || !hold ? this.#holders(moving) : null
     if (only && !grown?.size) return
     const { scene, model, projection, spread, motion } = this.#source
     const keep = new Set(moving)
     const dragged = this.#dragged()
-    const still = grown
-      ? (index: number) => !motion.moving(index)
-      : (index: number) => motion.owned(index) === 0
+    const still = (index: number) => !motion.moving(index)
     const graph = layoutGraph(
       scene.nodes,
       scene.edges,
@@ -418,7 +417,7 @@ export class LayoutHost {
       indices.push(index)
       targets.push(x, y)
     }
-    if (grown && grown.size > 0) {
+    if (rooms && grown && grown.size > 0) {
       this.#ledger ??= new RoomLedger()
       indices.forEach((index, at) => {
         if (keep.has(index)) return
