@@ -35,7 +35,7 @@ export interface GraphSnapshot {
   readonly globe?: GlobeCamera | null
   readonly title: string | null
   color(css: string): Rgba
-  ratioFor(software: boolean): number
+  ratioFor(): number
   hullsFor(sight: Sight, positions: Positions, containers: ContainerSource | null): HullInput
   createRenderer(canvas: HTMLCanvasElement, invalidate: () => void): Renderer
 }
