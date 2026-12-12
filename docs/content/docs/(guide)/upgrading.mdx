@@ -5,6 +5,24 @@ description: What changes in your code from one version to the next.
 
 Versions before 1.0 may break the API in a minor release. Each change is listed here with what to do, and [Versioning](/docs/versioning) says what 1.0 promises. The full list of changes is in the [changelog](https://github.com/bruno00o/graph/blob/main/CHANGELOG.md).
 
+## 1.3.0
+
+### `createGraph` measures text with the canvas in a browser
+
+In a browser or a worker that has `OffscreenCanvas` with a 2D context, a graph made by `createGraph` without `measureText` now measures labels with the canvas, in the font of its theme, as a mounted graph does. Before, it used the advance widths of Arial everywhere. Node, Deno and Bun are unchanged, and an explicit `measureText` still wins.
+
+What changes in a browser or a worker is everything that depends on the width of a label: positions of layouts that leave room for labels, such as `layers` with groups, the choice of the labels shown, and the framing of exports. The widths then match the font that draws the text. To keep the old widths, or to get the same widths on every machine, pass `measureText`; set `theme.font` to the family the page draws with, since the default is `Arial, "Liberation Sans", Helvetica, sans-serif`.
+
+```ts
+// before: Arial widths, whatever the font
+createGraph({ definition })
+
+// after: measured with the canvas; the same widths as before if you ask for them
+createGraph({ definition, measureText: (text, weight, font) => text.length * 0.55 })
+```
+
+Load web fonts before creating the graph: widths measured before a font loads are kept.
+
 ## 0.41.0
 
 ### `/analysis` directions are the path directions

@@ -1,5 +1,5 @@
 import type { TextWidth } from '../core/label-width'
-import type { TextWidths } from '../dom/text-width'
+import { createTextWidths, type TextWidths } from '../dom/text-width'
 import { createGraphCore } from '../host/graph-core'
 import type { GraphCore, GraphOptions, GraphSize } from '../host/graph-instance'
 import { coreAfterDestroy, coreStillborn } from '../host/lifecycle'
@@ -45,11 +45,22 @@ export interface CreateGraphOptions<S extends string = string, M extends Mark = 
   /**
    * Width of a text in em, for label boxes, label selection and the layouts that leave room for
    * labels. Pass `readFont(bytes).width` for the font that will draw the labels. Defaults to the
-   * advance widths of Arial, which Liberation Sans and Helvetica share.
+   * canvas of the browser or worker, measuring the font of the theme as a mounted graph does, and
+   * elsewhere to the advance widths of Arial, which Liberation Sans and Helvetica share.
    */
   readonly measureText?: TextWidth | undefined
   /** Title of the graph, written into exports. */
   readonly title?: string | undefined
+}
+
+function canvasTextWidths(colors: ScriptTheme): TextWidths | null {
+  try {
+    if (typeof OffscreenCanvas === 'undefined') return null
+    if (new OffscreenCanvas(1, 1).getContext('2d') === null) return null
+  } catch {
+    return null
+  }
+  return createTextWidths(colors.theme().font)
 }
 
 const scriptWork: LayoutWork = Object.freeze({ slice: 50, workers: false })
@@ -71,7 +82,9 @@ export function createGraph<S extends string = string, M extends Mark = Mark>(
     )
   }
   const colors = new ScriptTheme(options.theme)
-  const textWidths: TextWidths = {
+  const textWidths: TextWidths = (options.measureText === undefined
+    ? canvasTextWidths(colors)
+    : null) ?? {
     width: options.measureText ?? sansTextWidth,
     setFont: () => false,
     reload: () => false,
