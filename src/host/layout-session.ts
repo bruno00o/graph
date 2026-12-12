@@ -34,7 +34,7 @@ import { report } from './isolate'
 import { type KeyedScope, keyedLayoutGraph, layoutGraph } from './layout-graph'
 import { positionEvent } from './position-event'
 import type { PositionMotion } from './position-motion'
-import { clearRoom } from './room'
+import { clearRoom, RoomLedger, same } from './room'
 import type { SpreadHost } from './spread'
 import { type FitKeys, type FitRequest, fitRequest, type ViewControl } from './view-control'
 
@@ -44,6 +44,7 @@ export interface LayoutSettings {
   readonly alone: boolean
   readonly replace: Layout | null
   readonly signal: AbortSignal | null
+  readonly room: boolean
 }
 
 const others: readonly LayoutOthers[] = ['anchors', 'ignored']
@@ -175,6 +176,8 @@ export class LayoutHost {
   #arranged: ArrangedPlaces | null = null
   #layout: Layout | null | undefined
   #paused: Set<number> | null = null
+  #ledger: RoomLedger | null = null
+  #warnedRoom = false
   #outgoing: Outgoing | null = null
 
   constructor(source: LayoutSource) {
@@ -199,6 +202,56 @@ export class LayoutHost {
       if (this.session?.auto) this.stop()
       this.#relayout = layout !== null || this.#scopes() !== null
     }
+  }
+
+  rooms(): boolean {
+    if (!this.#source.definition().groupRoom) return false
+    if (this.#source.surface().layouts) return true
+    if (dev && !this.#warnedRoom) {
+      this.#warnedRoom = true
+      console.warn('graph: groups do not make room on a map')
+    }
+    return false
+  }
+
+  #holders(moving: readonly number[]): Set<number> {
+    const { projection } = this.#source
+    const hierarchy = projection.hierarchy
+    const holders = new Set<number>()
+    if (projection.containers.size === 0) return holders
+    for (const index of moving) {
+      for (let at = hierarchy.parent[index] ?? -1; at >= 0; at = hierarchy.parent[at] ?? -1) {
+        if (!projection.containers.has(at)) continue
+        holders.add(at)
+        break
+      }
+    }
+    return holders
+  }
+
+  giveBack(folded: readonly number[]): void {
+    const ledger = this.#ledger
+    if (!ledger || ledger.empty || folded.length === 0) return
+    const { scene, positions, projection, spread, motion } = this.#source
+    const hierarchy = projection.hierarchy
+    const closed = new Set(folded)
+    const within = (group: number) => {
+      for (let at = group; at >= 0; at = hierarchy.parent[at] ?? -1) if (closed.has(at)) return true
+      return false
+    }
+    const dragged = this.#dragged()
+    const settled = motion.settled()
+    const indices: number[] = []
+    const to: number[] = []
+    ledger.takeBack(within, (index, homeX, homeY, x, y) => {
+      if (scene.nodes.alive[index] !== 1) return
+      if (dragged?.has(index) || spread.owns(index)) return
+      if (!Number.isNaN(positions.source[index * 2] ?? Number.NaN)) return
+      if (!same(settled.x(index), x) || !same(settled.y(index), y)) return
+      indices.push(index)
+      to.push(homeX, homeY)
+    })
+    motion.move(indices, to, this.#source.definition().transitions.layout)
   }
 
   #found(): Map<number, Layout> | null {
@@ -323,10 +376,15 @@ export class LayoutHost {
     return dragging ? new Set(dragging) : null
   }
 
-  makeRoom(moving: readonly number[], to: readonly number[], hold = false): void {
+  makeRoom(moving: readonly number[], to: readonly number[], hold = false, only = false): void {
+    const grown = this.rooms() ? this.#holders(moving) : null
+    if (only && !grown?.size) return
     const { scene, model, projection, spread, motion } = this.#source
     const keep = new Set(moving)
     const dragged = this.#dragged()
+    const still = grown
+      ? (index: number) => !motion.moving(index)
+      : (index: number) => motion.owned(index) === 0
     const graph = layoutGraph(
       scene.nodes,
       scene.edges,
@@ -335,9 +393,7 @@ export class LayoutHost {
       (index) =>
         !dragged?.has(index) &&
         !spread.owns(index) &&
-        (hold
-          ? !keep.has(index) && motion.owned(index) === 0
-          : keep.has(index) || motion.owned(index) === 0),
+        (hold ? !keep.has(index) && still(index) : keep.has(index) || still(index)),
       (key) => model.node(key)?.datum,
       (index) => projection.aggregateAt(index) ?? model.edgeAt(index)?.datum,
       {
@@ -350,7 +406,7 @@ export class LayoutHost {
       graph.xy[index * 2] = to[at * 2] ?? 0
       graph.xy[index * 2 + 1] = to[at * 2 + 1] ?? 0
     })
-    const xy = clearRoom(graph)
+    const xy = clearRoom(graph, grown?.size ? grown : null)
     if (!xy) return
     const indices: number[] = []
     const targets: number[] = []
@@ -362,6 +418,17 @@ export class LayoutHost {
       indices.push(index)
       targets.push(x, y)
     }
+    if (grown && grown.size > 0) {
+      this.#ledger ??= new RoomLedger()
+      indices.forEach((index, at) => {
+        if (keep.has(index)) return
+        const homeX = graph.xy[index * 2] ?? 0
+        const homeY = graph.xy[index * 2 + 1] ?? 0
+        const x = targets[at * 2] ?? 0
+        const y = targets[at * 2 + 1] ?? 0
+        this.#ledger?.lend(index, homeX, homeY, x, y, grown)
+      })
+    }
     motion.move(indices, targets, this.#source.definition().transitions.layout)
   }
 
@@ -372,6 +439,7 @@ export class LayoutHost {
       for (const { index } of changes.nodes.removed) arranged.forget(index)
     }
     for (const index of revealed.growing) this.#growth.add(index)
+    this.#ledger?.forget(changes.nodes.removed)
     this.#follow(changes, revealed)
     if (!this.#waited) this.#growth.clear()
   }
@@ -383,7 +451,11 @@ export class LayoutHost {
     const held = this.#held()
     const scopes = held ? null : this.#scopes()
     const layout = this.#source.definition().layout
-    if (!layout && !scopes && !held) return
+    const rooms = this.rooms()
+    if (!layout && !scopes && !held) {
+      if (rooms) this.#arrivalRoom(changes, revealed, false)
+      return
+    }
     let rerun = scopes ? this.#rerun(changes, scopes) : null
     if (revealed.whole.length > 0) rerun = new Set([...(rerun ?? []), ...revealed.whole])
     const projection = this.#source.projection
@@ -437,6 +509,7 @@ export class LayoutHost {
       void this.begin(layout, () => true, true, this.#autoSettings())
       return
     }
+    if (rooms) this.#arrivalRoom(changes, revealed, true)
     const fresh = new Set(added.map((ref) => ref.index))
     const current = this.session
     if (current) {
@@ -447,11 +520,29 @@ export class LayoutHost {
       const scope = within ? (index: number) => within(index) || fresh.has(index) : null
       const all =
         current.rerun || rerun ? new Set([...(current.rerun ?? []), ...(rerun ?? [])]) : null
-      if (!this.#launch(current.layout, movable, current, scope, all))
+      const settings = rooms && !current.room ? { ...current, room: true } : current
+      if (!this.#launch(current.layout, movable, settings, scope, all))
         this.#settle(current.name, current, current.resolve)
       return
     }
-    void this.begin(layout, (index) => fresh.has(index), true, this.#autoSettings(), rerun)
+    void this.begin(layout, (index) => fresh.has(index), true, this.#autoSettings(rooms), rerun)
+  }
+
+  #arrivalRoom(changes: GraphChanges, revealed: Revealed, tracked: boolean): void {
+    const { positions, projection, model } = this.#source
+    if (changes.nodes.added.length >= model.nodeCount) return
+    const moving: number[] = []
+    const to: number[] = []
+    const take = (index: number) => {
+      if (tracked && Number.isNaN(positions.source[index * 2] ?? Number.NaN)) return
+      moving.push(index)
+      to.push(positions.x(index), positions.y(index))
+    }
+    for (const { index } of changes.nodes.added) {
+      if (positions.restored[index] !== 1 && projection.nodeShown(index)) take(index)
+    }
+    if (!tracked) for (const index of revealed.placed) take(index)
+    if (moving.length > 0) this.makeRoom(moving, to, true, true)
   }
 
   leave(): void {
@@ -524,7 +615,13 @@ export class LayoutHost {
       void this.begin(layout, () => true, true, this.#autoSettings())
       return
     }
-    void this.begin(layout, (index) => late.has(index), true, this.#autoSettings(), rerun)
+    void this.begin(
+      layout,
+      (index) => late.has(index),
+      true,
+      this.#autoSettings(this.rooms()),
+      rerun,
+    )
   }
 
   #runAll(layout: Layout | null): void {
@@ -540,13 +637,14 @@ export class LayoutHost {
     this.#seed = false
   }
 
-  #autoSettings(): LayoutSettings {
+  #autoSettings(room = false): LayoutSettings {
     return {
       fit: null,
       duration: this.#source.definition().transitions.layout,
       alone: false,
       replace: null,
       signal: null,
+      room,
     }
   }
 
@@ -595,7 +693,7 @@ export class LayoutHost {
     current.animation = motion.move(indices, to, current.duration, () =>
       this.#finish(current, true),
     )
-    if (current.partial) this.makeRoom(indices, to, true)
+    if (current.partial || current.room) this.makeRoom(indices, to, true, !current.partial)
   }
 
   #innerOf(movable: Uint8Array): readonly number[] | null {
@@ -655,7 +753,7 @@ export class LayoutHost {
       indices.push(index)
       to.push(xy[index * 2] ?? 0, xy[index * 2 + 1] ?? 0)
     }
-    this.makeRoom(indices, to, true)
+    this.makeRoom(indices, to, true, !current.partial)
   }
 
   #finish(
@@ -795,7 +893,7 @@ export class LayoutHost {
           this.#glide(current, xy)
         } else if (current.progressed || current.duration <= 0) {
           this.#place(current, xy)
-          if (current.partial) this.#room(current, xy)
+          if (current.partial || current.room) this.#room(current, xy)
           this.#finish(current, true)
         } else {
           this.#glide(current, xy)
@@ -844,6 +942,7 @@ export class LayoutHost {
       alone: previous.alone,
       replace: previous.replace,
       signal: previous.signal,
+      room: previous.room,
       scope,
       scoped,
       rerun,
@@ -1134,6 +1233,7 @@ export class LayoutHost {
       alone,
       replace: layout ?? null,
       signal: signal ?? null,
+      room: runOptions.keys !== undefined && this.rooms(),
     }
     const done = this.begin(chosen, this.#keyed(runOptions.keys) ?? (() => true), false, settings)
     if (!signal) return done

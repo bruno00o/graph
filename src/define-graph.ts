@@ -458,6 +458,7 @@ export function defineGraph<S extends string = never, M extends Mark = never>(
     states,
     layout: options.layout ?? null,
     relayout: options.relayout ?? false,
+    groupRoom: options.groupRoom ?? false,
     waitForData: resolveWait(options.waitForData),
     interaction: resolveInteraction(options.interaction),
     view: resolveView(options.view),

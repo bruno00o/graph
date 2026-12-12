@@ -10,7 +10,8 @@ export function mount(container: HTMLElement): GraphInstance {
   for (const item of items) {
     if (item.parent) sizes.set(item.parent, (sizes.get(item.parent) ?? 0) + 1)
   }
-  let relayout = true
+  const modes = ['relayout', 'room', 'push'] as const
+  let mode: (typeof modes)[number] = 'relayout'
 
   const define = () =>
     defineGraph({
@@ -31,7 +32,8 @@ export function mount(container: HTMLElement): GraphInstance {
       ],
       scales: { width: (value) => 1 + value },
       layout: force(),
-      relayout,
+      relayout: mode === 'relayout',
+      groupRoom: mode === 'room',
       view: { autoFit: 'layouts' },
     })
 
@@ -51,9 +53,9 @@ export function mount(container: HTMLElement): GraphInstance {
   const actions = document.createElement('div')
   actions.className = 'example-actions'
   actions.append(
-    button(messages.mode(relayout), (element) => {
-      relayout = !relayout
-      element.textContent = messages.mode(relayout)
+    button(messages.mode(mode), (element) => {
+      mode = modes[(modes.indexOf(mode) + 1) % modes.length] ?? 'relayout'
+      element.textContent = messages.mode(mode)
       graph.update({ definition: define() })
     }),
     button(messages.foldAll, () => graph.groups.fold()),

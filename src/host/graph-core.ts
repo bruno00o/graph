@@ -647,6 +647,8 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
       emitter,
       places: () => layouts.places(),
       makeRoom: (moving, to) => layouts.makeRoom(moving, to),
+      giveBack: (folded) => layouts.giveBack(folded),
+      rooms: () => layouts.rooms(),
       arranger: (index) => layouts.arranger(index),
       arranges: () => layouts.arranges(),
       request: (flush) => request(flush),

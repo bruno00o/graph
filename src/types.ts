@@ -2368,6 +2368,14 @@ export interface GraphDefinitionOptions<S extends string = string, M extends Mar
    */
   readonly relayout?: boolean | undefined
   /**
+   * Makes room around an unfolded group that grows, when members arrive in it or a run of
+   * `graph.layout.run` with `keys` moves its members: the free nodes and containers it covers
+   * glide aside. When the group folds, they glide back to where they were, unless a drag, the data
+   * or a layout moved them since. Ignored on a map.
+   * @default false
+   */
+  readonly groupRoom?: boolean | undefined
+  /**
    * How long an automatic layout over every node and the automatic fits wait for the live sources
    * that are still loading, in milliseconds from the first nodes: `true` waits for as long as they
    * load, `false` or 0 does not wait. They start once every source has loaded or failed, or when

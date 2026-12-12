@@ -34,6 +34,8 @@ export interface FoldSource {
   definition(): ResolvedDefinition
   places(): ArrangedPlaces | null
   makeRoom(moving: readonly number[], to: readonly number[]): void
+  giveBack(folded: readonly number[]): void
+  rooms(): boolean
   arranger(index: number): Layout | null
   arranges(): boolean
   request(flush: boolean): void
@@ -264,6 +266,7 @@ export class FoldControl {
     const hierarchy = projection.hierarchy
     const origins = this.#origins
     for (const { index } of changes.nodes.removed) origins.delete(index)
+    this.#source.giveBack(projected.folded)
     for (const group of projected.folded) {
       origins.set(group, [positions.x(group), positions.y(group)])
     }
@@ -345,7 +348,7 @@ export class FoldControl {
     }
     const definition = this.#source.definition()
     this.#source.motion.move(indices, to, definition.transitions.layout)
-    if ((definition.layout || this.#source.arranges()) && room.length > 0) {
+    if ((definition.layout || this.#source.arranges() || this.#source.rooms()) && room.length > 0) {
       this.#source.makeRoom(room, roomTo)
     }
     if (homes && !arranging) return { ...nothingRevealed, placed, whole: [...homes] }

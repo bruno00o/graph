@@ -9,6 +9,7 @@ export interface SeparationOptions {
   readonly rounds: number
   readonly nodes: 'all' | 'moved'
   readonly axis?: 'x' | 'y' | undefined
+  readonly seeds?: Uint8Array | undefined
   readonly slots?: Uint32Array | undefined
 }
 
@@ -161,7 +162,30 @@ class Level {
       }
     }
   }
+
+  activePairs(visit: (a: number, b: number) => void): void {
+    const active = this.active
+    for (let a = 0; a < this.leaves; a++) {
+      if (active[a] !== 1) continue
+      const ax = this.cx[a] ?? 0
+      const ay = this.cy[a] ?? 0
+      for (let o = 0; o < around.length; o += 2) {
+        const tx = ax + (around[o] ?? 0)
+        const ty = ay + (around[o + 1] ?? 0)
+        const bucket = this.#bucket(tx, ty)
+        const end = this.start[bucket + 1] ?? 0
+        for (let slot = this.start[bucket] ?? 0; slot < end; slot++) {
+          const b = this.items[slot] ?? 0
+          if (b === a || this.cx[b] !== tx || this.cy[b] !== ty) continue
+          if (active[b] === 1 && b < a) continue
+          visit(a, b)
+        }
+      }
+    }
+  }
 }
+
+const around = [-1, -1, 0, -1, 1, -1, -1, 0, 0, 0, 1, 0, -1, 1, 0, 1, 1, 1]
 
 export class GroupSeparation {
   readonly #tree: GroupTree
@@ -385,8 +409,10 @@ export class GroupSeparation {
     const level = this.#level
     const { spacing, groupSpacing, rounds } = this.#options
     if (level.count < 2) return 0
+    const seeds = this.#options.seeds
     for (let at = 0; at < level.count; at++) {
-      level.active[at] = at >= level.leaves || all ? 1 : 0
+      const box = at >= level.leaves
+      level.active[at] = box ? (seeds ? (seeds[level.ref[at] ?? 0] ?? 0) : 1) : all ? 1 : 0
     }
     const reach = largest + Math.max(spacing, groupSpacing)
     const cell = Math.max(2 * largest + spacing, 1)
@@ -399,7 +425,8 @@ export class GroupSeparation {
       if (level.leaves > 0) {
         level.index(cell)
         this.#boxLeaves(reach)
-        level.forwardPairs(this.#visit)
+        if (this.#options.seeds) level.activePairs(this.#visit)
+        else level.forwardPairs(this.#visit)
       }
       total += this.#changes
       if (this.#changes === 0) break

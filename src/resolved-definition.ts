@@ -80,6 +80,7 @@ export interface ResolvedDefinition<S extends string = string, M extends Mark = 
   readonly states: StateStyles<S>
   readonly layout: Layout<NodeDatum<M>> | null
   readonly relayout: boolean
+  readonly groupRoom: boolean
   readonly waitForData: number
   readonly interaction: ResolvedInteraction
   readonly view: ResolvedViewLimits
