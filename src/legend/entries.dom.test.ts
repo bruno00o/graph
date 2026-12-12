@@ -184,6 +184,91 @@ describe('legend entries declared by the application', () => {
     legend.destroy()
   })
 
+  it('evaluates a rule again for the elements that refresh rereads, and for them only', () => {
+    const marked = new Set<string>()
+    const container = document.createElement('div')
+    document.body.append(container)
+    const nodeTest = vi.fn((item: Item) => marked.has(item.id))
+    const edgeTest = vi.fn((link: Link) => marked.has(link.id))
+    const graph = createGraphHost(
+      container,
+      { definition: define(items), ariaLabel: 'graph' },
+      () => fakeRenderer(),
+    ) as unknown as GraphInstance<'match' | 'faded', Marks>
+    dom.flushFrames()
+    const legend = createLegend(graph, {
+      hidden: 'faded',
+      entries: [
+        {
+          entries: [
+            {
+              id: 'marked',
+              label: 'Marked',
+              swatch: { kind: 'nodes' },
+              nodes: nodeTest,
+              edges: edgeTest,
+            },
+          ],
+        },
+      ],
+    })
+    const item = () => legend.store.state.entries[0]?.items[0]
+    expect([item()?.nodes, item()?.edges]).toEqual([0, 0])
+    expect(nodeTest).toHaveBeenCalledTimes(4)
+    expect(edgeTest).toHaveBeenCalledTimes(2)
+    marked.add('b')
+    marked.add('bc')
+    graph.refresh({ nodes: ['b'], edges: ['bc'] })
+    dom.flushFrames()
+    vi.runOnlyPendingTimers()
+    expect([item()?.nodes, item()?.edges]).toEqual([1, 1])
+    expect(nodeTest).toHaveBeenCalledTimes(5)
+    expect(edgeTest).toHaveBeenCalledTimes(3)
+    expect(legend.keys('a:marked')).toEqual({ nodes: ['b'], edges: ['bc'] })
+    marked.delete('b')
+    graph.refresh({ nodes: ['b'] })
+    dom.flushFrames()
+    vi.runOnlyPendingTimers()
+    expect([item()?.nodes, item()?.edges]).toEqual([0, 1])
+    expect(nodeTest).toHaveBeenCalledTimes(6)
+    expect(edgeTest).toHaveBeenCalledTimes(3)
+    legend.destroy()
+  })
+
+  it('applies a switched off entry to the elements a refresh brings in', () => {
+    const marked = new Set<string>()
+    const container = document.createElement('div')
+    document.body.append(container)
+    const graph = createGraphHost(
+      container,
+      { definition: define(items), ariaLabel: 'graph' },
+      () => fakeRenderer(),
+    ) as unknown as GraphInstance<'match' | 'faded', Marks>
+    dom.flushFrames()
+    const legend = createLegend(graph, {
+      hidden: 'faded',
+      entries: [
+        {
+          entries: [
+            {
+              id: 'marked',
+              label: 'Marked',
+              swatch: { kind: 'nodes' },
+              nodes: (item) => marked.has(item.id),
+            },
+          ],
+        },
+      ],
+    })
+    legend.toggle('a:marked')
+    marked.add('c')
+    graph.refresh({ nodes: ['c'] })
+    dom.flushFrames()
+    vi.runOnlyPendingTimers()
+    expect(graph.store.state.states.faded.nodes).toEqual(['c'])
+    legend.destroy()
+  })
+
   it('reads again when the rules change and drops the state of removed entries', () => {
     const graph = mount()
     const legend = createLegend(graph, { hidden: 'faded', entries: groups })

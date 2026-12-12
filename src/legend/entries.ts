@@ -66,9 +66,9 @@ export interface LegendEntry<M extends Mark = Mark> {
   readonly swatch: LegendSwatch
   /**
    * Tells whether a node belongs to the entry, from its item and its key. Called once per item and
-   * once more whenever the item changes, never for nodes that stay as they are: keep it pure, and
-   * give a new function when its rule changes. A folded group is a node whose item is its
-   * `NodeGroup`; unfolded groups are left out.
+   * once more whenever the item changes or `graph.refresh` rereads it, never for nodes that stay as
+   * they are: keep it pure, and give a new function when its rule changes. A folded group is a
+   * node whose item is its `NodeGroup`; unfolded groups are left out.
    */
   readonly nodes?: ((datum: NodeDatum<M>, key: Key) => boolean) | undefined
   /**
@@ -302,6 +302,14 @@ export class EntryIndex implements EntryMatch {
       bits[bit >>> 5] = (bits[bit >>> 5] ?? 0) | (1 << (bit & 31))
     }
     return bits
+  }
+
+  forget(kind: Kind, refs: readonly { readonly index: number }[]): void {
+    if (refs.length === 0) return
+    const data = this.#columns[kinds.indexOf(kind)] as Column
+    for (const { index } of refs) {
+      if (index < data.datums.length) data.datums[index] = undefined
+    }
   }
 
   covers(kind: Kind, index: number, bits: Uint32Array, validate: boolean): boolean {
