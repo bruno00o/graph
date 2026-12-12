@@ -1157,6 +1157,8 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     if (destroyed || settling.length === 0) return
     flushPending()
     if (destroyed) return
+    views.settle()
+    syncContainers()
     if (!idle()) {
       settleCheck = setTimeout(checkSettled, 0)
       return
@@ -1351,6 +1353,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
   const positionsApi: GraphPositions = {
     get: (key) => {
       flushPending()
+      syncContainers()
       const record = model.node(key)
       return record ? { x: positions.x(record.index), y: positions.y(record.index) } : undefined
     },
@@ -1454,6 +1457,7 @@ export function createGraphCore<S extends string = string, M extends Mark = Mark
     },
     snapshot: (snapshotOptions = {}) => {
       flushPending()
+      syncContainers()
       const reader = snapshotOptions.settled === false ? positions : motion.settled()
       const result = new Map<Key, Point>()
       for (const record of model.nodes()) {
