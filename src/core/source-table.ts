@@ -28,6 +28,7 @@ export type { ElementKind }
 const comparedApart: ReadonlySet<string> = new Set([
   'merge',
   'aggregate',
+  'aggregateMembers',
   'betweenGroups',
   'scales',
   'history',

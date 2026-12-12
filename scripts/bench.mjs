@@ -685,6 +685,48 @@ async function benchEdit(page, out) {
   )
 }
 
+async function benchAggregates(page, out) {
+  await page.evaluate('__bench.settle()')
+  const results = {
+    date: new Date().toISOString(),
+    params: options.params,
+    load: await page.evaluate('window.bench.timings'),
+  }
+  const week = 7 * 86_400_000
+  const day = 86_400_000
+  const drive = (count, at) => `(async () => {
+    const { graph, pairStart } = window.bench
+    graph.time.set({ start: pairStart, end: pairStart + ${week} })
+    await __bench.settle()
+    return __bench.drive(${count}, (i) => {
+      const at = pairStart + ${at}
+      graph.time.set({ start: at, end: at + ${week} })
+    })
+  })()`
+  results.dayStep = await page.evaluate(drive(80, `(i + 1) * ${day}`))
+  results.jump = await page.evaluate(drive(60, `(i % 2 === 0 ? 20 : 40) * ${day}`))
+  results.playback = await page.evaluate(drive(240, `((i + 1) * ${day}) / 3`))
+  results.errors = page.errors
+  writeFileSync(join(out, 'aggregates.json'), `${JSON.stringify(results, null, 2)}\n`)
+  const ms = (value) => `${value.toFixed(2)} ms`
+  const row = (name, run) =>
+    `| ${name} | ${ms(run.frame.median)} | ${ms(run.frame.p95)} | ${ms(run.cost.median)} | ${ms(run.cost.p95)} |`
+  console.log(
+    [
+      options.params,
+      `load: data ${ms(results.load.generate)}, mount ${ms(results.load.mount)}, first frame ${ms(results.load.firstFrame)}`,
+      '',
+      '| scenario | frame median | frame p95 | host median | host p95 |',
+      '| --- | --- | --- | --- | --- |',
+      row('one-day step', results.dayStep),
+      row('20-day jump', results.jump),
+      row('playback', results.playback),
+      '',
+      `errors ${results.errors.length}, results in ${out}`,
+    ].join('\n'),
+  )
+}
+
 async function benchTime(page, out) {
   await page.evaluate('__bench.settle()')
   const results = {
@@ -1004,6 +1046,7 @@ try {
   else if (options.layout) await benchLayout(page, out)
   else if (new URLSearchParams(options.params).has('edit')) await benchEdit(page, out)
   else if (new URLSearchParams(options.params).has('history')) await benchHistory(page, out)
+  else if (new URLSearchParams(options.params).has('pairs')) await benchAggregates(page, out)
   else if (new URLSearchParams(options.params).has('time')) await benchTime(page, out)
   else await benchRender(page, out)
   socket.close()

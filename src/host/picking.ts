@@ -138,7 +138,9 @@ export class HostPicker {
           ? 'forward'
           : 'backward'
         : null
-    const key = direction ? aggregate?.[direction].keys[0] : scene.edges.keys[hit.index]
+    const key = direction
+      ? aggregate?.[direction].keys[0]
+      : (aggregate?.keys[0] ?? scene.edges.keys[hit.index])
     if (key === undefined) return null
     const found = this.target('edge', key)
     if (!found || found.kind === 'node') return found

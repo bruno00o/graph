@@ -115,6 +115,7 @@ export type {
   AggregateDirection,
   AggregateEdge,
   AggregateEdgeOptions,
+  AggregateMembers,
   AutoFit,
   BackgroundGrid,
   BackgroundOptions,

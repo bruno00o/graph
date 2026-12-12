@@ -952,6 +952,15 @@ export interface EdgeOptions<T, N extends MarkName = MarkName, L extends MarkLay
    */
   readonly aggregate?: AggregateEdgeOptions<T> | undefined
   /**
+   * Which merged edges an aggregated edge of this mark holds: `'all'`, every merged edge, or
+   * `'window'`, only those the time window shows by their own `time`. With `'window'`, `count`,
+   * `keys`, `data`, `forward` and `backward` follow the window, and so do clicks, states, `hide`
+   * and `shown()`; an aggregated edge with no edge in the window is hidden. `min` of `merge` still
+   * counts every merged edge.
+   * @default 'all'
+   */
+  readonly aggregateMembers?: AggregateMembers | undefined
+  /**
    * How the edges of this mark that join different unfolded groups draw: `'members'`, from node to
    * node, or `'groups'`, as one aggregated edge per pair of groups, styled by `aggregate` and drawn
    * from container border to container border. Each end rises to the child of the innermost group
@@ -973,6 +982,12 @@ export interface EdgeOptions<T, N extends MarkName = MarkName, L extends MarkLay
  * `'groups'`, as one aggregated edge per pair of groups.
  */
 export type EdgesBetweenGroups = 'members' | 'groups'
+
+/**
+ * Which merged edges an aggregated edge holds: `'all'`, every one, or `'window'`, only those the
+ * time window shows.
+ */
+export type AggregateMembers = 'all' | 'window'
 
 /** Options of the `merge` option of `edges()`: which parallel edges draw as one. */
 export interface EdgeMergeOptions<T> {
@@ -1121,7 +1136,16 @@ export interface AggregateDirection<T = unknown> {
  */
 export type AggregateEdgeOptions<T> = Omit<
   EdgeOptions<AggregateEdge<T>>,
-  'name' | 'layer' | 'key' | 'source' | 'target' | 'supportedBy' | 'merge' | 'aggregate' | 'scales'
+  | 'name'
+  | 'layer'
+  | 'key'
+  | 'source'
+  | 'target'
+  | 'supportedBy'
+  | 'merge'
+  | 'aggregate'
+  | 'aggregateMembers'
+  | 'scales'
 >
 
 /**

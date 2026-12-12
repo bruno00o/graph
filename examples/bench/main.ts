@@ -54,6 +54,10 @@ const spread = !params.has('nospread')
 const bends = Number(params.get('waypoints') ?? 0)
 const merging = params.get('merge')
 const twoWay = Number(params.get('twoway') ?? 0.5)
+const pairCount = Number(params.get('pairs') ?? 0)
+const memberMode = params.get('members') === 'window' ? 'window' : 'all'
+const day = 86_400_000
+const pairStart = Date.UTC(2026, 0, 1)
 const shapeCount = Number(params.get('shapes') ?? 0)
 const shapePoints = Math.max(3, Number(params.get('points') ?? 50))
 const shapeParts = params.get('parts') ?? 'both'
@@ -101,7 +105,8 @@ const items: readonly (Item | TimedItem)[] = journalInto
   ? flatItems.map((item) => ({ ...item, data: { weight: item.weight, group: item.group } }))
   : flatItems
 type Inside = { readonly data: { readonly weight: number; readonly group: string } }
-const links: readonly (Link | TimedLink)[] = backwards(history?.links ?? sample.links)
+const links: readonly (Link | TimedLink)[] =
+  pairCount > 0 ? paired(sample.links) : backwards(history?.links ?? sample.links)
 const winding = bends > 0 ? windingRoutes(items, links, bends) : null
 const zones = shapeCount > 0 ? scatteredZones(items, shapeCount, shapePoints) : []
 type Zone = (typeof zones)[number]
@@ -259,6 +264,21 @@ function windingRoutes(
   })
   return routes
 }
+
+function paired(list: readonly Link[]): readonly TimedLink[] {
+  let seed = 23
+  const next = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 2 ** 32
+  }
+  return list.map((link, index) => {
+    const pair = list[index % pairCount] ?? link
+    const start = pairStart + Math.floor(next() * 89) * day
+    const end = start + (1 + Math.floor(next() * 10)) * day
+    return { ...link, from: pair.from, to: pair.to, start, end }
+  })
+}
+
 function backwards(list: readonly (Link | TimedLink)[]): readonly (Link | TimedLink)[] {
   if (!merging) return list
   const every = Math.max(1, Math.round(1 / twoWay))
@@ -372,7 +392,17 @@ const define = (nodeData: readonly (Item | TimedItem)[], zoneData: typeof zones 
         flow,
         ...(shrinking ? { widthScale: 'shrink' } : {}),
         ...(winding ? { waypoints: (link) => winding.get(link.id) } : {}),
-        ...(timed ? { time: spanOf } : {}),
+        ...(timed || pairCount > 0 ? { time: spanOf } : {}),
+        ...(pairCount > 0
+          ? {
+              merge: true,
+              aggregateMembers: memberMode,
+              aggregate: {
+                label: (aggregate) => String(aggregate.count),
+                width: (aggregate) => aggregate.count,
+              },
+            }
+          : {}),
         ...(decor ? { dash: (link) => (link.strength > 0.6 ? 'dashed' : 'solid') } : {}),
         ...(split
           ? {
@@ -533,6 +563,7 @@ Object.assign(window, {
     nextFrame,
     layoutRuns,
     history,
+    pairStart: pairCount > 0 ? pairStart : null,
     timeline,
     define,
     journal,

@@ -204,7 +204,7 @@ export class DataReads {
       return index >= 0 && this.#shapeDrawn(index) && shapeShown(scene.shapes, index, seen)
     }
     const index = projection.edgeIndexOf(key)
-    if (index < 0 || scene.edges.alive[index] !== 1) return false
+    if (index < 0 || scene.edges.alive[index] !== 1 || !projection.holds(key)) return false
     if (!edgeShown(scene.nodes, scene.edges, index, seen)) return false
     if (seen.hide === null || !projection.halvedAt(index)) return true
     const forward = projection.keysAt(index, 'target') ?? []

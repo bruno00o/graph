@@ -299,12 +299,12 @@ export function edgeElement(
 ): AgentEdge {
   const { nodes, edges } = frame.shot.scene
   const states = frame.shot.states
-  const key = edges.keys[index] as Key
+  const members = reader.internals.edgeMembers(index)
+  const key = (members?.[0] ?? edges.keys[index]) as Key
   const label = edges.label[index] || undefined
   const drawn = labels?.edges.get(index)
   const look = edgeLook(edges, states, index, frame.zoom)
   const base = edges.opacity[index] ?? 1
-  const members = reader.internals.edgeMembers(index)
   const shown = frame.shown('edge', index)
   const onScreen = frame.edgesOn[index] === 1
   const data = described(reader, 'edge', index, key)

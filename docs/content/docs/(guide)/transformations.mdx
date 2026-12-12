@@ -139,6 +139,34 @@ graph.on('click', ({ target }) => {
 
 A graph without `halves` draws as before. With it, the two-way lines take a second pass of the edge programs: see [performance](#performance).
 
+### Merged edges and the time window
+
+By default an aggregated edge holds every edge it merges, whatever the [time window](/docs/time#the-time-window): its `count` stays the same while the window moves, and it shows while one of them exists. `aggregateMembers: 'window'` makes it hold only the edges that the window shows, each judged by its own `time`:
+
+```ts
+edges(links, {
+  source: 'from',
+  target: 'to',
+  time: 'time',
+  merge: true,
+  aggregateMembers: 'window',
+  aggregate: {
+    width: (aggregate) => aggregate.count,
+    label: (aggregate) => String(aggregate.count),
+  },
+})
+```
+
+- `count`, `keys`, `data`, `forward` and `backward` hold the edges in the window, and the width, color and label you compute from them follow the window as it moves or plays.
+- Clicking selects those edges only, hovering hovers them, and the aggregated edge shows the states and `hide` of those edges. The legend, `graph.shown()`, `graph.isShown()` and the [agent bridge](/docs/agent) count them alone: an edge out of the window is hidden, as an edge whose own time leaves the window.
+- An aggregated edge with no edge in the window is hidden. Its `time` is the union of the periods of its edges, so the [timeline](/docs/time#histogram) counts it the same way wherever the window is.
+- `aggregate.id` stays the same while the window moves. `merge.min` still counts every edge: a pair joined by two edges with `min: 3` stays apart even when only one of them is in the window.
+- A channel that `aggregate` leaves out reads the first edge in the window.
+- An edge is judged by its own `time` only, not by the time of its ends.
+- An [export](/docs/export) with a `window` that differs from the view keeps the aggregated edges of the view: their counts, labels and widths are those of the window on screen. Development builds log a warning once per graph. Leave out `window`, or set the graph window first with `graph.time.set`, for an export whose counts match its window.
+
+See the [merged edges in a time window](/examples/windowed-merges) example. Without the option, or with `'all'`, nothing changes. With it, each step of the window rewrites only the aggregated edges whose edges come in or go out: see [performance](#performance).
+
 ## Group items by a field
 
 `groups()` makes a mark of group nodes: one per value of `by` among the items. The nodes of those items move into their group, which starts folded. Put the mark next to the mark of the items, and leave it out to ungroup them.
@@ -257,6 +285,15 @@ Merges and groups are measured in Node, for the model, the merges and the scene;
 A hidden element costs nothing on later frames: the graph draws less.
 
 `halves` is measured in Chrome, on frames that move the whole view, with half of the merged pairs going both ways. It adds a second pass over the two-way lines only.
+
+`aggregateMembers: 'window'` is measured in Chrome on 100,000 edges between 5,000 nodes, merged into 10,000 aggregated edges with a width and a label from `count`, each edge existing for 1 to 10 days in 90, with a 7-day window. The host time is the work of the graph for the frame.
+
+| Change | Without the option | With `'window'` |
+| --- | --- | --- |
+| One-day step of the window | 2 to 3 ms frame, under 0.1 ms host | 7 to 8 ms frame, 3.4 ms host |
+| 20-day jump of the window | 3 to 4 ms frame, under 0.1 ms host | 16 to 17 ms frame, 11 ms host |
+| Playback, a third of a day per frame | 1.3 ms frame, under 0.1 ms host | 4.3 ms frame, 1.8 ms host |
+| First frame | 180 ms | 225 ms |
 
 | Graph | Whole lines | Halves |
 | --- | --- | --- |

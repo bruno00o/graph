@@ -391,6 +391,7 @@ export class StateRegistry {
   }
 
   #joined(keys: readonly Key[]): number {
+    if (keys.length === 0) return 0
     let any = 0
     let all = -1
     for (const key of keys) {

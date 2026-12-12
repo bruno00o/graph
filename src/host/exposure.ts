@@ -150,6 +150,7 @@ export function exposeGraph(graph: object, source: ExposureSource): void {
       theme: colors.theme(),
       view,
       window: time.filter,
+      windowMembers: projection.windowed(),
       layers: layers.filter,
       fade: time.fade,
       width,
