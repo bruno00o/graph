@@ -227,11 +227,32 @@ The option names the edges it governs, those between groups, and its values say 
 - Hidden nodes keep their positions. When a group unfolds, its nodes come back where they were, shifted by how far the group moved while folded, and glide out of the group over `transitions.layout`. Nodes placed by their `x` and `y` channels stay where the data puts them.
 - A node that was never shown appears around its group when the group unfolds, then the layout of its group, or else of the definition, places it like any new node.
 - With a layout in the definition, or a layout of its own in any group, a group that unfolds makes room for itself: the free nodes and containers it would cover glide out of the way over `transitions.layout`, and so does the group when it is the smaller one. Nodes placed by the data and the node being dragged never move.
+- A group that grows while it is unfolded, because new members arrive in your data or a [`graph.layout.run`](/docs/layout#run-it-from-code) with `keys` moves its members, pushes nothing aside unless it has a layout of its own, and a group that folds never gives back the room it made. [`groupRoom: true`](#room-for-groups-that-grow) does both.
 - Layouts see a folded group as a single node. Unfolded groups are kept whole at every level of nesting: no container overlaps another container or a node next to it, padding included. See [groups in layouts](/docs/layout#groups) for how each layout does it.
 - `container.layout` gives a group a layout of its own: its members are laid out together, then the group moves as one block. When the group unfolds, its members come out of it and the layout arranges them: an incremental layout puts back the members it arranged before, even dragged ones, and places only the others. Members placed by their data stay where the data puts them. See [a layout per group](/docs/layout#a-layout-per-group).
 - Fitting the view frames containers whole.
 - On a [map](/docs/map#hulls-and-groups), groups follow the map, and the `padding` of a container is in pixels.
 - Children that overlap in an unfolded group are [spread](#spread-children) around their place without changing their data.
+
+## Room for groups that grow
+
+`groupRoom: true` in the definition makes room around an unfolded group whenever it grows, and gives the room back when it folds.
+
+```ts
+defineGraph({
+  marks: [nodes(items, { parent: 'parent' })],
+  layout: force(),
+  groupRoom: true,
+})
+```
+
+- **When it makes room.** A group makes room when it unfolds, with or without a layout in the definition; when new members arrive in it from your data, once a layout has placed them, or at once without a layout; and at the end of a `graph.layout.run` with `keys` that moves some of its members, such as `placed` with the positions your application computed. The free nodes and containers the group covers glide aside over `transitions.layout`, and push the ones behind them in turn. A run without `keys`, a layout that places every node again, such as `grid` or `layers` when nodes arrive, and `graph.positions.set` make no room: they place nodes exactly where they say. The first data, which arrives all at once, makes no room either.
+- **When it gives it back.** When the group folds, or a group around it, every node it pushed glides back to where it was before being pushed, unless it moved since: dragged, placed by a layout, or moved by `graph.positions.set`. A node pushed by two groups goes back when the last of the two folds.
+- **What never moves.** Nodes placed by their data, through `x` and `y` or `longitude` and `latitude`, the node being dragged and the children of a group that are [spread](#spread-children) around their place. A neighbor that your data places after it was pushed stays where the data puts it.
+- **Events.** Nodes pushed aside or given back do not emit `positionchange`, like the room a group makes when it unfolds.
+- **On a map.** The option does nothing, and warns once in development: the map has no layouts.
+
+Making room reads every node once, then costs in proportion to the nodes it pushes. On 100,000 nodes laid out by `force`, it takes about half a second after the layout has placed the newcomers, about as much as the room a group makes when it unfolds; on 10,000 nodes, 0 to 50 milliseconds. The [lay out again after a fold](/examples/relayout-on-fold) example switches between `relayout`, `groupRoom` and the default.
 
 ## Performance
 
