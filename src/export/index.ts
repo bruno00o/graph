@@ -122,8 +122,9 @@ export interface PngExportOptions extends ExportOptions {
    * pixel ratio everywhere; a number above 0 sets the ratio. Any other value throws: a `TypeError`
    * for a value that is not a number, a `RangeError` for a number that is not finite or not above
    * 0. Large images are drawn in tiles, so the size is bounded by memory, not by the GPU, and the
-   * drawing buffer limits of the device do not cap the ratio. Defaults to the ratio the graph draws
-   * at: the `pixelRatio` of its definition, capped by those limits.
+   * drawing buffer limits of the device do not cap the ratio. Defaults to the device pixel ratio,
+   * also when WebGL runs in software, or to the `pixelRatio` of the definition when it is a number,
+   * capped by those limits.
    */
   readonly pixelRatio?: PixelRatioOption | undefined
 }
@@ -528,14 +529,12 @@ export async function exportPng<S extends string>(
   try {
     const prepared = await prepare(graph, options, (taken) => {
       const option = options.pixelRatio
-      if (option !== undefined && option !== 'auto') return exportRatio(option, false)
-      if (taken.software !== null) {
-        return option === undefined ? taken.pixelRatio : exportRatio(option, taken.software)
-      }
+      if (option === undefined) return taken.ratioFor()
+      if (option !== 'auto') return exportRatio(option, false)
+      if (taken.software !== null) return exportRatio(option, taken.software)
       const opened = openCanvas(taken)
       probe.canvas = opened
-      const software = softwareOf(opened.renderer)
-      return option === undefined ? taken.ratioFor(software) : exportRatio(option, software)
+      return exportRatio(option, softwareOf(opened.renderer))
     })
     const { snapshot, frame, positions, containers, hulls } = prepared
     const held = (taken: GraphSnapshot): GraphSnapshot => ({
