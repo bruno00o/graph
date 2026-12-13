@@ -1197,6 +1197,8 @@ export function createGraphCore<
     if (destroyed || settling.length === 0) return
     flushPending()
     if (destroyed) return
+    views.settle()
+    syncContainers()
     if (!idle()) {
       const now = turns()
       const chain = chained && now > checked
@@ -1395,6 +1397,7 @@ export function createGraphCore<
   const positionsApi: GraphPositions = {
     get: (key) => {
       flushPending()
+      syncContainers()
       const record = model.node(key)
       return record ? { x: positions.x(record.index), y: positions.y(record.index) } : undefined
     },
@@ -1498,6 +1501,7 @@ export function createGraphCore<
     },
     snapshot: (snapshotOptions = {}) => {
       flushPending()
+      syncContainers()
       const reader = snapshotOptions.settled === false ? positions : motion.settled()
       const result = new Map<Key, Point>()
       for (const record of model.nodes()) {
