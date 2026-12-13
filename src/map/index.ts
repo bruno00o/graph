@@ -99,9 +99,12 @@ export interface MapSurfaceOptions {
   readonly beforeId?: string | undefined
 }
 
-/** Options of `mountMapGraph`. `S` and `M` come from the definition. */
-export interface MapGraphOptions<S extends string = string, M extends Mark = Mark>
-  extends Omit<MountGraphOptions<S, M>, 'initialView' | 'view' | 'onViewChange' | 'surface'> {
+/** Options of `mountMapGraph`. `S`, `M` and `L` come from the definition. */
+export interface MapGraphOptions<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+> extends Omit<MountGraphOptions<S, M, L>, 'initialView' | 'view' | 'onViewChange' | 'surface'> {
   /**
    * Id of the custom layer added to the map style.
    * @default 'graph'
@@ -435,10 +438,11 @@ export function mapSurface(map: MapLibreMap, options: MapSurfaceOptions = {}): G
  * map, and the padding of group containers is in pixels. It is `mountGraph` with a `mapSurface`
  * released with the graph.
  */
-export function mountMapGraph<S extends string = string, M extends Mark = Mark>(
-  map: MapLibreMap,
-  options: MapGraphOptions<S, M>,
-): GraphInstance<S, M> {
+export function mountMapGraph<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = never,
+>(map: MapLibreMap, options: MapGraphOptions<S, M, L>): GraphInstance<S, M, L> {
   const { id, beforeId, ...rest } = options
   if (rest.signal?.aborted) return stillborn(rest, rest.signal, mapCapabilities)
   return createGraphHost(

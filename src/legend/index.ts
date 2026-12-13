@@ -455,6 +455,9 @@ export function createLegend<S extends string, M extends Mark>(
 
   stopWatch = internals.watch({
     changed(changes) {
+      entryIndex.forget('nodes', changes.nodes.updated)
+      entryIndex.forget('edges', changes.edges.updated)
+      if (changes.shapes) entryIndex.forget('shapes', changes.shapes.updated)
       quietly(() => hideArrivals(changes))
     },
     frame() {

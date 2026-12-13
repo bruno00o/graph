@@ -10,7 +10,11 @@ A hook cannot see the definition of the graph around it: give it its state names
 ## useGraph
 
 ```ts
-function useGraph<S extends string = string, M extends Mark = Mark>(): GraphInstance<S, M>
+function useGraph<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+>(): GraphInstance<S, M, L>
 ```
 
 Returns the [instance](/docs/api/graph-instance) of the enclosing graph. Throws outside `<Graph>` and `<MapGraph>`.

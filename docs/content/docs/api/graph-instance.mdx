@@ -104,7 +104,8 @@ Every member stays callable after `destroy`, and none throws. Reads answer from 
 | `count` | Zero for every count |
 | `paths.reach`, `support.carriers`, `support.carried` | An empty result |
 | `on`, `anchors.set` | Register nothing and return a function that does nothing |
-| `update`, `destroy`, `refresh`, `suspend`, `resume`, and the methods that change the view, the selection, the focus, the states, the positions, the groups, the layers, the time, the lens or the anchors | Do nothing |
+| `looks.get`, `looks.has` | Empty lists of keys, `false` |
+| `update`, `destroy`, `refresh`, `suspend`, `resume`, and the methods that change the view, the selection, the focus, the states, the looks, the positions, the groups, the layers, the time, the lens or the anchors | Do nothing |
 | `layout.run`, `bundling.run`, `routing.run` | Resolve to `false`. A layout run in progress at `destroy` resolves to `false` too |
 | `layout.compute` | Rejects with `signal.reason`, also while it computes at `destroy` |
 | `drawn`, `loaded` | Reject with `signal.reason` |
@@ -167,6 +168,20 @@ The selection, and the members of a state, hold `shapes` when the definition has
 <api-table path="index.ts" name="GraphStates" />
 
 `N` is the union of the free state names of the definition. Built-in and undeclared names are refused, at compile time and at runtime. `clear()` without a name empties every free state. `has` takes a node, an edge or a shape.
+
+## Looks
+
+<api-table path="index.ts" name="GraphLooks" />
+
+`L` is the union of the look names of the definition: other names are refused, at compile time and at runtime with a `TypeError`. `clear()` without a name clears every look. `get` and `has` list the keys given to a name, with or without an element. See [Looks](/docs/looks).
+
+```ts
+type LookInput<T, L> = ReadonlyMap<Key, L> | LookRule<T, L>
+```
+
+<api-table path="index.ts" name="LooksInput" />
+
+<api-table path="index.ts" name="LookRule" />
 
 ## Positions
 

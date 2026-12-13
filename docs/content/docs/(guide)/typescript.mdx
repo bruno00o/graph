@@ -80,7 +80,7 @@ nodes(items, { label: showLabels ? 'label' : undefined })
 
 ## The instance and the state
 
-`mountGraph` returns a `GraphInstance<S, M>`: `S` is the union of the state names and `M` the union of the marks. The [store](/docs/api/graph-instance#graph-state) is typed the same way.
+`mountGraph` returns a `GraphInstance<S, M, L>`: `S` is the union of the state names, `M` the union of the marks and `L` the union of the [look](/docs/looks) names. The [store](/docs/api/graph-instance#graph-state) is typed the same way.
 
 ```ts
 const hovered = graph.store.state.hovered

@@ -89,6 +89,7 @@ export default defineConfig({
         multilayer: resolve(import.meta.dirname, 'examples/multilayer/index.html'),
         transforms: resolve(import.meta.dirname, 'examples/transforms/index.html'),
         suspend: resolve(import.meta.dirname, 'examples/suspend/index.html'),
+        'headless-png': resolve(import.meta.dirname, 'examples/headless-png/index.html'),
       },
     },
   },

@@ -130,10 +130,10 @@ export class RenderHost {
     return option === 'device' ? device : option
   }
 
-  ratioFor(software: boolean): number {
+  ratioFor(): number {
     if (!this.#source.surface().ownCanvas) return this.pixelRatio
     const { width, height } = this.#source.state()
-    return Math.min(this.#wantedRatio(software), this.#drawingLimit / Math.max(width, height, 1))
+    return Math.min(this.#wantedRatio(false), this.#drawingLimit / Math.max(width, height, 1))
   }
 
   refreshRatio(): void {

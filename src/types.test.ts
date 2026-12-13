@@ -287,14 +287,14 @@ describe('public types', () => {
       marks: [],
       states: { muted: { opacity: 0.2 }, selected: { stroke: 'red' } },
     })
-    expectTypeOf(definition).toEqualTypeOf<GraphDefinition<'muted' | 'selected', never>>()
+    expectTypeOf(definition).toEqualTypeOf<GraphDefinition<'muted' | 'selected', never, never>>()
     type Instance = GraphInstance<'muted' | 'selected'>
     expectTypeOf<Parameters<Instance['states']['set']>[0]>().toEqualTypeOf<'muted'>()
     expectTypeOf<GraphState<'muted' | 'selected'>['states']>().toEqualTypeOf<{
       readonly muted: ElementKeys
     }>()
     expectTypeOf<Parameters<GraphInstance<never>['states']['set']>[0]>().toBeNever()
-    expectTypeOf(defineGraph({ marks: [] })).toEqualTypeOf<GraphDefinition<never, never>>()
+    expectTypeOf(defineGraph({ marks: [] })).toEqualTypeOf<GraphDefinition<never, never, never>>()
     expectTypeOf(definition).toExtend<GraphDefinition>()
     expectTypeOf<Instance>().toExtend<GraphInstance>()
   })
@@ -335,7 +335,7 @@ describe('public types', () => {
       },
     })
     expectTypeOf(definition).toEqualTypeOf<
-      GraphDefinition<'path' | 'near' | 'hovered' | 'selected', never>
+      GraphDefinition<'path' | 'near' | 'hovered' | 'selected', never, never>
     >()
     expectTypeOf<
       ReturnType<GraphInstance<'path' | 'near'>['states']['get']>
@@ -368,7 +368,7 @@ describe('public types', () => {
       states: { muted: { opacity: 0.2 } },
       hulls: [hull({ state: 'muted' }), hull({ state: 'selected' }), hull({ nodes: ['a'] })],
     })
-    expectTypeOf(definition).toEqualTypeOf<GraphDefinition<'muted', never>>()
+    expectTypeOf(definition).toEqualTypeOf<GraphDefinition<'muted', never, never>>()
     defineGraph({
       marks: [],
       states: { muted: { opacity: 0.2 } },

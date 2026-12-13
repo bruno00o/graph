@@ -14,9 +14,10 @@ const declared = /^declare (?:var|function|const|let|class) ([A-Za-z_$][\w$]*)/g
 const names = new Set([...declarations.matchAll(declared)].map((match) => match[1]))
 const library = fileURLToPath(new URL('../src/', import.meta.url))
 const touched = new Set()
+const absent = new Set(['OffscreenCanvas'])
 
 for (const name of names) {
-  if (name in globalThis) continue
+  if (name in globalThis || absent.has(name)) continue
   Object.defineProperty(globalThis, name, {
     configurable: true,
     get() {

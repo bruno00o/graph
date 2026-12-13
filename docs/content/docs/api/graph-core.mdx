@@ -3,9 +3,9 @@ title: GraphCore
 description: The part of a graph that needs no page, returned by createGraph and extended by GraphInstance.
 ---
 
-`GraphCore` is the graph without its element: data, layouts, view, selection, states, time, history, paths, the store and the events. [`createGraph`](/docs/api/create-graph) returns one, and [`GraphInstance`](/docs/api/graph-instance), returned by `mountGraph`, extends it with the element, the focus, the lens, the anchors, `drawn`, `suspend` and `resume`. A function that takes a `GraphCore` takes a mounted graph as well.
+`GraphCore` is the graph without its element: data, layouts, view, selection, states, looks, time, history, paths, the store and the events. [`createGraph`](/docs/api/create-graph) returns one, and [`GraphInstance`](/docs/api/graph-instance), returned by `mountGraph`, extends it with the element, the focus, the lens, the anchors, `drawn`, `suspend` and `resume`. A function that takes a `GraphCore` takes a mounted graph as well.
 
-`S` is the union of the state names and `M` the union of the marks of the definition, as for `GraphInstance`. See [TypeScript](/docs/typescript).
+`S` is the union of the state names, `M` the union of the marks and `L` the union of the look names of the definition, as for `GraphInstance`. See [TypeScript](/docs/typescript).
 
 ## Members
 

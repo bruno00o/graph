@@ -6,12 +6,12 @@ description: Create a graph that runs without a page, such as in Node or a worke
 ```ts
 import { createGraph } from '@bruno00o/graph/headless'
 
-function createGraph<S extends string = string, M extends Mark = Mark>(
-  options: CreateGraphOptions<S, M>,
-): GraphCore<S, M>
+function createGraph<S extends string = string, M extends Mark = Mark, L extends string = never>(
+  options: CreateGraphOptions<S, M, L>,
+): GraphCore<S, M, L>
 ```
 
-Returns a [`GraphCore`](/docs/api/graph-core) built from the same definition as a mounted graph: it reads the data and the live sources, lays them out, bundles or routes the edges, and answers `pick`, `positions`, `paths`, `count`, the selection, the states, the time window and the history. It touches no DOM global and creates no WebGL context, so it runs in Node, a worker, or a page that only needs the numbers; it is tested in Node 24. `S` and `M` come from the definition.
+Returns a [`GraphCore`](/docs/api/graph-core) built from the same definition as a mounted graph: it reads the data and the live sources, lays them out, bundles or routes the edges, and answers `pick`, `positions`, `paths`, `count`, the selection, the states, the looks, the time window and the history. It touches no DOM global and creates no WebGL context of its own, so it runs in Node, a worker, or a page that only needs the numbers; it is tested in Node 24. Only `exportPng` opens a WebGL2 context, on an `OffscreenCanvas`, for the time of an export. `S`, `M` and `L` come from the definition.
 
 ```ts
 import { readFileSync } from 'node:fs'
@@ -50,7 +50,8 @@ Without a page, the graph works on the calling thread and keeps no frame loop:
 - layouts, edge bundling, edge routing and the triangulation of large shapes run in slices of 50 ms, never in a Web Worker, and give the event loop back between two slices;
 - animations end at once: a `view.set` or `view.fit` with a `duration`, the glide of a layout result, a position that moves in the data;
 - edge bundling, edge routing and bridges start as soon as nothing moves, instead of 150 ms later;
-- the work of a frame runs in a macrotask, after the calls of the current task.
+- the work of a frame runs in a macrotask, after the calls of the current task;
+- in a Web Worker, and on the main thread of a hidden tab, the slices and the checks of `settled()` follow one another through a message channel, because browsers delay the timers of a hidden tab to one a second: a 2,000-node force layout takes 1.7 s instead of 19 s on a hidden tab. A visible page, Node, Deno and Bun keep their timers, and the result is the same bit for bit.
 
 `await graph.settled()` waits for all of it: see [Settled](/docs/api/graph-core#settled).
 
@@ -66,10 +67,14 @@ createGraph({ definition, theme: { base: 'dark', colors: { accent: '#7a3ff2' } }
 
 ## Text widths
 
-Label boxes, the choice of the labels shown, the room `layers` leaves for labels and the bounds of the diagram exports depend on the width of the text. Without a page, nothing measures it: `measureText` gives it, in em. By default, the graph uses the advance widths of Arial, which Liberation Sans and Helvetica share, for the Latin letters, digits and signs; wide CJK characters count 1 em and other characters 0.5 em. Bold text counts 6 % wider. The default font of the theme is that family: `Arial, "Liberation Sans", Helvetica, sans-serif`.
+Label boxes, the choice of the labels shown, the room `layers` leaves for labels and the bounds of the diagram exports depend on the width of the text. `measureText` gives it, in em. Without it, in a browser or a worker with `OffscreenCanvas` and a 2D context, the graph measures with the canvas, in the font of the theme, as a mounted graph does: the label boxes and the framing of an export match what the page draws. Load web fonts first, since widths measured before a font loads are kept.
+
+Elsewhere (Node, Deno, Bun), nothing measures it, and the graph uses the advance widths of Arial, which Liberation Sans and Helvetica share, for the Latin letters, digits and signs; wide CJK characters count 1 em and other characters 0.5 em. Bold text counts 6 % wider. The default font of the theme is that family: `Arial, "Liberation Sans", Helvetica, sans-serif`.
 
 For text drawn in another font, read its file with [`readFont`](/docs/api/read-font) and pass both its family and its widths, so that the boxes fit the text drawn.
 
 ## What needs a page
 
-`createLegend`, `createTimeline`, `exportSvg`, `exportDrawio`, `exportVsdx` and `persistPositions` take a `GraphCore`, and so do the `graph` option of `useGraphState`, `useGraphEvent`, `useLegend` and `useTimeline`, and the `graph` prop of `<Legend>` and `<Timeline>`. The rest needs a mounted graph: the element, the focus, the lens, the anchors, `drawn`, `suspend` and `resume`, `exportPng`, the minimap, the devtools panel, the shape editor, `showPresence`, the other React components and map surfaces. For a PNG, rasterize the SVG, as in [Server-side extracts](/docs/server-side-extracts).
+`createLegend`, `createTimeline`, `exportPng`, `exportSvg`, `exportDrawio`, `exportVsdx` and `persistPositions` take a `GraphCore`, and so do the `graph` option of `useGraphState`, `useGraphEvent`, `useLegend` and `useTimeline`, and the `graph` prop of `<Legend>` and `<Timeline>`. The rest needs a mounted graph: the element, the focus, the lens, the anchors, `drawn`, `suspend` and `resume`, the minimap, the devtools panel, the shape editor, `showPresence`, the other React components and map surfaces.
+
+`exportPng` draws with WebGL2 on an `OffscreenCanvas`, so it works in a page and in a Web Worker, not in Node, Deno or Bun, where it rejects with a `TypeError`: rasterize the SVG there, as in [Server-side extracts](/docs/server-side-extracts). In a worker, the labels are drawn in the fonts the worker has: load the font of `theme.font` with `FontFace` and add it to `self.fonts` before the export. See [In a browser or a worker](/docs/server-side-extracts#in-a-browser-or-a-worker).

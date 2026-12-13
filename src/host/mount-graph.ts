@@ -41,6 +41,7 @@ export type {
   GraphLayers,
   GraphLayout,
   GraphLayoutStatus,
+  GraphLooks,
   GraphOptions,
   GraphPositions,
   GraphRouting,
@@ -90,12 +91,16 @@ const frames: FrameClock = {
   cancel: (request) => cancelAnimationFrame(request),
 }
 
-export function createGraphHost<S extends string = string, M extends Mark = Mark>(
+export function createGraphHost<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+>(
   container: HTMLElement,
-  options: MountGraphOptions<S, M>,
+  options: MountGraphOptions<S, M, L>,
   createRenderer: RendererFactory,
   home: HostSurface = canvasSurface(),
-): GraphInstance<S, M> {
+): GraphInstance<S, M, L> {
   const element = graphElement(options.ariaLabel)
   const announcer = document.createElement('div')
   announcer.setAttribute('aria-live', 'polite')
@@ -283,7 +288,7 @@ export function createGraphHost<S extends string = string, M extends Mark = Mark
       dead: (store, signal, reason, shaped) => afterDestroy(store, element, signal, reason, shaped),
       title: () => element.getAttribute('aria-label'),
     },
-  ) as GraphInstance<S, M>
+  ) as GraphInstance<S, M, L>
 }
 
 /**
@@ -293,10 +298,11 @@ export function createGraphHost<S extends string = string, M extends Mark = Mark
  * diagram exports still work; `drawn` resolves, `exportPng` rejects with a `NotSupportedError`, and
  * `resume` tries the context again.
  */
-export function mountGraph<S extends string = string, M extends Mark = Mark>(
-  container: HTMLElement,
-  options: MountGraphOptions<S, M>,
-): GraphInstance<S, M> {
+export function mountGraph<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = never,
+>(container: HTMLElement, options: MountGraphOptions<S, M, L>): GraphInstance<S, M, L> {
   if (options.signal?.aborted) {
     return stillborn(options, options.signal, hostSurfaceOf(options.surface) ?? canvasCapabilities)
   }

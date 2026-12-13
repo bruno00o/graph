@@ -10,10 +10,12 @@ import { Graph } from '@bruno00o/graph/react'
 ```
 
 ```ts
-function Graph<S extends string = string, M extends Mark = Mark>(props: GraphProps<S, M>): JSX.Element
+function Graph<S extends string = string, M extends Mark = Mark, L extends string = never>(
+  props: GraphProps<S, M, L>,
+): JSX.Element
 ```
 
-`S` and `M` come from `definition`: they type the targets of the event props and the instance given to `ref`. A ref object typed as a plain `GraphInstance` works too.
+`S`, `M` and `L` come from `definition`: they type the targets of the event props, the names of `looks` and the instance given to `ref`. A ref object typed as a plain `GraphInstance` works too.
 
 ## Props
 
@@ -29,9 +31,20 @@ With `selection`, `onSelectionChange` receives selection requests and the graph 
 - The graph mounts once, in a layout effect, and is destroyed on unmount. Under StrictMode, one instance remains.
 - Children only render once the graph exists, so `useGraph` always returns an instance.
 - `surface` moves the graph onto a map, made by [`useMapSurface`](/docs/api/map-graph#usemapsurface), and `null` brings it back to its canvas. It is applied with `definition`, in one `update`, so the graph never draws one side with the definition of the other. The instance, its children and their state stay: no remount. A graph sent back to its canvas by the map, removed or released, stays there until `surface` changes again.
+- `looks` sets the [looks](/docs/looks) of each name after the definition, in a layout effect. A name whose value is the same object as at the last render is not set again; a new object is, and only the elements whose look changed are drawn again. `null` clears a name, and a name left out stays with whatever `graph.looks` gave it. `<MapGraph>` takes the same prop.
 - `suspended` suspends the graph while `true` and resumes it once `false`: see [Suspended](#suspended). Left out, the instance alone suspends and resumes it.
 - `keepFrame` set to `false` keeps no copy of the last frame while the graph is suspended, and can change at any time. It defaults to `true`.
 - For a graph that only lives inside a MapLibre map, use [`<MapGraph>`](/docs/api/map-graph), which shares the same context.
+
+## Looks
+
+```ts
+type LooksByName<L extends string = string, M extends Mark = Mark> = {
+  readonly [N in L]?: LooksInput<M> | null | undefined
+}
+```
+
+Keep the object of a name stable, with `useMemo` or state, so that a render that changes nothing else sets nothing. A new `Map` with the same looks costs a comparison per key and draws nothing.
 
 ## Suspended
 
