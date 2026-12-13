@@ -134,7 +134,7 @@ An export in bulk belongs in a worker. The graph needs no frame of the page, but
 ```ts
 import { defineGraph } from '@bruno00o/graph'
 import { exportPng } from '@bruno00o/graph/export'
-import { createGraph, type TextWidth } from '@bruno00o/graph/headless'
+import { createGraph } from '@bruno00o/graph/headless'
 import { force } from '@bruno00o/graph/layouts/force'
 
 const family = 'Inter'
@@ -142,20 +142,12 @@ const loaded = new FontFace(family, 'url(/fonts/Inter-Regular.woff2)')
   .load()
   .then((face) => self.fonts.add(face))
 
-const context = new OffscreenCanvas(1, 1).getContext('2d')
-const measureText: TextWidth = (text, weight, font) => {
-  if (!context) return text.length * 0.6
-  context.font = `${weight} 24px ${font ?? family}`
-  return context.measureText(text).width / 24
-}
-
 self.addEventListener('message', async ({ data }) => {
   await loaded
   for (const job of data.jobs) {
     const graph = createGraph({
       definition: defineGraph({ marks: marksOf(job), layout: force() }),
       theme: { font: family },
-      measureText,
     })
     await graph.settled()
     const png = await exportPng(graph, { region: 'graph', size: { width: 1600 } })
@@ -166,7 +158,7 @@ self.addEventListener('message', async ({ data }) => {
 ```
 
 - `pixelRatio` defaults to 1, since the graph draws nothing on screen: `size` gives the pixels of the image, the same on every machine. `'device'` and `'auto'` read the device pixel ratio of the page, which a worker does not know: there, they are 1 too.
-- A worker draws labels in the fonts of the system and the faces added to `self.fonts`. Load the font of `theme.font` with `FontFace`, add it, and measure the text in it, so that the frame fits the drawn labels; `exportPng` waits for the fonts that are still loading.
+- A worker draws labels in the fonts of the system and the faces added to `self.fonts`. Load the font of `theme.font` with `FontFace` and add it before creating the graph: the graph then measures its labels with the canvas in that font, so that the frame fits the drawn labels. `exportPng` waits for the fonts that are still loading.
 - Images of the nodes are fetched and decoded with `createImageBitmap` in a worker. No browser decodes an SVG image there: such an image is left out, with a warning in development. Use PNG or WebP images, or export from the page.
 - Without WebGL2 in the worker, as in WebKit on Linux or with a GPU the browser blocks, `exportPng` rejects with a `DOMException` named `NotSupportedError`: fall back to `exportSvg`.
 - Each export creates a WebGL2 context for its time only. On the main thread, it counts among the [WebGL contexts of the page](/docs/browser-support#many-graphs-on-a-page) while it draws; in a worker, it does not.
