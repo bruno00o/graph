@@ -1740,6 +1740,132 @@ export interface StateKindStyles {
   readonly shapes?: StateStyle | undefined
 }
 
+/**
+ * Label of an edge look: its text and its style. A property left out keeps the value of the label
+ * of the element, or of the next look that sets it.
+ */
+export interface LookLabel {
+  /** Main text, where `\n` starts a new line, or `null` for no label. */
+  readonly text?: string | null | undefined
+  /** Color of the main text, any CSS color. */
+  readonly color?: string | undefined
+  /** Font size in pixels at zoom 1. */
+  readonly size?: number | undefined
+  /** Font weight: `'normal'` (400), `'bold'` (700), or a number from 1 to 1000. */
+  readonly weight?: LabelWeight | undefined
+  /**
+   * Plate behind the label: a CSS color, `true` for `--graph-label-background`, `false` or `null`
+   * for none.
+   */
+  readonly background?: string | boolean | null | undefined
+}
+
+/** Label of a node look: the properties of an edge label look, and a second line. */
+export interface NodeLookLabel extends LookLabel {
+  /** Second line, or `null` for none. */
+  readonly secondary?: string | null | undefined
+}
+
+/**
+ * Badges of a node look, by corner: a badge, or `null` to remove the badge the node has at that
+ * corner.
+ */
+export type LookBadges = Readonly<Partial<Record<BadgeCorner, Badge | null | undefined>>>
+
+/**
+ * Look of a node, set by `graph.looks`: plain values drawn over the values of its mark, never
+ * through a scale. A property left out keeps the value of the node, or of the next look that sets
+ * it. An unfolded group takes `fill`, `stroke`, `strokeWidth`, `opacity`, `label` and `badges`.
+ */
+export interface NodeLook {
+  /** Fill color, any CSS color. */
+  readonly fill?: string | undefined
+  /** Color of the inner contour, any CSS color. */
+  readonly stroke?: string | undefined
+  /** Width of the inner contour, in screen pixels. */
+  readonly strokeWidth?: number | undefined
+  /**
+   * Color of the ring outside the node, or `null` for none. Without `outlineWidth`, the ring keeps
+   * the width of the node, or is 2 pixels wide when it has none.
+   */
+  readonly outline?: string | null | undefined
+  /** Width of the ring outside the node, in screen pixels. */
+  readonly outlineWidth?: number | undefined
+  /** Opacity from 0 to 1, in place of the opacity of the node, not multiplied by it. */
+  readonly opacity?: number | undefined
+  /** Diameter, in the units of the node, as a number literal given to `size` would be. */
+  readonly size?: number | undefined
+  /** Shape of the node. A `'box'` node keeps its shape. */
+  readonly shape?: 'circle' | 'square' | 'diamond' | undefined
+  /** Picture or icon drawn inside the node, or `null` for none. */
+  readonly image?: string | NodeImage | null | undefined
+  /** Text of the label, its style, or `null` for no label. */
+  readonly label?: string | NodeLookLabel | null | undefined
+  /** Badges by corner. */
+  readonly badges?: LookBadges | undefined
+}
+
+/**
+ * Look of an edge, set by `graph.looks`: plain values drawn over the values of its mark, never
+ * through a scale. A property left out keeps the value of the edge, or of the next look that sets
+ * it. On an edge whose `ends` have their own style, `stroke`, `width` and `dash` set both ends.
+ */
+export interface EdgeLook {
+  /** Line color, any CSS color. */
+  readonly stroke?: string | undefined
+  /** Line width, in screen pixels. */
+  readonly width?: number | undefined
+  /** Line pattern. */
+  readonly dash?: EdgeDash | undefined
+  /** Ends that carry an arrow head. */
+  readonly arrow?: EdgeArrow | undefined
+  /** Opacity from 0 to 1, in place of the opacity of the edge, not multiplied by it. */
+  readonly opacity?: number | undefined
+  /**
+   * Moving dashes: `true`, a speed in screen pixels per second, negative toward the source, or
+   * `false` to stop them.
+   */
+  readonly flow?: boolean | number | undefined
+  /** Text of the label, its style, or `null` for no label. */
+  readonly label?: string | LookLabel | null | undefined
+}
+
+/**
+ * Elements that take a look, and the look of each: a key list with one look for all of them, or a
+ * function that gives the look of each element from its item and its key, `null` for none.
+ */
+export interface LookRule<T, L> {
+  /** Keys of the elements. A key with no element yet takes its look when the element arrives. */
+  readonly keys: KeyList
+  /**
+   * Look of every element, or a function of its item, called when the look is set and again when
+   * the item changes. An aggregated edge passes the item of its first merged edge with a look.
+   */
+  readonly look: L | ((datum: T, key: Key) => L | null)
+}
+
+/**
+ * Elements of one kind that take a look: a map from key to look, or a `LookRule`. A key with no
+ * element yet takes its look when the element arrives.
+ */
+export type LookInput<T, L> = ReadonlyMap<Key, L> | LookRule<T, L>
+
+/**
+ * Looks by name, for the `looks` prop of `<Graph>` and `<MapGraph>`: each name set to its looks,
+ * `null` to clear them, or left out to leave them to `graph.looks`.
+ */
+export type LooksByName<L extends string = string, M extends Mark = Mark> = {
+  readonly [N in L]?: LooksInput<M> | null | undefined
+}
+
+/** Looks of a name, by kind of element. A kind left out has no look under the name. */
+export interface LooksInput<M extends Mark = Mark> {
+  /** Looks of nodes and groups. */
+  readonly nodes?: LookInput<NodeDatum<M>, NodeLook> | undefined
+  /** Looks of edges. An aggregated edge takes the look of its first merged edge that has one. */
+  readonly edges?: LookInput<EdgeDatum<M>, EdgeLook> | undefined
+}
+
 /** How clicks select: one element, several with a modifier key, or nothing. */
 export type SelectMode = 'single' | 'multiple' | false
 
@@ -2368,7 +2494,11 @@ export interface SpreadOptions {
  * Options of `defineGraph`. `S` is the union of the state names and `M` the union of the marks,
  * both inferred.
  */
-export interface GraphDefinitionOptions<S extends string = string, M extends Mark = Mark> {
+export interface GraphDefinitionOptions<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+> {
   /**
    * Results of `nodes()`, `edges()` and `shapes()`. Node and edge marks draw in this order, shape
    * marks under them, in their own order. Their item types and names type the targets of events
@@ -2379,6 +2509,11 @@ export interface GraphDefinitionOptions<S extends string = string, M extends Mar
   readonly scales?: ScalesOptions | undefined
   /** Free states, and overrides of `selected`, `hovered` and `focused`. At most 29 free states. */
   readonly states?: StateStyles<S> | undefined
+  /**
+   * Names of the looks that `graph.looks` sets, at most 32, in priority order: where two looks set
+   * the same property of an element, the first one wins. States draw over every look.
+   */
+  readonly looks?: readonly L[] | undefined
   /**
    * Places nodes that have no `x` and `y`, at the first data and when nodes arrive.
    * @default null
@@ -2472,18 +2607,25 @@ export interface GraphDefinitionOptions<S extends string = string, M extends Mar
 export type PixelRatioOption = 'auto' | 'device' | number
 
 declare const definitionStates: unique symbol
+declare const definitionLooks: unique symbol
 
 /**
  * A frozen graph definition, made by `defineGraph` and read by the graph alone: besides its marks,
  * its options cannot be read back, so that they may grow without breaking your code. Keep the
- * options you need to read in your own variables. `S` is the union of the state names and `M` the
- * union of the marks.
+ * options you need to read in your own variables. `S` is the union of the state names, `M` the
+ * union of the marks and `L` the union of the look names.
  */
-export interface GraphDefinition<S extends string = string, M extends Mark = Mark> {
+export interface GraphDefinition<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+> {
   /** Marks: node and edge marks draw in this order, shape marks under them. */
   readonly marks: readonly M[]
   /** Style of each state, by name, never read. */
   readonly [definitionStates]: StateStyles<S>
+  /** Names of the looks, never read. */
+  readonly [definitionLooks]: readonly L[]
 }
 
 /** Options of the `time` of `defineGraph`. */

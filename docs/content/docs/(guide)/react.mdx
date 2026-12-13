@@ -192,6 +192,16 @@ In controlled mode, `onSelectionChange` receives every request, from clicks, the
 
 Folded groups, hidden layers and the time window work the same way, with `folded` and `onFoldChange`, `hiddenLayers` and `onLayerChange`, `time` and `onTimeChange`. See the [group tree beside the graph](/examples/group-tree) and the [layers from React state](/examples/layer-toggles) examples.
 
+## Looks from React state
+
+```tsx
+const loading = useMemo(() => ({ nodes: { keys: pending, look: { opacity: 0.4 } } }), [pending])
+
+<Graph definition={definition} ariaLabel="Sample graph" looks={{ loading }} />
+```
+
+`looks` sets the [looks](/docs/looks) of each name declared in the definition. A name keeps its look while its object stays the same, so hold it in `useMemo` or state; a new object costs a comparison per key and redraws only the elements whose look changed. `null` clears a name. See [`<Graph>`](/docs/api/graph-component#looks).
+
 ## Controlled view
 
 ```tsx

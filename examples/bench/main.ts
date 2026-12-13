@@ -82,6 +82,8 @@ const shrinking = params.has('shrink')
 const elastic = params.has('elastic')
 const clustered = params.has('clusters')
 const counting = params.has('countchange')
+const looking = params.has('looks')
+const refreshed = new Set<string>()
 const icon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="black"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7z" fill="black"/></svg>')}`
 
 const rankOf = (item: Item | TimedItem) => (item as { rank?: number }).rank ?? 0
@@ -361,6 +363,12 @@ const define = (nodeData: readonly (Item | TimedItem)[], zoneData: typeof zones 
     label: 'label',
     ...(nodeHistory ? { history: nodeHistory } : {}),
     ...(boxed ? { shape: 'box' as const } : {}),
+    ...(looking
+      ? {
+          fill: (item: Item) => (refreshed.has(item.id) ? 'var(--graph-accent)' : (null as never)),
+          outline: (item: Item) => (refreshed.has(item.id) ? 'var(--graph-ink)' : null),
+        }
+      : {}),
     ...(ordering === 'rank' ? { order: rankOf } : {}),
     ...(clusters ? { minZoom: (item: Item) => clusters.minZoomOf(item.id) } : {}),
     ...(badgeKind === 'image'
@@ -404,6 +412,12 @@ const define = (nodeData: readonly (Item | TimedItem)[], zoneData: typeof zones 
             }
           : {}),
         ...(decor ? { dash: (link) => (link.strength > 0.6 ? 'dashed' : 'solid') } : {}),
+        ...(looking
+          ? {
+              stroke: (link: Link) =>
+                refreshed.has(link.id) ? 'var(--graph-accent)' : (null as never),
+            }
+          : {}),
         ...(split
           ? {
               ends: {
@@ -490,6 +504,7 @@ const define = (nodeData: readonly (Item | TimedItem)[], zoneData: typeof zones 
           ]
         : [],
     layout: engine ? force({ engine, multilevel, untangle }) : null,
+    ...(looking ? { looks: ['live', 'loading'] } : {}),
     interaction: { drag: elastic ? 'elastic' : true },
   })
 }
@@ -560,6 +575,7 @@ Object.assign(window, {
     editor,
     frameCosts,
     countReports: () => countReports,
+    refreshed,
     nextFrame,
     layoutRuns,
     history,

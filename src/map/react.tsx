@@ -9,11 +9,14 @@ import { type MapSurfaceOptions, mapSurface } from './index'
 /**
  * Props of `<MapGraph>`: those of `<Graph>` without the view, which the map owns, without
  * `surface`, `suspended` and `keepFrame`, which concern the own canvas, and without `className` and `style`,
- * since it renders no element of its own. `S` and `M` come from the definition.
+ * since it renders no element of its own. `S`, `M` and `L` come from the definition.
  */
-export interface MapGraphProps<S extends string = string, M extends Mark = Mark>
-  extends Omit<
-    GraphProps<S, M>,
+export interface MapGraphProps<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+> extends Omit<
+    GraphProps<S, M, L>,
     | 'initialView'
     | 'view'
     | 'onViewChange'
@@ -77,11 +80,13 @@ export function useMapSurface(
  * on unmount. Its children render where the component stands, with the graph in context: the
  * hooks, `<Anchor>`, `<Legend>` and `<Timeline>` work inside it as inside `<Graph>`.
  */
-export function MapGraph<S extends string = string, M extends Mark = Mark>(
-  props: MapGraphProps<S, M>,
-): ReactNode {
+export function MapGraph<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = never,
+>(props: MapGraphProps<S, M, L>): ReactNode {
   const { map, id, beforeId, children } = props
-  const [graph, setGraph] = useState<GraphInstance<S, M> | null>(null)
+  const [graph, setGraph] = useState<GraphInstance<S, M, L> | null>(null)
   const latest = useLatest(props)
 
   useLayoutEffect(() => {

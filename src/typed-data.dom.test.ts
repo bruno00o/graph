@@ -148,7 +148,7 @@ describe('typed data', () => {
       marks: [edges(links, { source: 'from', target: 'to' }), nodes(people, { label: 'name' })],
     })
     expectTypeOf(definition).toEqualTypeOf<
-      GraphDefinition<never, EdgeMark<Link, undefined> | NodeMark<Person, undefined>>
+      GraphDefinition<never, EdgeMark<Link, undefined> | NodeMark<Person, undefined>, never>
     >()
     const graph = mount(definition)
     expectTypeOf(graph.pick({ x: 0, y: 0 })).toEqualTypeOf<

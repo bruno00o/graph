@@ -16,6 +16,10 @@ export class Palette {
     return this.#version
   }
 
+  uses(id: number): number {
+    return this.#pinned[id] === 1 ? -1 : (this.#uses[id] ?? 0)
+  }
+
   id(color: string): number {
     const id = this.#ids.get(color) ?? this.#assign(color)
     this.#pinned[id] = 1

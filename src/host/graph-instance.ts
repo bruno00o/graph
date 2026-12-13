@@ -18,6 +18,7 @@ import type {
   KeyList,
   LayerName,
   Layout,
+  LooksInput,
   Mark,
   NodeDatum,
   Point,
@@ -245,6 +246,26 @@ export interface GraphStates<N extends string = string, M extends Mark = Mark> {
   has(name: N, element: GraphElement | { readonly kind: 'shape'; readonly key: Key }): boolean
   /** Keys of the members of a state, as `store.get().states[name]` holds them. */
   get(name: N): ElementKeys<M>
+}
+
+/**
+ * Looks drawn over the values of the marks, by name: the names given to `looks` of `defineGraph`,
+ * other names are refused. Setting a look writes only the elements whose look changes, without
+ * reading their items again, except for the function of a `LookRule`. A key can take a look before
+ * its element exists. `L` is the union of the look names and `M` that of the marks.
+ */
+export interface GraphLooks<L extends string = string, M extends Mark = Mark> {
+  /**
+   * Replaces the elements and looks of a name, nodes and edges together: a kind left out has no
+   * look under the name any more. Only the elements whose look changes are drawn again.
+   */
+  set(name: L, looks: LooksInput<M>): void
+  /** Removes the looks of a name, or of every name without one. */
+  clear(name?: L): void
+  /** Keys of the elements given a look under a name. */
+  get(name: L): ElementKeys<M>
+  /** Whether a node or an edge was given a look under a name. */
+  has(name: L, element: GraphElement): boolean
 }
 
 /**
@@ -558,16 +579,20 @@ export interface GraphSize {
  * Options of `graph.update` on a `GraphCore`: the options that can change after the creation, each
  * one left out to keep its current value.
  */
-export type GraphCoreUpdateOptions<S extends string = string, M extends Mark = Mark> = {
+export type GraphCoreUpdateOptions<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+> = {
   readonly [K in Exclude<
-    keyof GraphOptions<S, M>,
+    keyof GraphOptions<S, M, L>,
     | 'initialView'
     | 'initialFolded'
     | 'initialPositions'
     | 'initialTime'
     | 'initialHiddenLayers'
     | 'signal'
-  >]?: GraphOptions<S, M>[K] | undefined
+  >]?: GraphOptions<S, M, L>[K] | undefined
 } & {
   /**
    * Size of a graph made by `createGraph`, in CSS pixels: the view, `pick` and `view.fit` work on
@@ -580,9 +605,13 @@ export type GraphCoreUpdateOptions<S extends string = string, M extends Mark = M
  * Options of `graph.update`: the options of `mountGraph` that can change after the mount, each one
  * left out to keep its current value.
  */
-export type GraphUpdateOptions<S extends string = string, M extends Mark = Mark> = {
+export type GraphUpdateOptions<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+> = {
   readonly [K in Exclude<
-    keyof MountGraphOptions<S, M>,
+    keyof MountGraphOptions<S, M, L>,
     | 'initialView'
     | 'initialFolded'
     | 'initialPositions'
@@ -590,16 +619,20 @@ export type GraphUpdateOptions<S extends string = string, M extends Mark = Mark>
     | 'initialHiddenLayers'
     | 'suspended'
     | 'signal'
-  >]?: MountGraphOptions<S, M>[K] | undefined
+  >]?: MountGraphOptions<S, M, L>[K] | undefined
 }
 
 /**
- * Options shared by `mountGraph` and `createGraph`, those that need no page. `S` and `M` come from
- * the definition.
+ * Options shared by `mountGraph` and `createGraph`, those that need no page. `S`, `M` and `L` come
+ * from the definition.
  */
-export interface GraphOptions<S extends string = string, M extends Mark = Mark> {
+export interface GraphOptions<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+> {
   /** What to draw: the result of `defineGraph`. */
-  readonly definition: GraphDefinition<S, M>
+  readonly definition: GraphDefinition<S, M, L>
   /**
    * View at mount, within the `view` limits of the definition. Without it and without `view`, the
    * first data is fitted with the `padding` of the `view` of the definition, unless its `autoFit`
@@ -682,9 +715,12 @@ export interface GraphOptions<S extends string = string, M extends Mark = Mark> 
   readonly signal?: AbortSignal | undefined
 }
 
-/** Options of `mountGraph`. `S` and `M` come from the definition. */
-export interface MountGraphOptions<S extends string = string, M extends Mark = Mark>
-  extends GraphOptions<S, M> {
+/** Options of `mountGraph`. `S`, `M` and `L` come from the definition. */
+export interface MountGraphOptions<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+> extends GraphOptions<S, M, L> {
   /** Accessible name of the graph element. */
   readonly ariaLabel: string
   /**
@@ -726,10 +762,14 @@ export interface GraphSurface {
 
 /**
  * A graph without a page, returned by `createGraph`, and the part of a mounted graph that needs
- * none. `S` is the union of the state names and `M` that of the marks, both taken from the
- * definition.
+ * none. `S` is the union of the state names, `M` that of the marks and `L` that of the look names,
+ * all taken from the definition.
  */
-export interface GraphCore<S extends string = string, M extends Mark = Mark> {
+export interface GraphCore<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+> {
   /** Read-only TanStack Store of the graph state. */
   readonly store: GraphStore<S, M>
   /** The camera. */
@@ -738,6 +778,8 @@ export interface GraphCore<S extends string = string, M extends Mark = Mark> {
   readonly selection: GraphSelection<M>
   /** Members of the free states. */
   readonly states: GraphStates<FreeState<S>, M>
+  /** Looks drawn over the values of the marks, by name. */
+  readonly looks: GraphLooks<L, M>
   /** Node positions. */
   readonly positions: GraphPositions
   /** Layout runs. */
@@ -847,7 +889,7 @@ export interface GraphCore<S extends string = string, M extends Mark = Mark> {
    * `view`, controlled `time` or controlled `hiddenLayers`. Positions, view and selection stay.
    * Throws a `RangeError`, and applies nothing, for a controlled `view` that is not finite.
    */
-  update(options: GraphCoreUpdateOptions<S, M>): void
+  update(options: GraphCoreUpdateOptions<S, M, L>): void
   /**
    * Frees every resource, removes the element of a mounted graph and aborts `signal`. A layout run
    * in progress resolves to `false`. Afterwards, reads return the last state or nothing, and
@@ -858,11 +900,14 @@ export interface GraphCore<S extends string = string, M extends Mark = Mark> {
 
 /**
  * A mounted graph, returned by `mountGraph` and by the ref of `<Graph>`: a `GraphCore` with its
- * element, focus, lens and anchors. `S` is the union of the state names and `M` that of the marks,
- * both taken from the definition.
+ * element, focus, lens and anchors. `S` is the union of the state names, `M` that of the marks and
+ * `L` that of the look names, all taken from the definition.
  */
-export interface GraphInstance<S extends string = string, M extends Mark = Mark>
-  extends GraphCore<S, M> {
+export interface GraphInstance<
+  S extends string = string,
+  M extends Mark = Mark,
+  L extends string = string,
+> extends GraphCore<S, M, L> {
   /** The keyboard focus. */
   readonly focus: GraphFocus<M>
   /** HTML elements pinned to nodes, edges or points. */
@@ -905,7 +950,7 @@ export interface GraphInstance<S extends string = string, M extends Mark = Mark>
    * controlled or not. Throws a `RangeError`, and applies nothing, for a controlled `view` or a
    * `view` given with a new `surface` that is not finite.
    */
-  update(options: GraphUpdateOptions<S, M>): void
+  update(options: GraphUpdateOptions<S, M, L>): void
 }
 
 export type RendererFactory = (canvas: HTMLCanvasElement, invalidate: () => void) => Renderer

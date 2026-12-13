@@ -6,10 +6,10 @@ description: Draw a graph inside a MapLibre map, move a graph onto a map and bac
 ```ts
 import { exportMapPng, mapSurface, mountMapGraph } from '@bruno00o/graph/map'
 
-function mountMapGraph<S extends string = string, M extends Mark = Mark>(
+function mountMapGraph<S extends string = string, M extends Mark = Mark, L extends string = never>(
   map: Map,
-  options: MapGraphOptions<S, M>,
-): GraphInstance<S, M>
+  options: MapGraphOptions<S, M, L>,
+): GraphInstance<S, M, L>
 
 function mapSurface(map: Map, options?: MapSurfaceOptions): GraphSurface
 
