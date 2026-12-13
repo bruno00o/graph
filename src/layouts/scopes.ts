@@ -439,9 +439,10 @@ class Composite implements LayoutRun {
     if (this.#pumping || this.#later !== undefined) return
     this.#pumping = true
     const until = performance.now() + (this.#structure.graph.work?.slice ?? pumpBudget)
+    let launched = false
     try {
       while (!this.#stopped) {
-        if (this.#head < this.#queue.length && performance.now() >= until) {
+        if (launched && this.#head < this.#queue.length && performance.now() >= until) {
           this.#later = defer(() => {
             this.#later = undefined
             this.#pump()
@@ -449,6 +450,7 @@ class Composite implements LayoutRun {
           break
         }
         if (this.#head < this.#queue.length) {
+          launched = true
           this.#launch(this.#queue[this.#head++] ?? -1)
         } else if (this.#heldHead < this.#held.length && this.#starts < parallel) {
           const slot = this.#held[this.#heldHead++] ?? -1
