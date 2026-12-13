@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.3.0](https://github.com/bruno00o/graph/compare/1.2.0...1.3.0) (2026-12-13)
+
+
+### Features
+
+* export png from a graph without a page ([#366](https://github.com/bruno00o/graph/issues/366)) ([0547b4f](https://github.com/bruno00o/graph/commit/0547b4f584a61cf3892ff6887e4c6d2755e58213))
+* looks that restyle only the elements they name ([#367](https://github.com/bruno00o/graph/issues/367)) ([d44855a](https://github.com/bruno00o/graph/commit/d44855a731b449b6b08fa084c830123ca0b86411))
+* measure text with the canvas for graphs without a page in browsers ([#363](https://github.com/bruno00o/graph/issues/363)) ([0cda82e](https://github.com/bruno00o/graph/commit/0cda82e0a2c3dacd3cfba978e3fea1580221fc18))
+
+
+### Bug Fixes
+
+* export png at the device ratio in software rendering ([#364](https://github.com/bruno00o/graph/issues/364)) ([23f838e](https://github.com/bruno00o/graph/commit/23f838e312b3b61c2e85c3086d75ca4475f76c92))
+* give the same positions for force with groups whatever the slicing ([#369](https://github.com/bruno00o/graph/issues/369)) ([459e3f6](https://github.com/bruno00o/graph/commit/459e3f6f4f080eb3d9cbe707f26ecb9ade22d48d))
+* rerun legend entry rules for refreshed elements ([#362](https://github.com/bruno00o/graph/issues/362)) ([ebdb07c](https://github.com/bruno00o/graph/commit/ebdb07ca81b8380799a718737647cc209cd5993c))
+
+
+### Performance Improvements
+
+* chain the work of a graph without a page by message channel in browsers ([#368](https://github.com/bruno00o/graph/issues/368)) ([ea20b56](https://github.com/bruno00o/graph/commit/ea20b56ff0b3afba6c388d97d12329dc2d7835e0))
+* find the carrier of a merged edge by index in paths ([#360](https://github.com/bruno00o/graph/issues/360)) ([d116f05](https://github.com/bruno00o/graph/commit/d116f05b814a1b28214d0466717473d83eaea394))
+
 ## [1.2.0](https://github.com/bruno00o/graph/compare/1.1.0...1.2.0) (2026-12-12)
 
 
