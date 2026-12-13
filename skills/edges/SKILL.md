@@ -159,6 +159,7 @@ edges(exchanges, {
 - End `color` and `width` go through the edge mark's scales, shared with the edge's own `color` and `width` (an end value and an edge value of the same field map alike): they widen the extent, take categories in order and appear in the legend. An end that sets `color` or `stroke` replaces the edge's color on its part only; the other part, and any option an end leaves out, keep the edge's value. A number literal and `raw()` work as on the edge; `stroke` sets a color directly.
 - Arrow heads take the color and width of their end; dash patterns and flows run on across the split.
 - End labels sit near their node, past the arrow head, only when they fit, after the middle label. With a `background` they read as badges.
+- A look (`graph.looks`, core skill) with `stroke`, `width` or `dash` sets both ends too, drawn as plain values that never enter the scales; an aggregated edge takes, under each look name, the look of its first merged edge that has one (groups skill).
 - Hover and selection that set `stroke` or `strokeWidth` apply to both ends. Selection and states hold whole edges, never one end: read `target.end` (`'source'` or `'target'`) in a `pointerenter` handler to know which end is under the pointer.
 - Every geometry splits the same way: straight edges, parallel curves, loops, bundled and routed paths, waypoints, great circles, and the PNG and SVG exports.
 

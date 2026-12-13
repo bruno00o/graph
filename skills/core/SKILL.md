@@ -27,6 +27,7 @@ sources:
   - src/core/raw.ts
   - src/core/issues.ts
   - src/core/source-table.ts
+  - src/core/looks.ts
   - src/core/live-source.ts
   - src/host/data-status.ts
   - src/host/data-reads.ts
@@ -38,6 +39,7 @@ sources:
   - docs/content/docs/(guide)/quick-start.mdx
   - docs/content/docs/(guide)/data.mdx
   - docs/content/docs/(guide)/states.mdx
+  - docs/content/docs/(guide)/looks.mdx
   - docs/content/docs/(guide)/typescript.mdx
   - docs/content/docs/(guide)/vanilla.mdx
   - docs/content/docs/api/define-graph.mdx
@@ -51,7 +53,7 @@ sources:
 
 # Draw a graph with @bruno00o/graph
 
-A graph is a frozen definition (`defineGraph`) made of marks (`nodes()`, `edges()`, and `shapes()` for free areas and lines, from `@bruno00o/graph/shapes`: shapes skill), mounted into an element (`mountGraph`) that returns an instance. The instance drives everything at run time: view, selection, states, positions, events, updates. Rendering uses WebGL2, so a mounted graph needs a browser (without WebGL2 it mounts, draws nothing and reads `drawable: false` in its store: [references/rendering.md](references/rendering.md)); `createGraph` from `@bruno00o/graph/headless` makes the same graph without one (headless skill). The instance is a `GraphInstance`, which extends `GraphCore`: everything below except `element`, `focus`, `anchors`, `lens`, `drawn`, `suspend` and `resume` is on `GraphCore`, and a function typed `GraphCore` (`createLegend`, `createTimeline`, `exportSvg`, `exportDrawio`, `exportVsdx`) takes both.
+A graph is a frozen definition (`defineGraph`) made of marks (`nodes()`, `edges()`, and `shapes()` for free areas and lines, from `@bruno00o/graph/shapes`: shapes skill), mounted into an element (`mountGraph`) that returns an instance. The instance drives everything at run time: view, selection, states, positions, events, updates. Rendering uses WebGL2, so a mounted graph needs a browser (without WebGL2 it mounts, draws nothing and reads `drawable: false` in its store: [references/rendering.md](references/rendering.md)); `createGraph` from `@bruno00o/graph/headless` makes the same graph without one (headless skill). The instance is a `GraphInstance`, which extends `GraphCore`: everything below except `element`, `focus`, `anchors`, `lens`, `drawn`, `suspend` and `resume` is on `GraphCore`, and a function typed `GraphCore` (`createLegend`, `createTimeline`, `exportPng`, `exportSvg`, `exportDrawio`, `exportVsdx`) takes both.
 
 ## Setup
 
@@ -178,7 +180,6 @@ import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
 type Item = { id: string; label: string }
 type Team = { id: string; title: string }
 type Link = { id: string; from: string; to: string }
-
 const items: Item[] = []
 const teams: Team[] = []
 const links: Link[] = []
@@ -238,6 +239,10 @@ graph.selection.clear()
 - A key may join a state before its element exists; the element takes the style when it arrives.
 - A state holds `{ nodes, edges }` keys, and `shapes` too when the definition has a shape mark (shapes skill). The selection has the same lists.
 
+### Restyle elements by key with looks
+
+A state gives one style to all its members. For a value per element that follows data outside the items (a measure on a few edges, the nodes still loading), declare `looks: ['loading', 'changed']` in `defineGraph` (at most 32 names, in priority order; they type `graph.looks` through the third type parameter `L` of `GraphInstance<S, M, L>`) and call `graph.looks.set(name, { nodes, edges })` with a `Map` from key to look or `{ keys, look }`, where `look` may be a function of the item. `clear(name?)`, `get(name)` and `has(name, element)` complete it. Only the elements whose look changes are written again, no item is read and no scale moves: about 15 ms for 1 % of 100,000 nodes, against 16 to 19 ms with `graph.refresh`. Looks hold plain values, drawn over the mark and under the states. API, priority, groups, merged edges and costs: [references/looks.md](references/looks.md).
+
 ### Listen to events
 
 `graph.on(name, handler, { signal })` returns a function that unsubscribes. Payloads are typed from the marks.
@@ -247,18 +252,14 @@ import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
 
 type Item = { id: string; label: string }
 type Link = { id: string; from: string; to: string }
-
 const items: Item[] = []
 const links: Link[] = []
 const definition = defineGraph({
   marks: [edges(links, { source: 'from', target: 'to' }), nodes(items, { label: 'label' })],
 })
 const graph = mountGraph(document.body, { definition, ariaLabel: 'Sample graph' })
-
 const controller = new AbortController()
-graph.on('selectionchange', ({ selection }) => console.log(selection.nodes), {
-  signal: controller.signal,
-})
+graph.on('selectionchange', ({ selection }) => console.log(selection.nodes), { signal: controller.signal })
 const stop = graph.on('pointerenter', ({ target }) => {
   if (target.kind === 'edge') console.log(target.datum.from, target.endpoints)
 })
@@ -321,7 +322,6 @@ import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
 
 type Item = { id: string }
 type Link = { id: string; from: string; to: string }
-
 const items: Item[] = [{ id: 'n1' }, { id: 'n1' }]
 const links: Link[] = [{ id: 'e1', from: 'n1', to: 'n9' }]
 const definition = defineGraph({
@@ -439,7 +439,7 @@ Options are compared by content, but functions by identity. A `label: (item) => 
 
 ### MEDIUM A function that reads data outside the item
 
-The graph reads an element again only when its item changes, as an object. A `label` that looks a name up in a `Map` of your own, or reads a value of the app, is not called again when that thing changes: the item is the same object. Tell the graph which elements to read again.
+The graph reads an element again only when its item changes, as an object. A `label` that looks a name up in a `Map` of your own, or reads a value of the app, is not called again when that thing changes: the item is the same object. Tell the graph which elements to read again, or, for a style that follows such data, set a look instead ([references/looks.md](references/looks.md)).
 
 ```ts
 import { defineGraph, mountGraph, nodes } from '@bruno00o/graph'

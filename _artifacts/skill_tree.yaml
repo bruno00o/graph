@@ -58,6 +58,7 @@ skills:
       - src/core/raw.ts
       - src/core/issues.ts
       - src/core/source-table.ts
+      - src/core/looks.ts
       - src/core/live-source.ts
       - src/host/data-status.ts
       - src/host/data-reads.ts
@@ -69,6 +70,7 @@ skills:
       - docs/content/docs/(guide)/quick-start.mdx
       - docs/content/docs/(guide)/data.mdx
       - docs/content/docs/(guide)/states.mdx
+      - docs/content/docs/(guide)/looks.mdx
       - docs/content/docs/(guide)/typescript.mdx
       - docs/content/docs/(guide)/vanilla.mdx
       - docs/content/docs/api/define-graph.mdx
@@ -82,6 +84,7 @@ skills:
     references:
       - references/live-data.md
       - references/rendering.md
+      - references/looks.md
   - name: react
     slug: react
     domain: graph-setup
@@ -592,8 +595,9 @@ skills:
     description: >
       Use when styling @bruno00o/graph nodes and labels, with color and size
       scales, label size, placement and backgrounds, images, tinted icons and
-      badges, box nodes that fit their label, outlines, or light and dark themes
-      through CSS variables.
+      badges, box nodes that fit their label, outlines, light and dark themes
+      through CSS variables, or restyling a few elements by key with states,
+      looks or refresh.
     sources:
       - src/types.ts
       - src/marks.ts
@@ -601,12 +605,14 @@ skills:
       - src/core/node-order.ts
       - src/core/size-scale.ts
       - src/core/badges.ts
+      - src/core/looks.ts
       - src/theme/theme.css
       - docs/content/docs/(guide)/marks.mdx
       - docs/content/docs/(guide)/labels.mdx
       - docs/content/docs/(guide)/scales.mdx
       - docs/content/docs/(guide)/images-and-badges.mdx
       - docs/content/docs/(guide)/states.mdx
+      - docs/content/docs/(guide)/looks.mdx
       - docs/content/docs/(guide)/theming.mdx
       - docs/content/docs/api/nodes.mdx
       - docs/content/docs/api/theme-tokens.mdx
@@ -619,6 +625,7 @@ skills:
       dark themes, with the mistakes that draw the wrong color, size or text.
     references:
       - references/state-badges-and-size-scale.md
+      - references/restyle-a-few-elements.md
   - name: tools
     slug: tools
     domain: tools-and-output
@@ -674,15 +681,18 @@ skills:
       Use when saving a @bruno00o/graph graph as a PNG image, an SVG document,
       or an editable draw.io or Visio diagram, choosing its region, scale or
       exact size, pixel ratio, labels, grid, badges and background, keeping or
-      dropping the selection in a diagram, or exporting large graphs.
+      dropping the selection in a diagram, exporting large graphs, or drawing
+      PNG files in a Web Worker from a graph without a page.
     sources:
       - src/export/index.ts
       - src/export/size.ts
       - src/export/diagram.ts
       - src/export/drawio.ts
       - src/export/vsdx.ts
+      - src/export/png.ts
       - docs/content/docs/(guide)/export.mdx
       - docs/content/docs/api/export.mdx
+      - docs/content/docs/(guide)/server-side-extracts.mdx
     requires:
       - core
     purpose: >
@@ -774,14 +784,17 @@ skills:
       PNG, draw.io or Visio file, many graphs in a row, reading positions,
       counts, paths or picks as numbers, tests of a definition, fitting label
       boxes to a font file with createGraph and readFont, waiting for a layout
-      with settled, rasterizing the SVG with resvg, and finding why a headless
-      graph has no text, no edges, a blocked thread or a PNG that throws.
+      with settled, rasterizing the SVG with resvg, drawing PNG files in a page
+      or a Web Worker, and finding why a headless graph has no text, no edges, a
+      blocked thread or a PNG that throws.
     sources:
       - src/headless/index.ts
       - src/headless/read-font.ts
       - src/headless/colors.ts
       - src/headless/text-estimate.ts
       - src/headless/page.ts
+      - src/core/chain.ts
+      - src/export/png.ts
       - src/host/graph-core.ts
       - src/host/graph-instance.ts
       - src/export/index.ts
@@ -796,8 +809,9 @@ skills:
       Graphs that need no page: createGraph from @bruno00o/graph/headless, what
       settled waits for, text widths and readFont, exportSvg, exportDrawio and
       exportVsdx on a graph without a page, a PNG through resvg with the same
-      font file, many extracts on worker threads, what a graph without a page
-      lacks, and the mistakes that leave labels missing or boxes too small.
+      font file or through exportPng in a browser or a worker, many extracts on
+      worker threads, what a graph without a page lacks, and the mistakes that
+      leave labels missing or boxes too small.
     references:
       - references/extracts-at-scale.md
   - name: agent

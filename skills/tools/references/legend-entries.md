@@ -1,6 +1,6 @@
 # A legend declared by the application
 
-The legend reads its sections from the scales of the definition. When elements take their look from rules of the application instead, through `fill`, `stroke`, style functions or states, those sections have nothing to explain. `entries` declares sections of your own: each entry has a label, a swatch, and rules that say which elements it covers.
+The legend reads its sections from the scales of the definition. When elements take their look from rules of the application instead, through `fill`, `stroke`, style functions, looks (`graph.looks`) or states, those sections have nothing to explain. `entries` declares sections of your own: each entry has a label, a swatch, and rules that say which elements it covers.
 
 ```ts
 import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
@@ -70,7 +70,9 @@ document.body.append(view.element)
 
 ## Costs and rules
 
-A rule runs once per item, then again only for an item whose object or key changed, so keep it pure. Rules compare by identity: a new function is a new rule, and every element is read again; a new label, title or swatch reads nothing again. The first reading of a large graph, and the one after `update` with new rules, is cut into slices of about 6 ms, so the entries fill in a moment after the graph and keep their previous state until the reading completes. Each later reading visits every drawn element once per kind that has a rule, about 40 ns per element (8 to 10 ms at 100,000 nodes and 200,000 edges with 20 entries). A rule that throws counts as `false` and is reported once through `reportError`. A repeated `id` is ignored, the first one wins, with a warning in development.
+A rule runs once per item, then again only for an item whose object or key changed or that `graph.refresh` reads again, so keep it pure: after changing what a rule reads outside the item, `graph.refresh` the keys concerned and the entries follow. Rules compare by identity: a new function is a new rule, and every element is read again; a new label, title or swatch reads nothing again. The first reading of a large graph, and the one after `update` with new rules, is cut into slices of about 6 ms, so the entries fill in a moment after the graph and keep their previous state until the reading completes. Each later reading visits every drawn element once per kind that has a rule, about 40 ns per element (8 to 10 ms at 100,000 nodes and 200,000 edges with 20 entries). A rule that throws counts as `false` and is reported once through `reportError`. A repeated `id` is ignored, the first one wins, with a warning in development.
+
+An entry can explain a look of `graph.looks`, which the legend never reads: give it the swatch of the look and a rule that reads the same keys (`(item, key) => loading.has(key)`). Setting the look does not run the rule again, since no item changed: when the set changes, pass a new rule function in `legend.update({ entries })`, or `graph.refresh` the keys that entered or left it.
 
 ## Common mistakes
 

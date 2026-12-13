@@ -243,7 +243,8 @@ const definition = defineGraph({
   marks: [edges(links, { source: 'from', target: 'to' }), nodes(items, { label: 'label' })],
 })
 
-type InstanceOf<D> = D extends GraphDefinition<infer S, infer M> ? GraphInstance<S, M> : never
+type InstanceOf<D> =
+  D extends GraphDefinition<infer S, infer M, infer L> ? GraphInstance<S, M, L> : never
 type SampleInstance = InstanceOf<typeof definition>
 
 function StatusBar({ graph }: { graph: SampleInstance | null }) {
@@ -305,6 +306,8 @@ export function ControlledGraph() {
 ```
 
 Folded groups (`folded`, `onFoldChange`), hidden layers (`hiddenLayers`, `onLayerChange`) and the time window (`time`, `onTimeChange`) work the same way.
+
+`looks` sets the looks of the names declared in the definition (core skill, `references/looks.md`), with `graph.looks`, in a layout effect after the definition: `looks={{ loading }}` where `loading` is `{ nodes: { keys, look } }` or a `Map`. A name whose object is the same as at the last render is not set again, so keep each one in `useMemo` or state; a new object is compared key by key and redraws only the elements whose look changed. `null` clears a name. `<MapGraph>` takes the same prop.
 
 ### Move the graph onto a map and back
 
@@ -452,6 +455,10 @@ export function Restored({ saved }: { saved: Map<Key, Point> }) {
 ### MEDIUM Unmounting the graphs out of sight
 
 Rendering `{shown && <Graph ... />}` to stay under the context limit destroys the graph each time it leaves the screen: view, selection, positions and child state are lost, the layout runs again and the first frame is paid again. Keep `<Graph>` mounted and pass `suspended={!shown}`.
+
+### MEDIUM Removing a name from `looks` to clear it
+
+A name left out of the `looks` prop, or set to `undefined`, is left to `graph.looks`: the elements keep the look it had. Pass `null` for the name to clear it (`looks={{ loading: done ? null : loading }}`).
 
 ### MEDIUM A `<Graph>` without a height
 
