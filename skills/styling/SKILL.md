@@ -3,8 +3,8 @@ name: styling
 description: >
   Use when styling @bruno00o/graph nodes and labels, with color and size scales,
   label size, placement and backgrounds, images, tinted icons and badges, box
-  nodes that fit their label, outlines, or light and dark themes through CSS
-  variables.
+  nodes that fit their label, outlines, light and dark themes through CSS
+  variables, or restyling a few elements by key with states, looks or refresh.
 metadata:
   purpose: >
     How nodes and labels get their look in @bruno00o/graph: the three scales and
@@ -20,12 +20,14 @@ sources:
   - src/core/node-order.ts
   - src/core/size-scale.ts
   - src/core/badges.ts
+  - src/core/looks.ts
   - src/theme/theme.css
   - docs/content/docs/(guide)/marks.mdx
   - docs/content/docs/(guide)/labels.mdx
   - docs/content/docs/(guide)/scales.mdx
   - docs/content/docs/(guide)/images-and-badges.mdx
   - docs/content/docs/(guide)/states.mdx
+  - docs/content/docs/(guide)/looks.mdx
   - docs/content/docs/(guide)/theming.mdx
   - docs/content/docs/api/nodes.mdx
   - docs/content/docs/api/theme-tokens.mdx
@@ -137,7 +139,7 @@ const measured = nodes(items, {
 })
 ```
 
-`color` takes no literal: one color for every node, or a color per item that must stay out of the scale, is the style `fill`. `fill` wins over `color`. Colors from `fill`, `stroke`, `raw()` or states go through no scale, so the legend has no category for them: declare legend `entries` with the same values (tools skill).
+`color` takes no literal: one color for every node, or a color per item that must stay out of the scale, is the style `fill`. `fill` wins over `color`. Colors from `fill`, `stroke`, `raw()`, looks or states go through no scale, so the legend has no category for them: declare legend `entries` with the same values (tools skill).
 
 ### Scales of one mark
 
@@ -315,6 +317,10 @@ Every color the graph reads is a `--graph-*` variable of `theme.css`: `--graph-p
 
 Example: [theme tokens](https://bruno00o.github.io/graph/examples/theme-tokens).
 
+### Restyle a few elements: states, looks or `refresh`
+
+A mark rebuilt with new functions restyles all its elements (180 to 240 ms at 100,000 nodes, whatever changed). To style a few elements for a while, keep the definition: a state gives one style to all its members; a look (`defineGraph({ looks })` and `graph.looks`, core skill) gives each element plain values, never through a scale; a registry read by the functions of the marks, followed by `graph.refresh` on the old and new keys, goes through the channels and scales. Drawing order: mark, looks, states, so the selection shows over a look; where two looks set one property, the first declared name wins, property by property and corner by corner for badges. Comparison, costs, the `refresh` recipe and the scale trap: [references/restyle-a-few-elements.md](references/restyle-a-few-elements.md).
+
 ## Common Mistakes
 
 ### HIGH Expecting a gradient from a numeric color
@@ -429,23 +435,11 @@ const mark = nodes(places, { size: 'count', order: (place) => -place.count })
 
 ### MEDIUM A legend that cannot explain colors set by rules
 
-A graph colored by `fill` functions or by states shows those colors with no legend category: the legend reads the scales, not the styles. Keep the rule in one function, use it in the style, and give it to a legend entry with the same color (tools skill, `references/legend-entries.md`).
+A graph colored by `fill` functions, looks or states shows those colors with no legend category: the legend reads the scales, not the styles, and counts a node with a look under the color of its mark. Keep the rule in one function, use it in the style, and give it to a legend entry with the same swatch ([references/restyle-a-few-elements.md](references/restyle-a-few-elements.md)).
 
-```ts
-import { defineGraph, mountGraph, nodes } from '@bruno00o/graph'
-import { createLegend } from '@bruno00o/graph/legend'
+### MEDIUM An overlay value that moves a scale
 
-type Item = { id: string; weight: number }
-declare const items: Item[]
-const heavy = (item: Item) => item.weight >= 40
-const fill = (item: Item) => (heavy(item) ? 'var(--graph-cat-1)' : 'var(--graph-node)')
-
-const definition = defineGraph({ marks: [nodes(items, { fill })] })
-const graph = mountGraph(document.body, { definition, ariaLabel: 'Sample graph' })
-const swatch = { kind: 'nodes', fill: 'var(--graph-cat-1)' } as const
-const entries = [{ id: 'heavy', label: 'Heavy', swatch, nodes: heavy }]
-createLegend(graph, { entries: [{ title: 'Weight', entries }] })
-```
+A registry read by a `color`, `size` or `width` function, then `graph.refresh` on a few keys, rewrites every element of the scale when the new value widens its extent (1 % of 100,000 elements: about 52 ms instead of 8), and a new color category shifts the colors that come later. Put overlay colors in `fill` or `stroke`, fix the scale with a `domain`, wrap the channel in `raw()`, or use a look, which never enters a scale.
 
 ### MEDIUM Badges on a state that changes with the pointer
 

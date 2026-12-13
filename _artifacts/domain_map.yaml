@@ -53,6 +53,7 @@ skills:
       - suspend, resume, suspended and keepFrame
       - pixelRatio and software rendering
       - spread and the placement of nodes without coordinates
+      - looks set by key with graph.looks
     tasks:
       - Draw a graph from an array of items and an array of links without a framework
       - Key nodes and edges that have no id field
@@ -205,6 +206,24 @@ skills:
         source: docs/content/docs/api/define-graph.mdx, docs/content/docs/(guide)/browser-support.mdx
         priority: MEDIUM
         status: active
+      - mistake: Changing a look Map or rule in place
+        mechanism: graph.looks keeps the object it was given and does nothing when the same Map or rule comes back, and a new rule with the same function and keys changes no entry, so the function is not called again.
+        wrong_pattern: |
+          marked.set('n1', look); graph.looks.set('changed', { nodes: marked })
+        correct_pattern: |
+          graph.looks.set('changed', { nodes: new Map(marked) })
+        source: docs/content/docs/(guide)/looks.mdx, src/core/looks.ts
+        priority: MEDIUM
+        status: active
+      - mistake: Expecting a look in the legend or a scale
+        mechanism: A look holds plain values drawn over the mark, never through a scale, and the legend and the scales keep the values of the marks, so a node with a look counts under the color of its mark.
+        wrong_pattern: |
+          graph.looks.set('hot', { nodes: { keys, look: { fill: 'var(--graph-cat-2)' } } }) with createLegend(graph)
+        correct_pattern: |
+          createLegend(graph, { entries: [{ entries: [{ id: 'hot', label: 'Hot', swatch, nodes: (item, key) => hot.has(key) }] }] })
+        source: docs/content/docs/(guide)/looks.mdx
+        priority: MEDIUM
+        status: active
   - name: react
     slug: react
     domain: graph-setup
@@ -222,6 +241,7 @@ skills:
       - StrictMode
       - initialPositions and initialFolded as props
       - suspended, keepFrame and onSuspendChange props
+      - looks prop
     tasks:
       - Render a graph from props or state without restyling on every render
       - Show a tooltip or overlay over the hovered node
@@ -310,6 +330,15 @@ skills:
           {shown && <Graph definition={definition} ariaLabel="Card" />}
         correct_pattern: |
           <Graph definition={definition} ariaLabel="Card" suspended={!shown} />
+        source: docs/content/docs/api/graph-component.mdx, src/react/graph.tsx
+        priority: MEDIUM
+        status: active
+      - mistake: Removing a name from looks to clear it
+        mechanism: A name left out of the looks prop, or set to undefined, is left to graph.looks, so its elements keep the look; only null clears a name.
+        wrong_pattern: |
+          <Graph definition={definition} ariaLabel="Graph" looks={done ? {} : { loading }} />
+        correct_pattern: |
+          <Graph definition={definition} ariaLabel="Graph" looks={{ loading: done ? null : loading }} />
         source: docs/content/docs/api/graph-component.mdx, src/react/graph.tsx
         priority: MEDIUM
         status: active
@@ -2123,6 +2152,7 @@ skills:
       - theme tokens
       - color scale shared with shapes, category order across kinds
       - legend entries for colors set by fill or states
+      - looks, states and refresh for a few elements, overlays kept out of scales
     tasks:
       - Map data values to colors, sizes and widths with scales
       - Style node labels
@@ -2236,7 +2266,7 @@ skills:
         priority: MEDIUM
         status: active
       - mistake: A legend that cannot explain colors set by rules
-        mechanism: The legend reads the scales, not the styles, so colors from fill, stroke, raw() or states have no category.
+        mechanism: The legend reads the scales, not the styles, so colors from fill, stroke, raw(), looks or states have no category.
         wrong_pattern: |
           nodes(items, { fill: (item) => (item.weight >= 40 ? 'var(--graph-cat-1)' : 'var(--graph-node)') }) with createLegend(graph)
         correct_pattern: |
@@ -2261,6 +2291,15 @@ skills:
         correct_pattern: |
           nodes(items, { size: 12, units: 'screen', sizeScale: { growth: 1.25 } })
         source: src/core/size-scale.ts, docs/content/docs/(guide)/marks.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: An overlay value that moves a scale
+        mechanism: A value read by a color, size or width function joins the extent of its scale, so a graph.refresh that widens the extent rewrites every element of the scale, and a new color category shifts later colors.
+        wrong_pattern: |
+          width: (link) => overlay.get(link.id)?.width ?? link.weight
+        correct_pattern: |
+          width: (link) => overlay.get(link.id)?.width ?? link.weight, scales: { width: { domain: [0, 10], range: [1, 6] } }
+        source: docs/content/docs/(guide)/marks.mdx
         priority: MEDIUM
         status: active
   - name: tools
@@ -2473,6 +2512,7 @@ skills:
       - states kept in a diagram
       - what a diagram keeps and leaves out
       - the images option of exportSvg
+      - exportPng of a graph without a page in a page or a Web Worker
     tasks:
       - Save the graph as a PNG image
       - Save the graph as an SVG document
@@ -2545,13 +2585,22 @@ skills:
         source: docs/content/docs/(guide)/export.mdx, src/export/size.ts
         priority: MEDIUM
         status: active
-      - mistake: A blurry PNG from a graph drawn in software
-        mechanism: exportPng takes the pixel ratio the graph draws at by default, which is 1 when WebGL runs in software with pixelRatio 'auto'.
+      - mistake: A slow PNG from a graph drawn in software
+        mechanism: exportPng defaults to the device pixel ratio even when WebGL runs in software and the canvas draws at 1, so on a screen of ratio 2 it shades four times the pixels of the screen and takes longer.
         wrong_pattern: |
           exportPng(graph, { region: 'graph' })
         correct_pattern: |
-          exportPng(graph, { region: 'graph', pixelRatio: 2 })
-        source: docs/content/docs/api/define-graph.mdx, src/export/index.ts
+          exportPng(graph, { region: 'graph', pixelRatio: 'auto' })
+        source: docs/content/docs/(guide)/export.mdx, src/export/index.ts
+        priority: MEDIUM
+        status: active
+      - mistake: SVG icons missing from a PNG made in a worker
+        mechanism: In a Web Worker exportPng decodes node images with createImageBitmap, and no browser decodes an SVG image there, so SVG icons are left out with a development warning.
+        wrong_pattern: |
+          nodes(items, { image: '/icons/server.svg' }) exported with exportPng in a worker
+        correct_pattern: |
+          nodes(items, { image: '/icons/server.png' })
+        source: docs/content/docs/(guide)/server-side-extracts.mdx, src/webgl/image-atlas.ts
         priority: MEDIUM
         status: active
       - mistake: Expecting the selection in a diagram
@@ -2920,6 +2969,7 @@ skills:
       - a PNG from the SVG with resvg
       - many extracts on worker threads
       - what a graph without a page lacks
+      - canvas text measure in browsers and workers, message channel slices, exportPng in a worker
     tasks:
       - Lay out a graph in Node and write it as an SVG file
       - Turn the SVG into a PNG with the same font file the labels were measured with
@@ -2955,22 +3005,31 @@ skills:
         source: src/marks.ts
         priority: HIGH
         status: active
-      - mistake: Calling exportPng on a graph without a page
-        mechanism: The PNG export draws in WebGL, so it does not compile for a GraphCore and rejects with a TypeError for a graph made by createGraph.
+      - mistake: Calling exportPng in Node
+        mechanism: exportPng draws a graph made by createGraph with WebGL2 on an OffscreenCanvas, which a page and a worker have and Node, Deno and Bun lack, so there it compiles and rejects with a TypeError.
         wrong_pattern: |
-          await exportPng(graph)
+          await exportPng(graph) in a Node script
         correct_pattern: |
-          const svg = await exportSvg(graph)
-        source: docs/content/docs/api/export.mdx
+          typeof OffscreenCanvas === 'undefined' ? rasterize(await exportSvg(graph)) : await exportPng(graph)
+        source: docs/content/docs/api/export.mdx, src/export/png.ts
         priority: HIGH
         status: active
       - mistake: Boxes that do not fit the drawn text
-        mechanism: Without measureText the graph measures with the widths of Arial, so labels drawn in another font overflow their plates; the widths of readFont and its family in the theme make the boxes fit the font that draws them.
+        mechanism: Without measureText a graph in Node measures with the widths of Arial, so labels drawn in another font overflow their plates; the widths of readFont and its family in the theme make the boxes fit the font that draws them.
         wrong_pattern: |
           createGraph({ definition })
         correct_pattern: |
           createGraph({ definition, theme: { font: font.family }, measureText: font.width })
         source: docs/content/docs/api/read-font.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Creating the graph before its web font has loaded
+        mechanism: In a browser or a worker a graph without measureText measures its labels with the canvas and keeps the widths measured before a font loads, so a graph created while its font loads sizes its boxes and frames for the fallback font.
+        wrong_pattern: |
+          createGraph({ definition, theme: { font: 'Inter' } }) before the face is loaded
+        correct_pattern: |
+          self.fonts.add(await new FontFace('Inter', url).load()); createGraph({ definition, theme: { font: 'Inter' } })
+        source: docs/content/docs/api/create-graph.mdx, src/headless/index.ts
         priority: MEDIUM
         status: active
       - mistake: Labels missing from a small image

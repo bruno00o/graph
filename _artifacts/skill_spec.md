@@ -59,26 +59,28 @@ Boundaries chosen from developer tasks, not from entry points:
 
 ## Failure mode inventory
 
-### core (14)
+### core (16)
 
-| #   | Mistake                                               | Priority | Source                                     | Cross-skill |
-| --- | ----------------------------------------------------- | -------- | ------------------------------------------ | ----------- |
-| 1   | Changing the data array or items in place             | HIGH     | data guide, `src/core/source-table.ts`     | react       |
-| 2   | Constant CSS color passed to the color channel        | HIGH     | marks guide                                | styling     |
-| 3   | Container without a height                            | HIGH     | installation guide                         | react       |
-| 4   | Selection changed through `graph.states`              | MEDIUM   | `src/types.ts`, states guide               | interaction |
-| 5   | Item type written on the mark call                    | MEDIUM   | TypeScript guide                           |             |
-| 6   | New option functions on every update                  | MEDIUM   | data guide                                 | react       |
-| 7   | Laying out or fitting before live data has loaded     | HIGH     | data guide, `src/host/data-status.ts`      |             |
-| 8   | Waiting edges taken for a bug                         | MEDIUM   | data guide                                 |             |
-| 9   | A function that reads data outside the item           | MEDIUM   | data guide, `graph-instance.ts`            | react       |
-| 10  | Destroying and mounting graphs again to save contexts | MEDIUM   | graph instance API, browser-support guide  | react       |
-| 11  | Passing `suspended` to `update`                       | MEDIUM   | `src/host/graph-instance.ts`, mount API    |             |
-| 12  | Waiting for a lost context to come back by itself     | MEDIUM   | `src/host/render-host.ts`, browser-support |             |
-| 13  | Catching an error to detect a browser without WebGL2  | MEDIUM   | `src/host/render-host.ts`, browser-support |             |
-| 14  | A blurry graph when WebGL runs in software            | MEDIUM   | defineGraph API, browser-support guide     | export      |
+| #   | Mistake                                               | Priority | Source                                     | Cross-skill    |
+| --- | ----------------------------------------------------- | -------- | ------------------------------------------ | -------------- |
+| 1   | Changing the data array or items in place             | HIGH     | data guide, `src/core/source-table.ts`     | react          |
+| 2   | Constant CSS color passed to the color channel        | HIGH     | marks guide                                | styling        |
+| 3   | Container without a height                            | HIGH     | installation guide                         | react          |
+| 4   | Selection changed through `graph.states`              | MEDIUM   | `src/types.ts`, states guide               | interaction    |
+| 5   | Item type written on the mark call                    | MEDIUM   | TypeScript guide                           |                |
+| 6   | New option functions on every update                  | MEDIUM   | data guide                                 | react          |
+| 7   | Laying out or fitting before live data has loaded     | HIGH     | data guide, `src/host/data-status.ts`      |                |
+| 8   | Waiting edges taken for a bug                         | MEDIUM   | data guide                                 |                |
+| 9   | A function that reads data outside the item           | MEDIUM   | data guide, `graph-instance.ts`            | react          |
+| 10  | Destroying and mounting graphs again to save contexts | MEDIUM   | graph instance API, browser-support guide  | react          |
+| 11  | Passing `suspended` to `update`                       | MEDIUM   | `src/host/graph-instance.ts`, mount API    |                |
+| 12  | Waiting for a lost context to come back by itself     | MEDIUM   | `src/host/render-host.ts`, browser-support |                |
+| 13  | Catching an error to detect a browser without WebGL2  | MEDIUM   | `src/host/render-host.ts`, browser-support |                |
+| 14  | A blurry graph when WebGL runs in software            | MEDIUM   | defineGraph API, browser-support guide     | export         |
+| 15  | Changing a look Map or rule in place                  | MEDIUM   | looks guide, `src/core/looks.ts`           | react          |
+| 16  | Expecting a look in the legend or a scale             | MEDIUM   | looks guide                                | tools, styling |
 
-### react (9)
+### react (10)
 
 | #   | Mistake                                            | Priority | Source                                       | Cross-skill       |
 | --- | -------------------------------------------------- | -------- | -------------------------------------------- | ----------------- |
@@ -91,6 +93,7 @@ Boundaries chosen from developer tasks, not from entry points:
 | 7   | `initialPositions` given an iterator               | MEDIUM   | React and positions guides                   | layouts           |
 | 8   | Swapping `<Graph>` for `<MapGraph>` to change side | MEDIUM   | React guide, `src/react/graph.tsx`           | map               |
 | 9   | Unmounting the graphs out of sight                 | MEDIUM   | `graph-component` API, `src/react/graph.tsx` | core              |
+| 10  | Removing a name from `looks` to clear it           | MEDIUM   | `graph-component` API, `src/react/graph.tsx` | core              |
 
 ### shapes (13)
 
@@ -131,22 +134,23 @@ Boundaries chosen from developer tasks, not from entry points:
 | 15  | Cursors that land in different places or surfaces      | MEDIUM   | showPresence API                        | layouts     |
 | 16  | Editing a shape that is hidden                         | MEDIUM   | `src/editor/editor.ts`                  | tools       |
 
-### headless (12)
+### headless (13)
 
-| #   | Mistake                                       | Priority | Source                                  | Cross-skill |
-| --- | --------------------------------------------- | -------- | --------------------------------------- | ----------- |
-| 1   | Rasterizing the SVG without the font file     | HIGH     | server-side extracts guide              | export      |
-| 2   | Exporting before the graph has settled        | HIGH     | GraphCore API                           | core        |
-| 3   | Edges that never appear                       | HIGH     | `src/marks.ts`                          | core        |
-| 4   | Calling `exportPng` on a graph without a page | HIGH     | export API                              | export      |
-| 5   | Boxes that do not fit the drawn text          | MEDIUM   | readFont API                            | layouts     |
-| 6   | Labels missing from a small image             | MEDIUM   | server-side extracts guide              | export      |
-| 7   | Pictures that are square or missing           | MEDIUM   | export API                              | export      |
-| 8   | Treating a big graph like a page              | MEDIUM   | server-side extracts guide              | layouts     |
-| 9   | Waiting for an animation or a frame           | MEDIUM   | createGraph API                         | view        |
-| 10  | Keeping a graph after its export              | MEDIUM   | server-side extracts guide              | core        |
-| 11  | A size that is not above 0                    | MEDIUM   | createGraph API, `src/headless/page.ts` |             |
-| 12  | Measuring bold labels with the regular face   | MEDIUM   | readFont API                            |             |
+| #   | Mistake                                           | Priority | Source                                   | Cross-skill |
+| --- | ------------------------------------------------- | -------- | ---------------------------------------- | ----------- |
+| 1   | Rasterizing the SVG without the font file         | HIGH     | server-side extracts guide               | export      |
+| 2   | Exporting before the graph has settled            | HIGH     | GraphCore API                            | core        |
+| 3   | Edges that never appear                           | HIGH     | `src/marks.ts`                           | core        |
+| 4   | Calling `exportPng` in Node                       | HIGH     | export API, `src/export/png.ts`          | export      |
+| 5   | Boxes that do not fit the drawn text              | MEDIUM   | readFont API                             | layouts     |
+| 6   | Labels missing from a small image                 | MEDIUM   | server-side extracts guide               | export      |
+| 7   | Pictures that are square or missing               | MEDIUM   | export API                               | export      |
+| 8   | Treating a big graph like a page                  | MEDIUM   | server-side extracts guide               | layouts     |
+| 9   | Waiting for an animation or a frame               | MEDIUM   | createGraph API                          | view        |
+| 10  | Keeping a graph after its export                  | MEDIUM   | server-side extracts guide               | core        |
+| 11  | A size that is not above 0                        | MEDIUM   | createGraph API, `src/headless/page.ts`  |             |
+| 12  | Measuring bold labels with the regular face       | MEDIUM   | readFont API                             |             |
+| 13  | Creating the graph before its web font has loaded | MEDIUM   | createGraph API, `src/headless/index.ts` | export      |
 
 ### agent (12)
 
@@ -492,6 +496,10 @@ Keyboard keys one by one, `groups.shownAs`, `fitOnResize`, `watchGraphs`, `count
 
 - New references: `interaction/references/keyboard.md` (the keys, turning some off, focus; moved out of the skill to leave room), `layouts/references/progress.md` (the progress bar and `layoutend` fields, moved out of the skill to leave room), `styling/references/state-badges-and-size-scale.md`. `time/references/history.md` and `tanstack-db/references/journal.md` gained the `into` and `before` options. The new references are declared by hand in `skill_tree.yaml`.
 - Cross-references proposed for the shared tables: `styling` to `map` (`sizeScale` per map zoom level), `groups` to `view` (`shownAs` to anchor or fit a hidden node), `tools` to `core` (`watchGraphs`), `time` to `tanstack-db` (a before and after journal).
+
+### Aligned for 1.3.0
+
+Looks, the PNG of a graph without a page, canvas text measure and message channel slices without a page, the device ratio of a PNG in software, the legend after `refresh`, the `refresh` recipe (PRs 360 to 368). New references: `core/references/looks.md` (the API, the `L` type parameter, priority, groups, merged edges, history, costs) and `styling/references/restyle-a-few-elements.md` (states, looks or a registry with `refresh`, the scale trap, and the legend example moved out of the skill to leave room), declared by hand in `skill_tree.yaml`. Failure modes added: `core` (two, 14 to 16: a look `Map` or rule changed in place, a look expected in the legend or a scale), `react` (one, 9 to 10: a name removed from `looks` instead of `null`), `styling` (one, 14 to 15: an overlay value that moves a scale), `export` (one, 11 to 12: SVG icons missing from a PNG made in a worker; the blurry PNG in software became a slow PNG, since the default is now the device ratio), `headless` (one, 12 to 13: a graph created before its web font loads; `exportPng` on a graph without a page became `exportPng` in Node, without the TS2740 fence). Sentences changed: `groups` and `edges` (looks of folded groups and aggregated edges), `time` (a function look gets the copy of the instant), `tools` and `legend-entries.md` (the legend never reads looks; entries run again after `refresh`), `layouts` (label widths of `layers` from the canvas without a page in a browser), `core/references/rendering.md` (PNG ratio in software).
 
 ## Coverage and batch history
 
