@@ -4,7 +4,8 @@ description: >
   Use when saving a @bruno00o/graph graph as a PNG image, an SVG document, or
   an editable draw.io or Visio diagram, choosing its region, scale or exact
   size, pixel ratio, labels, grid, badges and background, keeping or dropping
-  the selection in a diagram, or exporting large graphs.
+  the selection in a diagram, exporting large graphs, or drawing PNG files in a
+  Web Worker from a graph without a page.
 metadata:
   purpose: >
     Saving a @bruno00o/graph graph as a PNG Blob, an SVG string, a draw.io file
@@ -20,8 +21,10 @@ sources:
   - src/export/diagram.ts
   - src/export/drawio.ts
   - src/export/vsdx.ts
+  - src/export/png.ts
   - docs/content/docs/(guide)/export.mdx
   - docs/content/docs/api/export.mdx
+  - docs/content/docs/(guide)/server-side-extracts.mdx
 requires:
   - core
 ---
@@ -32,18 +35,18 @@ Load the core skill first (`intent load @bruno00o/graph#core`). `@bruno00o/graph
 
 | Function | Resolves to | How it works |
 | --- | --- | --- |
-| `exportPng(graph, options?)` | A `Blob` of type `image/png` | Draws offscreen, in a WebGL2 context of its own freed at the end; needs a mounted graph |
+| `exportPng(graph, options?)` | A `Blob` of type `image/png` | Draws offscreen, in a WebGL2 context of its own freed at the end; a graph from `createGraph` draws on an `OffscreenCanvas`, in a page or a worker, not in Node |
 | `exportSvg(graph, options?)` | The text of an SVG document | Written from the scene, without reading pixels back: sharp at any size, selectable text |
 | `exportDrawio(graph, options?)` | The text of an uncompressed `.drawio` file | One page; every node a shape and every edge a connector attached to its two nodes, so the file stays editable |
 | `exportVsdx(graph, options?)` | A `Blob` of type `application/vnd.ms-visio.drawing` | The same diagram as a Visio drawing (Visio 2013 and later), with no dependency |
 
-`exportSvg`, `exportDrawio` and `exportVsdx` take a `GraphCore`, so they also work on a graph from `createGraph` without a browser (headless skill). `exportPng` takes a mounted graph only.
+All four take a `GraphCore`, so they also work on a graph from `createGraph` (headless skill): the SVG and the diagrams everywhere, Node included, and the PNG in a page or a Web Worker (see [Without a page](#without-a-page-png-in-a-page-or-a-worker)).
 
 For a graph on a map that must include the map tiles, `exportMapPng` from `@bruno00o/graph/map` does it (map skill): it takes `badges`, and no `size` or `grid`, since the image has the size of the map times `pixelRatio`, which takes `'auto'`, `'device'` or a number as in `exportPng`. `exportPng` and `exportSvg` draw the graph alone.
 
 ## Setup
 
-1. Mount the graph first (`mountGraph`, `<Graph>` or the map equivalents), or create it with `createGraph` for the SVG and the diagrams. A graph not made by one of them throws.
+1. Mount the graph first (`mountGraph`, `<Graph>` or the map equivalents), or create it with `createGraph`. A graph not made by one of them throws.
 2. Import the functions and wrap the result in a download. A PNG is already a `Blob`; an SVG is a string, so wrap it in a `Blob` of type `image/svg+xml`.
 
 ```ts
@@ -71,7 +74,7 @@ download(new Blob([await exportSvg(graph)], { type: 'image/svg+xml' }), 'graph.s
 
 An editable diagram is downloaded the same way: `exportDrawio` gives text, so wrap it in a `Blob` of type `application/vnd.jgraph.mxfile`, and `exportVsdx` gives the `Blob` itself.
 
-`exportPng` takes a `GraphInstance`; the other three take a `GraphCore`, which a mounted graph is too. A typed instance from `mountGraph` is accepted as is, so a helper can declare its parameter `GraphInstance` (`import type { GraphInstance } from '@bruno00o/graph'`), a generic `GraphInstance<S>`, or `GraphCore` for the SVG and the diagrams. There is no flag to ask whether a graph is destroyed: await the export inside `try` and treat any rejection as a failure.
+All four take a `GraphCore`, which a mounted graph is too. A typed instance from `mountGraph` is accepted as is, so a helper can declare its parameter `GraphCore` or `GraphInstance` (`import type { GraphCore } from '@bruno00o/graph'`), or a generic `GraphCore<S>`. There is no flag to ask whether a graph is destroyed: await the export inside `try` and treat any rejection as a failure.
 
 In React, read the graph with `useGraph()` inside `<Graph>`, or keep the instance from the `ref` (react skill), and call the same functions from an event handler.
 
@@ -93,7 +96,7 @@ In React, read the graph with `useGraph()` inside `<Graph>`, or keep the instanc
 | `background` | Any CSS color resolved with the current theme, a `--graph-*` token, or `'transparent'` | `'var(--graph-paper)'` |
 | `time` | Moment, in milliseconds after they start, of the dashes of `flow` edges. The image is still | `0` |
 | `window` | Time window of the export (`{ start, end }`), or `null` for every element whatever its time. Merged edges that hold only the edges of the window (`aggregateMembers`) keep those of the screen | The window of the graph |
-| `pixelRatio` (PNG) | Image pixels per CSS pixel: a number above 0, `'device'` (the device ratio) or `'auto'` (the device ratio, 1 in software) | The ratio the graph draws at (1 in software with `pixelRatio: 'auto'`) |
+| `pixelRatio` (PNG) | Image pixels per CSS pixel: a number above 0, `'device'` (the device ratio) or `'auto'` (the device ratio, 1 in software) | The device ratio, also in software, or the `pixelRatio` of the definition when it is a number, capped by the drawing buffer; 1 for a graph from `createGraph` |
 | `embedImages` (SVG) | Copy every node image into the document as a data URL | `true` |
 | `images` (SVG) | `(src) => { href, width, height } \| null`, async allowed: reads each image URL once, the icons of state badges included, and gives the URL to write and the size, or `null` to leave it out. It replaces loading and `embedImages`; made for a graph without a page, which loads nothing | none |
 
@@ -121,7 +124,7 @@ const linked = await exportSvg(graph, { embedImages: false, background: '#ffffff
 - By default the file shows what the graph shows: same area, same zoom, same labels, grid, shapes and hulls. `region: 'graph'` frames every node and shape instead, which is the usual choice for a file meant to be read without the screen.
 - `zoom` changes the scale of the content, with either region: it is the scale of the file in CSS pixels per world unit, so `zoom` alone sets the size of a `region: 'graph'` file. The current zoom of the view is `graph.store.get().view.zoom`: pass twice that value for twice the screen scale. Nodes sized in world units grow with it, while edge widths, labels and nodes with `units: 'screen'` keep their size in pixels, as when you zoom on screen (a node with `sizeScale`, styling skill, is drawn at the size its factor gives at the zoom of the export, label text keeping its size); a mark with `widthScale: 'shrink'` (edges skill) narrows its edges and shape outlines when the export zoom is below 1, as on screen. A larger `zoom` gives a larger file of the same region, never a crop.
 - `size` fixes the image instead: every file has the same pixels whatever the graph, which suits thumbnails and batches. The export picks the largest zoom at which the region fits inside, so the rest of the longer side shows the background. With `region: 'view'`, the whole area the view shows fits inside, so another aspect shows more of the graph around it. A PNG has exactly `size` pixels whatever `pixelRatio`; an SVG takes `size` as its width and height in CSS pixels. Giving `zoom` too throws a `RangeError`, as does a side that is not a finite number of pixels, 1 or more.
-- `pixelRatio` is image pixels per CSS pixel and takes the values of the `pixelRatio` of `defineGraph` (`'auto'`, `'device'`, a number above 0; anything else throws), which ignore the definition and the drawing buffer limits. By default it is the one the graph draws at: the device ratio, the `pixelRatio` of the definition, or 1 when WebGL runs in software (core skill), also for a graph that was suspended or mounted suspended. Without `size`, the file is `CSS size x pixelRatio` pixels: raise it for print. With `size`, the pixels stay and the area drawn is `size / pixelRatio`: a smaller ratio draws the graph with relatively larger labels and edge widths.
+- `pixelRatio` is image pixels per CSS pixel and takes the values of the `pixelRatio` of `defineGraph` (`'auto'`, `'device'`, a number above 0; anything else throws), which ignore the definition and the drawing buffer limits. By default it is the device pixel ratio, even when WebGL runs in software and the canvas draws at 1 (core skill), so the image stays sharp; a `pixelRatio` number in the definition replaces it, and the largest drawing buffer of the device caps it. The same holds for a graph that was suspended or mounted suspended. A graph from `createGraph` defaults to 1, the same image on every machine. Without `size`, the file is `CSS size x pixelRatio` pixels: raise it for print. With `size`, the pixels stay and the area drawn is `size / pixelRatio`: a smaller ratio draws the graph with relatively larger labels and edge widths.
 - Past 4,096 pixels on a side the PNG is drawn in tiles, so its size is bounded by memory, not by the GPU. Labels are chosen once for the whole image, so none is cut or doubled at a tile edge. The PNG records its pixel density.
 - The file is one picture of one moment: positions, containers and hulls are read when the export starts, so a layout or a drag that goes on during the call does not tear it. Hulls follow the `window` and `zoom` of the export, not those of the screen. Shapes are drawn at their data, never at the draft of a shape editor in progress.
 - Children of an unfolded group that are spread apart are drawn where the screen shows them; at another `zoom` their pixel gaps scale with it.
@@ -168,6 +171,44 @@ console.log(drawio.length, framed.length, visio.size)
 - Edges with a `flow` are drawn as still dashes at `time`. At `0`, every pattern starts at the source of its edge, so two exports of the same graph match. The SVG holds no animation.
 - SVG text uses the font of the theme and is not embedded: a viewer without that font falls back to another one, so labels may be a little wider or narrower. An image the browser cannot load, for lack of CORS headers for instance, is left out of the file as it is on screen. Great-circle edges (`geodesic`) are not drawn as arcs in an SVG, and the SVG of a graph on a map always draws the flat map.
 
+### Without a page: PNG in a page or a worker
+
+`exportPng` draws a graph from `createGraph` (headless skill) with WebGL2 on an `OffscreenCanvas` it creates for the export and frees at the end, with every option of a mounted graph and the same image to the pixel when the text is measured with a canvas. The renderer is loaded at the first such export, about 22 kB gzip, unless the page already mounts graphs. It needs no frame, so it goes on in a hidden tab, but an export in bulk belongs in a Web Worker: a hidden tab spaces the timers of its main thread, and the worker keeps the page free (2,000 nodes laid out and exported: 23 s on the main thread of a hidden tab, 4.6 to 5 s in a worker).
+
+```ts
+import { defineGraph, type Mark } from '@bruno00o/graph'
+import { exportPng } from '@bruno00o/graph/export'
+import { createGraph } from '@bruno00o/graph/headless'
+import { force } from '@bruno00o/graph/layouts/force'
+
+type Job = { name: string }
+declare function marksOf(job: Job): Mark[]
+declare const fonts: FontFaceSet
+
+const family = 'Inter'
+const loaded = new FontFace(family, 'url(/fonts/Inter-Regular.woff2)').load().then((face) => fonts.add(face))
+
+self.addEventListener('message', async ({ data }: MessageEvent<{ jobs: Job[] }>) => {
+  await loaded
+  for (const job of data.jobs) {
+    const graph = createGraph({
+      definition: defineGraph({ marks: marksOf(job), layout: force() }),
+      theme: { font: family },
+    })
+    await graph.settled()
+    const png = await exportPng(graph, { region: 'graph', size: { width: 1600 } })
+    graph.destroy()
+    self.postMessage({ job, png })
+  }
+})
+```
+
+- `fonts` is `self.fonts` in the worker. A worker draws labels in the fonts of the system and the faces added to it: load the font of `theme.font` and add it before creating the graph, which then measures its labels with the canvas in that font, so the frame fits the drawn labels. `exportPng` waits for fonts still loading.
+- `pixelRatio` defaults to 1: `size` gives the pixels. `'device'` and `'auto'` read the device ratio of the page, which a worker does not know: 1 there too.
+- Node images are fetched and decoded with `createImageBitmap` in a worker. No browser decodes an SVG image there: it is left out, with a warning in development. Use PNG or WebP images, or export from the page.
+- Without WebGL2 (WebKit on Linux in a worker, a blocked GPU), it rejects with a `DOMException` named `NotSupportedError`: fall back to `exportSvg`. In Node, Deno or Bun, which have no `OffscreenCanvas`, it rejects with a `TypeError` that points to the server-side extracts guide: rasterize the SVG (headless skill).
+- Each export takes a WebGL2 context for its time only: on the main thread it counts among the contexts of the page while it draws, in a worker it does not.
+
 ### Large graphs and suspended graphs
 
 A suspended graph (core skill) exports as usual: the PNG takes a WebGL context of its own while it draws, as for any graph, and gives it back at the end. `exportPng` and `exportSvg` read the scene in one pass and build the output in memory. With 50,000 nodes and 100,000 edges, an SVG of the view takes about half a second and weighs about 25 MB, and a PNG of the view takes about the same time. Very large PNGs are encoded strip by strip (287 megapixels: about 11 seconds). For an SVG that heavy, prefer the PNG, or `labels: 'none'`, or a smaller region.
@@ -194,9 +235,13 @@ An export draws the scene only: no CSS background on the container, no HTML over
 
 `zoom` rescales the content (world-sized nodes grow, edge widths and labels keep their pixel size, except marks with `widthScale: 'shrink'` below zoom 1), `pixelRatio` only adds pixels. A sharper print needs `pixelRatio`; a bigger area of detail needs `zoom`. Neither accepts zero, a negative number or `Infinity`: they throw a `RangeError`, as do a `padding` that is negative or not finite and a `time` that is not finite.
 
-### MEDIUM A blurry PNG from a graph drawn in software
+### MEDIUM A slow PNG from a graph drawn in software
 
-Where WebGL runs in software, a definition with the default `pixelRatio: 'auto'` draws at one pixel per CSS pixel, and `exportPng` takes that ratio by default: the file is half as sharp as on a GPU screen of ratio 2. Pass `pixelRatio: 'device'`, or a number such as 2, to the export when the file must be sharp.
+Where WebGL runs in software, the canvas draws at one pixel per CSS pixel, but `exportPng` still defaults to the device ratio, so on a screen of ratio 2 it shades four times the pixels of the screen: 2,000 nodes take 3.8 s at ratio 2 against 2.4 s at ratio 1 in Chrome with SwiftShader. When speed matters more than sharpness, pass `pixelRatio: 1`, or `'auto'`, which lowers the ratio to 1 in software.
+
+### MEDIUM SVG icons missing from a PNG made in a worker
+
+In a Web Worker, `exportPng` decodes node images with `createImageBitmap`, and no browser decodes an SVG image there: SVG icons and badge icons are left out of the PNG, with one warning in development. Give the nodes PNG or WebP images, or export from the page.
 
 ### MEDIUM Passing `zoom` and `size` together
 
@@ -281,12 +326,12 @@ await exportPng(graph, { labels: 'visible-only' })
 
 The task is done when:
 
-- the export is awaited, from a visible, mounted and not destroyed graph;
+- the export is awaited, from a visible mounted graph or a settled graph from `createGraph`, not destroyed;
 - the file has the region, scale or `size`, and pixel size asked for, checked by opening it;
 - the background is what the file needs: the paper color, a chosen color or `'transparent'`;
 - a PNG is saved as a `Blob`, an SVG as a `Blob` of type `image/svg+xml`, a draw.io file as a `Blob` of type `application/vnd.jgraph.mxfile`, a Visio drawing as the `Blob` `exportVsdx` returns, and the object URL is revoked after the download;
 - a diagram has the `states` it needs and a `size` or `zoom` that suits a map;
-- every rejection (destroyed graph, no WebGL2, a drawing buffer refused, an empty area) is handled, with a message for the user;
+- every rejection (destroyed graph, no WebGL2, no `OffscreenCanvas` in Node, a drawing buffer refused, an empty area) is handled, with a message for the user;
 - `tsc` accepts the code.
 
 ## References
