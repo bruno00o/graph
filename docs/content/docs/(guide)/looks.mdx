@@ -21,7 +21,7 @@ const definition = defineGraph({
 })
 ```
 
-The names become types: `graph.looks` accepts `'loading'` and `'changed'` only, and another name throws a `TypeError`. At most 32 names. Their order is their priority: where two looks set the same property of an element, the first name wins. Each property is decided on its own, so a node can take its outline from one look and its opacity from another.
+The names become types: `graph.looks` accepts `'loading'` and `'changed'` only, and another name throws a `TypeError`. A definition takes at most 32 names, `defineGraph` throws a `RangeError` beyond. Their order is their priority: where two looks set the same property of an element, the first name wins. Each property is decided on its own, so a node can take its outline from one look and its opacity from another.
 
 ## Set a look
 
@@ -40,7 +40,7 @@ graph.looks.set('loading', {
 graph.looks.clear('loading')
 ```
 
-`set` replaces everything the name held, nodes and edges together: a kind left out has no look under the name any more. The graph compares the new looks with the old ones key by key, and draws again only the elements whose look changed: a key with the same look object, or a look equal by content, costs a comparison. Passing the same `Map` or rule object again does nothing, so never change one in place: pass a new one. A function is called for each element when the look is set, and again each time the element is written, such as when its item changes. It returns a look or `null`.
+`set` replaces everything the name held, nodes and edges together: a kind left out has no look under the name any more. The graph compares the new looks with the old ones key by key, and draws again only the elements whose look changed: a key with the same look object, or a look equal by content, costs a comparison. Passing the same `Map` or rule object again does nothing, so never change one in place: pass a new one. A function is called for each element when the look is set, and again each time the element is written, such as when its item changes or `graph.refresh` names it. Setting the same function on the same keys again calls nothing: pass a new function, or refresh the keys, when what it reads has changed. It returns a look or `null`.
 
 `get(name)` lists the keys given to a name, `has(name, element)` tells whether one was. A key can take a look before its element exists: the element takes it when it arrives, and keeps it if it leaves and comes back.
 
