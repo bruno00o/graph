@@ -1080,7 +1080,7 @@ export function createZoomClusters<N = unknown>(
           }
         } else {
           const index = leafIndex[node] ?? -1
-          if (stacked !== null && container[index] === 1 && stacked[slot[index] ?? 0] === 1) {
+          if (stacked !== null && container[index] !== 0 && stacked[slot[index] ?? 0] === 1) {
             px = pointX[node] ?? Number.NaN
             py = pointY[node] ?? Number.NaN
             usable = Number.isFinite(px) && Number.isFinite(py)

@@ -117,7 +117,7 @@ function* readPiles(
     const { nodes } = internals.scene
     const end = Math.min(capacity, begin + chunk, nodes.capacity)
     for (let at = begin; at < end; at++) {
-      if (nodes.alive[at] !== 1 || nodes.container[at] !== 1) continue
+      if (nodes.alive[at] !== 1 || nodes.container[at] === 0) continue
       if (plan.stacked[nodes.slot[at] ?? 0] === 1 && nodes.keys[at] !== undefined) found.push(at)
     }
     yield
@@ -140,7 +140,7 @@ function* readPiles(
         if (at < 0 || nodes.alive[at] !== 1 || (owner[at] ?? -1) >= 0 || at === pile) continue
         owner[at] = pile
         list.push(at)
-        if (nodes.container[at] === 1) stack.push(child)
+        if (nodes.container[at] !== 0) stack.push(child)
         if (++walked % chunk === 0) yield
       }
     }
@@ -172,7 +172,7 @@ export function* readScene(
     for (let at = begin; at < end; at++) {
       if (nodes.alive[at] !== 1 || plan.followed[nodes.slot[at] ?? 0] !== 1) continue
       const stacked = plan.stacked[nodes.slot[at] ?? 0] === 1
-      if (nodes.container[at] === 1 && !stacked) continue
+      if (nodes.container[at] !== 0 && !stacked) continue
       if (owner !== null && (owner[at] ?? -1) >= 0) continue
       const key = nodes.keys[at]
       if (key === undefined) continue
@@ -185,13 +185,13 @@ export function* readScene(
         weight[leaf] = mass
         if (mass !== 1) heavy = true
       }
-      if (nodes.container[at] === 1) {
+      if (nodes.container[at] !== 0) {
         pilePoints.push(leaf)
         let sumX = 0
         let sumY = 0
         let placed = 0
         for (const member of piles?.members.get(at) ?? []) {
-          if (nodes.container[member] === 1 || positions.placed[member] !== 1) continue
+          if (nodes.container[member] !== 0 || positions.placed[member] !== 1) continue
           const part = massOf(internals, plan, member)
           sumX += internals.baseX(member) * part
           sumY += internals.baseY(member) * part
@@ -229,7 +229,7 @@ export function* readScene(
         leafOf[member] = leaf
         ownerKeys.push(key)
         ownerPoints.push(leaf)
-        if (container[member] === 1) continue
+        if (container[member] !== 0) continue
         innerKeys.push(key)
         inner.push(member)
         innerWeight.push(massOf(internals, plan, member))

@@ -36,6 +36,7 @@ function definitionOf(
   clusters: FollowedZoomClusters<Spot>,
   spots: readonly Spot[],
   links: readonly Link[] = [],
+  shape: 'rectangle' | 'circle' = 'rectangle',
 ) {
   return defineGraph({
     marks: [
@@ -55,7 +56,13 @@ function definitionOf(
         minZoom: (group) => group.minZoom,
         maxZoom: (group) => group.maxZoom,
       }),
-      groups(spots, { by: 'site', name: 'sites', min: 2, minZoom: clusters.minZoom }),
+      groups(spots, {
+        by: 'site',
+        name: 'sites',
+        min: 2,
+        minZoom: clusters.minZoom,
+        container: { shape },
+      }),
       nodes(spots, {
         name: 'spots',
         x: 'x',
@@ -149,6 +156,24 @@ describe('createZoomClusters over groups()', () => {
     expect(await shownAt(graph, zoom / 1.5)).not.toContain('a0')
     const near = await shownAt(graph, zoom * 2)
     for (const key of ['a0', 'a1', 'a2', pileA]) expect(near).toContain(key)
+  })
+
+  it('keeps an unfolded round group as one element, its members not counted again', async () => {
+    const clusters = createZoomClusters<Spot>({ radius: 40 })
+    const spots = [
+      ...Array.from({ length: 6 }, (_, at) => ({ id: `a${at}`, x: 0, y: 0, site: 'A' })),
+      { id: 'far', x: 500, y: 0 },
+    ]
+    const graph = open(definitionOf(clusters, spots, [], 'circle'))
+    const pileA = graph.groups.keyOf('sites', 'A')
+    clusters.follow(graph, { nodes: ['spots', 'sites'] })
+    await clusters.settled()
+    const folded = zones(clusters)
+    expect(folded).toEqual([JSON.stringify([7, ['far', pileA].sort(), 500 / 7, 0, null])])
+    graph.groups.unfold([pileA])
+    await clusters.settled()
+    expect(zones(clusters)).toEqual(folded)
+    for (const key of ['a0', 'a5']) expect(clusters.minZoomOf(key)).toBe(clusters.minZoomOf(pileA))
   })
 
   it('moves a member that leaves its group to a point of its own', async () => {
