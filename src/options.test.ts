@@ -108,6 +108,7 @@ import type {
   NodeScalesOptions,
   NodeStateStyle,
   NumberScale,
+  PartialStateLook,
   PathOptions,
   PositionResetOptions,
   PositionSnapshotOptions,
@@ -324,6 +325,7 @@ interface Inputs {
   NodeScalesOptions: NodeScalesOptions
   NumberScale: NumberScale
   OrthogonalRoutingOptions: OrthogonalRoutingOptions
+  PartialStateLook: PartialStateLook
   PathOptions: PathOptions<Marks>
   PersistPositionsOptions: PersistPositionsOptions<Item, string, 'muted'>
   PersistShapeFields: PersistShapeFields<Item>

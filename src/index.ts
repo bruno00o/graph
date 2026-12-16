@@ -231,6 +231,7 @@ export type {
   NumberChannel,
   NumberScale,
   NumberScaleType,
+  PartialStateLook,
   PathDirection,
   PathFinder,
   PathOptions,

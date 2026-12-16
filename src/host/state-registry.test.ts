@@ -161,3 +161,122 @@ describe('StateRegistry', () => {
     expect(buffers.nodeMask[g]).toBe(0b10)
   })
 })
+
+describe('partial looks', () => {
+  function merged(down: readonly string[] = [], names: readonly string[] = ['down']) {
+    const model = createGraphModel()
+    model.setMarks([
+      nodes(['a', 'b', 'c'].map((id) => ({ id }))),
+      edges(
+        [
+          { id: 'ab1', source: 'a', target: 'b' },
+          { id: 'ab2', source: 'a', target: 'b' },
+          { id: 'ab3', source: 'a', target: 'b' },
+          { id: 'bc1', source: 'b', target: 'c' },
+        ],
+        { source: 'source', target: 'target' },
+      ),
+    ])
+    const changes = model.flush()
+    const buffers = new StateBuffers()
+    let halved = false
+    const registry = new StateRegistry(model, buffers, {
+      indexOf: (key) =>
+        key === 'bc1' ? (model.edge('bc1')?.index ?? -1) : (model.edge('ab1')?.index ?? -1),
+      keysAt: (index, end) =>
+        index === (model.edge('bc1')?.index ?? -1)
+          ? null
+          : end === undefined
+            ? ['ab1', 'ab2', 'ab3']
+            : end === 'source'
+              ? ['ab1']
+              : ['ab2', 'ab3'],
+      halvedAt: () => halved,
+    })
+    registry.define(names, new Set(['down']))
+    registry.apply(changes)
+    registry.set('down', { edges: [...down] })
+    return {
+      model,
+      buffers,
+      registry,
+      halve: () => {
+        halved = true
+        registry.refreshEdges([0])
+      },
+    }
+  }
+
+  it('places the internal bit of a partial state just below its own', () => {
+    const { registry } = merged()
+    expect(registry.names).toEqual(['selected', 'hovered', 'focused', 'down'])
+    expect(registry.bit('down')).toBe(4)
+    expect(registry.bitCount).toBe(5)
+    expect(registry.bitsOf()).toEqual([0, 1, 2, 4])
+  })
+
+  it('marks an aggregate partly in a state with both bits, and fully in with one', () => {
+    const { model, buffers, registry } = merged(['ab1'])
+    expect(buffers.edgeMask[0]).toBe(0b11000)
+    expect(buffers.edgeMask[model.edge('ab2')?.index ?? -1]).toBe(0)
+    registry.set('down', { edges: ['ab1', 'ab2', 'ab3'] })
+    expect(buffers.edgeMask[0]).toBe(0b10000)
+    registry.set('down', { edges: ['ab1', 'ab2'] })
+    expect(buffers.edgeMask[0]).toBe(0b11000)
+    registry.set('down', { edges: [] })
+    expect(buffers.edgeMask[0]).toBe(0)
+  })
+
+  it('leaves a plain edge never partial', () => {
+    const { model, buffers } = merged(['bc1'])
+    const bc1 = model.edge('bc1')?.index ?? -1
+    expect(buffers.edgeMask[bc1]).toBe(0b10000)
+    expect(buffers.edgeMask[0]).toBe(0)
+  })
+
+  it('judges each half by its own members', () => {
+    const { buffers, registry, halve } = merged(['ab1'])
+    halve()
+    expect(buffers.edgeNear[0]).toBe(0b10000)
+    expect(buffers.edgeFar[0]).toBe(0)
+    registry.set('down', { edges: ['ab1', 'ab2'] })
+    expect(buffers.edgeNear[0]).toBe(0b10000)
+    expect(buffers.edgeFar[0]).toBe(0b11000)
+    registry.set('down', { edges: ['ab2', 'ab3'] })
+    expect(buffers.edgeNear[0]).toBe(0)
+    expect(buffers.edgeFar[0]).toBe(0b10000)
+  })
+
+  it('hides an aggregate only when all its members hide, and styles the rest', () => {
+    const { buffers, registry } = merged(['ab1'])
+    buffers.setStyle('edges', registry.bit('down'), { hide: true })
+    registry.set('down', { edges: ['ab1', 'ab2'] })
+    expect(buffers.edgeMask[0]).toBe(0b1000)
+    registry.set('down', { edges: ['ab1', 'ab2', 'ab3'] })
+    expect(buffers.edgeMask[0]).toBe(0b10000)
+  })
+
+  it('places the bit of a hide state declared after a partial one', () => {
+    const { buffers, registry } = merged(['ab1'], ['down', 'gone'])
+    expect(registry.bit('down')).toBe(4)
+    expect(registry.bit('gone')).toBe(5)
+    expect(registry.bitCount).toBe(6)
+    expect(registry.bitsOf()).toEqual([0, 1, 2, 4, 5])
+    buffers.setStyle('edges', registry.bit('gone'), { hide: true })
+    registry.set('gone', { edges: ['ab1', 'ab2', 'ab3'] })
+    expect(buffers.edgeMask[0]).toBe(0b111000)
+    registry.set('gone', { edges: ['ab1'] })
+    expect(buffers.edgeMask[0]).toBe(0b11000)
+  })
+
+  it('reallocates the bits when partial looks come and go', () => {
+    const { buffers, registry } = merged(['ab1'])
+    expect(buffers.edgeMask[0]).toBe(0b11000)
+    expect(registry.define(['down'], new Set())).toBe(true)
+    expect(registry.bit('down')).toBe(3)
+    expect(buffers.edgeMask[0]).toBe(0b1000)
+    expect(registry.define(['down'], new Set(['down']))).toBe(true)
+    expect(buffers.edgeMask[0]).toBe(0b11000)
+    expect(registry.define(['down'], new Set(['down']))).toBe(false)
+  })
+})

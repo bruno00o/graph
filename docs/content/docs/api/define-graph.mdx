@@ -42,9 +42,13 @@ type StateStyles<S extends string = string> = {
 
 <api-table path="index.ts" name="NodeStateStyle" />
 
-`hide` takes the members out of the drawing while they keep their states. See [Hide without losing state](/docs/transformations#hide-without-losing-state). `others` styles the elements outside the state while it has a member. See [Style the others](/docs/states#style-the-others).
+`hide` takes the members out of the drawing while they keep their states. See [Hide without losing state](/docs/transformations#hide-without-losing-state). `others` styles the elements outside the state while it has a member. See [Style the others](/docs/states#style-the-others). `partial` styles a merged edge whose members are partly in the state. See [Part of a merged edge in a state](/docs/states#part-of-a-merged-edge-in-a-state).
 
 `StateStyle` has the same properties without `badges`: it is the style of the edges and of the shapes in a [style by kind](#style-by-kind).
+
+### Partly in a state
+
+<api-table path="index.ts" name="PartialStateLook" />
 
 ### Badges of a state
 

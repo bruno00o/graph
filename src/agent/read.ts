@@ -41,6 +41,7 @@ export class Frame {
   readonly width: number
   readonly height: number
   readonly names: readonly string[]
+  readonly #bits: readonly number[]
   readonly onScreen: Uint8Array
   readonly edgesOn: Uint8Array
   readonly nodes: number[] = []
@@ -61,6 +62,7 @@ export class Frame {
       hide: shot.states.hide,
     }
     this.names = [...builtInStates, ...freeStateNames(internals.definition().states)]
+    this.#bits = internals.stateBits()
     const { nodes, edges } = shot.scene
     this.onScreen = new Uint8Array(nodes.capacity)
     this.edgesOn = new Uint8Array(edges.capacity)
@@ -159,9 +161,10 @@ export class Frame {
 
   stateNames(mask: number): string[] {
     const out: string[] = []
-    for (let bit = 0; bit < this.names.length; bit++) {
-      if ((mask >>> bit) & 1) out.push(this.names[bit] ?? `#${bit}`)
-    }
+    const bits = this.#bits
+    this.names.forEach((name, at) => {
+      if (((mask >>> (bits[at] ?? 0)) & 1) === 1) out.push(name)
+    })
     return out
   }
 

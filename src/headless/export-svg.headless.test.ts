@@ -147,4 +147,40 @@ describe('exportSvg without a page', () => {
     graph.destroy()
     await expect(exportSvg(graph)).rejects.toThrow('graph: cannot export a destroyed graph')
   })
+
+  it('styles a merged edge partly in a state with its partial look', async () => {
+    const graph = createGraph({
+      definition: defineGraph({
+        marks: [
+          nodes(items, { label: { text: (item) => item.label } }),
+          edges(
+            [
+              { id: 'ab1', source: 'a', target: 'b' },
+              { id: 'ab2', source: 'a', target: 'b' },
+              { id: 'bc', source: 'b', target: 'c' },
+            ],
+            { source: (link) => link.source, target: (link) => link.target, merge: true },
+          ),
+        ],
+        states: { down: { edges: { opacity: 0.9, partial: { opacity: 0.5 } } } },
+      }),
+      title: 'Partial',
+    })
+    await graph.settled()
+    graph.states.set('down', { edges: ['ab1'] })
+    await graph.settled()
+    const partial = await exportSvg(graph, { region: 'graph', labels: 'none' })
+    expect(partial).toContain('opacity="0.5"')
+    graph.states.set('down', { edges: ['ab1', 'ab2'] })
+    await graph.settled()
+    const whole = await exportSvg(graph, { region: 'graph', labels: 'none' })
+    expect(whole).toContain('opacity="0.9"')
+    expect(whole).not.toContain('opacity="0.5"')
+    graph.states.set('down', { edges: [] })
+    await graph.settled()
+    const plain = await exportSvg(graph, { region: 'graph', labels: 'none' })
+    expect(plain).not.toContain('opacity="0.5"')
+    expect(plain).not.toContain('opacity="0.9"')
+    graph.destroy()
+  })
 })

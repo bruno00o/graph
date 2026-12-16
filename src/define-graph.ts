@@ -5,7 +5,13 @@ import { maxLayerSlots } from './core/mark-layers'
 import { shapeEngineOf } from './core/shape-engine'
 import { type SizeScaleOptions, sizeSlots } from './core/size-scale'
 import { spreadGap } from './core/spread'
-import { byKind, freeStateNames, maxFreeStates } from './core/state-names'
+import {
+  byKind,
+  freeStateNames,
+  isBuiltInState,
+  maxFreeStates,
+  partialStateNames,
+} from './core/state-names'
 import { resolvePadding } from './core/view'
 import { leastWidth, type WidthScaleOptions, widthSlots } from './core/width-scale'
 import { withoutUndefined } from './core/without-undefined'
@@ -390,20 +396,52 @@ function freezeBadges(badges: unknown): StateBadges {
   return Object.freeze(frozen)
 }
 
+function freezePartial(name: string, partial: unknown): StateLook {
+  if (typeof partial !== 'object' || partial === null) {
+    throw new TypeError(`defineGraph: the partial look of state "${name}" must be a state look`)
+  }
+  const look = partial as StateLook
+  if (look.hide !== undefined) {
+    throw new TypeError('defineGraph: the partial look of a state takes no hide')
+  }
+  return Object.freeze(freezeLook(look))
+}
+
 function freezeStyle(
   style: NodeStateStyle | undefined,
   kind: 'nodes' | 'edges' | 'shapes' | null,
+  name: string,
 ): NodeStateStyle {
-  const { badges, ...rest } = withoutUndefined(style ?? {})
+  const { badges, partial, ...rest } = withoutUndefined(style ?? {})
   if (badges !== undefined && (kind === 'edges' || kind === 'shapes')) {
     throw new TypeError(`defineGraph: badges are for nodes, ${kind} of a state take none`)
   }
+  if (partial !== undefined) {
+    if (kind === 'nodes' || kind === 'shapes') {
+      throw new TypeError(`defineGraph: partial is for edges, ${kind} of a state take none`)
+    }
+    if (isBuiltInState(name)) {
+      throw new TypeError(
+        `defineGraph: the built-in state "${name}" takes no partial, declare a free state`,
+      )
+    }
+  }
   const look = freezeLook(rest)
-  const own = badges === undefined ? look : { ...look, badges: freezeBadges(badges) }
+  const own =
+    badges === undefined && partial === undefined
+      ? look
+      : {
+          ...look,
+          ...(badges === undefined ? {} : { badges: freezeBadges(badges) }),
+          ...(partial === undefined ? {} : { partial: freezePartial(name, partial) }),
+        }
   const others = style?.others
   if (!others) return Object.freeze(own)
   if ((others as NodeStateStyle).badges !== undefined) {
     throw new TypeError('defineGraph: others of a state take no badges')
+  }
+  if ((others as NodeStateStyle).partial !== undefined) {
+    throw new TypeError('defineGraph: others of a state take no partial')
   }
   return Object.freeze({ ...own, others: Object.freeze(freezeLook(others)) })
 }
@@ -414,12 +452,12 @@ function freezeStates<S extends string>(states: StateStyles<S>): StateStyles<S> 
     const style = (states as Record<string, NodeStateStyle | StateKindStyles | undefined>)[name]
     if (style && byKind(style)) {
       const kinds: { nodes?: NodeStateStyle; edges?: StateStyle; shapes?: StateStyle } = {}
-      if (style.nodes) kinds.nodes = freezeStyle(style.nodes, 'nodes')
-      if (style.edges) kinds.edges = freezeStyle(style.edges, 'edges')
-      if (style.shapes) kinds.shapes = freezeStyle(style.shapes, 'shapes')
+      if (style.nodes) kinds.nodes = freezeStyle(style.nodes, 'nodes', name)
+      if (style.edges) kinds.edges = freezeStyle(style.edges, 'edges', name)
+      if (style.shapes) kinds.shapes = freezeStyle(style.shapes, 'shapes', name)
       frozen[name] = Object.freeze(kinds)
     } else {
-      frozen[name] = freezeStyle(style, null)
+      frozen[name] = freezeStyle(style, null, name)
     }
   }
   return Object.freeze(frozen) as StateStyles<S>
@@ -467,9 +505,10 @@ export function defineGraph<
   checkSizes(options.marks)
   const states = freezeStates(options.states ?? ({} as StateStyles<S>))
   const free = freeStateNames(states)
-  if (free.length > maxFreeStates) {
+  const partial = partialStateNames(states)
+  if (free.length + partial.size > maxFreeStates) {
     throw new RangeError(
-      `defineGraph: at most ${maxFreeStates} states besides selected, hovered and focused`,
+      `defineGraph: at most ${maxFreeStates} states and partial looks besides selected, hovered and focused`,
     )
   }
   const definition: Omit<ResolvedDefinition<S, M>, keyof GraphDefinition> &

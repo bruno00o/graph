@@ -130,4 +130,25 @@ describe('subgraphOf and the visibility of an outside stand', () => {
     expect(sub.nodes.map((node) => node.key)).toEqual(['m'])
     expect(sub.edges).toEqual([])
   })
+
+  it('leaves out a node hidden by a state declared after a partial state', () => {
+    const items = [
+      { id: 'm', x: 0, y: 0 },
+      { id: 'n', x: 10, y: 0 },
+    ]
+    const links = [{ id: 'm-n', from: 'm', to: 'n' }]
+    const graph = createGraph({
+      definition: defineGraph({
+        marks: [edges(links, { source: 'from', target: 'to' }), nodes(items, { x: 'x', y: 'y' })],
+        states: { down: { edges: { partial: { opacity: 0.5 } } }, gone: { hide: true } },
+        layout: null,
+      }),
+    })
+    graph.states.set('gone', { nodes: ['n'] })
+    expect(graph.count().shown.nodes).toBe(1)
+    expect(subgraphOf(graph, ['m']).nodes.map((node) => node.key)).toEqual(['m'])
+    graph.states.set('gone', { nodes: [] })
+    expect(subgraphOf(graph, ['m']).nodes.map((node) => node.key)).toEqual(['m', 'n'])
+    graph.destroy()
+  })
 })

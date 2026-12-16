@@ -220,6 +220,7 @@ export function coreStillborn<S extends string, M extends Mark, G extends object
     containers: () => null,
     palette: () => new Uint8Array(0),
     masks: () => new Uint32Array(0),
+    stateBits: () => [],
     edgeMembers: () => null,
     datum: () => undefined,
     sight: () => ({ zoom: 1, time: null, layers: null, hide: null }),

@@ -38,6 +38,7 @@ export interface GraphInternals {
   containers(): ContainerFrame | null
   palette(): Uint8Array
   masks(): Uint32Array
+  stateBits(): readonly number[]
   edgeMembers(index: number, end?: EdgeEnd): readonly Key[] | null
   datum(kind: 'nodes' | 'edges' | 'shapes', index: number): unknown
   sight(except?: string | null): Sight
