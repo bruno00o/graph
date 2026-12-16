@@ -91,6 +91,7 @@ import { LayoutHost } from './layout-session'
 import { lensFrame } from './lens'
 import type { LensControl } from './lens-control'
 import { destroyedReason, untilDestroyed } from './lifecycle'
+import { MergeControl } from './merge-control'
 import type { FrameWaiters } from './page-lifecycle'
 import { PaletteColors } from './palette-colors'
 import { HostPicker } from './picking'
@@ -202,6 +203,7 @@ export interface HostParts {
   readonly camera: HostCamera
   readonly selection: SelectionControl
   readonly folds: FoldControl
+  readonly merges: MergeControl
   readonly picker: HostPicker
   readonly layouts: LayoutHost
   readonly follow: DragFollow
@@ -272,6 +274,7 @@ export function createGraphCore<
   const controlled = options.selection !== undefined
   const viewControlled = options.view !== undefined
   const foldControlled = options.folded !== undefined
+  const mergeControlled = options.openMerges !== undefined
   const timeControlled = options.time !== undefined
   const layersControlled = options.hiddenLayers !== undefined
   let onViewChange = isolated(options.onViewChange)
@@ -280,6 +283,11 @@ export function createGraphCore<
   const initialFolded = foldNew ? undefined : (options.initialFolded as KeyList | undefined)
   check(initialFolded, 'the initialFolded option')
   check(options.folded, 'the folded option')
+  check(options.initialOpenMerges, 'the initialOpenMerges option')
+  check(options.openMerges, 'the openMerges option')
+  const initialOpenMerges = [
+    ...new Set<string>(options.openMerges ?? options.initialOpenMerges ?? []),
+  ]
   check(options.initialHiddenLayers, 'the initialHiddenLayers option')
   check(options.hiddenLayers, 'the hiddenLayers option')
   checkLists(check, options.selection, 'the selection.$ option')
@@ -436,6 +444,7 @@ export function createGraphCore<
   registry.define(freeStateNames(definition.states))
   if (options.selection !== undefined) registry.set('selected', options.selection)
   projection.setFolded(options.folded ?? initialFolded ?? [])
+  projection.setOpened(initialOpenMerges)
   if (foldNew) {
     hierarchy.foldNew = (index) => {
       const record = model.nodeAt(index)
@@ -474,6 +483,7 @@ export function createGraphCore<
     positionsVersion: 0,
     layout: idleLayout,
     folded: [...projection.folded],
+    openMerges: initialOpenMerges,
     bundling: idleBundling,
     routing: idleBundling,
     time: timeWindow.window,
@@ -677,6 +687,18 @@ export function createGraphCore<
     },
     options.onFoldChange,
   )
+  const merges = new MergeControl(
+    {
+      ...base,
+      controlled: mergeControlled,
+      model,
+      projection,
+      emitter,
+      prepare: flushPending,
+      request: (flush) => request(flush),
+    },
+    options.onMergeChange,
+  )
   const picker = new HostPicker({
     scene,
     model,
@@ -715,6 +737,7 @@ export function createGraphCore<
     camera,
     selection,
     folds,
+    merges,
     picker,
     layouts,
     follow,
@@ -1608,6 +1631,7 @@ export function createGraphCore<
     positions: positionsApi,
     layout: layouts.api(),
     groups: folds.api(),
+    merges: merges.api(),
     paths,
     time: timeWindow.api(),
     history: {
@@ -1719,6 +1743,11 @@ export function createGraphCore<
       if (foldControlled && next.folded !== undefined) {
         check(next.folded, 'update({ folded })')
         folds.answer(next.folded)
+      }
+      if (next.onMergeChange !== undefined) merges.listen(next.onMergeChange)
+      if (mergeControlled && next.openMerges !== undefined) {
+        check(next.openMerges, 'update({ openMerges })')
+        merges.answer(next.openMerges)
       }
       if (next.onViewChange !== undefined) onViewChange = isolated(next.onViewChange)
       if (viewControlled && next.view !== undefined && !moving) {

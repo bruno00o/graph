@@ -1946,6 +1946,13 @@ export interface InteractionOptions {
    */
   readonly fold?: boolean | undefined
   /**
+   * Double-click on a merged edge opens its members, and double-click on one of them closes it
+   * back. A handler of `doubleclick` that calls `preventDefault` keeps the click to the page. The
+   * `merges` API opens and closes aggregates from code, whatever this option.
+   * @default false
+   */
+  readonly openMerges?: boolean | undefined
+  /**
    * Magnifying lens. `true` or `LensOptions` shows it under the pointer while its key is held, and
    * sets the radius and magnification that `lens.set` starts from. With `false`, only `lens.set`
    * shows it.

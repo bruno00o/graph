@@ -42,6 +42,7 @@ const hidden = 2
 const merged = 3
 const shownOwn = 1
 const shownMerged = 2
+const shownLifted = 3
 const shownNode = 1
 const shownContainer = 2
 const defaultMin = 2
@@ -408,6 +409,8 @@ export class Projection {
   #shifted: IndexSet = new IndexSet()
   readonly #all: (readonly unknown[] | undefined)[] = []
   readonly #ids: (string | undefined)[] = []
+  readonly #byId = new Map<string, number>()
+  #opened = new Set<string>()
   #endSource = none
   #endTarget = none
   #merging = false
@@ -526,6 +529,80 @@ export class Projection {
     for (const root of this.hierarchy.setFolded(keys)) this.#foldRoots.push(root)
   }
 
+  setOpened(ids: Iterable<string>): void {
+    const next = new Set(ids)
+    let same = next.size === this.#opened.size
+    if (same) for (const id of next) same = same && this.#opened.has(id)
+    if (same) return
+    const changed = new Set<string>()
+    for (const id of next) if (!this.#opened.has(id)) changed.add(id)
+    for (const id of this.#opened) if (!next.has(id)) changed.add(id)
+    this.#opened = next
+    if (!this.#active) return
+    for (const id of changed) {
+      const aggregate = this.#findAggregate(id)
+      if (aggregate >= 0) this.#touchedAggregates.add(aggregate)
+    }
+  }
+
+  aggregateIds(): string[] {
+    const ids: string[] = []
+    this.#merges.forEach((aggregate) => {
+      const id = this.#idCached(aggregate)
+      if (id !== undefined) ids.push(id)
+    })
+    return ids
+  }
+
+  aggregateIdOf(index: number): string | null {
+    if (!this.#active || index < 0 || this.#mode[index] !== merged) return null
+    const aggregate = this.#merges.of[index] ?? none
+    return aggregate >= 0 ? (this.#idCached(aggregate) ?? null) : null
+  }
+
+  aggregateKeysOf(id: string): readonly Key[] | null {
+    if (!this.#active) return null
+    const aggregate = this.#findAggregate(id)
+    return aggregate >= 0 ? this.#datum(aggregate).keys : null
+  }
+
+  #findAggregate(id: string): number {
+    const cached = this.#byId.get(id) ?? none
+    if (cached >= 0 && this.#idCached(cached) === id) return cached
+    let found = none
+    this.#merges.forEach((aggregate) => {
+      if (found >= 0 || this.#idCached(aggregate) !== id) return
+      found = aggregate
+      this.#byId.set(id, aggregate)
+    })
+    return found
+  }
+
+  #idCached(aggregate: number): string | undefined {
+    const known = this.#ids[aggregate]
+    if (known !== undefined) return known
+    if (!this.#merges.alive(aggregate)) return undefined
+    const id = this.#idOf(aggregate)
+    this.#ids[aggregate] = id
+    this.#byId.set(id, aggregate)
+    return id
+  }
+
+  #idOf(aggregate: number): string {
+    const merges = this.#merges
+    const slot = merges.slot[aggregate] ?? none
+    const first = merges.first(aggregate)
+    const name = first >= 0 ? this.#model.edgeAt(first)?.mark.name : undefined
+    return aggregateId(
+      name ?? slot,
+      this.hierarchy.keys[merges.source[aggregate] ?? none] as Key,
+      this.hierarchy.keys[merges.target[aggregate] ?? none] as Key,
+      this.#rules[slot]?.directed === false,
+      merges.value(aggregate),
+      merges.whole(aggregate),
+    )
+  }
+
   aggregateAt(index: number): AggregateEdge | null {
     if (!this.#active || this.#shownEdge[index] !== shownMerged) return null
     const aggregate = this.#shownAggregate[index] ?? none
@@ -538,7 +615,8 @@ export class Projection {
 
   carrierAt(index: number): number {
     if (index < 0 || !this.#active) return index
-    if (this.#shownEdge[index] === shownOwn) return index
+    const shown = this.#shownEdge[index] ?? 0
+    if (shown === shownOwn || shown === shownLifted) return index
     if (this.#mode[index] !== merged) return none
     const aggregate = this.#merges.of[index] ?? none
     return aggregate >= 0 ? (this.#merges.carrier[aggregate] ?? none) : none
@@ -560,7 +638,8 @@ export class Projection {
     const times = this.#times
     if (!times || !this.#active) return true
     const index = this.#model.edge(key)?.index ?? none
-    if (index < 0 || this.#mode[index] !== merged || this.#shownEdge[index] === shownOwn)
+    const shown = this.#shownEdge[index] ?? 0
+    if (index < 0 || this.#mode[index] !== merged || shown === shownOwn || shown === shownLifted)
       return true
     return times.shown(index)
   }
@@ -1030,6 +1109,10 @@ export class Projection {
   }
 
   #isOpen(aggregate: number): boolean {
+    if (this.#opened.size > 0) {
+      const id = this.#idCached(aggregate) ?? ''
+      if (this.#opened.has(id)) return true
+    }
     const merges = this.#merges
     const min = this.#rules[merges.slot[aggregate] ?? none]?.min ?? 1
     return (merges.folded[aggregate] ?? 0) === 0 && (merges.count[aggregate] ?? 0) < min
@@ -1122,6 +1205,7 @@ export class Projection {
       if (carrier >= 0) touched.add(carrier)
       const head = merges.head[aggregate] ?? none
       if (head < 0) {
+        this.#ids[aggregate] = undefined
         merges.release(aggregate)
         continue
       }
@@ -1130,6 +1214,7 @@ export class Projection {
         this.#endsOf(first)
         merges.source[aggregate] = this.#endSource
         merges.target[aggregate] = this.#endTarget
+        this.#ids[aggregate] = undefined
       }
       const open = this.#isOpen(aggregate)
       if (open || open !== (merges.open[aggregate] === 1)) {
@@ -1147,12 +1232,16 @@ export class Projection {
       const aggregate = mode === merged ? (merges.of[index] ?? none) : none
       const open = aggregate >= 0 && merges.open[aggregate] === 1
       const desired =
-        mode === direct || open
+        mode === direct
           ? shownOwn
-          : aggregate >= 0 && merges.first(aggregate) === index
-            ? shownMerged
-            : 0
-      const after = desired === shownMerged ? aggregate : none
+          : open
+            ? merges.wasShown(index)
+              ? shownOwn
+              : shownLifted
+            : aggregate >= 0 && merges.first(aggregate) === index
+              ? shownMerged
+              : 0
+      const after = desired === shownMerged || desired === shownLifted ? aggregate : none
       const shown = this.#shownEdge[index] ?? 0
       const before = this.#shownAggregate[index] ?? none
       if (desired === 0) {
@@ -1172,7 +1261,7 @@ export class Projection {
       } else if (this.#dataEdges.has(index)) {
         edges.updated.push({ key, index })
       }
-      if (after >= 0) merges.carrier[after] = index
+      if (desired === shownMerged) merges.carrier[after] = index
       this.#shownEdge[index] = desired
       this.#shownAggregate[index] = after
     }
@@ -1238,7 +1327,6 @@ export class Projection {
     const value = merges.value(aggregate)
     const from = hierarchy.keys[source] as Key
     const to = hierarchy.keys[merges.target[aggregate] ?? none] as Key
-    const name = this.#model.edgeAt(merges.carrier[aggregate] ?? none)?.mark.name
     const datum: AggregateEdge = Object.freeze({
       source: from,
       target: to,
@@ -1246,9 +1334,7 @@ export class Projection {
       forward,
       backward,
       ...(value !== undefined ? { value } : {}),
-      id:
-        (times && this.#ids[aggregate]) ||
-        aggregateId(name ?? slot, from, to, split, value, merges.whole(aggregate)),
+      id: (times && this.#ids[aggregate]) || this.#idOf(aggregate),
     })
     if (times) this.#ids[aggregate] = datum.id
     if (gathered) {
@@ -1258,6 +1344,27 @@ export class Projection {
     if (every) everyone.set(datum, every)
     this.#data[aggregate] = datum
     return datum
+  }
+
+  #liftedRecord(index: number, aggregate: number): SceneEdgeRecord | undefined {
+    const own = this.#model.edgeAt(index)
+    const key = this.#edgeKeys[index]
+    if (!own || key === undefined) return undefined
+    const merges = this.#merges
+    const source = merges.source[aggregate] ?? none
+    const target = merges.target[aggregate] ?? none
+    return {
+      key,
+      index,
+      datum: own.datum,
+      mark: own.mark,
+      source: this.hierarchy.keys[source] as Key,
+      target: this.hierarchy.keys[target] as Key,
+      sourceIndex: source,
+      targetIndex: target,
+      order: own.order,
+      straight: this.#lifts[merges.slot[aggregate] ?? none] === true,
+    }
   }
 
   #edgeRecord(aggregate: number): SceneEdgeRecord | undefined {
@@ -1337,8 +1444,12 @@ export class Projection {
       if (!this.#active) return model.edgeAt(index)
       const shown = this.#shownEdge[index] ?? 0
       if (shown === shownOwn) return model.edgeAt(index)
-      const aggregate = shown === shownMerged ? (this.#shownAggregate[index] ?? none) : none
-      return aggregate >= 0 ? this.#edgeRecord(aggregate) : undefined
+      if (shown === 0) return undefined
+      const aggregate = this.#shownAggregate[index] ?? none
+      if (aggregate < 0) return undefined
+      return shown === shownMerged
+        ? this.#edgeRecord(aggregate)
+        : this.#liftedRecord(index, aggregate)
     }
     const nodeAt = (index: number): SceneNodeRecord | undefined => {
       const record = model.nodeAt(index)

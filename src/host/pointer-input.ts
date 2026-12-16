@@ -20,6 +20,7 @@ import type { GraphState, HostSurface } from './graph-instance'
 import type { LayoutHost } from './layout-session'
 import { lensContains } from './lens'
 import type { LensControl } from './lens-control'
+import type { MergeControl } from './merge-control'
 import type { HostPicker } from './picking'
 import type { PointerTool, ToolPointer } from './pointer-tool'
 import { positionEvent } from './position-event'
@@ -115,6 +116,7 @@ export interface PointerSource {
   readonly focus: FocusControl
   readonly selection: SelectionControl
   readonly folds: FoldControl
+  readonly merges: MergeControl
   readonly picker: HostPicker
   readonly layouts: LayoutHost
   readonly follow: DragFollow
@@ -1034,9 +1036,16 @@ export class PointerInput {
     if (this.#tool?.doubleClick?.()) return
     const hit = source.picker.pick(this.#local(event))
     source.emitter.emit('doubleclick', this.#pointerEvent(event, hit))
-    if (source.destroyed() || event.defaultPrevented || !source.definition().interaction.fold)
+    if (source.destroyed() || event.defaultPrevented) return
+    const interaction = source.definition().interaction
+    if (interaction.fold && hit?.kind === 'node' && source.folds.isGroup(hit.key)) {
+      source.folds.toggle(hit.key)
       return
-    if (hit?.kind === 'node' && source.folds.isGroup(hit.key)) source.folds.toggle(hit.key)
+    }
+    if (interaction.openMerges && hit?.kind === 'edge') {
+      const id = source.merges.of(hit.key)
+      if (id !== null) source.merges.toggle(id)
+    }
   }
 
   readonly onContextMenu = (event: MouseEvent): void => {

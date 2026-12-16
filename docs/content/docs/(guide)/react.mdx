@@ -190,7 +190,7 @@ const [selection, setSelection] = useState<ElementKeysInput>({ nodes: [] })
 
 In controlled mode, `onSelectionChange` receives every request, from clicks, the keyboard, the lasso or code, and only the `selection` prop changes the graph. Whether a graph is controlled is decided at mount. See the [selection synced with a list](/examples/controlled-selection) example.
 
-Folded groups, hidden layers and the time window work the same way, with `folded` and `onFoldChange`, `hiddenLayers` and `onLayerChange`, `time` and `onTimeChange`. See the [group tree beside the graph](/examples/group-tree) and the [layers from React state](/examples/layer-toggles) examples.
+Folded groups, hidden layers, the time window and the open merged edges work the same way, with `folded` and `onFoldChange`, `hiddenLayers` and `onLayerChange`, `time` and `onTimeChange`, `openMerges` and `onMergeChange`. See the [group tree beside the graph](/examples/group-tree) and the [layers from React state](/examples/layer-toggles) examples.
 
 ## Looks from React state
 

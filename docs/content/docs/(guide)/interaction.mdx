@@ -256,6 +256,8 @@ const stop = graph.on('doubleclick', ({ target, point, world }) => {
 stop()
 ```
 
+A double-click that the graph handles folds a [group](/docs/groups), and, with `openMerges`, opens one [merged edge](/docs/transformations#open-one-merged-edge) at a time or closes it back; a handler that calls `originalEvent.preventDefault()` keeps the click to the page.
+
 Pass a `signal` to remove a handler, or several, when it aborts. `graph.signal` aborts when the graph is destroyed: give it to the listeners you add outside the graph.
 
 ```ts
