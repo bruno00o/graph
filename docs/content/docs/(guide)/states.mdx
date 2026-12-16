@@ -56,7 +56,26 @@ An aggregated edge shows the states of any of its [merged edges](/docs/transform
 
 ## Style options
 
-A style sets any of the properties of [`NodeStateStyle`](/docs/api/define-graph#state-styles): `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, which moves dashes along edges (see [Flows](/docs/marks#flows)), `badges` (see [Badges](#badges)), `raise` (see [Raise a state](#raise-a-state)), `hide` (see [Hide members](#hide-members)) and `others` (see [Style the others](#style-the-others)). Leave a property out and the element keeps its own value. An `opacity` of `0.2` pushes an element into the background.
+A style sets any of the properties of [`NodeStateStyle`](/docs/api/define-graph#state-styles): `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, which moves dashes along edges (see [Flows](/docs/marks#flows)), `badges` (see [Badges](#badges)), `raise` (see [Raise a state](#raise-a-state)), `hide` (see [Hide members](#hide-members)), `partial` (see [Part of a merged edge in a state](#part-of-a-merged-edge-in-a-state)) and `others` (see [Style the others](#style-the-others)). Leave a property out and the element keeps its own value. An `opacity` of `0.2` pushes an element into the background.
+
+## Part of a merged edge in a state
+
+An aggregated edge takes a state as soon as one of its merged edges is in it, and hides with one only when all of them do. `partial` draws the case in between: the look of an aggregated edge whose members are partly in the state, placed over the style of the state for its edges. A property left out keeps the value the state gives.
+
+```ts
+states: {
+  down: {
+    edges: { stroke: 'var(--graph-cat-3)', strokeWidth: 4, partial: { opacity: 0.4, strokeWidth: 1.5 } },
+  },
+}
+```
+
+- A merged edge whose members all are in the state takes the style of the state alone, and so does a plain edge: `partial` never applies to them.
+- Each [half](/docs/transformations#one-direction-per-half) judges its own members: one half can be partial while the other is plain.
+- `partial` takes every property of a style except `hide`, and counts as a member for `others`: a partly styled merged edge is not dimmed, and hides only when all its members do.
+- `partial` takes a bit of the 29 the free states have, and belongs to the edges of a free state: `defineGraph` throws a `RangeError` when the states and their partial looks go over, and a `TypeError` for `nodes`, `shapes`, `others` and the built-in states.
+
+The library draws no text of its own: read the share from `aggregate.keys` of a picked edge and `graph.states.has`, as the [partly in a state](/examples/partial-merged-edges) example does.
 
 A state gives the same look to all its members. For a value that differs by element, such as a color drawn from a measure, see [Restyle a few elements](/docs/marks#restyle-a-few-elements).
 

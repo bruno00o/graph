@@ -24,7 +24,7 @@ import { createScene } from '../core/scene'
 import { type ShapeShift, shiftSlots } from '../core/shape-store'
 import type { HideFilter } from '../core/state-buffers'
 import { StateBuffers } from '../core/state-buffers'
-import { freeStateNames } from '../core/state-names'
+import { freeStateNames, partialStateNames } from '../core/state-names'
 import { SupportIndex } from '../core/support'
 import { readWindow } from '../core/time-range'
 import { type Bounds, zoomAround } from '../core/view'
@@ -441,7 +441,7 @@ export function createGraphCore<
   )
 
   registry.setShaped(definition.marks.some((mark) => mark.type === 'shapes'))
-  registry.define(freeStateNames(definition.states))
+  registry.define(freeStateNames(definition.states), partialStateNames(definition.states))
   if (options.selection !== undefined) registry.set('selected', options.selection)
   projection.setFolded(options.folded ?? initialFolded ?? [])
   projection.setOpened(initialOpenMerges)
@@ -1254,7 +1254,10 @@ export function createGraphCore<
     layers.arrange()
     layers.refresh()
     const reshaped = registry.setShaped(scene.shapes.marked)
-    if (registry.define(freeStateNames(definition.states)) || reshaped) {
+    if (
+      registry.define(freeStateNames(definition.states), partialStateNames(definition.states)) ||
+      reshaped
+    ) {
       patch({ states: selection.freeStates() })
     }
     if (reshaped) patch({ selection: registry.members('selected') })

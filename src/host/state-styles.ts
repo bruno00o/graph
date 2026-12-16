@@ -68,7 +68,8 @@ export function applyStateStyles(
 ): void {
   const edgeHide = buffers.edgeHide
   for (const kind of ['nodes', 'edges', 'shapes'] as const) {
-    registry.names.forEach((name, bit) => {
+    registry.names.forEach((name) => {
+      const bit = registry.bit(name)
       const own = styleFor(states[name], kind)
       const style = isBuiltInState(name)
         ? { ...builtInStyles[kind][name], ...(own && withoutUndefined(own)) }
@@ -81,8 +82,11 @@ export function applyStateStyles(
         others ? resolveStyle({ ...others, raise: undefined }, id) : null,
       )
       if (kind === 'nodes') buffers.setBadges(bit, resolveBadges(style?.badges, id))
+      if (kind === 'edges' && own?.partial) {
+        buffers.setStyle(kind, bit - 1, resolveStyle(own.partial, id))
+      }
     })
-    for (let bit = registry.names.length; bit < 32; bit++) {
+    for (let bit = registry.bitCount; bit < 32; bit++) {
       buffers.setStyle(kind, bit, null)
       if (kind === 'nodes') buffers.setBadges(bit, null)
     }

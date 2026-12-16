@@ -1695,6 +1695,13 @@ export interface StateStyle extends StateLook {
    */
   readonly raise?: boolean | undefined
   /**
+   * Look of a merged edge whose members are partly in the state, placed over the style of the
+   * state for its edges: a property left out keeps the value the state gives. A merged edge whose
+   * members all are in the state takes the style of the state alone, and so does a plain edge.
+   * Takes a bit of the 29 the states have, edges of a free state only.
+   */
+  readonly partial?: PartialStateLook | undefined
+  /**
    * Look of the elements outside the state, while it has at least one member of any kind: a state
    * of edges can dim the nodes and the shapes too. It takes the rank of the state in the priority
    * order. In a style by kind, it applies to that kind only.
@@ -1707,6 +1714,12 @@ export interface StateStyle extends StateLook {
   /** Leave out: a style for every kind sets no style by kind. */
   readonly shapes?: undefined
 }
+
+/**
+ * Look of the `partial` option of a state, over the style of the state: the properties of a state
+ * look, without `hide`, which a merged edge keeps for all its members.
+ */
+export type PartialStateLook = Omit<StateLook, 'hide'>
 
 /**
  * Style of a state for its nodes: the properties of a style, and badges. A style for every kind is

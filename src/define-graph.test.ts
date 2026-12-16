@@ -12,7 +12,9 @@ import {
   type LassoOptions,
   type LensOptions,
   type Mark,
+  type NodeStateStyle,
   nodes,
+  type StateKindStyles,
   type StateStyle,
 } from './index'
 import { type ResolvedDefinition, resolvedOf } from './resolved-definition'
@@ -365,6 +367,58 @@ describe('defineGraph', () => {
     expect(() =>
       defineGraph({ marks: [], states: { ...fewer, selected: { halo: false } } }),
     ).not.toThrow()
+  })
+
+  it('limits the free states and their partial looks to the bits they have', () => {
+    const many: Record<string, NodeStateStyle> = Object.fromEntries(
+      Array.from({ length: 29 }, (_, i) => [`s${i}`, { opacity: 0.5 }]),
+    )
+    many['s0'] = { opacity: 0.5, partial: { opacity: 0.6 } }
+    expect(() => defineGraph({ marks: [], states: many })).toThrow(RangeError)
+    const { s28: _, ...fewer } = many
+    expect(() => defineGraph({ marks: [], states: fewer })).not.toThrow()
+  })
+
+  it('keeps partial looks for the edges of free states', () => {
+    expect(() =>
+      defineGraph({ marks: [], states: { down: { nodes: { partial: { opacity: 0.5 } } } } }),
+    ).toThrow(TypeError)
+    expect(() =>
+      defineGraph({ marks: [], states: { down: { shapes: { partial: { opacity: 0.5 } } } } }),
+    ).toThrow(TypeError)
+    expect(() =>
+      defineGraph({
+        marks: [],
+        states: { down: { others: { partial: { opacity: 0.5 } } as never } },
+      }),
+    ).toThrow(TypeError)
+    expect(() =>
+      defineGraph({ marks: [], states: { selected: { partial: { opacity: 0.5 } } } }),
+    ).toThrow(TypeError)
+    expect(() =>
+      defineGraph({
+        marks: [],
+        states: { down: { edges: { partial: { hide: true } as never } } },
+      }),
+    ).toThrow(TypeError)
+    expect(() =>
+      defineGraph({
+        marks: [],
+        states: { down: { edges: { partial: 'low' as never } } },
+      }),
+    ).toThrow(TypeError)
+    const definition = defineGraph({
+      marks: [],
+      states: { down: { edges: { stroke: 'red', partial: { opacity: 0.6 } } } },
+    })
+    const edges = (definition.states.down as StateKindStyles).edges
+    expect(edges?.partial).toEqual({ opacity: 0.6 })
+    expect(Object.isFrozen(edges?.partial)).toBe(true)
+    const every = defineGraph({
+      marks: [],
+      states: { down: { opacity: 0.5, partial: { strokeWidth: 3 } } },
+    })
+    expect((every.states.down as NodeStateStyle).partial).toEqual({ strokeWidth: 3 })
   })
 
   it('checks the halo width of states and freezes the halo', () => {

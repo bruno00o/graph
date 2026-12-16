@@ -12,6 +12,18 @@ export function freeStateNames(states: Readonly<Record<string, unknown>>): strin
   return Object.keys(states).filter((name) => !isBuiltInState(name))
 }
 
+export function partialStateNames(states: Readonly<Record<string, unknown>>): Set<string> {
+  const partial = new Set<string>()
+  for (const name of freeStateNames(states)) {
+    if (
+      styleFor((states as Record<string, NodeStateStyle | StateKindStyles>)[name], 'edges')
+        ?.partial !== undefined
+    )
+      partial.add(name)
+  }
+  return partial
+}
+
 export function byKind(value: NodeStateStyle | StateKindStyles): value is StateKindStyles {
   return value.nodes !== undefined || value.edges !== undefined || value.shapes !== undefined
 }

@@ -1,6 +1,6 @@
 import type { ElementRef, GraphChanges, GraphModel } from '../core/graph-model'
 import type { StateBuffers, StateKind } from '../core/state-buffers'
-import { builtInStates } from '../core/state-names'
+import { builtInStates, isBuiltInState } from '../core/state-names'
 import type { EdgeEnd, Key } from '../types'
 import type { ElementKeys, ElementKeysInput } from './events'
 
@@ -36,6 +36,7 @@ export interface FoldedHolders {
 const kinds: readonly StateKind[] = ['nodes', 'edges', 'shapes']
 const elementKinds: readonly StateKind[] = ['nodes', 'edges']
 const scanShare = 16
+const noPartial: ReadonlySet<string> = new Set()
 
 function members(): Members {
   return { nodes: new Set(), edges: new Set(), shapes: new Set() }
@@ -51,6 +52,9 @@ export class StateRegistry {
   readonly #folds: FoldedHolders | null
   readonly #carriers = new Set<number>()
   #names: readonly string[] = builtInStates
+  #bits: readonly number[] = [0, 1, 2]
+  #partial: ReadonlySet<string> = noPartial
+  #partialStates = 0
   #highlightDirty = true
   #watched: readonly number[] = []
   #pending: Set<number> | null = null
@@ -93,9 +97,14 @@ export class StateRegistry {
     return this.#shaped ? kinds : elementKinds
   }
 
-  define(free: readonly string[]): boolean {
+  define(free: readonly string[], partial: ReadonlySet<string> = noPartial): boolean {
     const names = [...builtInStates, ...free]
-    if (names.length === this.#names.length && names.every((name, i) => name === this.#names[i])) {
+    if (
+      names.length === this.#names.length &&
+      names.every((name, at) => name === this.#names[at]) &&
+      partial.size === this.#partial.size &&
+      [...partial].every((name) => this.#partial.has(name))
+    ) {
       return false
     }
     for (const name of this.#members.keys()) {
@@ -103,6 +112,7 @@ export class StateRegistry {
     }
     for (const name of names) if (!this.#members.has(name)) this.#members.set(name, members())
     this.#names = names
+    this.#allocate(partial)
     this.#rebuild()
     return true
   }
@@ -112,7 +122,32 @@ export class StateRegistry {
   }
 
   bit(name: string): number {
-    return this.#names.indexOf(name)
+    const at = this.#names.indexOf(name)
+    return at < 0 ? -1 : (this.#bits[at] ?? -1)
+  }
+
+  get bitCount(): number {
+    return (this.#bits[this.#bits.length - 1] ?? 2) + 1
+  }
+
+  bitsOf(): readonly number[] {
+    return this.#bits
+  }
+
+  #allocate(partial: ReadonlySet<string>): void {
+    const bits: number[] = []
+    let partialStates = 0
+    let next = 0
+    this.#names.forEach((name, at) => {
+      const partialBit = !isBuiltInState(name) && partial.has(name)
+      if (partialBit) next++
+      const bit = next++
+      bits[at] = bit
+      if (partialBit) partialStates |= 1 << bit
+    })
+    this.#bits = bits
+    this.#partial = partial
+    this.#partialStates = partialStates
   }
 
   members(name: string): ElementKeys {
@@ -254,14 +289,17 @@ export class StateRegistry {
     if (bits === 0) return []
     const masks = this.#masks(kind)
     let members = 0
-    this.#names.forEach((name, bit) => {
-      if ((bits & (1 << bit)) !== 0) members += this.#members.get(name)?.[kind].size ?? 0
+    this.#names.forEach((name, at) => {
+      const bit = this.#bits[at] ?? -1
+      if (bit >= 0 && (bits & (1 << bit)) !== 0)
+        members += this.#members.get(name)?.[kind].size ?? 0
     })
     const carried = kind === 'nodes' && (bits & 1) !== 0 ? this.#carriers : null
     if ((members + (carried?.size ?? 0)) * scanShare < masks.length) {
       const seen = new Set<number>()
-      this.#names.forEach((name, bit) => {
-        if ((bits & (1 << bit)) === 0) return
+      this.#names.forEach((name, at) => {
+        const bit = this.#bits[at] ?? -1
+        if (bit < 0 || (bits & (1 << bit)) === 0) return
         for (const key of this.#members.get(name)?.[kind] ?? []) {
           const index = this.#index(kind, key)
           if (index >= 0 && ((masks[index] ?? 0) & bits) !== 0) seen.add(index)
@@ -399,8 +437,17 @@ export class StateRegistry {
       any |= mask
       all &= mask
     }
+    let extra = 0
+    if (this.#partialStates !== 0) {
+      let states = (any & ~all & this.#partialStates) >>> 0
+      while (states !== 0) {
+        const bit = 31 - Math.clz32(states & -states)
+        states &= states - 1
+        extra |= 1 << (bit - 1)
+      }
+    }
     const hide = this.#buffers.edgeHide
-    return ((any & ~hide) | (all & hide)) >>> 0
+    return ((any & ~hide) | extra | (all & hide)) >>> 0
   }
 
   #index(kind: StateKind, key: Key): number {
@@ -418,8 +465,8 @@ export class StateRegistry {
 
   #maskOf(kind: StateKind, key: Key): number {
     let mask = 0
-    this.#names.forEach((name, bit) => {
-      if (this.#members.get(name)?.[kind].has(key)) mask |= 1 << bit
+    this.#names.forEach((name, at) => {
+      if (this.#members.get(name)?.[kind].has(key)) mask |= 1 << (this.#bits[at] ?? 0)
     })
     return mask >>> 0
   }

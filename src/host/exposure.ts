@@ -88,6 +88,7 @@ export function exposeGraph(graph: object, source: ExposureSource): void {
     containers: () => (projection.active ? containers : null),
     palette: () => palette.colors,
     masks: () => buffers.nodeMask,
+    stateBits: () => source.registry.bitsOf(),
     edgeMembers: (index, end) => projection.keysAt(index, end),
     datum: (kind, index) =>
       kind === 'nodes'

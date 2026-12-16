@@ -105,6 +105,7 @@ class Visibility {
   readonly #nodes = new Map<Key, boolean>()
   readonly #members = new Map<string, ReadonlySet<Key>>()
   readonly #names: readonly string[]
+  readonly #bits: readonly number[]
 
   constructor(graph: GraphCore, internals: GraphInternals) {
     this.#graph = graph
@@ -119,6 +120,7 @@ class Visibility {
       'focused',
       ...freeStateNames(internals.definition().states),
     ]
+    this.#bits = internals.stateBits()
   }
 
   node(key: Key): boolean {
@@ -171,7 +173,9 @@ class Visibility {
 
   #mask(kind: StateKind, key: Key, bits: number): number {
     let mask = 0
-    this.#names.forEach((name, bit) => {
+    const bitsOf = this.#bits
+    this.#names.forEach((name, at) => {
+      const bit = bitsOf[at] ?? 0
       if ((bits & (1 << bit)) !== 0 && this.#keys(kind, name).has(key)) mask |= 1 << bit
     })
     return mask
