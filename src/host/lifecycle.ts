@@ -26,6 +26,7 @@ import type {
   SurfaceCapabilities,
 } from './graph-instance'
 import { exposeInternals } from './internals'
+import { noMembers } from './merge-control'
 import { readonlyOf } from './readonly-store'
 
 const idle = Object.freeze({ running: false })
@@ -107,6 +108,16 @@ export function coreAfterDestroy<S extends string, M extends Mark>(
       children: () => [],
       shownAs: () => undefined,
       keyOf: (name, value, parent) => groupKey(name, value, parent),
+    },
+    merges: {
+      opened: () => state().openMerges,
+      isOpen: (id) => state().openMerges.includes(id),
+      open: nothing,
+      close: nothing,
+      toggle: nothing,
+      set: nothing,
+      of: () => null,
+      members: () => noMembers,
     },
     paths: { shortest: () => null, reach: () => noReach },
     layers: {
@@ -195,6 +206,7 @@ export function coreStillborn<S extends string, M extends Mark, G extends object
         (typeof options.initialFolded === 'function' ? [] : options.initialFolded) ??
         []),
     ],
+    openMerges: [...new Set<string>(options.openMerges ?? options.initialOpenMerges ?? [])],
     bundling: idle,
     routing: idle,
     time: readWindow(options.time ?? options.initialTime ?? null),

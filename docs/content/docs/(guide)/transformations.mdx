@@ -139,6 +139,33 @@ graph.on('click', ({ target }) => {
 
 A graph without `halves` draws as before. With it, the two-way lines take a second pass of the edge programs: see [performance](#performance).
 
+### Open one merged edge
+
+`interaction: { openMerges: true }` opens one aggregated edge at a time, by hand: a double-click on a line draws the edges it merges one by one, on their own lanes, each with its own label, ends, states and picking, as if its mark did not merge them; a double-click on one of those edges draws the single line again. A [`doubleclick`](/docs/interaction#events) handler that calls `originalEvent.preventDefault()` keeps the click to the page.
+
+```ts
+defineGraph({
+  marks: [edges(links, { source: 'from', target: 'to', merge: { by: 'kind' } })],
+  interaction: { openMerges: true },
+})
+```
+
+Open and close from code with [`graph.merges`](/docs/api/graph-instance#merges), whatever this option: `opened`, `isOpen`, `open`, `close`, `toggle` and `set` work on identifiers, one per aggregated edge.
+
+```ts
+const id = graph.merges.of('l12')
+
+graph.on('mergechange', ({ openMerges }) => console.log(openMerges))
+if (id !== null) graph.merges.toggle(id)
+```
+
+- An identifier comes from `merges.of(edgeKey)`, which reads any edge the aggregate merges, open or not, or from `aggregate.id` of the [`AggregateEdge`](/docs/api/edges#merged-edges) a target carries: both name the same aggregated edge. It stays while the aggregate exists, is kept when its edges leave the data, and opens the aggregate again when they come back. `merges.members(id)` reads back the keys of the edges the aggregate merges now, the same as the `keys` of its [`AggregateEdge`](/docs/api/edges#merged-edges), open or closed.
+- An aggregate with fewer edges than `merge.min` never draws as one line: it stays open whatever you do, and its identifier never needs to be in the open ones.
+- Opening and closing redraw only the edges involved: no layout runs, positions stay, and the selection of the edges is kept. A line toward a [folded group](#one-line-toward-a-folded-group) opens the same way, its edges drawn between the group and its other end.
+- The open ones are in the store as `openMerges` and in the `mergechange` event. `initialOpenMerges` opens some at mount, and passing `openMerges` makes them controlled: requests then go to `onMergeChange`, and only `update({ openMerges })` applies them, as for the [selection](/docs/interaction#controlled-selection). The same options are the `initialOpenMerges`, `openMerges` and `onMergeChange` props of [`<Graph>`](/docs/api/graph-component#props) and [`<MapGraph>`](/docs/api/map-graph#mapgraph).
+
+See the [open one merged edge](/examples/open-merged-edges) example.
+
 ### Merged edges and the time window
 
 By default an aggregated edge holds every edge it merges, whatever the [time window](/docs/time#the-time-window): its `count` stays the same while the window moves, and it shows while one of them exists. `aggregateMembers: 'window'` makes it hold only the edges that the window shows, each judged by its own `time`:

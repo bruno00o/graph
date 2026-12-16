@@ -37,6 +37,7 @@ import type {
   GraphEventOptions,
   GraphFoldEvent,
   GraphLayerEvent,
+  GraphMergeEvent,
   GraphSelectionEvent,
   GraphTarget,
   GraphTimeEvent,
@@ -67,6 +68,8 @@ export interface GraphState<S extends string = string, M extends Mark = Mark> {
   readonly layout: GraphLayoutStatus
   /** Keys of the folded groups. */
   readonly folded: readonly Key[]
+  /** Identifiers of the open merged edges. */
+  readonly openMerges: readonly string[]
   /** Status of edge bundling. */
   readonly bundling: GraphBundlingStatus
   /** Status of edge routing. */
@@ -302,6 +305,38 @@ export interface GraphGroups {
    * `parent` the value of its `parent` option, for a group nested in a group of the data.
    */
   keyOf(name: string, value: Key, parent?: Key): Key
+}
+
+/**
+ * Merged edges of the `merge` option of `edges()`, opened one at a time. An open aggregate draws
+ * its members one by one, on their own lanes, as if its mark did not merge them; closing it draws
+ * the single edge again. An identifier with no aggregate yet is kept and applies when the
+ * aggregate comes back. When `openMerges` is controlled, changes go to `onMergeChange`.
+ */
+export interface GraphMerges {
+  /** Identifiers of the open merged edges. */
+  opened(): readonly string[]
+  /** Whether the merged edge of this identifier is open. */
+  isOpen(id: string): boolean
+  /** Opens the merged edges of these identifiers, and keeps the others as they are. */
+  open(ids: KeyList<string>): void
+  /** Closes the merged edges of these identifiers, and keeps the others as they are. */
+  close(ids: KeyList<string>): void
+  /** Opens the merged edge of this identifier if it is closed, closes it otherwise. */
+  toggle(id: string): void
+  /** Replaces the open merged edges. */
+  set(ids: KeyList<string>): void
+  /**
+   * Identifier of the aggregate that carries this edge now, or `null` when the edge is not
+   * merged. The same identifier for an open aggregate and for its members.
+   */
+  of(edgeKey: Key): string | null
+  /**
+   * Keys of the edges that the merged edge of this identifier holds now, in the order they
+   * reached the graph, as `AggregateEdge.keys` holds them: an empty list for an unknown
+   * identifier or one whose aggregate is gone.
+   */
+  members(id: string): readonly Key[]
 }
 
 /**
@@ -588,6 +623,7 @@ export type GraphCoreUpdateOptions<
     keyof GraphOptions<S, M, L>,
     | 'initialView'
     | 'initialFolded'
+    | 'initialOpenMerges'
     | 'initialPositions'
     | 'initialTime'
     | 'initialHiddenLayers'
@@ -614,6 +650,7 @@ export type GraphUpdateOptions<
     keyof MountGraphOptions<S, M, L>,
     | 'initialView'
     | 'initialFolded'
+    | 'initialOpenMerges'
     | 'initialPositions'
     | 'initialTime'
     | 'initialHiddenLayers'
@@ -678,6 +715,22 @@ export interface GraphOptions<
    * request starts from the last one that `update({ folded })` has not answered yet.
    */
   readonly onFoldChange?: ((event: GraphFoldEvent) => void) | undefined
+  /**
+   * Merged edges open at mount, by the identifier of their aggregate. An identifier with no
+   * aggregate yet applies when the aggregate comes back. Later changes go through `merges`.
+   */
+  readonly initialOpenMerges?: KeyList<string> | undefined
+  /**
+   * Open merged edges, by the identifier of their aggregate. Passing it makes merges controlled
+   * for the life of the graph: requests go to `onMergeChange` and only `update({ openMerges })`
+   * applies them.
+   */
+  readonly openMerges?: KeyList<string> | undefined
+  /**
+   * Receives every merge request in controlled mode, instead of the open merged edges changing.
+   * Each request starts from the last one that `update({ openMerges })` has not answered yet.
+   */
+  readonly onMergeChange?: ((event: GraphMergeEvent) => void) | undefined
   /**
    * Positions at mount, by key, in world units: what `positions.snapshot` returns or
    * `positions.set` takes. A node with an entry is drawn there and counts as laid out: no layout
@@ -786,6 +839,8 @@ export interface GraphCore<
   readonly layout: GraphLayout<M>
   /** Folding of nested groups. */
   readonly groups: GraphGroups
+  /** Merged edges of the `merge` option of `edges()`, opened one at a time. */
+  readonly merges: GraphMerges
   /** Shortest paths and reachable nodes, on the data or on the graph as drawn. */
   readonly paths: GraphPaths<M>
   /** Visibility of the layers. */
@@ -885,8 +940,9 @@ export interface GraphCore<
   settled(): Promise<void>
   /**
    * Applies a new `definition`, `size`, `onSelectionChange`, `onFoldChange`, `onViewChange`,
-   * `onTimeChange`, `onLayerChange`, controlled `selection`, controlled `folded`, controlled
-   * `view`, controlled `time` or controlled `hiddenLayers`. Positions, view and selection stay.
+   * `onTimeChange`, `onLayerChange`, `onMergeChange`, controlled `selection`, controlled
+   * `folded`, controlled `view`, controlled `time`, controlled `hiddenLayers` or controlled
+   * `openMerges`. Positions, view and selection stay.
    * Throws a `RangeError`, and applies nothing, for a controlled `view` that is not finite.
    */
   update(options: GraphCoreUpdateOptions<S, M, L>): void
@@ -944,8 +1000,9 @@ export interface GraphInstance<
   resume(): void
   /**
    * Applies a new `definition`, `surface`, `ariaLabel`, `onSelectionChange`, `onFoldChange`,
-   * `onViewChange`, `onTimeChange`, `onLayerChange`, controlled `selection`, controlled `folded`,
-   * controlled `view`, controlled `time` or controlled `hiddenLayers`. Positions, view and
+   * `onViewChange`, `onTimeChange`, `onLayerChange`, `onMergeChange`, controlled `selection`,
+   * controlled `folded`, controlled `view`, controlled `time`, controlled `hiddenLayers` or
+   * controlled `openMerges`. Positions, view and
    * selection stay. With a new `surface`, a `view` given alongside is the view to take there,
    * controlled or not. Throws a `RangeError`, and applies nothing, for a controlled `view` or a
    * `view` given with a new `surface` that is not finite.
