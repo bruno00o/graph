@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/bruno00o/graph/compare/1.3.0...1.3.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* keep an unfolded round group of groups() as one element when zoom clusters follow it ([#373](https://github.com/bruno00o/graph/issues/373)) ([d876d82](https://github.com/bruno00o/graph/commit/d876d82c07f7d46429a9b2baf001905c913038e1))
+
 ## [1.3.0](https://github.com/bruno00o/graph/compare/1.2.0...1.3.0) (2026-12-13)
 
 
