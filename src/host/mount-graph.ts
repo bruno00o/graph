@@ -42,6 +42,7 @@ export type {
   GraphLayout,
   GraphLayoutStatus,
   GraphLooks,
+  GraphMerges,
   GraphOptions,
   GraphPositions,
   GraphRouting,

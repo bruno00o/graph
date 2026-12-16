@@ -40,6 +40,7 @@ export interface ResolvedInteraction {
   readonly keyboardFit: boolean
   readonly keyboardClear: boolean
   readonly fold: boolean
+  readonly openMerges: boolean
   readonly lens: ResolvedLens
 }
 

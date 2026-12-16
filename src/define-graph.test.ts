@@ -53,6 +53,7 @@ describe('defineGraph', () => {
       keyboardFit: true,
       keyboardClear: true,
       fold: true,
+      openMerges: false,
       lens: { radius: 120, zoom: 3, key: null },
     })
   })

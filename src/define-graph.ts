@@ -138,6 +138,7 @@ function resolveInteraction(options: InteractionOptions = {}): ResolvedInteracti
     ...resolveLasso(options.lasso ?? false),
     ...resolveKeyboard(options.keyboard ?? true),
     fold: options.fold ?? true,
+    openMerges: options.openMerges === true,
     lens: resolveLens(options.lens ?? false),
   })
 }

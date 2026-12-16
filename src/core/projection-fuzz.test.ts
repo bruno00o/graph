@@ -38,6 +38,7 @@ let betweenGroups: 'members' | 'groups' = 'members'
 let foldedAsOne = false
 let members: 'all' | 'window' = 'all'
 let filter: TimeFilter | null = null
+let opened: string[] = []
 const seeds = 80
 
 function timeOf(next: () => number): Link['time'] {
@@ -91,6 +92,7 @@ function build(options: GraphDefinitionOptions, folded: Key[]) {
   const projection = new Projection(model)
   projection.window(filter)
   projection.setFolded(folded)
+  projection.setOpened(opened)
   const render = (next: GraphDefinitionOptions) => {
     const defined = defineGraph(next)
     model.setMarks(defined.marks)
@@ -106,6 +108,12 @@ function build(options: GraphDefinitionOptions, folded: Key[]) {
     scene.apply(projection.view, result.scene)
     scene.takeDirty()
   }
+  const open = (ids: string[]) => {
+    projection.setOpened(ids)
+    const result = projection.apply(model.flush())
+    scene.apply(projection.view, result.scene)
+    scene.takeDirty()
+  }
   const window = (next: TimeFilter | null) => {
     projection.window(next)
     const result = projection.apply(model.flush())
@@ -113,7 +121,7 @@ function build(options: GraphDefinitionOptions, folded: Key[]) {
     scene.takeDirty()
   }
   render(options)
-  return { model, scene, projection, render, fold, window }
+  return { model, scene, projection, render, fold, open, window }
 }
 
 type Built = ReturnType<typeof build>
@@ -339,6 +347,18 @@ describe('incremental projection and scene against a fresh build', () => {
           } else if (next() < 0.25) {
             folded = groupIds.filter(() => next() < 0.5)
             live.fold(folded)
+          } else if (next() < 0.35) {
+            const ids = live.projection.aggregateIds()
+            const pool = [...ids, 'x0', 'x1', 'x2']
+            const wanted = new Set<string>(opened)
+            const changes = Math.floor(next() * 3)
+            for (let at = 0; at <= changes; at++) {
+              const id = pool[Math.floor(next() * pool.length)] ?? ''
+              if (wanted.has(id) ? next() < 0.6 : next() < 0.75) wanted.delete(id)
+              else wanted.add(id)
+            }
+            opened = [...wanted]
+            live.open(opened)
           } else {
             ;({ items, links } = mutate(next, items, links, serial))
             live.render(definition(items, links, directed))
@@ -358,7 +378,7 @@ describe('incremental projection and scene against a fresh build', () => {
             })
             failures.push(
               [
-                `seed ${seed} step ${step} folded ${folded} members ${members} window ${filter?.start}-${filter?.end}/${filter?.fade}`,
+                `seed ${seed} step ${step} folded ${folded} opened ${opened.join(',')} members ${members} window ${filter?.start}-${filter?.end}/${filter?.fade}`,
                 `items ${items.map((item) => `${item.id}<${item.parent}`).join(' ')}`,
                 `links ${links.map((link) => `${link.id}:${link.from}>${link.to}:${link.kind}`).join(' ')}`,
                 `nodes ${JSON.stringify(diff('nodes'))}`,
