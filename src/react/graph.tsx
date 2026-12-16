@@ -65,6 +65,8 @@ export interface GraphEventProps<M extends Mark = Mark> {
   readonly onFocusChange?: GraphEventHandler<'focuschange', M> | undefined
   /** Receives `foldchange`, or the fold requests when `folded` is given. */
   readonly onFoldChange?: GraphEventHandler<'foldchange', M> | undefined
+  /** Receives `mergechange`, or the merge requests when `openMerges` is given. */
+  readonly onMergeChange?: GraphEventHandler<'mergechange', M> | undefined
   /**
    * Receives `viewchange`, or the view requests when `view` is given. Requests are rendered
    * synchronously, so a state update in the handler draws in the same frame.
@@ -111,6 +113,7 @@ export const eventProps: Readonly<Record<GraphEventName, keyof GraphEventProps>>
   selectionchange: 'onSelectionChange',
   focuschange: 'onFocusChange',
   foldchange: 'onFoldChange',
+  mergechange: 'onMergeChange',
   viewchange: 'onViewChange',
   surfacechange: 'onSurfaceChange',
   suspendchange: 'onSuspendChange',
@@ -184,6 +187,16 @@ export interface GraphProps<
    * this prop changes the folded groups.
    */
   readonly folded?: KeyList | undefined
+  /**
+   * Merged edges open at mount, by the identifier of their aggregate, read once. An identifier
+   * with no aggregate yet applies when the aggregate comes back.
+   */
+  readonly initialOpenMerges?: KeyList<string> | undefined
+  /**
+   * Makes merges controlled when given at mount: `onMergeChange` receives the requests, and only
+   * this prop changes the open merged edges.
+   */
+  readonly openMerges?: KeyList<string> | undefined
   /**
    * Positions at mount, read once, by key, in world units: what `positions.snapshot` returns. The
    * nodes it places count as laid out: no layout run for them, no `positionchange`.
@@ -265,6 +278,9 @@ export function sharedOptions<S extends string, M extends Mark, L extends string
     initialPositions: initial.initialPositions,
     folded: initial.folded,
     onFoldChange: (next) => latest.current.onFoldChange?.(next),
+    initialOpenMerges: initial.initialOpenMerges,
+    openMerges: initial.openMerges,
+    onMergeChange: (next) => latest.current.onMergeChange?.(next),
     initialTime: initial.initialTime,
     time: initial.time,
     onTimeChange: (next) =>
@@ -299,7 +315,18 @@ export function useGraphBinding<S extends string, M extends Mark, L extends stri
   latest: { readonly current: BoundProps<S, M, L> },
   surface: GraphSurface | null | undefined,
 ): void {
-  const { definition, looks, ariaLabel, selection, folded, view, time, hiddenLayers, ref } = props
+  const {
+    definition,
+    looks,
+    ariaLabel,
+    selection,
+    folded,
+    view,
+    time,
+    hiddenLayers,
+    openMerges,
+    ref,
+  } = props
 
   useLayoutEffect(() => {
     graph?.update({ ariaLabel })
@@ -310,6 +337,9 @@ export function useGraphBinding<S extends string, M extends Mark, L extends stri
   useLayoutEffect(() => {
     graph?.update({ folded })
   }, [graph, folded])
+  useLayoutEffect(() => {
+    graph?.update({ openMerges })
+  }, [graph, openMerges])
   useLayoutEffect(() => {
     graph?.update({ view })
   }, [graph, view])
@@ -341,6 +371,7 @@ export function useGraphBinding<S extends string, M extends Mark, L extends stri
       graph.on(name, (event) => {
         if (name === 'selectionchange' && latest.current.selection !== undefined) return
         if (name === 'foldchange' && latest.current.folded !== undefined) return
+        if (name === 'mergechange' && latest.current.openMerges !== undefined) return
         if (name === 'viewchange' && latest.current.view !== undefined) return
         if (name === 'timechange' && latest.current.time !== undefined) return
         if (name === 'layerchange' && latest.current.hiddenLayers !== undefined) return

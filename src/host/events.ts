@@ -198,6 +198,12 @@ export interface GraphFoldEvent {
   readonly folded: readonly Key[]
 }
 
+/** Payload of `mergechange` and of the controlled `onMergeChange` callback. */
+export interface GraphMergeEvent {
+  /** Identifiers of the open merged edges. */
+  readonly openMerges: readonly string[]
+}
+
 /**
  * What moved the view: `'user'` for gestures, the wheel, the keyboard, edge scrolling and a map
  * moved by hand, `'api'` for `view` calls, `update({ view })` and automatic fits, `'agent'` for
@@ -371,6 +377,11 @@ export interface GraphEvents<M extends Mark = Mark> {
   readonly focuschange: GraphFocusEvent<M>
   /** Groups were folded or unfolded, from the user or from code. */
   readonly foldchange: GraphFoldEvent
+  /**
+   * Merged edges were opened or closed, from the user or from code. In controlled mode, only when
+   * `update({ openMerges })` changes them.
+   */
+  readonly mergechange: GraphMergeEvent
   /** The view changed. In controlled mode, only when `update({ view })` moves it. */
   readonly viewchange: GraphViewEvent
   /** The graph moved to another surface, with `update({ surface })`, or back to its canvas. */

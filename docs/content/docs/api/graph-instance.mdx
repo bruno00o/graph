@@ -405,6 +405,12 @@ In React, use [`<Anchor>`](/docs/api/anchor).
 
 `fold`, `unfold`, `toggle` and `set` emit `foldchange`. In controlled mode, they call `onFoldChange` instead of changing the folded groups. See [Groups](/docs/groups).
 
+## Merges
+
+<api-table path="index.ts" name="GraphMerges" />
+
+The merged edges of the `merge` option of `edges()`, opened one at a time. `open`, `close`, `toggle` and `set` emit `mergechange`; the identifiers come from `of`, which reads any edge of the aggregate, or from the `id` of its `AggregateEdge`. In controlled mode, they call `onMergeChange` instead of changing the open merged edges. See [Open one merged edge](/docs/transformations#open-one-merged-edge).
+
 ## Paths
 
 <api-table path="index.ts" name="GraphPaths" />
