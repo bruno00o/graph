@@ -18,17 +18,6 @@ const serviceIds = new Set<Key>(infrastructure.services.map((service) => service
 const linkIds = new Set<Key>(infrastructure.links.map((link) => link.id))
 const cableIds = new Set<Key>(infrastructure.cables.map((cable) => cable.id))
 
-const bundles: readonly (readonly string[])[] = (() => {
-  const groups = new Map<string, string[]>()
-  for (const link of infrastructure.links) {
-    const pair = [link.from, link.to].sort().join('|')
-    const members = groups.get(pair)
-    if (members) members.push(link.id)
-    else groups.set(pair, [link.id])
-  }
-  return [...groups.values()].filter((members) => members.length > 1)
-})()
-
 const definition = defineGraph({
   marks: [
     edges(infrastructure.services, {
@@ -87,10 +76,15 @@ const definition = defineGraph({
   states: {
     carrier: { stroke: 'var(--graph-cat-6)', strokeWidth: 3.5, raise: true },
     payload: { stroke: 'var(--graph-cat-7)', strokeWidth: 3.5, raise: true },
-    down: { stroke: 'var(--graph-cat-4)', strokeWidth: 3.5, raise: true },
+    down: {
+      stroke: 'var(--graph-cat-4)',
+      strokeWidth: 3.5,
+      raise: true,
+      partial: { strokeWidth: 1.5, opacity: 0.8 },
+    },
   },
   support: { carriers: 'carrier', carried: 'payload' },
-  interaction: { select: 'single' },
+  interaction: { select: 'single', openMerges: true },
 })
 
 export function mount(container: HTMLElement): GraphInstance {
@@ -98,6 +92,17 @@ export function mount(container: HTMLElement): GraphInstance {
     definition,
     ariaLabel: messages.graphLabel(infrastructure.places.length, edgeTotal),
   })
+
+  const bundles: readonly (readonly Key[])[] = (() => {
+    const found = new Map<string, readonly Key[]>()
+    for (const link of infrastructure.links) {
+      const id = graph.merges.of(link.id)
+      if (id === null) continue
+      const members = graph.merges.members(id)
+      if (members.length > 1 && !found.has(id)) found.set(id, members)
+    }
+    return [...found.values()]
+  })()
 
   const status = document.createElement('output')
   status.className = 'example-status impact-status'
@@ -191,7 +196,7 @@ export function mount(container: HTMLElement): GraphInstance {
       rows.push(title, list)
     }
     for (const members of bundles) {
-      const down = members.filter((key) => downEdges.has(key)).length
+      const down = members.filter((key) => graph.states.has('down', { kind: 'edge', key })).length
       if (down === 0 || down === members.length) continue
       const line = document.createElement('p')
       line.textContent = messages.impactBundle(down, members.length)
