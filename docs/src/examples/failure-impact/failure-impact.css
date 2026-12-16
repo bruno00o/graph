@@ -1,0 +1,51 @@
+.example-actions.impact-actions {
+  max-width: calc(100% - 272px);
+}
+
+.example-actions-group.impact-layer-group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--graph-edge);
+  border-radius: 8px;
+}
+
+.impact-layer-group .example-button {
+  border-color: transparent;
+  background: transparent;
+}
+
+.example-actions.impact-actions .example-button {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+
+.example-actions.impact-actions .example-button[aria-pressed="true"] {
+  border-color: var(--graph-accent);
+  background: color-mix(in srgb, var(--graph-accent) 16%, var(--graph-paper));
+}
+
+.example-status.impact-status {
+  right: 14px;
+  bottom: 14px;
+  left: auto;
+  max-width: 55%;
+}
+
+.example-panel.impact-panel {
+  display: grid;
+  gap: 8px;
+  width: 236px;
+}
+
+.impact-panel h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.impact-panel ul {
+  margin: 0;
+  padding-left: 18px;
+}
