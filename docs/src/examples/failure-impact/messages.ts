@@ -27,7 +27,7 @@ export const messages = {
   cableName: (order: number) => `Cable ${order}`,
   graphLabel: (nodes: number, edges: number) =>
     `Graph of ${count(nodes, 'node', 'nodes')} and ${count(edges, 'edge', 'edges')} in three layers`,
-  hint: 'Click an edge to light what carries it and what it carries. Switch to Cut, then click a cable to drop everything it carries.',
+  hint: 'Click an edge to light what carries it and what it carries. Switch to Cut, then click a cable to drop everything it carries. Double-click a merged line to open the links it merges.',
   mode: (cutting: boolean) => (cutting ? 'Mode: Cut' : 'Mode: Inspect'),
   restore: 'Restore',
   pair: (from: string, to: string) => `${from} and ${to}`,
