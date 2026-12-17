@@ -6,15 +6,16 @@ description: >
   groups from code, from a double-click or from React state, giving a group a
   layout of its own, making room around a group that grows, merging parallel
   edges, the edges between groups or the edges toward a folded group into one,
-  merged edges that follow the time window, hiding elements with a state
-  without removing their data, or finding why a group does not fold, a key does
-  not match or the layout ignores a fold.
+  merged edges that follow the time window, opening one merged edge at a time
+  from a double-click or from code, hiding elements with a state without
+  removing their data, or finding why a group does not fold, a key does not
+  match or the layout ignores a fold.
 metadata:
   purpose: >
     Groups and the transformations that change what is drawn while the data
     stays as it is: parent channels, containers, spreading, fold and unfold
     (instance and controlled), groups() by a field, merge and aggregate for
-    edges (aggregateMembers in a time window), betweenGroups, groupRoom, and
+    edges (aggregateMembers, openMerges), betweenGroups, groupRoom, and
     hide states, with the key, layout and typing
     mistakes that go with them.
   type: sub-skill
@@ -263,6 +264,19 @@ edges(links, {
 
 `aggregateMembers: 'window'` on `edges()` (default `'all'`) makes an aggregated edge hold only the merged edges the time window shows, each by its own `time`: `count`, `keys`, `data`, `forward`, `backward`, clicks, states, `hide`, `shown()`, the legend and the agent bridge follow it, and an aggregated edge with none in the window is hidden. `aggregate.id` stays, `merge.min` counts every edge, an export with another `window` keeps the view's members. See [references/windowed-aggregates.md](references/windowed-aggregates.md).
 
+### Open one merged edge
+
+`interaction: { openMerges: true }` lets a double-click on an aggregated edge draw its merged edges one by one, on their own lanes, each with its own label, ends, states and picking; a double-click on one of those draws the single line again. A `doubleclick` handler that calls `originalEvent.preventDefault()` keeps the click to the page.
+
+```ts
+const id = graph.merges.of('l12')
+if (id !== null) graph.merges.toggle(id)
+```
+
+- The identifier comes from `merges.of(edgeKey)`, which reads any edge the aggregate merges, or from `aggregate.id`: both name the same aggregated edge. It stays while the aggregate exists, is kept when its edges leave the data, and opens the aggregate again when they come back; `members(id)` reads the member keys back, as `AggregateEdge.keys` does.
+- `open(ids)`, `close(ids)` and `set(ids)` take lists of identifiers, `toggle(id)` one; `opened()` and `isOpen(id)` read the open ones, `mergechange` reports them and the store carries them as `openMerges`. Opening and closing redraw only the edges involved: no layout runs, positions and selection stay.
+- An aggregate with fewer edges than `merge.min` stays drawn open whatever you do, and a folded group itself never opens through `merges`, only through `groups`; a line toward a folded group opens like any other. `initialOpenMerges` opens some at mount, and `openMerges` with `onMergeChange` makes them controlled, as the folding is. API, controlled recipe and mistakes: [references/open-merges.md](references/open-merges.md).
+
 ### One direction per half
 
 A two-way line is one target by default: a click selects every merged edge. With `halves: true` next to `directed: false`, an aggregated edge that has edges both ways is drawn as two halves, and each half acts for its own direction:
@@ -418,25 +432,15 @@ Folding is controlled or not for the life of the graph, decided at mount by `fol
 `target.key` and `aggregate.keys[0]` are the first merged edge: they change when that edge leaves or another arrives first, so a panel kept on them loses its edge. `aggregate.id` stays while the line joins the same ends.
 
 ```ts
-import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
+import type { GraphInstance } from '@bruno00o/graph'
 
-type Item = { id: string }
-type Link = { id: string; from: string; to: string }
-const items: Item[] = []
-const links: Link[] = []
-
-const graph = mountGraph(document.body, {
-  definition: defineGraph({
-    marks: [edges(links, { source: 'from', target: 'to', merge: true }), nodes(items)],
-  }),
-  ariaLabel: 'Sample graph',
-})
-
-let openId: string | null = null
-graph.on('click', ({ target }) => {
-  if (target?.kind === 'edge' && target.aggregate) openId = target.aggregate.id
-})
-console.log(openId)
+export function panelKey(graph: GraphInstance): () => string | null {
+  let openId: string | null = null
+  graph.on('click', ({ target }) => {
+    if (target?.kind === 'edge' && target.aggregate) openId = target.aggregate.id
+  })
+  return () => openId
+}
 ```
 
 ### MEDIUM Rebuilding `by` or `merge.by` functions in render

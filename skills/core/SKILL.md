@@ -233,7 +233,7 @@ graph.selection.set({ nodes: ['n3'] })
 graph.selection.clear()
 ```
 
-- Style properties: `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo` (`true` for the soft glow, or `{ color, width }` for the glow of one state; interaction skill), `label` (`true`, `false` or `'always'`), `labelColor`, `flow`, `raise`, `hide`, and `others`, the style of every element outside a state that has members.
+- Style properties: `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo` (`true` for the soft glow, or `{ color, width }` for the glow of one state; interaction skill), `label` (`true`, `false` or `'always'`), `labelColor`, `flow`, `raise`, `hide`, `partial` (the look of a merged edge partly in the state, edges of a free state; styling skill), and `others`, the style of every element outside a state that has members.
 - `selected`, `hovered` and `focused` are built in. Declaring one restyles it; their members change through `graph.selection` and user input, never `graph.states`.
 - When several states set one property, the first wins: `selected`, `hovered`, `focused`, then your states in declaration order.
 - A key may join a state before its element exists; the element takes the style when it arrives.
@@ -267,7 +267,7 @@ stop()
 controller.abort()
 ```
 
-Events: `click`, `doubleclick`, `contextmenu`, `pointermove`, `pointerenter`, `pointerleave`, `dragstart`, `drag`, `dragend`, `positionchange`, `selectionchange`, `focuschange`, `foldchange`, `viewchange`, `surfacechange`, `timechange`, `layerchange`, `lenschange`, `issueschange`, `zoomhint`, `layoutstart`, `layoutend`, `loadingchange`, `countchange`.
+Events: `click`, `doubleclick`, `contextmenu`, `pointermove`, `pointerenter`, `pointerleave`, `dragstart`, `drag`, `dragend`, `positionchange`, `selectionchange`, `focuschange`, `foldchange`, `mergechange`, `viewchange`, `surfacechange`, `timechange`, `layerchange`, `lenschange`, `issueschange`, `zoomhint`, `layoutstart`, `layoutend`, `loadingchange`, `countchange`.
 
 `countchange` (`{ count }`, the object `graph.count()` returns; `onCountChange` in React) fires at the start of a frame, at most once per frame, when the counts differ from the last ones it reported (zero before the first): data, folding, merging, zoom ranges, the time window, layers and `hide` states. It costs nothing without a listener, and with one the graph counts only when what `count()` depends on changed and no sooner than ten times the last count took (the last change is always reported), so a status line does not call `count()` on every frame. A listener added late reads `graph.count()` once when it subscribes.
 
