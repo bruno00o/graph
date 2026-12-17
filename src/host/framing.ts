@@ -14,7 +14,7 @@ import type { FitKeys } from './view-control'
 
 export function nodeBounds(
   nodes: NodeColumns,
-  containers: ContainerBoxes,
+  containers: ContainerBoxes | null,
   positions: Positions,
   indices: Iterable<number> | null,
   reader: PositionReader,
@@ -26,6 +26,7 @@ export function nodeBounds(
   const include = (index: number) => {
     if (nodes.alive[index] !== 1) return
     if (nodes.shape[index] === containerShape) {
+      if (!containers) return
       const box = containers.bounds(index, positions)
       minX = Math.min(minX, box.minX)
       minY = Math.min(minY, box.minY)
@@ -55,12 +56,15 @@ export function fitIndices(
   model: GraphModel,
   projection: Projection,
   edges: EdgeColumns,
+  representatives = true,
 ): number[] | null {
   if (!keys) return null
   const hierarchy = projection.hierarchy
   const indices: number[] = []
   const add = (index: number) => {
-    if (index >= 0) indices.push(projection.active ? hierarchy.representative(index) : index)
+    if (index >= 0) {
+      indices.push(projection.active && representatives ? hierarchy.representative(index) : index)
+    }
   }
   for (const key of keys.nodes) add(model.node(key)?.index ?? -1)
   for (const key of keys.edges) {

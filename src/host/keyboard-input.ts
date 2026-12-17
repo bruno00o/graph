@@ -22,6 +22,7 @@ export interface KeyboardSource {
   cancelLasso(): boolean
   prepare(): void
   tool(): PointerTool | null
+  gesture(): PointerTool | null
 }
 
 export class KeyboardInput {
@@ -55,10 +56,11 @@ export class KeyboardInput {
       case 'zoom': {
         if (!interaction.zoom || !interaction.keyboardZoom) return false
         const point = focused ? focus.point(focused) : null
+        const height = focused ? focus.height(focused) : 0
         const anchor = point
-          ? toScreen(viewProjection(view, size), point)
+          ? toScreen(viewProjection(view, size), point, { x: 0, y: 0 }, height)
           : { x: size.width / 2, y: size.height / 2 }
-        const zoomed = zoomAround(view, size, anchor, action.factor, definition.view)
+        const zoomed = zoomAround(view, size, anchor, action.factor, definition.view, height)
         views.animateTo(zoomed, keyDuration, 'user')
         return true
       }
@@ -102,7 +104,7 @@ export class KeyboardInput {
   readonly onKeyDown = (event: KeyboardEvent): void => {
     const source = this.#source
     if (event.target !== source.element) return
-    if (source.tool()?.key(event)) {
+    if ((source.tool() ?? source.gesture())?.key(event)) {
       event.preventDefault()
       return
     }

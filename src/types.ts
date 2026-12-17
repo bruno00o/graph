@@ -1,3 +1,5 @@
+import type { TiltDefinition } from './core/tilt-engine'
+
 /** Key of a node or an edge: a string or a number, unique within each kind of element. */
 export type Key = string | number
 
@@ -70,6 +72,17 @@ export interface View {
   readonly y: number
   /** Screen pixels per world unit. At zoom 1, one world unit is one CSS pixel. */
   readonly zoom: number
+  /**
+   * Rotation around the vertical axis, in radians. Requires the `tilt` option of `defineGraph`.
+   * @experimental
+   */
+  readonly yaw?: number | undefined
+  /**
+   * Inclination of the ground plane, in radians, at least 0 and strictly below PI/2. Requires the
+   * `tilt` option of `defineGraph`.
+   * @experimental
+   */
+  readonly pitch?: number | undefined
 }
 
 /** A rectangle in world units. */
@@ -2567,6 +2580,13 @@ export interface GraphDefinitionOptions<
   readonly interaction?: InteractionOptions | undefined
   /** Zoom range and area of the view. */
   readonly view?: ViewLimitOptions | undefined
+  /**
+   * Stacked-layer engine created by `stackedLayers()` from `@bruno00o/graph/tilt`. Disabled by
+   * default; a nonzero angle without this engine is refused.
+   * @experimental
+   * @default false
+   */
+  readonly tilt?: TiltDefinition | false | null | undefined
   /** Durations of animated node moves. */
   readonly transitions?: TransitionOptions | undefined
   /**

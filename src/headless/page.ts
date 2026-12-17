@@ -20,6 +20,7 @@ export const noneCapabilities: SurfaceCapabilities = Object.freeze({
   viewGestures: false,
   layouts: true,
   lens: false,
+  tilt: true,
   minimap: false,
   onMap: false,
   screenPadding: false,

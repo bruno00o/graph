@@ -12,6 +12,7 @@ export const canvasCapabilities: SurfaceCapabilities = Object.freeze({
   viewGestures: true,
   layouts: true,
   lens: true,
+  tilt: true,
   minimap: true,
   onMap: false,
   screenPadding: false,

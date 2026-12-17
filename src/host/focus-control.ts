@@ -2,7 +2,8 @@ import type { GraphModel } from '../core/graph-model'
 import type { Positions } from '../core/positions'
 import type { Scene } from '../core/scene'
 import { nearestNode, nodeToward } from '../core/spatial'
-import { toScreen, viewProjection } from '../core/view'
+import type { TiltLayout } from '../core/tilt-engine'
+import { centeredView, toScreen, viewProjection } from '../core/view'
 import type { Sight } from '../core/visibility'
 import type { ResolvedDefinition } from '../resolved-definition'
 import type { Key, Point } from '../types'
@@ -26,6 +27,7 @@ export interface FocusSource {
   readonly registry: StateRegistry
   readonly views: ViewControl
   readonly camera: HostCamera
+  readonly tilt?: () => TiltLayout | null
   readonly emitter: Emitter
   state(): GraphState
   patch(next: Partial<GraphState>): void
@@ -60,14 +62,27 @@ export class FocusControl {
     return a && b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : null
   }
 
+  height(focus: GraphTarget): number {
+    const tilt = this.#source.tilt?.() ?? null
+    return tilt
+      ? tilt.engine.focusHeight(
+          tilt,
+          focus.kind,
+          focus.key,
+          this.#source.model,
+          this.#source.scene.nodes,
+        )
+      : 0
+  }
+
   lensPoint(): Point {
     const { state, views } = this.#source
     const focused = state().focused
     const point = focused ? this.point(focused) : null
     const size = views.viewport()
-    return point
-      ? toScreen(viewProjection(state().view, size), point)
-      : { x: size.width / 2, y: size.height / 2 }
+    if (!focused || !point) return { x: size.width / 2, y: size.height / 2 }
+    const projection = viewProjection(state().view, size)
+    return toScreen(projection, point, { x: 0, y: 0 }, this.height(focused))
   }
 
   #labelOf(focus: GraphTarget): string {
@@ -89,13 +104,18 @@ export class FocusControl {
     if (!point) return
     const view = views.base()
     const size = views.viewport()
-    const screen = camera.screenAt(point, view)
+    const height = this.height(focus)
+    const screen = camera.screenAt(point, view, height)
     const inside =
       screen.x >= followMargin &&
       screen.x <= size.width - followMargin &&
       screen.y >= followMargin &&
       screen.y <= size.height - followMargin
-    if (!inside) views.animateTo({ ...view, x: point.x, y: point.y }, keyDuration, cause)
+    if (!inside) {
+      const center = { x: size.width / 2, y: size.height / 2 }
+      const target = centeredView(viewProjection(view, size), point, center, height)
+      views.animateTo(target, keyDuration, cause)
+    }
   }
 
   set(next: GraphTarget | null, follow: ViewCause | null = null): void {
@@ -114,19 +134,32 @@ export class FocusControl {
   }
 
   move(direction: Point): void {
-    const { model, scene, positions, registry, state } = this.#source
+    const { model, scene, positions, registry, state, camera, views } = this.#source
     const current = state().focused
     const from = current?.kind === 'node' ? (model.node(current.key)?.index ?? -1) : -1
     const seen = this.#source.sight()
-    let index = from >= 0 ? nodeToward(from, direction, scene.nodes, positions, seen) : -1
+    const view = state().view
+    const policy = this.#source
+      .definition()
+      .tilt?.focus?.(this.#source.tilt?.() ?? null, view, views.viewport(), positions, (index) =>
+        camera.nodeHeight(index),
+      )
+    const project = policy?.project
+    let index = from >= 0 ? nodeToward(from, direction, scene.nodes, positions, seen, project) : -1
     if (from < 0) {
       const selected = registry.members('selected').nodes
       const last = selected[selected.length - 1]
-      const center = state().view
+      const center = policy?.center ?? view
+      const currentPoint = current ? this.point(current) : null
+      const origin = currentPoint
+        ? policy && current
+          ? policy.origin(currentPoint, this.height(current))
+          : currentPoint
+        : center
       index =
         last !== undefined
           ? (model.node(last)?.index ?? -1)
-          : nearestNode((current && this.point(current)) ?? center, scene.nodes, positions, seen)
+          : nearestNode(origin, scene.nodes, positions, seen, project)
     }
     const key = index >= 0 ? scene.nodes.keys[index] : undefined
     const next = key !== undefined ? this.#source.target('node', key) : null

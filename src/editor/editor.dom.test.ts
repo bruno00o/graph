@@ -8,6 +8,7 @@ import { shapes } from '../shapes'
 import { shiftOf as shiftAt } from '../shapes/labels'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
 import { fakeMap } from '../testing/map'
+import { stackedLayers } from '../tilt'
 import type { GraphDefinition, Key, SelectMode, ShapeGeometry } from '../types'
 import { createShapeEditor, type ShapeEditor } from './editor'
 import { applyShapeEdits, type ShapeEdit } from './edits'
@@ -58,7 +59,7 @@ vi.mock('../webgl/renderer', () => ({
   createSharedRenderer: () => fakeRenderer(),
 }))
 
-function definition(select: SelectMode = 'multiple'): GraphDefinition {
+function definition(select: SelectMode = 'multiple', tilt: boolean | null = null): GraphDefinition {
   return defineGraph({
     marks: [
       shapes(zones, { name: 'zones' }),
@@ -66,15 +67,20 @@ function definition(select: SelectMode = 'multiple'): GraphDefinition {
       nodes<Item>(items, { x: 'x', y: 'y' }),
     ],
     interaction: { select, keyboard: true },
+    tilt: tilt === null ? null : tilt ? stackedLayers() : false,
   }) as GraphDefinition
 }
 
-function mount(select: SelectMode = 'multiple'): GraphInstance {
+function mount(select: SelectMode = 'multiple', tilt: boolean | null = null): GraphInstance {
   const container = document.createElement('div')
   document.body.append(container)
   const graph = createGraphHost(
     container,
-    { definition: definition(select), ariaLabel: 'graph', initialView: { x: 0, y: 0, zoom: 1 } },
+    {
+      definition: definition(select, tilt),
+      ariaLabel: 'graph',
+      initialView: { x: 0, y: 0, zoom: 1 },
+    },
     fakeRenderer,
   )
   dom.flushFrames()
@@ -584,6 +590,110 @@ describe('createShapeEditor', () => {
     next.update({ hold: 1 })
     next.destroy()
     expect(() => createShapeEditor(graph).destroy()).not.toThrow()
+  })
+
+  it('pauses and resumes the same editor when the view tilts', () => {
+    const graph = mount('multiple', true)
+    const editor = createShapeEditor(graph)
+    const view = mountShapeEditor(editor)
+    const batches = editsOf(editor)
+    drag(graph, [-200, -150], [-190, -150])
+    expect(editor.store.state.canUndo).toBe(true)
+    expect(previews(graph)).toHaveLength(1)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const tilted = { x: 0, y: 0, zoom: 1, yaw: 0.2, pitch: 0.3 }
+    graph.view.set(tilted)
+    dom.flushFrames()
+    expect(warn).toHaveBeenCalledWith(
+      'graph: the editor is paused while the view is tilted; it resumes on a flat view',
+    )
+    expect(editor.store.state.canUndo).toBe(true)
+    expect(editor.store.state.pending).toEqual(['box'])
+    expect(previews(graph)).toEqual([])
+    expect([1, 2, 3, 4, 5].map((index) => layerPath(graph, index))).toEqual(['', '', '', '', ''])
+    expect(drafted(graph, 'box')).toBe(false)
+    expect(() => createShapeEditor(graph)).toThrow(/does not support a tilted view/)
+    const count = batches.length
+    editor.setTool('rectangle')
+    editor.update({ tool: 'rectangle' })
+    expect(editor.store.state.tool).toBe('rectangle')
+    editor.update({ tool: 'select' })
+    expect(editor.store.state.tool).toBe('select')
+    editor.remove(['box'])
+    editor.duplicate(['box'])
+    editor.raise(['box'])
+    editor.lower(['box'])
+    editor.undo()
+    editor.redo()
+    editor.editText('box')
+    editor.setText('ignored')
+    editor.endText()
+    editor.cancel()
+    key(graph, 'Delete')
+    pointer(graph, 'pointermove', -200, -150)
+    pointer(graph, 'pointerdown', -200, -150)
+    pointer(graph, 'pointerup', -200, -150)
+    dom.flushFrames()
+    expect(batches).toHaveLength(count)
+    expect(editor.store.state.canUndo).toBe(true)
+    expect(editor.store.state.canRedo).toBe(false)
+    expect(editor.store.state.tool).toBe('select')
+    graph.view.set({ x: 0, y: 0, zoom: 1 })
+    dom.flushFrames()
+    expect(view.element.isConnected).toBe(true)
+    expect(previews(graph)).toHaveLength(1)
+    expect(() => createShapeEditor(graph)).toThrow(/an editor already/)
+    graph.view.set(tilted)
+    dom.flushFrames()
+    zones = applyShapeEdits(zones, batches[0] ?? [], { mark: 'zones' })
+    graph.update({ definition: definition('multiple', true) })
+    dom.flushFrames()
+    expect(editor.store.state.pending).toEqual([])
+    expect(previews(graph)).toEqual([])
+    graph.view.set({ x: 0, y: 0, zoom: 1 })
+    dom.flushFrames()
+    editor.undo()
+    expect(batches).toHaveLength(count + 1)
+    expect(editor.store.state.canRedo).toBe(true)
+    graph.destroy()
+  })
+
+  it('cancels a gesture on tilt and still destroys a paused editor', () => {
+    const graph = mount('multiple', true)
+    const editor = createShapeEditor(graph)
+    const view = mountShapeEditor(editor)
+    const batches = editsOf(editor)
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    pointer(graph, 'pointermove', -200, -150)
+    pointer(graph, 'pointerdown', -200, -150)
+    pointer(graph, 'pointermove', -150, -150)
+    dom.flushFrames()
+    expect(editor.store.state.gesture?.type).toBe('move')
+    expect(drafted(graph, 'box')).toBe(true)
+    graph.view.set({ x: 0, y: 0, zoom: 1, yaw: 0.2, pitch: 0.3 })
+    dom.flushFrames()
+    expect(editor.store.state.gesture).toBeNull()
+    expect(drafted(graph, 'box')).toBe(false)
+    expect(batches).toEqual([])
+    pointer(graph, 'pointermove', -140, -150)
+    pointer(graph, 'pointerup', -140, -150)
+    dom.flushFrames()
+    expect(batches).toEqual([])
+    graph.view.set({ x: 0, y: 0, zoom: 1 })
+    dom.flushFrames()
+    drag(graph, [-200, -150], [-190, -150])
+    expect(batches).toHaveLength(1)
+    graph.view.set({ x: 0, y: 0, zoom: 1, yaw: 0.2, pitch: 0.3 })
+    dom.flushFrames()
+    editor.destroy()
+    expect(view.element.isConnected).toBe(false)
+    expect(editor.store.state.canUndo).toBe(false)
+    graph.view.set({ x: 0, y: 0, zoom: 1 })
+    dom.flushFrames()
+    const next = createShapeEditor(graph)
+    expect(next.store.state.canUndo).toBe(false)
+    next.destroy()
+    graph.destroy()
   })
 
   it('writes degrees back on a map, with the closing point', () => {

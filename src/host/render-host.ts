@@ -1,10 +1,12 @@
 import { defaultPointBudget, type EdgePaths } from '../core/edge-paths'
 import type { LoadedFamilies } from '../core/font-family'
 import type { Scene } from '../core/scene'
+import type { TiltEngine } from '../core/tilt-engine'
 import { dev } from '../dev'
 import { watchFonts } from '../dom/fonts'
 import type { TextWidths } from '../dom/text-width'
 import { observeTheme, type ResolvedTheme, type ThemeWatch } from '../dom/theme'
+import type { ResolvedDefinition } from '../resolved-definition'
 import type { PixelRatioOption } from '../types'
 import type { ColorSource } from './environment'
 import { FrameCost } from './frame-cost'
@@ -41,6 +43,7 @@ export interface RenderSource {
   pixelRatio(): PixelRatioOption
   state(): GraphState
   patch(next: Partial<GraphState>): void
+  definition(): ResolvedDefinition
   remeasured(): void
   reconstrain(): void
   drawNow(): void
@@ -65,6 +68,7 @@ export class RenderHost {
   #fontWatch: (() => void) | null = null
   #listened: HTMLCanvasElement | null = null
   readonly #renderers = new Map<HostSurface, Renderer>()
+  readonly #engines = new WeakMap<Renderer, TiltEngine | null>()
   readonly #lost = new Set<HostSurface>()
   #own: HostSurface | null = null
   readonly #source: RenderSource
@@ -175,11 +179,14 @@ export class RenderHost {
   resume(): void {
     if (!this.#suspended) return
     this.#suspended = false
+    const own = this.#own
     if (this.#releasing) {
       this.#releasing = false
+      if (!own || this.#source.surface() !== own || !this.#stale(own)) return
+      this.#take(own)
+      this.#source.request()
       return
     }
-    const own = this.#own
     if (own && this.#source.surface() === own) this.#take(own)
     this.#source.request()
   }
@@ -248,8 +255,22 @@ export class RenderHost {
     this.#given = context ? 'losing' : 'none'
   }
 
+  #stale(own: HostSurface): boolean {
+    const renderer = this.#renderers.get(own)
+    return (
+      renderer !== undefined &&
+      this.#engines.has(renderer) &&
+      this.#engines.get(renderer) !== this.#source.definition().tilt
+    )
+  }
+
   #acquire(own: HostSurface): boolean {
-    if (this.#renderers.has(own)) return false
+    const renderer = this.#renderers.get(own)
+    if (renderer) {
+      if (!this.#stale(own)) return false
+      renderer.destroy(false)
+      this.#renderers.delete(own)
+    }
     if (this.#lost.has(own)) return this.#retrieve(own)
     const given = this.#given
     if (given === 'losing' || given === 'restoring') return false
@@ -417,10 +438,10 @@ export class RenderHost {
     const source = this.#source
     try {
       this.#renderers.get(surface)?.destroy()
-      this.#renderers.set(
-        surface,
-        source.createRenderer(surface.events, () => source.request()),
-      )
+      const engine = source.definition().tilt
+      const renderer = source.createRenderer(surface.events, () => source.request(), engine)
+      this.#renderers.set(surface, renderer)
+      this.#engines.set(renderer, engine)
       this.#unavailable = false
       return true
     } catch (error) {

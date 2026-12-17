@@ -213,6 +213,30 @@ export function install() {
       const graph = window.graph
       const host = graph.element.getBoundingClientRect()
       const frame = host.width > 0 ? host : window.__harness.canvas().getBoundingClientRect()
+      const view = graph.store.get().view
+      if ((view.yaw ?? 0) !== 0 || (view.pitch ?? 0) !== 0) {
+        const scan = (step) => {
+          let minX = Infinity
+          let minY = Infinity
+          let maxX = -Infinity
+          let maxY = -Infinity
+          for (let y = step / 2; y < frame.height; y += step) {
+            for (let x = step / 2; x < frame.width; x += step) {
+              const target = graph.pick({ x, y })
+              if (target?.kind !== 'node' || target.key !== key) continue
+              minX = Math.min(minX, x)
+              minY = Math.min(minY, y)
+              maxX = Math.max(maxX, x)
+              maxY = Math.max(maxY, y)
+            }
+          }
+          return minX === Infinity ? null : { x: (minX + maxX) / 2, y: (minY + maxY) / 2 }
+        }
+        const center = scan(8) ?? scan(1)
+        return center
+          ? { x: Math.round(frame.left + center.x), y: Math.round(frame.top + center.y), key }
+          : null
+      }
       const position = graph.positions.get(key)
       if (!position) return null
       const center = graph.view.toScreen(position)
@@ -244,11 +268,15 @@ export function install() {
       points.sort((p, q) => Math.hypot(p[0] - cx, p[1] - cy) - Math.hypot(q[0] - cx, q[1] - cy))
       const tried = new Set()
       let loose = null
+      const view = graph.store.get().view
+      const tilted = (view.yaw ?? 0) !== 0 || (view.pitch ?? 0) !== 0
       for (const [x, y] of points) {
         const target = graph.pick({ x, y })
         if (target?.kind !== 'node' || tried.has(target.key)) continue
         tried.add(target.key)
-        const found = window.__harness.locate(target.key)
+        const found = tilted
+          ? { x: frame.left + x, y: frame.top + y, key: target.key }
+          : window.__harness.locate(target.key)
         if (!found || !picks(found.x, found.y, target.key)) continue
         const { x: clientX, y: clientY } = found
         const around = [

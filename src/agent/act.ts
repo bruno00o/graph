@@ -1,4 +1,5 @@
 import { freeStateNames } from '../core/state-names'
+import { panBy } from '../core/view'
 import type { ElementKeysInput } from '../host/events'
 import type { GraphCore, GraphInstance, GraphState } from '../host/graph-instance'
 import type { GraphInternals } from '../host/internals'
@@ -285,15 +286,13 @@ const actions: Readonly<Record<AgentAction, Run>> = {
     const view = context.graph.view.get()
     const x = number(args, 'x', 0)
     const y = number(args, 'y', 0)
-    context.graph.view.set(
-      { x: view.x + x / view.zoom, y: view.y + y / view.zoom, zoom: view.zoom },
-      { duration: duration(args) },
-    )
+    context.graph.view.set(panBy(view, -x, -y), { duration: duration(args) })
   },
   setView(context, _target, args) {
     const view: View = context.graph.view.get()
     context.graph.view.set(
       {
+        ...view,
         x: number(args, 'x', view.x),
         y: number(args, 'y', view.y),
         zoom: number(args, 'zoom', view.zoom),

@@ -12,6 +12,7 @@ import {
   maxFreeStates,
   partialStateNames,
 } from './core/state-names'
+import { type TiltDefinition, type TiltEngine, tiltEngineOf } from './core/tilt-engine'
 import { resolvePadding } from './core/view'
 import { leastWidth, type WidthScaleOptions, widthSlots } from './core/width-scale'
 import { withoutUndefined } from './core/without-undefined'
@@ -273,6 +274,18 @@ function resolveSpread(options: SpreadOptions | boolean | null | undefined): Res
   return Object.freeze({ gap: atLeastZero(given.gap ?? spreadGap, 'spread.gap') })
 }
 
+function resolveTilt(
+  options: TiltDefinition | false | null | undefined,
+  marks: readonly Mark[],
+): TiltEngine | null {
+  if (options === undefined || options === null || options === false) return null
+  const factory = typeof options === 'object' ? tiltEngineOf(options) : undefined
+  if (!factory) {
+    throw new TypeError('defineGraph: tilt must come from stackedLayers() of @bruno00o/graph/tilt')
+  }
+  return factory.create(marks)
+}
+
 function resolveTime(options: TimeOptions = {}): ResolvedTimeOptions {
   return Object.freeze({ fade: atLeastZero(options.fade ?? 0, 'time.fade') })
 }
@@ -524,6 +537,7 @@ export function defineGraph<
     waitForData: resolveWait(options.waitForData),
     interaction: resolveInteraction(options.interaction),
     view: resolveView(options.view),
+    tilt: resolveTilt(options.tilt, options.marks),
     transitions: resolveTransitions(options.transitions),
     background: resolveBackground(options.background),
     hulls: Object.freeze([...(options.hulls ?? [])]),

@@ -90,6 +90,7 @@ export interface ViewSource {
   deliver(sent: ViewRequest): void
   published(): void
   measure(keys: FitKeys | null): Bounds | null
+  heights?(keys: FitKeys | null): readonly number[] | null
   limitBounds(): Bounds | null
   sceneVersion(): number
   positionsVersion(): number
@@ -97,7 +98,13 @@ export interface ViewSource {
 }
 
 export function sameView(a: View, b: View): boolean {
-  return a.x === b.x && a.y === b.y && a.zoom === b.zoom
+  return (
+    a.x === b.x &&
+    a.y === b.y &&
+    a.zoom === b.zoom &&
+    (a.yaw ?? 0) === (b.yaw ?? 0) &&
+    (a.pitch ?? 0) === (b.pitch ?? 0)
+  )
 }
 
 export function originOf(cause: ViewCause): ViewOrigin {
@@ -210,7 +217,13 @@ export class ViewControl {
   }
 
   constrain(view: View): View {
-    return constrainView(view, this.viewport(), this.#source.definition().view, this.#panLimits())
+    const viewport = this.viewport()
+    const limits = this.#source.definition().view
+    const pan = this.#panLimits()
+    return (
+      this.#source.definition().tilt?.constrain?.(view, viewport, limits, pan) ??
+      constrainView(view, viewport, limits, pan)
+    )
   }
 
   publish(view: View, cause: ViewCause): void {
@@ -262,8 +275,8 @@ export class ViewControl {
     const after = this.base()
     const x = after.x - before.x
     const y = after.y - before.y
-    const from = { x: glide.from.x + x, y: glide.from.y + y, zoom: glide.from.zoom }
-    const to = this.constrain({ x: glide.to.x + x, y: glide.to.y + y, zoom: glide.to.zoom })
+    const from = { ...glide.from, x: glide.from.x + x, y: glide.from.y + y }
+    const to = this.constrain({ ...glide.to, x: glide.to.x + x, y: glide.to.y + y })
     this.animation = { ...glide, from, to }
     return true
   }
@@ -432,16 +445,23 @@ export class ViewControl {
     this.#source.request()
   }
 
-  frameBox(box: Bounds, fitOptions: FitOptions): View {
+  frameBox(box: Bounds, fitOptions: FitOptions, keys: FitKeys | null = null): View {
     const { minZoom, maxZoom, padding } = this.#source.definition().view
     const cap = Math.max(minZoom, Math.min(maxZoom, fitOptions.maxZoom ?? maxZoom))
     const sides = resolvePadding(fitOptions.padding, padding)
-    return fitBounds(box, this.viewport(), sides, { minZoom, maxZoom: cap })
+    const limits = { minZoom, maxZoom: cap }
+    const viewport = this.viewport()
+    const view = this.base()
+    const tilt = this.#source.definition().tilt
+    if (tilt?.fit && ((view.yaw ?? 0) !== 0 || (view.pitch ?? 0) !== 0)) {
+      return tilt.fit(box, viewport, sides, limits, view, this.#source.heights?.(keys) ?? undefined)
+    }
+    return fitBounds(box, viewport, sides, limits)
   }
 
   fitView(fit: FitRequest): View | null {
     const box = this.sized() ? this.#source.measure(fit.keys) : null
-    return box ? this.frameBox(box, fit.options) : null
+    return box ? this.frameBox(box, fit.options, fit.keys) : null
   }
 
   skipFirstFit(): void {
@@ -498,7 +518,11 @@ export class ViewControl {
   settle(): void {
     const pendingBounds = this.pendingBounds
     if (pendingBounds && this.sized()) {
-      this.animateTo(this.frameBox(pendingBounds.box, pendingBounds.options), 0, 'apiFit')
+      this.animateTo(
+        this.frameBox(pendingBounds.box, pendingBounds.options, pendingBounds.fit.keys),
+        0,
+        'apiFit',
+      )
       this.pendingBounds = null
       this.framedNow(pendingBounds.fit)
     }
@@ -515,7 +539,18 @@ export class ViewControl {
       return
     }
     const t = progress(now, animation.start, animation.duration, this.#source.frameCost())
-    const view = this.constrain(interpolateView(animation.from, animation.to, easeInOut(t)))
+    const angled =
+      animation.from.yaw !== undefined ||
+      animation.from.pitch !== undefined ||
+      animation.to.yaw !== undefined ||
+      animation.to.pitch !== undefined
+    const tilted = this.#source.definition().tilt?.interpolate?.(animation.from, animation.to, t)
+    const view = this.constrain(
+      tilted ??
+        (t >= 1 && angled
+          ? animation.to
+          : interpolateView(animation.from, animation.to, easeInOut(t))),
+    )
     if (t >= 1) this.animation = null
     this.propose(view, animation.cause)
   }
@@ -536,7 +571,13 @@ export class ViewControl {
       this.propose(glide.to, glide.cause)
       return
     }
-    const view = glideView(glide.from, glide.to, this.viewport(), glide.anchor, easeOut(t))
+    const eased = easeOut(t)
+    const viewport = this.viewport()
+    const view =
+      this.#source
+        .definition()
+        .tilt?.glide?.(glide.from, glide.to, viewport, glide.anchor, eased) ??
+      glideView(glide.from, glide.to, viewport, glide.anchor, eased)
     this.propose(this.constrain(view), glide.cause)
   }
 }

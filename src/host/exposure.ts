@@ -3,6 +3,7 @@ import type { Projection } from '../core/projection'
 import type { Scene } from '../core/scene'
 import type { ShapeShift } from '../core/shape-store'
 import type { StateBuffers } from '../core/state-buffers'
+import type { TiltLayout } from '../core/tilt-engine'
 import { detailStep, type Sight } from '../core/visibility'
 import type { ResolvedDefinition } from '../resolved-definition'
 import type { Key, LayoutWork } from '../types'
@@ -45,6 +46,7 @@ export interface ExposureSource {
   readonly time: TimeControl
   readonly layers: LayerControl
   readonly camera: HostCamera
+  readonly tilt?: () => TiltLayout | null
   readonly watchers: Set<GraphWatcher>
   readonly createRenderer: RendererFactory
   readonly frames: FrameClock
@@ -150,6 +152,7 @@ export function exposeGraph(graph: object, source: ExposureSource): void {
       palette: palette.colors,
       theme: colors.theme(),
       view,
+      tilt: source.tilt?.() ?? null,
       window: time.filter,
       windowMembers: projection.windowed(),
       layers: layers.filter,

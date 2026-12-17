@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { densityBundling } from './bundling'
+import { MarkLayers } from './core/mark-layers'
+import type { TiltDefinition, TiltEngine } from './core/tilt-engine'
 import {
   defineGraph as definePublic,
   type EdgeBundling,
@@ -19,11 +21,18 @@ import {
 } from './index'
 import { type ResolvedDefinition, resolvedOf } from './resolved-definition'
 import { orthogonalRouting } from './routing'
+import { stackedLayers } from './tilt'
 
 function defineGraph<S extends string = never, M extends Mark = never>(
   options: GraphDefinitionOptions<S, M>,
 ): ResolvedDefinition<S, M> {
   return resolvedOf(definePublic(options))
+}
+
+function engineOf(definition: { readonly tilt: TiltEngine | null }): TiltEngine {
+  const engine = definition.tilt
+  if (!engine) throw new Error('expected a tilt engine')
+  return engine
 }
 
 const items = [{ id: 'a' }, { id: 'b' }]
@@ -342,6 +351,89 @@ describe('defineGraph', () => {
       expect(() => defineGraph({ marks: [], bridges: { maxEdges } })).toThrow(RangeError)
     }
     expect(() => defineGraph({ marks: [], bridges: { shape: 'hop' as 'arc' } })).toThrow(TypeError)
+  })
+
+  it('resolves the tilt options', () => {
+    expect(defineGraph({ marks: [] }).tilt).toBeNull()
+    expect(defineGraph({ marks: [], tilt: false }).tilt).toBeNull()
+    expect(defineGraph({ marks: [], tilt: null }).tilt).toBeNull()
+    const layered = nodes(items, { layer: 'a' })
+    const definition = defineGraph({
+      marks: [layered],
+      tilt: stackedLayers({ gap: 120, heights: { a: 240 }, planes: { fill: 'red' } }),
+    })
+    const engine = engineOf(definition)
+    expect(Object.isFrozen(engine)).toBe(true)
+    expect(Object.isFrozen(stackedLayers())).toBe(true)
+    const layers = new MarkLayers()
+    layers.setMarks(definition.marks)
+    const layout = engine.layout(layers, { minX: 0, minY: 0, maxX: 600, maxY: 300 })
+    expect(layout.engine).toBe(engine)
+    expect(layout.gap).toBe(120)
+    expect([...layout.layerHeights]).toEqual([240])
+    expect(layout.planes).toEqual({ fill: 'red', stroke: 'var(--graph-plane-stroke, #6e8d8b)' })
+    const automatic = engineOf(defineGraph({ marks: [layered], tilt: stackedLayers() }))
+    const automaticLayout = automatic.layout(layers, { minX: 0, minY: 0, maxX: 600, maxY: 300 })
+    expect(automaticLayout.gap).toBe(100)
+    expect([...automaticLayout.layerHeights]).toEqual([100])
+    expect(automaticLayout.planes).toEqual({
+      fill: 'var(--graph-plane-fill, #6e8d8b1a)',
+      stroke: 'var(--graph-plane-stroke, #6e8d8b)',
+    })
+    const noPlanes = engineOf(
+      defineGraph({ marks: [layered], tilt: stackedLayers({ planes: false }) }),
+    )
+    expect(noPlanes.layout(layers, null).planes).toBeNull()
+    const withPlanes = engineOf(
+      defineGraph({ marks: [layered], tilt: stackedLayers({ planes: true }) }),
+    )
+    expect(withPlanes.layout(layers, null).planes).toEqual({
+      fill: 'var(--graph-plane-fill, #6e8d8b1a)',
+      stroke: 'var(--graph-plane-stroke, #6e8d8b)',
+    })
+  })
+
+  it('rejects a tilt that does not come from stackedLayers', () => {
+    expect(() => defineGraph({ marks: [], tilt: true as unknown as TiltDefinition })).toThrow(
+      'defineGraph: tilt must come from stackedLayers() of @bruno00o/graph/tilt',
+    )
+    expect(() =>
+      defineGraph({ marks: [], tilt: { gap: 120 } as unknown as TiltDefinition }),
+    ).toThrow(TypeError)
+    for (const tilt of ['yes', [], 0, '']) {
+      expect(() => defineGraph({ marks: [], tilt: tilt as unknown as TiltDefinition })).toThrow(
+        TypeError,
+      )
+    }
+  })
+
+  it('rejects invalid stackedLayers options', () => {
+    for (const gap of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => stackedLayers({ gap })).toThrow(
+        'defineGraph: tilt.gap must be a positive number',
+      )
+    }
+    expect(() => stackedLayers({ gap: 1e39 })).toThrow(
+      'defineGraph: tilt.gap must be a finite float32 number',
+    )
+    expect(() =>
+      defineGraph({ marks: [], tilt: stackedLayers({ heights: { missing: 10 } }) }),
+    ).toThrow('defineGraph: tilt.heights refers to an undeclared layer: missing')
+    const layered = nodes(items, { layer: 'a' })
+    const other = nodes(items, { layer: 'b' })
+    expect(() =>
+      defineGraph({ marks: [layered, other], tilt: stackedLayers({ gap: 3e38 }) }),
+    ).toThrow('defineGraph: tilt.gap produces a non-finite float32 height for layer b')
+    for (const height of [Number.NaN, Number.POSITIVE_INFINITY, 1e39, -1e39]) {
+      expect(() => stackedLayers({ heights: { a: height } })).toThrow(
+        'defineGraph: tilt.heights.a must be a finite float32 number',
+      )
+    }
+    expect(() => stackedLayers({ heights: { a: 'high' as unknown as number } })).toThrow(RangeError)
+    expect(() => stackedLayers({ planes: 'yes' as unknown as true })).toThrow(
+      'defineGraph: tilt.planes must be true, false or an options object',
+    )
+    expect(() => stackedLayers({ planes: null as unknown as true })).toThrow(TypeError)
   })
 
   it('resolves the pixel ratio', () => {

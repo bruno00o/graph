@@ -13,6 +13,8 @@
   --graph-group-line: #6e8d8b;
   --graph-shape-fill: #5b61671a;
   --graph-shape-stroke: #868c92;
+  --graph-plane-fill: #6e8d8b1a;
+  --graph-plane-stroke: #6e8d8b;
   --graph-accent: #c93700;
   --graph-on-accent: #ffffff;
   --graph-focus-ring: #c93700;
@@ -58,6 +60,8 @@
   --graph-group-line: #5d7b7b;
   --graph-shape-fill: #a6abb11f;
   --graph-shape-stroke: #73797f;
+  --graph-plane-fill: #5d7b7b1f;
+  --graph-plane-stroke: #5d7b7b;
   --graph-accent: #fa8054;
   --graph-on-accent: #0f1113;
   --graph-focus-ring: #fa8054;
@@ -99,6 +103,8 @@
     --graph-group-line: #5d7b7b;
     --graph-shape-fill: #a6abb11f;
     --graph-shape-stroke: #73797f;
+    --graph-plane-fill: #5d7b7b1f;
+    --graph-plane-stroke: #5d7b7b;
     --graph-accent: #fa8054;
     --graph-on-accent: #0f1113;
     --graph-focus-ring: #fa8054;

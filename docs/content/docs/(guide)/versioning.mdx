@@ -30,6 +30,8 @@ The agent bridge is no port: it is a tool for development, kept outside the prom
 
 The value `'elastic'` of `interaction.drag` is experimental too: it needs a layout that can follow a drag, as `force()` does, and its behavior may change in a minor version.
 
+The [`stackedLayers`](/docs/api/tilt) engine and the `yaw` and `pitch` fields of [`View`](/docs/api/graph-instance#view) are experimental too: disabled by default, their behavior may change in a minor version.
+
 A change of a port concerns the code that implements it or reads its fields. The layouts, bundling and routing of the package, such as `force()`, `grid()`, `densityBundling()` or `orthogonalRouting()`, follow it in the same version, and passing them to `defineGraph` stays covered by the promise.
 
 `TextWidth`, the function given to `measureText` of [`createGraph`](/docs/api/create-graph), is a port too, but a stable one, inside the promise.
@@ -52,4 +54,4 @@ A visual feature added in a 1.x version is off by default: a graph that does not
 
 ## Views
 
-`View` holds `x`, `y` and `zoom`, and may gain optional fields in a minor version. A [controlled view](/docs/view#controlled-view) gives back the object `onViewChange` receives, as is, or spread to change a field: a `{ x, y, zoom }` rebuilt from it would drop the fields a later version adds.
+`View` holds `x`, `y` and `zoom`, and may gain optional fields in a minor version, as it did with the experimental `yaw` and `pitch`. A [controlled view](/docs/view#controlled-view) gives back the object `onViewChange` receives, as is, or spread to change a field: a `{ x, y, zoom }` rebuilt from it would drop the fields a later version adds.

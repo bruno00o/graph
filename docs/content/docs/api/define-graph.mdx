@@ -224,6 +224,10 @@ type ViewBounds = Bounds | { readonly margin: number }
 
 `padding` is the default margin of every fit, `autoFit` sets when the graph frames its nodes on its own, and `fitOnResize` fits again when the element changes size: see [The first view](/docs/view#the-first-view), [Fit again on resize](/docs/view#fit-again-on-resize) and [Padding](/docs/view#padding). On a [map](/docs/map), none applies.
 
+## Tilt
+
+`tilt` takes the frozen engine returned by [`stackedLayers()`](/docs/api/tilt) from `@bruno00o/graph/tilt`, or `false` or `null` for none. It stacks the [layers](/docs/multilayer) into planes at their own heights and enables the experimental `yaw` and `pitch` fields of [`View`](/docs/api/graph-instance#view). Disabled by default, it is [experimental](/docs/versioning#experimental-ports): a minor version may change it. A nonzero `yaw` or `pitch` without this engine throws a `RangeError`, never ignored. `true`, a raw options object or an engine from another package copy throws a `TypeError`. See [Tilted view](/docs/view#tilted-view-experimental) for the heights, the gap and the planes.
+
 ## Transitions
 
 Durations in milliseconds, finite and 0 or more. Every duration is 0 with `prefers-reduced-motion`. A move ends at once when the last frames took longer than what is left of it.
@@ -276,6 +280,8 @@ type PixelRatioOption = 'auto' | 'device' | number
 - `RangeError` with more than 29 states besides `selected`, `hovered` and `focused`.
 - `TypeError` when a `layer` is not a non-empty string, or when a state of `support` is not a free state of `states`.
 - `RangeError` when a mark beyond the first 128 node marks or the first 128 edge marks names a layer.
+- `TypeError` when `tilt` is `true`, a raw options object or any value not returned by `stackedLayers()`, including an engine from another package copy, or when `tilt.heights` names a layer that no mark declares.
+- `RangeError` when the gap of `stackedLayers()` cannot produce finite float32 heights for the declared layers.
 
 ## Result
 

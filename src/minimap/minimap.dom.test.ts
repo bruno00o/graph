@@ -4,6 +4,8 @@ import { createGraphHost, type GraphInstance } from '../host/mount-graph'
 import { nodes } from '../marks'
 import { shapes } from '../shapes'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { stackedLayers } from '../tilt'
+import type { View } from '../types'
 import { mountMinimap } from './index'
 
 interface Item {
@@ -19,15 +21,18 @@ const items: Item[] = [
 
 let dom: FakeDom
 
-function mount(): GraphInstance {
+function mount(view: View = { x: 0, y: 0, zoom: 1 }, tilt: boolean | null = null): GraphInstance {
   const container = document.createElement('div')
   document.body.append(container)
   const graph = createGraphHost(
     container,
     {
-      definition: defineGraph({ marks: [nodes<Item>(items, { x: 'x', y: 'y' })] }),
+      definition: defineGraph({
+        marks: [nodes<Item>(items, { x: 'x', y: 'y' })],
+        tilt: tilt === null ? null : tilt ? stackedLayers() : false,
+      }),
       ariaLabel: 'graph',
-      initialView: { x: 0, y: 0, zoom: 1 },
+      initialView: view,
     },
     () => fakeRenderer(),
   )
@@ -109,6 +114,28 @@ describe('mountMinimap', () => {
     minimap.element.dispatchEvent(pointer('pointerup', 50, 30))
     minimap.element.dispatchEvent(pointer('pointermove', 10, 10))
     expect(view).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps the angles when panning a tilted view', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const graph = mount({ x: 0, y: 0, zoom: 1, yaw: 0.3, pitch: 0.4 }, true)
+    const minimap = mountMinimap(graph, { width: 100, height: 60, padding: 0 })
+    vi.runOnlyPendingTimers()
+    const frame = minimap.element.querySelector('[data-view]') as HTMLElement
+    expect(frame.style.visibility).toBe('hidden')
+    expect(warn).toHaveBeenCalledWith(
+      'graph: the minimap view rectangle is hidden while the view is tilted',
+    )
+    const view = vi.spyOn(graph.view, 'set')
+    minimap.element.dispatchEvent(pointer('pointerdown', 95, 55))
+    expect(view).toHaveBeenCalledOnce()
+    expect(view.mock.calls[0]?.[0]).toMatchObject({ yaw: 0.3, pitch: 0.4 })
+    expect(graph.store.state.view).toMatchObject({ yaw: 0.3, pitch: 0.4 })
+    minimap.element.dispatchEvent(pointer('pointermove', 50, 30))
+    expect(graph.store.state.view).toMatchObject({ yaw: 0.3, pitch: 0.4 })
+    minimap.element.dispatchEvent(pointer('pointerup', 50, 30))
+    minimap.destroy()
+    graph.destroy()
   })
 
   it('zooms the view with the wheel unless told not to', () => {

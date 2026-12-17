@@ -43,7 +43,7 @@ for (const name of names) {
 
 const examples = join(root, 'dist-examples')
 const buildExamples = ['pnpm', ['exec', 'vite', 'build']]
-const lowCapsPages = ['vanilla', 'routing', 'ends', 'bundling', 'layout']
+const lowCapsPages = ['vanilla', 'routing', 'ends', 'bundling', 'layout', 'tilt']
 const noWebglPages = ['vanilla', 'react']
 const pngPages = ['headless-png']
 const queryPages = [

@@ -5,6 +5,7 @@ import { atlasFontSize, labelGap } from '../core/label-metrics'
 import type { Positions } from '../core/positions'
 import type { ShapeStore } from '../core/shape-store'
 import type { StateBuffers } from '../core/state-buffers'
+import type { TiltLayout } from '../core/tilt-engine'
 import { viewProjection } from '../core/view'
 import type { LabelMode } from '../host/renderer'
 import {
@@ -55,6 +56,7 @@ export function selectLabels(
   mode: LabelMode,
   measure: TextMeasure,
   sink: LabelSink,
+  tilt: TiltLayout | null = null,
 ): void {
   if (mode === 'none') return
   const { nodes, edges, positions, states } = source
@@ -68,6 +70,7 @@ export function selectLabels(
       positions,
       boxes: source.boxes ?? null,
       view: frame.view,
+      tilt,
       sight: frameSight(frame),
       width: frame.width,
       height: frame.height,

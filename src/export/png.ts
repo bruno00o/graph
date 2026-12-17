@@ -1,4 +1,5 @@
 import { IndexSet } from '../core/index-set'
+import type { TiltEngine } from '../core/tilt-engine'
 import type { TimeFilter } from '../core/time-range'
 import { viewProjection } from '../core/view'
 import type { Rgba } from '../dom/theme'
@@ -89,7 +90,7 @@ export interface PngCanvas {
   readonly renderer: Renderer
 }
 
-export type OwnRenderer = (canvas: OffscreenCanvas) => Renderer
+export type OwnRenderer = (canvas: OffscreenCanvas, tilt?: TiltEngine | null) => Renderer
 
 export async function scriptRenderer(): Promise<OwnRenderer> {
   if (typeof OffscreenCanvas === 'undefined') {
@@ -99,17 +100,20 @@ export async function scriptRenderer(): Promise<OwnRenderer> {
     )
   }
   const { createWebglRenderer } = await import('../webgl/renderer')
-  return (canvas) => createWebglRenderer(canvas)
+  return (canvas, tilt) => createWebglRenderer(canvas, undefined, tilt)
 }
 
 export function openCanvas(snapshot: GraphSnapshot, own: OwnRenderer | null): PngCanvas {
   try {
     if (own) {
       const canvas = new OffscreenCanvas(1, 1)
-      return { canvas, renderer: own(canvas) }
+      return { canvas, renderer: own(canvas, snapshot.tilt?.engine ?? null) }
     }
     const canvas = document.createElement('canvas')
-    return { canvas, renderer: snapshot.createRenderer(canvas, () => {}) }
+    return {
+      canvas,
+      renderer: snapshot.createRenderer(canvas, () => {}, snapshot.tilt?.engine ?? null),
+    }
   } catch (error) {
     if (!(error instanceof DOMException) || error.name !== 'NotSupportedError') throw error
     throw new DOMException(

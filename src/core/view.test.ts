@@ -151,6 +151,13 @@ describe('view', () => {
     expect(view).toEqual({ x: 5, y: 10, zoom: 2 })
   })
 
+  it('preserves zero angle fields on the flat interpolation path', () => {
+    const plain = { x: 0, y: 0, zoom: 1 }
+    const zero = { x: 10, y: 20, zoom: 4, yaw: 0, pitch: 0 }
+    expect(interpolateView(plain, zero, 0.5)).toEqual({ x: 5, y: 10, zoom: 2, yaw: 0, pitch: 0 })
+    expect(interpolateView(zero, plain, 0.5)).toEqual({ x: 5, y: 10, zoom: 2, yaw: 0, pitch: 0 })
+  })
+
   it('glides between two views around a still point', () => {
     const at = { x: 620, y: 140 }
     const from = { x: 12, y: -30, zoom: 0.8 }

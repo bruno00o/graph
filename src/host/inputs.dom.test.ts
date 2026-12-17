@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { stackedLayers } from '../tilt'
 import type { GraphDefinition, Layout, Point, View } from '../types'
 import { createGraphHost, type GraphInstance } from './mount-graph'
 
@@ -23,22 +24,29 @@ const links: Link[] = [
   { id: 'bc', from: 'b', to: 'c' },
 ]
 
-function definition(): GraphDefinition {
+function definition(tilt: boolean | null = false): GraphDefinition {
   return defineGraph({
     marks: [edges<Link>(links, { source: 'from', target: 'to' }), nodes<Item>(items, {})],
     interaction: { lens: true },
     layout: null,
+    tilt: tilt === null ? null : tilt ? stackedLayers() : false,
   })
 }
 
 let dom: FakeDom
 
-function mount(): GraphInstance {
+function mount(tilt: boolean | null = false, controlled = false): GraphInstance {
   const container = document.createElement('div')
   document.body.append(container)
   const graph = createGraphHost(
     container,
-    { definition: definition(), ariaLabel: 'graph', initialView: { x: 0, y: 0, zoom: 1 } },
+    {
+      definition: definition(tilt),
+      ariaLabel: 'graph',
+      ...(controlled
+        ? { view: { x: 0, y: 0, zoom: 1 }, onViewChange: () => {} }
+        : { initialView: { x: 0, y: 0, zoom: 1 } }),
+    },
     fakeRenderer,
   )
   dom.flushFrames()
@@ -158,6 +166,64 @@ describe('view', () => {
       RangeError,
     )
     expect(graph.store.state.layout.running).toBe(false)
+    graph.destroy()
+  })
+})
+
+describe('tilted view', () => {
+  it('refuses nonzero angles without the option and pitches outside the bound', () => {
+    const graph = mount()
+    expect(() => graph.view.set({ x: 0, y: 0, zoom: 1, yaw: 0.2 })).toThrow(
+      /stackedLayers\(\) engine/,
+    )
+    expect(() => graph.view.set({ x: 0, y: 0, zoom: 1, pitch: -0.1 })).toThrow(RangeError)
+    expect(() => graph.view.set({ x: 0, y: 0, zoom: 1, pitch: Math.PI / 2 })).toThrow(RangeError)
+    graph.destroy()
+  })
+
+  it('accepts flat and tilted views with the option and refuses removing it while tilted', () => {
+    const graph = mount(true)
+    graph.view.set({ x: 0, y: 0, zoom: 1, yaw: 0, pitch: 0 })
+    expect(graph.view.get()).toEqual({ x: 0, y: 0, zoom: 1 })
+    graph.view.set({ x: 0, y: 0, zoom: 1, yaw: 0.3, pitch: 0.4 })
+    dom.flushFrames()
+    expect(graph.view.get()).toMatchObject({ yaw: 0.3, pitch: 0.4 })
+    expect(() => graph.update({ definition: definition(false) })).toThrow(/removing tilt/)
+    graph.destroy()
+  })
+
+  it('checks tilt removal against the stored view when uncontrolled', () => {
+    const graph = mount(true)
+    graph.view.set({ x: 0, y: 0, zoom: 1, yaw: 0.3, pitch: 0.4 })
+    dom.flushFrames()
+    expect(() =>
+      graph.update({ definition: definition(false), view: { x: 0, y: 0, zoom: 1 } }),
+    ).toThrow(/removing tilt/)
+    expect(graph.view.get()).toMatchObject({ yaw: 0.3, pitch: 0.4 })
+    graph.view.set({ x: 0, y: 0, zoom: 1 })
+    dom.flushFrames()
+    graph.update({ definition: definition(false) })
+    expect(graph.view.get()).toEqual({ x: 0, y: 0, zoom: 1 })
+    graph.destroy()
+  })
+
+  it('lands on the requested yaw after an animated shortest turn', () => {
+    const graph = mount(true)
+    graph.view.set({ x: 0, y: 0, zoom: 1, yaw: 0, pitch: 0.2 })
+    dom.flushFrames()
+    graph.view.set({ x: 0, y: 0, zoom: 1, yaw: 4, pitch: 0.2 }, { duration: 300 })
+    dom.flushFrames()
+    expect(graph.view.get().yaw).toBe(4)
+    graph.destroy()
+  })
+
+  it('checks a controlled view against the definition in the same update', () => {
+    const graph = mount(false, true)
+    graph.update({
+      definition: definition(true),
+      view: { x: 0, y: 0, zoom: 1, yaw: 0.5, pitch: 0.2 },
+    })
+    expect(graph.view.get()).toMatchObject({ yaw: 0.5, pitch: 0.2 })
     graph.destroy()
   })
 })

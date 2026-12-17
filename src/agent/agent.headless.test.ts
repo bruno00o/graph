@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { viewProjection } from '../core/view'
 import { defineGraph } from '../define-graph'
 import { createGraph } from '../headless'
+import { takeSnapshot } from '../host/export-source'
 import { grid } from '../layouts'
 import { edges, groups, nodes } from '../marks'
+import { stackedLayers } from '../tilt'
 import { createGraphAgent } from './index'
 import type { AgentEdge, AgentElement, AgentNode } from './types'
 
@@ -87,6 +90,51 @@ describe('createGraphAgent without a page', () => {
     expect(alpha).toMatchObject({ label: 'Alpha', size: expect.any(Number), degree: 2 })
     expect(alpha.look.fill).toMatch(/^#[0-9a-f]{6}$/)
     expect(alpha.screen?.[0]).toBeGreaterThan(0)
+    graph.destroy()
+  })
+
+  it('reads tilted nodes at their own heights without flattening the snapshot', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const graph = createGraph({
+      definition: defineGraph({
+        marks: [
+          nodes([{ id: 'ground', name: 'Ground', x: 0, y: 0 }], {
+            x: 'x',
+            y: 'y',
+            label: 'name',
+          }),
+          nodes([{ id: 'raised', name: 'Raised', x: 0, y: 0 }], {
+            x: 'x',
+            y: 'y',
+            label: 'name',
+            layer: 'high',
+          }),
+        ],
+        tilt: stackedLayers({ gap: 120, planes: false }),
+        layout: null,
+      }),
+      size: { width: 800, height: 600 },
+      initialView: { x: 0, y: 0, zoom: 1, yaw: 0, pitch: 0.5 },
+    })
+    await graph.settled()
+    const shot = createGraphAgent(graph).snapshot()
+    expect(warn).not.toHaveBeenCalledWith('graph: exports stay flat while the view is tilted')
+    const ground = shot.elements.find((each) => isNode(each) && each.key === 'ground') as AgentNode
+    const raised = shot.elements.find((each) => isNode(each) && each.key === 'raised') as AgentNode
+    const projection = viewProjection(graph.view.get(), { width: 800, height: 600 })
+    const groundPoint = projection.screen({ x: 0, y: 0 }, { x: 0, y: 0 }, 0)
+    const raisedPoint = projection.screen({ x: 0, y: 0 }, { x: 0, y: 0 }, 120)
+    expect(ground.screen?.[0]).toBeCloseTo(groundPoint.x, 1)
+    expect(ground.screen?.[1]).toBeCloseTo(groundPoint.y, 1)
+    expect(raised.screen?.[0]).toBeCloseTo(raisedPoint.x, 1)
+    expect(raised.screen?.[1]).toBeCloseTo(raisedPoint.y, 1)
+    expect(raised.screen?.[1]).not.toBe(ground.screen?.[1])
+    warn.mockClear()
+    const flat = takeSnapshot(graph)
+    expect(flat.view).toMatchObject({ yaw: 0, pitch: 0 })
+    expect(flat.tilt).toBeNull()
+    expect(warn).toHaveBeenCalledWith('graph: exports stay flat while the view is tilted')
+    warn.mockRestore()
     graph.destroy()
   })
 

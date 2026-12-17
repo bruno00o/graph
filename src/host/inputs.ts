@@ -9,9 +9,20 @@ export function finitePoint(point: Point | null | undefined): boolean {
   return finite(point?.x) && finite(point?.y)
 }
 
-export function checkView(view: View): void {
+export function checkView(view: View, tilt = false): void {
   if (!finitePoint(view) || !finite(view.zoom)) {
     throw new RangeError('graph: a view needs a finite x, y and zoom')
+  }
+  const yaw = view.yaw ?? 0
+  const pitch = view.pitch ?? 0
+  if (!finite(yaw) || !finite(pitch)) {
+    throw new RangeError('graph: a view needs finite yaw and pitch angles')
+  }
+  if (pitch < 0 || pitch >= Math.PI / 2) {
+    throw new RangeError('graph: a view pitch must be at least 0 and below PI/2')
+  }
+  if (!tilt && (yaw !== 0 || pitch !== 0)) {
+    throw new RangeError('graph: a nonzero yaw or pitch requires a stackedLayers() engine')
   }
 }
 

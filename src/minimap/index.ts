@@ -1,4 +1,4 @@
-import { wheelFactor } from '../core/view'
+import { tiltActive, wheelFactor } from '../core/view'
 import { edgeShown, filtered, nodeShown, type Sight } from '../core/visibility'
 import { dev } from '../dev'
 import { listenPinch } from '../dom/gestures'
@@ -377,6 +377,7 @@ export function mountMinimap<S extends string, M extends Mark>(
   let drawnSelection: unknown = graph.store.state.selection
   let drag: Drag | null = null
   let destroyed = false
+  let warnedTilt = false
   let nodeColor: number | null = null
   let selectionColor: number | null = null
 
@@ -539,7 +540,12 @@ export function mountMinimap<S extends string, M extends Mark>(
 
   function placeView(): void {
     const { view, width: viewWidth, height: viewHeight } = graph.store.state
-    if (!awake || !fit || viewWidth === 0 || viewHeight === 0) {
+    const tilted = tiltActive(view)
+    if (tilted && dev && !warnedTilt) {
+      warnedTilt = true
+      console.warn('graph: the minimap view rectangle is hidden while the view is tilted')
+    }
+    if (!awake || !fit || viewWidth === 0 || viewHeight === 0 || tilted) {
       frame.style.visibility = 'hidden'
       return
     }
@@ -576,8 +582,8 @@ export function mountMinimap<S extends string, M extends Mark>(
   }
 
   function moveTo(point: Point, grab: Point): void {
-    const zoom = graph.store.state.view.zoom
-    graph.view.set({ x: point.x - grab.x, y: point.y - grab.y, zoom })
+    const view = graph.store.state.view
+    graph.view.set({ ...view, x: point.x - grab.x, y: point.y - grab.y })
   }
 
   function onPointerDown(event: PointerEvent): void {

@@ -25,6 +25,7 @@ export function forEachNodeInside(
   positions: Positions,
   sight: Sight | undefined,
   visit: (index: number) => void,
+  project?: (index: number) => Point,
 ): void {
   if (polygon.length < 3) return
   let left = Number.POSITIVE_INFINITY
@@ -40,8 +41,9 @@ export function forEachNodeInside(
   for (let index = 0; index < nodes.capacity; index++) {
     if (nodes.alive[index] !== 1) continue
     if (sight !== undefined && !nodeShown(nodes, index, sight)) continue
-    const x = positions.x(index)
-    const y = positions.y(index)
+    const projected = project?.(index)
+    const x = projected?.x ?? positions.x(index)
+    const y = projected?.y ?? positions.y(index)
     if (x < left || x > right || y < top || y > bottom) continue
     if (insidePolygon(x, y, polygon)) visit(index)
   }

@@ -27,6 +27,8 @@
     "anchor",
     "---@bruno00o/graph/shapes---",
     "shapes",
+    "---@bruno00o/graph/tilt---",
+    "tilt",
     "---@bruno00o/graph/editor---",
     "editor",
     "---@bruno00o/graph/editor/react---",

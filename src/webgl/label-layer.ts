@@ -43,6 +43,7 @@ import {
 } from '../core/shape-engine'
 import type { SizeScales } from '../core/size-scale'
 import { labelAlways, maxStates, noPaint, stateRow, wordFloat } from '../core/state-buffers'
+import type { TiltLabelMask, TiltLayout } from '../core/tilt-engine'
 import { type ViewProjection, viewProjection } from '../core/view'
 import { edgeShown, nodeShown, type Sight } from '../core/visibility'
 import type { LabelMode } from '../host/renderer'
@@ -119,6 +120,7 @@ export interface LabelFrame {
   readonly sink?: LabelSink
   readonly paths?: EdgePaths | null
   readonly globe?: GlobeCamera | null
+  readonly tilt?: TiltLayout | null
   readonly shapes?: ShapeLabelFrame | null
   readonly hulls?: readonly HullShape[] | null
 }
@@ -382,6 +384,11 @@ const pathPoints: [PathPoint, PathPoint, PathPoint] = [
 ]
 const projectionPoint = { x: 0, y: 0 }
 
+function heightAt(frame: Pick<LabelFrame, 'nodes' | 'tilt'>, index: number): number {
+  const tilt = frame.tilt
+  return tilt ? tilt.engine.height(tilt, frame.nodes, index) : 0
+}
+
 function pathAnchor(
   frame: Pick<LabelFrame, 'nodes' | 'edges' | 'positions' | 'view' | 'width' | 'height'>,
   projection: ViewProjection,
@@ -541,20 +548,21 @@ function fixedAnchor(
 export function edgeAnchor(
   frame: Pick<
     LabelFrame,
-    'nodes' | 'edges' | 'positions' | 'view' | 'width' | 'height' | 'paths' | 'globe'
+    'nodes' | 'edges' | 'positions' | 'view' | 'width' | 'height' | 'paths' | 'globe' | 'tilt'
   >,
   projection: ViewProjection,
   index: number,
   out: EdgeAnchor,
 ): boolean {
-  const { nodes, edges, positions, view, paths } = frame
+  const { nodes, edges, positions, view } = frame
+  const paths = frame.tilt ? null : frame.paths
   if (paths?.isFixed(index)) return fixedAnchor(frame, projection, paths, index, out)
   if (paths && paths.count(index) > 1) return pathAnchor(frame, projection, paths, index, out)
   const source = edges.source[index] ?? 0
   const target = edges.target[index] ?? 0
   const globe = frame.globe && frame.globe.mix > 0 ? frame.globe : null
   const geodesic = edges.geodesic[index] === 1
-  if (source !== target && (globe || geodesic)) {
+  if (!frame.tilt && source !== target && (globe || geodesic)) {
     const arc: ArcFrame = { projection, globe }
     const ax = positions.x(source)
     const ay = positions.y(source)
@@ -570,7 +578,7 @@ export function edgeAnchor(
   } else {
     projectionPoint.x = positions.x(source)
     projectionPoint.y = positions.y(source)
-    projection.screen(projectionPoint, at)
+    projection.screen(projectionPoint, at, heightAt(frame, source))
   }
   const sx = at.x
   const sy = at.y
@@ -591,7 +599,7 @@ export function edgeAnchor(
   } else {
     projectionPoint.x = positions.x(target)
     projectionPoint.y = positions.y(target)
-    projection.screen(projectionPoint, at)
+    projection.screen(projectionPoint, at, heightAt(frame, target))
   }
   const tx = at.x
   const ty = at.y
@@ -639,7 +647,7 @@ function aim(out: EdgeAnchor, x: number, y: number, dx: number, dy: number): boo
 export function endAnchor(
   frame: Pick<
     LabelFrame,
-    'nodes' | 'edges' | 'positions' | 'view' | 'width' | 'height' | 'paths' | 'globe'
+    'nodes' | 'edges' | 'positions' | 'view' | 'width' | 'height' | 'paths' | 'globe' | 'tilt'
   >,
   projection: ViewProjection,
   index: number,
@@ -647,24 +655,25 @@ export function endAnchor(
   reach: number,
   out: EdgeAnchor,
 ): boolean {
-  const { edges, positions, view, paths } = frame
+  const { edges, positions, view } = frame
+  const paths = frame.tilt ? null : frame.paths
   const source = edges.source[index] ?? 0
   const target = edges.target[index] ?? 0
   const globe = frame.globe && frame.globe.mix > 0 ? frame.globe : null
   const [a, d, point, previous] = endPoints
-  const project = (x: number, y: number, at: PathPoint): boolean => {
+  const project = (x: number, y: number, at: PathPoint, height = 0): boolean => {
     if (globe) return globeScreen(globe, x, y, at) >= 0
     projectionPoint.x = x
     projectionPoint.y = y
-    projection.screen(projectionPoint, at)
+    projection.screen(projectionPoint, at, height)
     return true
   }
   const ax = positions.x(source)
   const ay = positions.y(source)
   const dx = positions.x(target)
   const dy = positions.y(target)
-  const frontA = project(ax, ay, a)
-  const frontD = project(dx, dy, d)
+  const frontA = project(ax, ay, a, heightAt(frame, source))
+  const frontD = project(dx, dy, d, heightAt(frame, target))
   if (!(first ? frontA : frontD)) return false
   const cx = first ? a.x : d.x
   const cy = first ? a.y : d.y
@@ -673,7 +682,7 @@ export function endAnchor(
   const geodesic = edges.geodesic[index] === 1
   const bundled = paths !== null && paths !== undefined && paths.count(index) > 1
   let route = 0
-  if (!bundled && source !== target && (globe || geodesic)) {
+  if (!frame.tilt && !bundled && source !== target && (globe || geodesic)) {
     const arc: ArcFrame = { projection, globe }
     route = edgeRoute(arc, ax, ay, dx, dy, geodesic)
     if (route === 2) return false
@@ -801,6 +810,7 @@ export class LabelLayer {
   shapeLabels = 0
   hullLabels = 0
   #occupancy: Uint8Array = new Uint8Array(0)
+  #tiltMask: TiltLabelMask | null = null
   #cols = 0
   #rows = 0
   readonly #anchor: EdgeAnchor = { x: 0, y: 0, ax: 1, ay: 0, room: 0 }
@@ -881,6 +891,17 @@ export class LabelLayer {
       }
     }
     return true
+  }
+
+  #intermediateNode(
+    anchor: EdgeAnchor,
+    half: number,
+    low: number,
+    high: number,
+    sourceHeight: number,
+    targetHeight: number,
+  ): boolean {
+    return this.#tiltMask?.crossed(anchor, half, low, high, sourceHeight, targetHeight) ?? false
   }
 
   #blocked(
@@ -1006,9 +1027,29 @@ export class LabelLayer {
     const globe = frame.globe && frame.globe.mix > 0 ? frame.globe : null
     const projected = { x: 0, y: 0 }
     const point = { x: 0, y: 0 }
+    const tilt = frame.tilt ?? null
+    const maskIntermediate =
+      tilt !== null && (view.pitch ?? 0) !== 0 && globe === null && frame.largestEdgeLabel > 0
+    if (tilt && !this.#tiltMask) this.#tiltMask = tilt.engine.labelMask()
+    this.#tiltMask?.begin(
+      tilt && maskIntermediate
+        ? {
+            layout: tilt,
+            projection,
+            nodes,
+            positions,
+            sight,
+            cols: this.#cols,
+            rows: this.#rows,
+            cell,
+            outline: outlineAt,
+          }
+        : null,
+    )
     const place = (index: number, highlight: boolean, rank = -1, sx = 0, sy = 0): void => {
       const force = highlight && forced(index)
       const label = nodes.label[index]
+      if (frame.tilt && nodes.shape[index] === containerShape) return
       if (!label || nodes.alive[index] !== 1 || !nodeShown(nodes, index, sight)) return
       const shown = level(index)
       if (shown === 0) {
@@ -1038,7 +1079,7 @@ export class LabelLayer {
         } else {
           point.x = positions.x(index)
           point.y = positions.y(index)
-          projection.screen(point, projected)
+          projection.screen(point, projected, heightAt(frame, index))
         }
         x = projected.x
         y = projected.y
@@ -1196,6 +1237,20 @@ export class LabelLayer {
       const above = plated ? 0 : drawn / 2 + edgeLabelGap
       const low = plated ? (-total / 2) * scale : top * scale - above
       const high = plated ? (total / 2) * scale : (top + blockHeight) * scale - above
+      if (
+        maskIntermediate &&
+        this.#intermediateNode(
+          endSpot,
+          half,
+          low,
+          high,
+          heightAt(frame, edges.source[index] ?? 0),
+          heightAt(frame, edges.target[index] ?? 0),
+        )
+      ) {
+        sink?.refuse?.('edge', index, 'overlap')
+        return
+      }
       if (!this.#claim(endSpot, half, low, high, (highlight && edgeForced(index)) || all)) return
       measured ??= measure()
       const block = measured
@@ -1293,6 +1348,20 @@ export class LabelLayer {
       const above = plated ? 0 : Math.max(stroke, 0.5) / 2 + edgeLabelGap
       const low = plated ? (-total / 2) * scale : top * scale - above
       const high = plated ? (total / 2) * scale : (top + blockHeight) * scale - above
+      if (
+        maskIntermediate &&
+        this.#intermediateNode(
+          anchor,
+          half,
+          low,
+          high,
+          heightAt(frame, edges.source[index] ?? 0),
+          heightAt(frame, edges.target[index] ?? 0),
+        )
+      ) {
+        sink?.refuse?.('edge', index, 'overlap')
+        return
+      }
       if (!this.#claim(anchor, half, low, high, (highlight && edgeForced(index)) || all)) {
         sink?.refuse?.('edge', index, 'overlap')
         return
@@ -1338,7 +1407,8 @@ export class LabelLayer {
       this.edgeLabels++
     }
 
-    const shapeFrame = frame.shapes?.store.engine && frame.shapes.store.labels ? frame.shapes : null
+    const shapeFrame =
+      !frame.tilt && frame.shapes?.store.engine && frame.shapes.store.labels ? frame.shapes : null
     if (shapeFrame && !this.#shapeLabeler) this.#shapeLabeler = shapeFrame.store.engine?.labeler()
     const labeler = shapeFrame ? this.#shapeLabeler : null
     const texts = shapeFrame?.store.labels
@@ -1414,7 +1484,7 @@ export class LabelLayer {
     }
     placeShapes(2)
 
-    const hulls = frame.hulls ?? []
+    const hulls = frame.tilt ? [] : (frame.hulls ?? [])
     const labeled: HullShape[] = []
     for (const shape of hulls) if (shape.label && shape.outline.length > 0) labeled.push(shape)
     labeled.sort((a, b) => (b.label?.count ?? 0) - (a.label?.count ?? 0))
@@ -1525,7 +1595,7 @@ export class LabelLayer {
         const index = order[at] ?? 0
         const x = (xs ? xs[at] : xy[index * 2]) ?? 0
         const y = (ys ? ys[at] : xy[index * 2 + 1]) ?? 0
-        if (!globe && (x < left || x > right || y < top || y > bottom)) continue
+        if (!globe && !frame.tilt && (x < left || x > right || y < top || y > bottom)) continue
         if (!nodeShown(nodes, index, sight)) continue
         if (globe) {
           const absoluteY = y + positions.originY
@@ -1554,7 +1624,7 @@ export class LabelLayer {
         localProjection ??= viewProjection({ ...view, x: centerX, y: centerY }, frame)
         point.x = x
         point.y = y
-        localProjection.screen(point, projected)
+        localProjection.screen(point, projected, heightAt(frame, index))
         const projectedX = projected.x
         const projectedY = projected.y
         const lift = outlineAt(index) + labelGap
@@ -1583,16 +1653,17 @@ export class LabelLayer {
       const to = (target[index] ?? 0) * 2
       const ax = xy[from] ?? 0
       const bx = xy[to] ?? 0
-      const slack = frame.paths
-        ? frame.paths.slack(
-            index,
-            ax + positions.originX,
-            (xy[from + 1] ?? 0) + positions.originY,
-            bx + positions.originX,
-            (xy[to + 1] ?? 0) + positions.originY,
-          )
-        : 0
-      const free = globe !== null || edges.geodesic[index] === 1
+      const slack =
+        frame.paths && !frame.tilt
+          ? frame.paths.slack(
+              index,
+              ax + positions.originX,
+              (xy[from + 1] ?? 0) + positions.originY,
+              bx + positions.originX,
+              (xy[to + 1] ?? 0) + positions.originY,
+            )
+          : 0
+      const free = globe !== null || !!frame.tilt || edges.geodesic[index] === 1
       const left2 = left - slack
       const right2 = right + slack
       if (!free && ((ax < left2 && bx < left2) || (ax > right2 && bx > right2))) continue
