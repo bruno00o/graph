@@ -3,6 +3,7 @@ import { toAccessor } from '../core/accessor'
 import { worldSize } from '../core/geo'
 import type { GraphChanges, ShapeRecord } from '../core/graph-model'
 import { type ShapeShift, shiftSlots } from '../core/shape-store'
+import { viewProjection } from '../core/view'
 import { type Sight, shapeShown } from '../core/visibility'
 import { screenSlot } from '../core/width-scale'
 import { dev } from '../dev'
@@ -658,7 +659,13 @@ export function createShapeEditor<S extends string, M extends Mark>(
 
   function screen(): Screen {
     const { view, width, height } = graph.store.state
-    return { view, width, height, globe: internals.globe() }
+    return {
+      view,
+      width,
+      height,
+      globe: internals.globe(),
+      projection: viewProjection(view, { width, height }),
+    }
   }
 
   function editable(record: ShapeRecord): boolean {

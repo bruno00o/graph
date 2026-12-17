@@ -5,6 +5,7 @@ import { atlasFontSize, labelGap } from '../core/label-metrics'
 import type { Positions } from '../core/positions'
 import type { ShapeStore } from '../core/shape-store'
 import type { StateBuffers } from '../core/state-buffers'
+import { viewProjection } from '../core/view'
 import type { LabelMode } from '../host/renderer'
 import {
   type EdgeAnchor,
@@ -162,8 +163,14 @@ export function fitLabels(
     grow(bounds, ox + local.left * scale, oy + local.top * scale)
     grow(bounds, ox + local.right * scale, oy + local.bottom * scale)
   }
-  const x = (index: number) => (source.positions.x(index) - view.x) * zoom + width / 2
-  const y = (index: number) => (source.positions.y(index) - view.y) * zoom + height / 2
+  const projection = viewProjection(view, frame)
+  const input = { x: 0, y: 0 }
+  const projected = { x: 0, y: 0 }
+  const at = (index: number) => {
+    input.x = source.positions.x(index)
+    input.y = source.positions.y(index)
+    return projection.screen(input, projected)
+  }
   selectLabels(source, frame, mode, measure, {
     node: (index, label) => {
       const scale = label.pixels / atlasFontSize
@@ -179,8 +186,9 @@ export function fitLabels(
               nodes.outlineWidth[index] ?? 0,
             ) +
             labelGap
-      const ox = x(index) + dx * reach
-      const oy = y(index) + dy * reach
+      const point = at(index)
+      const ox = point.x + dx * reach
+      const oy = point.y + dy * reach
       labelBox(label, local)
       grow(bounds, ox + local.left * scale, oy + local.top * scale)
       grow(bounds, ox + local.right * scale, oy + local.bottom * scale)
@@ -215,11 +223,12 @@ export function fitLabels(
   const top = bounds.top - padding
   const right = bounds.right + padding
   const bottom = bounds.bottom + padding
+  const center = projection.world({ x: (left + right) / 2, y: (top + bottom) / 2 }, { x: 0, y: 0 })
   return {
     ...frame,
     view: {
-      x: view.x + ((left + right) / 2 - width / 2) / zoom,
-      y: view.y + ((top + bottom) / 2 - height / 2) / zoom,
+      x: center.x,
+      y: center.y,
       zoom,
     },
     width: right - left,

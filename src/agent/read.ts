@@ -2,6 +2,7 @@ import { containerShape, noColor } from '../core/columns'
 import { globeScreen } from '../core/globe'
 import { drawnDiameter } from '../core/node-shape'
 import { builtInStates, freeStateNames } from '../core/state-names'
+import { type ViewProjection, viewProjection } from '../core/view'
 import { edgeShown, nodeShown, type Sight, shapeShown } from '../core/visibility'
 import { selectLabels } from '../export/labels'
 import { edgeLook, nodeLook } from '../export/look'
@@ -38,6 +39,7 @@ export class Frame {
   readonly shot: GraphSnapshot
   readonly sight: Sight
   readonly zoom: number
+  readonly projection: ViewProjection
   readonly width: number
   readonly height: number
   readonly names: readonly string[]
@@ -47,12 +49,14 @@ export class Frame {
   readonly nodes: number[] = []
   readonly edges: number[] = []
   readonly #point = { x: 0, y: 0 }
+  readonly #world = { x: 0, y: 0 }
   #labels: Labels | null = null
 
   constructor(graph: GraphCore, internals: GraphInternals) {
     const shot = takeSnapshot(graph)
     this.shot = shot
     this.zoom = shot.view.zoom
+    this.projection = viewProjection(shot.view, shot)
     this.width = shot.width
     this.height = shot.height
     this.sight = {
@@ -96,11 +100,12 @@ export class Frame {
   }
 
   screen(index: number, out: { x: number; y: number }): boolean {
-    const { positions, view, globe } = this.shot
+    const { positions, globe } = this.shot
     if (globe && globe.mix > 0)
       return globeScreen(globe, positions.x(index), positions.y(index), out) >= 0
-    out.x = (positions.x(index) - view.x) * this.zoom + this.width / 2
-    out.y = (positions.y(index) - view.y) * this.zoom + this.height / 2
+    this.#world.x = positions.x(index)
+    this.#world.y = positions.y(index)
+    this.projection.screen(this.#world, out)
     return true
   }
 

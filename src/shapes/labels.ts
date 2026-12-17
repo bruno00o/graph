@@ -89,6 +89,7 @@ export function labelOrder(store: ShapeStore): LabelOrder {
 export function createShapeLabeler(): ShapeLabeler {
   const extents = new TextExtents()
   const projected = { x: 0, y: 0 }
+  const input = { x: 0, y: 0 }
   const wrapped: (string | undefined)[] = []
   let wrapWidths = new Float64Array(0)
   let shownStore: ShapeStore | null = null
@@ -156,10 +157,16 @@ export function createShapeLabeler(): ShapeLabeler {
       ? lifted(size * zoom, minimum, shown, minimum)
       : lifted(size * selection.shrink, size, shown, minimum)
     if (pixels < minimum && shown !== labelAlways) return
-    let x = (wx - view.x) * view.zoom + width / 2
-    let y = (wy - view.y) * view.zoom + height / 2
+    let x: number
+    let y: number
     if (selection.globe) {
       if (globeScreen(selection.globe, wx, wy, projected) < 0) return
+      x = projected.x
+      y = projected.y
+    } else {
+      input.x = wx
+      input.y = wy
+      selection.projection.screen(input, projected)
       x = projected.x
       y = projected.y
     }
@@ -229,8 +236,6 @@ export function createShapeLabeler(): ShapeLabeler {
     const pins = store.pinNode
     const anchors = texts.anchor
     const modes = texts.labelMode
-    const halfWidth = width / 2
-    const halfHeight = height / 2
     const skipped = raise | alwaysBits
     for (let at = 0; at < order.length && selection.room(); at++) {
       const index = order[at] ?? 0
@@ -248,8 +253,11 @@ export function createShapeLabeler(): ShapeLabeler {
         if ((boxes[at * 4 + 2] ?? 0) + ox < left || (boxes[at * 4] ?? 0) + ox > right) continue
         if ((boxes[at * 4 + 3] ?? 0) + oy < top || (boxes[at * 4 + 1] ?? 0) + oy > bottom) continue
         const wy = (anchors[index * 2 + 1] ?? 0) + oy
-        const x = ((anchors[index * 2] ?? Number.NaN) + ox - view.x) * view.zoom + halfWidth
-        const y = (wy - view.y) * view.zoom + halfHeight
+        input.x = (anchors[index * 2] ?? Number.NaN) + ox
+        input.y = wy
+        selection.projection.screen(input, projected)
+        const x = projected.x
+        const y = projected.y
         if (x < -cullMargin || x > width + cullMargin) continue
         if (y < -cullMargin || y > height + cullMargin) continue
         if (!all && extents.has(index)) {

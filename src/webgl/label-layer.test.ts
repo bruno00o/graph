@@ -9,12 +9,13 @@ import { Positions } from '../core/positions'
 import { createScene } from '../core/scene'
 import type { ShapeLabelFrame } from '../core/shape-engine'
 import type { ShapeStore } from '../core/shape-store'
+import { viewProjection } from '../core/view'
 import { defineGraph } from '../define-graph'
 import { nodes } from '../marks'
 import { resolvedOf } from '../resolved-definition'
 import { shapes } from '../shapes'
 import { globeCamera } from '../testing/globe'
-import type { GraphDefinition, ShapeGeometry, ShapeLabelOptions } from '../types'
+import type { GraphDefinition, ShapeGeometry, ShapeLabelOptions, View } from '../types'
 import type { Glyph, GlyphAtlas, LineLayout } from './glyph-atlas'
 import { hullGlyph, worldGlyph } from './glyph-attributes'
 import {
@@ -29,6 +30,12 @@ import {
   sortDescending,
   sortEdgesByWidth,
 } from './label-layer'
+
+const prepared = (frame: {
+  readonly view: View
+  readonly width: number
+  readonly height: number
+}) => viewProjection(frame.view, frame)
 
 function columns(entries: readonly { size: number; label: string | null; alive?: boolean }[]) {
   const nodes = new NodeColumns()
@@ -330,10 +337,9 @@ describe('edge labels', () => {
     positions.set(0, 100, 0)
     positions.set(1, -100, 0)
     const edges = links([{ from: 0, to: 1, label: 'x' }])
+    const frame = { nodes, edges, positions, view, width: 800, height: 600 }
     const anchor: EdgeAnchor = { x: 0, y: 0, ax: 0, ay: 0, room: 0 }
-    expect(edgeAnchor({ nodes, edges, positions, view, width: 800, height: 600 }, 0, anchor)).toBe(
-      true,
-    )
+    expect(edgeAnchor(frame, prepared(frame), 0, anchor)).toBe(true)
     expect(anchor.x).toBeCloseTo(400 - 5)
     expect(anchor.y).toBeCloseTo(300)
     expect([anchor.ax, anchor.ay]).toEqual([1, -0])
@@ -351,8 +357,9 @@ describe('edge labels', () => {
     positions.set(0, 100, 0)
     positions.set(1, -100, 0)
     const edges = links([{ from: 0, to: 1, label: 'x' }])
+    const frame = { nodes, edges, positions, view, width: 800, height: 600 }
     const anchor: EdgeAnchor = { x: 0, y: 0, ax: 0, ay: 0, room: 0 }
-    edgeAnchor({ nodes, edges, positions, view, width: 800, height: 600 }, 0, anchor)
+    edgeAnchor(frame, prepared(frame), 0, anchor)
     expect(anchor.x).toBeCloseTo(400 - 25)
     expect(anchor.room).toBeCloseTo(130)
   })
@@ -373,10 +380,10 @@ describe('edge labels', () => {
     edges.bend[1] = 1
     const frame = { nodes, edges, positions, view, width: 800, height: 600 }
     const anchor: EdgeAnchor = { x: 0, y: 0, ax: 0, ay: 0, room: 0 }
-    edgeAnchor(frame, 0, anchor)
+    edgeAnchor(frame, prepared(frame), 0, anchor)
     expect(anchor.x).toBeCloseTo(500)
     expect(anchor.y).toBeCloseTo(320)
-    edgeAnchor(frame, 1, anchor)
+    edgeAnchor(frame, prepared(frame), 1, anchor)
     const reach = loopReach(10, 1, loopMinimum)
     expect(anchor.x).toBeCloseTo(400 + reach * Math.SQRT1_2)
     expect(anchor.y).toBeCloseTo(300 - reach * Math.SQRT1_2)
@@ -479,12 +486,12 @@ describe('end labels', () => {
   it('anchors each end label at its distance from the node, upright', () => {
     const frame = pair(0, 1)
     const anchor: EdgeAnchor = { x: 0, y: 0, ax: 0, ay: 0, room: 0 }
-    expect(endAnchor(frame, 0, true, 30, anchor)).toBe(true)
+    expect(endAnchor(frame, prepared(frame), 0, true, 30, anchor)).toBe(true)
     expect([anchor.x, anchor.y, anchor.ax, anchor.ay]).toEqual([330, 300, 1, 0])
-    expect(endAnchor(frame, 0, false, 30, anchor)).toBe(true)
+    expect(endAnchor(frame, prepared(frame), 0, false, 30, anchor)).toBe(true)
     expect([anchor.x, anchor.y]).toEqual([470, 300])
     const reversed = pair(1, 0)
-    expect(endAnchor(reversed, 0, true, 30, anchor)).toBe(true)
+    expect(endAnchor(reversed, prepared(reversed), 0, true, 30, anchor)).toBe(true)
     expect([anchor.x, anchor.ax, anchor.ay]).toEqual([470, 1, -0])
   })
 
@@ -492,13 +499,13 @@ describe('end labels', () => {
     const frame = pair(0, 1)
     frame.edges.bend[0] = 0.1
     const anchor: EdgeAnchor = { x: 0, y: 0, ax: 0, ay: 0, room: 0 }
-    expect(endAnchor(frame, 0, true, 30, anchor)).toBe(true)
+    expect(endAnchor(frame, prepared(frame), 0, true, 30, anchor)).toBe(true)
     expect(Math.hypot(anchor.x - 300, anchor.y - 300)).toBeCloseTo(30, 1)
     expect(anchor.y).toBeGreaterThan(300)
     const loop = pair(0, 0)
     const reach = loopReach(10, 0, loopMinimum)
-    expect(endAnchor(loop, 0, true, reach - 5, anchor)).toBe(true)
-    expect(endAnchor(loop, 0, true, reach + 5, anchor)).toBe(false)
+    expect(endAnchor(loop, prepared(loop), 0, true, reach - 5, anchor)).toBe(true)
+    expect(endAnchor(loop, prepared(loop), 0, true, reach + 5, anchor)).toBe(false)
   })
 
   it('places end labels after the middle one, with their end and line width in the glyph kind', () => {

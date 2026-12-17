@@ -1,4 +1,4 @@
-import { toWorld } from '../core/view'
+import { toWorld, viewProjection } from '../core/view'
 import { createTextWidths } from '../dom/text-width'
 import { ThemeResolver } from '../dom/theme'
 import { defaultFont } from '../theme/tokens'
@@ -213,7 +213,7 @@ export function createGraphHost<
       lens: {
         get: () => lens.shown,
         set: (input) => lens.set(input),
-        toWorld: (point) => toWorld(camera.viewAt(point), views.viewport(), point),
+        toWorld: (point) => toWorld(viewProjection(camera.viewAt(point), views.viewport()), point),
       },
       get drawsOnMap() {
         return given.surface().onMap

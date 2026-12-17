@@ -1,7 +1,7 @@
 import { sideOf } from '../core/geo-arc'
 import { type GlobeCamera, globeScreen, globeWorld } from '../core/globe'
 import type { Positions } from '../core/positions'
-import { toScreen, toWorld } from '../core/view'
+import { toScreen, toWorld, viewProjection } from '../core/view'
 import type { Point, View } from '../types'
 import type { GraphState } from './graph-instance'
 import { type GraphLensState, lensContains, lensView } from './lens'
@@ -27,14 +27,22 @@ export class HostCamera {
   }
 
   worldAt(point: Point, view: View = this.viewAt(point)): Point {
-    const camera = this.sphere()
-    const found = camera ? globeWorld(camera, point.x, point.y) : null
-    return found ?? toWorld(view, this.#source.viewport(), point)
+    return (
+      this.worldAtOrNull(point, view) ??
+      toWorld(viewProjection(view, this.#source.viewport()), point)
+    )
   }
 
-  screenAt(point: Point): Point {
+  worldAtOrNull(point: Point, view: View = this.viewAt(point)): Point | null {
     const camera = this.sphere()
-    if (!camera) return toScreen(this.#source.state().view, this.#source.viewport(), point)
+    return camera
+      ? globeWorld(camera, point.x, point.y)
+      : toWorld(viewProjection(view, this.#source.viewport()), point)
+  }
+
+  screenAt(point: Point, view: View = this.#source.state().view): Point {
+    const camera = this.sphere()
+    if (!camera) return toScreen(viewProjection(view, this.#source.viewport()), point)
     const out = { x: 0, y: 0 }
     globeScreen(camera, point.x, point.y, out)
     return out

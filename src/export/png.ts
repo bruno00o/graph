@@ -1,5 +1,6 @@
 import { IndexSet } from '../core/index-set'
 import type { TimeFilter } from '../core/time-range'
+import { viewProjection } from '../core/view'
 import type { Rgba } from '../dom/theme'
 import type { GraphSnapshot } from '../host/export-source'
 import type { LabelArea, LabelMode, Renderer, RenderInput } from '../host/renderer'
@@ -150,7 +151,10 @@ export async function renderPng(
     const strip = Math.max(1, Math.min(limit, height, Math.floor(stripPixels / width)))
     const cssWidth = width / pixelRatio
     const cssHeight = height / pixelRatio
+    const cssViewport = { width: cssWidth, height: cssHeight }
     const { view } = frame
+    const projection = viewProjection(view, cssViewport)
+    const input = { x: 0, y: 0 }
     const camera = first.globe
     const globe =
       camera &&
@@ -162,6 +166,12 @@ export async function renderPng(
         ? camera
         : null
     const area: LabelArea = { view, width: cssWidth, height: cssHeight, mode: labels, globe }
+    const tileView = (left: number, top: number, tileWidth: number, tileHeight: number) => {
+      input.x = (left + tileWidth / 2) / pixelRatio
+      input.y = (top + tileHeight / 2) / pixelRatio
+      const center = projection.world(input, { x: 0, y: 0 })
+      return { x: center.x, y: center.y, zoom: view.zoom }
+    }
     const writer = new PngWriter(width, height, pixelRatio)
     const rows = new Uint8Array(width * strip * 4)
     const tile = new Uint8Array(Math.min(limit, width) * strip * 4)
@@ -176,11 +186,7 @@ export async function renderPng(
         }
         withoutDrafts(shapes, () =>
           renderer.render({
-            view: {
-              x: view.x + ((left + tileWidth / 2) / pixelRatio - cssWidth / 2) / view.zoom,
-              y: view.y + ((top + tileHeight / 2) / pixelRatio - cssHeight / 2) / view.zoom,
-              zoom: view.zoom,
-            },
+            view: tileView(left, top, tileWidth, tileHeight),
             width: tileWidth / pixelRatio,
             height: tileHeight / pixelRatio,
             pixelRatio,

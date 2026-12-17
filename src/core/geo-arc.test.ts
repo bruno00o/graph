@@ -10,6 +10,7 @@ import {
   geodesicPoint,
   latitudeOf,
 } from './geo-arc'
+import { viewProjection } from './view'
 
 const london = geoToWorld({ longitude: -0.13, latitude: 51.51 })
 const newYork = geoToWorld({ longitude: -74, latitude: 40.71 })
@@ -17,7 +18,10 @@ const tokyo = geoToWorld({ longitude: 139.69, latitude: 35.69 })
 const sanFrancisco = geoToWorld({ longitude: -122.42, latitude: 37.77 })
 
 function flat(zoom: number): ArcFrame {
-  return { x: 256, y: 256, zoom, width: 800, height: 600, globe: null }
+  return {
+    projection: viewProjection({ x: 256, y: 256, zoom }, { width: 800, height: 600 }),
+    globe: null,
+  }
 }
 
 describe('great circles', () => {

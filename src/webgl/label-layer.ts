@@ -43,6 +43,7 @@ import {
 } from '../core/shape-engine'
 import type { SizeScales } from '../core/size-scale'
 import { labelAlways, maxStates, noPaint, stateRow, wordFloat } from '../core/state-buffers'
+import { type ViewProjection, viewProjection } from '../core/view'
 import { edgeShown, nodeShown, type Sight } from '../core/visibility'
 import type { LabelMode } from '../host/renderer'
 import type { View } from '../types'
@@ -379,14 +380,16 @@ const pathPoints: [PathPoint, PathPoint, PathPoint] = [
   { x: 0, y: 0 },
   { x: 0, y: 0 },
 ]
+const projectionPoint = { x: 0, y: 0 }
 
 function pathAnchor(
   frame: Pick<LabelFrame, 'nodes' | 'edges' | 'positions' | 'view' | 'width' | 'height'>,
+  projection: ViewProjection,
   paths: EdgePaths,
   index: number,
   out: EdgeAnchor,
 ): boolean {
-  const { nodes, edges, positions, view, width, height } = frame
+  const { nodes, edges, positions, view } = frame
   const source = edges.source[index] ?? 0
   const target = edges.target[index] ?? 0
   const sx = positions.x(source)
@@ -405,8 +408,7 @@ function pathAnchor(
   if (length === 0) return false
   const ux = dx / length
   const uy = dy / length
-  out.x = (at.x - view.x) * view.zoom + width / 2
-  out.y = (at.y - view.y) * view.zoom + height / 2
+  projection.screen(at, out)
   const flip = ux < -uprightSlack || (Math.abs(ux) <= uprightSlack && uy < 0)
   out.ax = flip ? -ux : ux
   out.ay = flip ? -uy : uy
@@ -468,7 +470,7 @@ function arcAnchor(
   const flip = ux < -uprightSlack || (Math.abs(ux) <= uprightSlack && uy < 0)
   out.ax = flip ? -ux : ux
   out.ay = flip ? -uy : uy
-  const scale = (y: number) => (arc.globe ? globeScale(arc.globe, y) : arc.zoom)
+  const scale = (y: number) => (arc.globe ? globeScale(arc.globe, y) : arc.projection.view.zoom)
   out.room =
     length -
     chordReach(nodes, source, scale(ay), dx - ax, dy - ay) -
@@ -486,16 +488,18 @@ const fixedPoints: [PathPoint, PathPoint, PathPoint, PathPoint] = [
 
 function fixedAnchor(
   frame: Pick<LabelFrame, 'nodes' | 'edges' | 'positions' | 'view' | 'width' | 'height' | 'globe'>,
+  projection: ViewProjection,
   paths: EdgePaths,
   index: number,
   out: EdgeAnchor,
 ): boolean {
-  const { nodes, edges, positions, view, width, height } = frame
+  const { nodes, edges, positions, view } = frame
   const globe = frame.globe && frame.globe.mix > 0 ? frame.globe : null
   const project = (x: number, y: number, at: PathPoint): boolean => {
     if (globe) return globeScreen(globe, x, y, at) >= 0
-    at.x = (x - view.x) * view.zoom + width / 2
-    at.y = (y - view.y) * view.zoom + height / 2
+    projectionPoint.x = x
+    projectionPoint.y = y
+    projection.screen(projectionPoint, at)
     return true
   }
   const source = edges.source[index] ?? 0
@@ -539,18 +543,19 @@ export function edgeAnchor(
     LabelFrame,
     'nodes' | 'edges' | 'positions' | 'view' | 'width' | 'height' | 'paths' | 'globe'
   >,
+  projection: ViewProjection,
   index: number,
   out: EdgeAnchor,
 ): boolean {
-  const { nodes, edges, positions, view, width, height, paths } = frame
-  if (paths?.isFixed(index)) return fixedAnchor(frame, paths, index, out)
-  if (paths && paths.count(index) > 1) return pathAnchor(frame, paths, index, out)
+  const { nodes, edges, positions, view, paths } = frame
+  if (paths?.isFixed(index)) return fixedAnchor(frame, projection, paths, index, out)
+  if (paths && paths.count(index) > 1) return pathAnchor(frame, projection, paths, index, out)
   const source = edges.source[index] ?? 0
   const target = edges.target[index] ?? 0
   const globe = frame.globe && frame.globe.mix > 0 ? frame.globe : null
   const geodesic = edges.geodesic[index] === 1
   if (source !== target && (globe || geodesic)) {
-    const arc: ArcFrame = { x: view.x, y: view.y, zoom: view.zoom, width, height, globe }
+    const arc: ArcFrame = { projection, globe }
     const ax = positions.x(source)
     const ay = positions.y(source)
     const dx = positions.x(target)
@@ -560,9 +565,15 @@ export function edgeAnchor(
     if (route === 1) return arcAnchor(frame, arc, index, geodesic, out)
   }
   const at = arcPoints[0]
-  if (globe && globeScreen(globe, positions.x(source), positions.y(source), at) < 0) return false
-  const sx = globe ? at.x : (positions.x(source) - view.x) * view.zoom + width / 2
-  const sy = globe ? at.y : (positions.y(source) - view.y) * view.zoom + height / 2
+  if (globe) {
+    if (globeScreen(globe, positions.x(source), positions.y(source), at) < 0) return false
+  } else {
+    projectionPoint.x = positions.x(source)
+    projectionPoint.y = positions.y(source)
+    projection.screen(projectionPoint, at)
+  }
+  const sx = at.x
+  const sy = at.y
   const sourceZoom = globe ? globeScale(globe, positions.y(source)) : view.zoom
   const sourceRadius = screenRadius(nodes, source, sourceZoom)
   const bend = edges.bend[index] ?? 0
@@ -575,9 +586,15 @@ export function edgeAnchor(
     out.room = Number.POSITIVE_INFINITY
     return true
   }
-  if (globe && globeScreen(globe, positions.x(target), positions.y(target), at) < 0) return false
-  const tx = globe ? at.x : (positions.x(target) - view.x) * view.zoom + width / 2
-  const ty = globe ? at.y : (positions.y(target) - view.y) * view.zoom + height / 2
+  if (globe) {
+    if (globeScreen(globe, positions.x(target), positions.y(target), at) < 0) return false
+  } else {
+    projectionPoint.x = positions.x(target)
+    projectionPoint.y = positions.y(target)
+    projection.screen(projectionPoint, at)
+  }
+  const tx = at.x
+  const ty = at.y
   const length = Math.hypot(tx - sx, ty - sy)
   if (length === 0) return false
   const ux = (tx - sx) / length
@@ -624,20 +641,22 @@ export function endAnchor(
     LabelFrame,
     'nodes' | 'edges' | 'positions' | 'view' | 'width' | 'height' | 'paths' | 'globe'
   >,
+  projection: ViewProjection,
   index: number,
   first: boolean,
   reach: number,
   out: EdgeAnchor,
 ): boolean {
-  const { edges, positions, view, width, height, paths } = frame
+  const { edges, positions, view, paths } = frame
   const source = edges.source[index] ?? 0
   const target = edges.target[index] ?? 0
   const globe = frame.globe && frame.globe.mix > 0 ? frame.globe : null
   const [a, d, point, previous] = endPoints
   const project = (x: number, y: number, at: PathPoint): boolean => {
     if (globe) return globeScreen(globe, x, y, at) >= 0
-    at.x = (x - view.x) * view.zoom + width / 2
-    at.y = (y - view.y) * view.zoom + height / 2
+    projectionPoint.x = x
+    projectionPoint.y = y
+    projection.screen(projectionPoint, at)
     return true
   }
   const ax = positions.x(source)
@@ -655,12 +674,12 @@ export function endAnchor(
   const bundled = paths !== null && paths !== undefined && paths.count(index) > 1
   let route = 0
   if (!bundled && source !== target && (globe || geodesic)) {
-    const arc: ArcFrame = { x: view.x, y: view.y, zoom: view.zoom, width, height, globe }
+    const arc: ArcFrame = { projection, globe }
     route = edgeRoute(arc, ax, ay, dx, dy, geodesic)
     if (route === 2) return false
   }
   if (bundled || route === 1) {
-    const arc: ArcFrame = { x: view.x, y: view.y, zoom: view.zoom, width, height, globe }
+    const arc: ArcFrame = { projection, globe }
     const count = bundled ? paths.count(index) : arcSamples + 1
     const copy = bundled && !first ? paths.wraps(index, ax, dx, point) : null
     const shift = bundled
@@ -926,6 +945,10 @@ export class LabelLayer {
     this.shapeLabels = 0
     this.hullLabels = 0
     const { nodes, edges, positions, view, width, height } = frame
+    const projection = viewProjection(view, frame)
+    const centerX = view.x - positions.originX
+    const centerY = view.y - positions.originY
+    let localProjection: ViewProjection | null = null
     const sight: Sight = frame.sight ?? { zoom: view.zoom, time: null, layers: null, hide: null }
     this.#nodeExtents.prepare(nodes.capacity, atlas.generation)
     this.#edgeExtents.prepare(edges.capacity, atlas.generation)
@@ -982,6 +1005,7 @@ export class LabelLayer {
     const plan = all ? null : (frame.plan ?? null)
     const globe = frame.globe && frame.globe.mix > 0 ? frame.globe : null
     const projected = { x: 0, y: 0 }
+    const point = { x: 0, y: 0 }
     const place = (index: number, highlight: boolean, rank = -1, sx = 0, sy = 0): void => {
       const force = highlight && forced(index)
       const label = nodes.label[index]
@@ -1006,13 +1030,19 @@ export class LabelLayer {
         sink?.refuse?.('node', index, 'node-too-small')
         return
       }
-      if (rank < 0 && globe) {
-        if (globeScreen(globe, positions.x(index), positions.y(index), projected) < 0) return
+      let x = sx
+      let y = sy
+      if (rank < 0) {
+        if (globe) {
+          if (globeScreen(globe, positions.x(index), positions.y(index), projected) < 0) return
+        } else {
+          point.x = positions.x(index)
+          point.y = positions.y(index)
+          projection.screen(point, projected)
+        }
+        x = projected.x
+        y = projected.y
       }
-      const flatX = (positions.x(index) - view.x) * view.zoom + width / 2
-      const flatY = (positions.y(index) - view.y) * view.zoom + height / 2
-      const x = rank >= 0 ? sx : globe ? projected.x : flatX
-      const y = rank >= 0 ? sy : globe ? projected.y : flatY
       const box = nodes.shape[index] === containerShape ? frame.boxes : null
       if (!box && (x < -cullMargin || x > width + cullMargin)) return
       if (!box && (y < -cullMargin || y > height + cullMargin)) return
@@ -1158,7 +1188,7 @@ export class LabelLayer {
       const chordX = positions.x(edges.target[index] ?? 0) - positions.x(edges.source[index] ?? 0)
       const chordY = positions.y(edges.target[index] ?? 0) - positions.y(edges.source[index] ?? 0)
       const reach = chordReach(nodes, node, zoom, chordX, chordY) + endLabelGap + arrow + half
-      if (!endAnchor(frame, index, end === 1, reach, endSpot)) return
+      if (!endAnchor(frame, projection, index, end === 1, reach, endSpot)) return
       if (endSpot.x < -cullMargin || endSpot.x > width + cullMargin) return
       if (endSpot.y < -cullMargin || endSpot.y > height + cullMargin) return
       const total = blockHeight + plateDrop
@@ -1210,7 +1240,7 @@ export class LabelLayer {
         if (label) sink?.refuse?.('edge', index, 'state')
         return
       }
-      if (!edgeAnchor(frame, index, anchor)) return
+      if (!edgeAnchor(frame, projection, index, anchor)) return
       const room = anchor.room
       if (label) placeMiddle(index, highlight, label, shown)
       if (endLabels) {
@@ -1314,6 +1344,7 @@ export class LabelLayer {
     const texts = shapeFrame?.store.labels
     const selection: ShapeLabelSelection = {
       view,
+      projection,
       width,
       height,
       globe,
@@ -1393,10 +1424,16 @@ export class LabelLayer {
       const size = label.size || nodeLabelSize
       const worldX = label.x + positions.originX
       const worldY = label.y + positions.originY
-      let x = (worldX - view.x) * view.zoom + width / 2
-      let y = (worldY - view.y) * view.zoom + height / 2
+      let x: number
+      let y: number
       if (globe) {
         if (globeScreen(globe, worldX, worldY, projected) < 0) continue
+        x = projected.x
+        y = projected.y
+      } else {
+        point.x = worldX
+        point.y = worldY
+        projection.screen(point, projected)
         x = projected.x
         y = projected.y
       }
@@ -1467,8 +1504,6 @@ export class LabelLayer {
     }
 
     const xy = positions.xy
-    const centerX = view.x - positions.originX
-    const centerY = view.y - positions.originY
     const anyNode = frame.screenLabels || frame.largestLabel * shrink >= labelMin || othersAlways
     if (all || anyNode) {
       const order = frame.order
@@ -1516,13 +1551,19 @@ export class LabelLayer {
           place(index, false)
           continue
         }
-        const screenX = (x - centerX) * view.zoom + width / 2
-        const screenY = (y - centerY) * view.zoom + height / 2
+        localProjection ??= viewProjection({ ...view, x: centerX, y: centerY }, frame)
+        point.x = x
+        point.y = y
+        localProjection.screen(point, projected)
+        const projectedX = projected.x
+        const projectedY = projected.y
         const lift = outlineAt(index) + labelGap
-        if (this.#blocked(plan, at, screenX, screenY, view.zoom, shrink, level(index), lift)) {
+        if (
+          this.#blocked(plan, at, projectedX, projectedY, view.zoom, shrink, level(index), lift)
+        ) {
           continue
         }
-        place(index, false, at, screenX, screenY)
+        place(index, false, at, projectedX, projectedY)
       }
     }
 

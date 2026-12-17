@@ -2,7 +2,7 @@ import type { GraphModel } from '../core/graph-model'
 import type { Positions } from '../core/positions'
 import type { Scene } from '../core/scene'
 import { nearestNode, nodeToward } from '../core/spatial'
-import { toScreen } from '../core/view'
+import { toScreen, viewProjection } from '../core/view'
 import type { Sight } from '../core/visibility'
 import type { ResolvedDefinition } from '../resolved-definition'
 import type { Key, Point } from '../types'
@@ -65,7 +65,9 @@ export class FocusControl {
     const focused = state().focused
     const point = focused ? this.point(focused) : null
     const size = views.viewport()
-    return point ? toScreen(state().view, size, point) : { x: size.width / 2, y: size.height / 2 }
+    return point
+      ? toScreen(viewProjection(state().view, size), point)
+      : { x: size.width / 2, y: size.height / 2 }
   }
 
   #labelOf(focus: GraphTarget): string {
@@ -87,7 +89,7 @@ export class FocusControl {
     if (!point) return
     const view = views.base()
     const size = views.viewport()
-    const screen = camera.sphere() ? camera.screenAt(point) : toScreen(view, size, point)
+    const screen = camera.screenAt(point, view)
     const inside =
       screen.x >= followMargin &&
       screen.x <= size.width - followMargin &&

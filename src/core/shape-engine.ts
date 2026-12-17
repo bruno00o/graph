@@ -7,6 +7,7 @@ import type { LayerFilter } from './mark-layers'
 import type { PositionReader, Positions } from './positions'
 import type { ShapeStore } from './shape-store'
 import type { StateBuffers } from './state-buffers'
+import type { ViewProjection } from './view'
 import type { Sight } from './visibility'
 
 export const shapeKinds = { polygon: 0, line: 1, circle: 2, rectangle: 3 } as const
@@ -151,6 +152,7 @@ export interface ShapeTextBlock {
 
 export interface ShapeLabelSelection {
   readonly view: View
+  readonly projection: ViewProjection
   readonly width: number
   readonly height: number
   readonly globe: GlobeCamera | null

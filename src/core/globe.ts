@@ -1,5 +1,6 @@
 import type { Point, View } from '../types'
 import { worldSize } from './geo'
+import { type ViewProjection, viewProjection } from './view'
 
 export interface GlobeCamera {
   readonly matrix: Float64Array
@@ -11,6 +12,7 @@ export interface GlobeCamera {
   readonly view: View
   readonly width: number
   readonly height: number
+  readonly projection: ViewProjection
 }
 
 export interface GlobeInput {
@@ -30,6 +32,7 @@ export interface ScreenPoint {
 
 const turn = Math.PI * 2
 const sphere = new Float64Array(3)
+const input = { x: 0, y: 0 }
 
 export function sphereOf(x: number, y: number, out: Float64Array = sphere): Float64Array {
   const longitude = (x / worldSize) * turn - Math.PI
@@ -105,13 +108,16 @@ function project(
   y: number,
   out: ScreenPoint,
 ): number {
-  const { matrix, plane, view, width, height, depth } = camera
+  const { matrix, plane, width, height, depth } = camera
   const p = sphereOf(x, y)
   const px = p[0] ?? 0
   const py = p[1] ?? 0
   const pz = p[2] ?? 0
-  const flatX = (x - view.x) * view.zoom + width / 2
-  const flatY = (y - view.y) * view.zoom + height / 2
+  input.x = x
+  input.y = y
+  camera.projection.screen(input, out)
+  const flatX = out.x
+  const flatY = out.y
   const keep = 1 - mix
   const cx = ((flatX / width) * 2 - 1) * depth * keep + clipOf(matrix, 0, px, py, pz) * mix
   const cy = (1 - (flatY / height) * 2) * depth * keep + clipOf(matrix, 1, px, py, pz) * mix
@@ -124,7 +130,8 @@ function project(
 export function createGlobeCamera(input: GlobeInput): GlobeCamera {
   const matrix = Float64Array.from(input.matrix)
   const plane = Float64Array.from(input.plane)
-  const base = { ...input, matrix, plane }
+  const projection = viewProjection(input.view, input)
+  const base = { ...input, matrix, plane, projection }
   const step = 1e-3 / Math.max(1, input.view.zoom)
   const here = { x: 0, y: 0 }
   const there = { x: 0, y: 0 }
@@ -178,11 +185,15 @@ function unprojectSphere(camera: GlobeCamera, sx: number, sy: number): Point | n
 }
 
 export function globeWorld(camera: GlobeCamera, sx: number, sy: number): Point | null {
-  const { view, width, height, mix } = camera
-  let guess: ScreenPoint | null =
-    mix > 0.5
-      ? unprojectSphere(camera, sx, sy)
-      : { x: (sx - width / 2) / view.zoom + view.x, y: (sy - height / 2) / view.zoom + view.y }
+  const { view, mix } = camera
+  let guess: ScreenPoint | null
+  if (mix > 0.5) {
+    guess = unprojectSphere(camera, sx, sy)
+  } else {
+    input.x = sx
+    input.y = sy
+    guess = camera.projection.world(input, { x: 0, y: 0 })
+  }
   if (!guess) return null
   if (mix >= 1) return guess
   const at = { x: 0, y: 0 }

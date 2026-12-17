@@ -26,6 +26,7 @@ import type { Positions } from '../core/positions'
 import type { Layer } from '../core/scene'
 import type { ShapeStore } from '../core/shape-store'
 import type { StateBuffers } from '../core/state-buffers'
+import { flatOffset, flatOffsetX, flatOffsetY } from '../core/view'
 import {
   edgeHalfHidden,
   edgeOpacity,
@@ -321,9 +322,8 @@ const halvesParts: readonly EdgePart[] = [1, 2]
 export function writeSvg(scene: SvgScene): string {
   const { nodes, edges, positions, states, frame, theme, measure } = scene
   const { view, width, height } = frame
-  const zoom = view.zoom
-  const offsetX = width / 2 - view.x * zoom
-  const offsetY = height / 2 - view.y * zoom
+  const transform = flatOffset(view, frame)
+  const { zoom, offsetX, offsetY } = transform
   const sight: Sight = { ...frameSight(frame), zoom }
   const nodeFade = (index: number) => nodeOpacity(nodes, index, sight)
   const edgeFade = (index: number) => edgeOpacity(nodes, edges, index, sight)
@@ -353,8 +353,8 @@ export function writeSvg(scene: SvgScene): string {
   const glows = new Map<number, { readonly hex: string; readonly alphas: readonly number[] }>()
   const margin = 64
 
-  const sx = (index: number) => positions.x(index) * zoom + offsetX
-  const sy = (index: number) => positions.y(index) * zoom + offsetY
+  const sx = (index: number) => flatOffsetX(transform, positions.x(index))
+  const sy = (index: number) => flatOffsetY(transform, positions.y(index))
   const radius = (index: number) => screenRadius(nodes, index, zoom)
   const trimOf = (index: number, dx: number, dy: number) => {
     const length = Math.hypot(dx, dy)
@@ -615,10 +615,10 @@ export function writeSvg(scene: SvgScene): string {
     if (paths && count > 1) {
       paths.polyline(edge, edges, positions, paths.mix, crossedLine)
       const k = Math.min(j, count - 2)
-      crossed[0] = (crossedLine[k * 2] ?? 0) * zoom + offsetX
-      crossed[1] = (crossedLine[k * 2 + 1] ?? 0) * zoom + offsetY
-      crossed[2] = (crossedLine[k * 2 + 2] ?? 0) * zoom + offsetX
-      crossed[3] = (crossedLine[k * 2 + 3] ?? 0) * zoom + offsetY
+      crossed[0] = flatOffsetX(transform, crossedLine[k * 2] ?? 0)
+      crossed[1] = flatOffsetY(transform, crossedLine[k * 2 + 1] ?? 0)
+      crossed[2] = flatOffsetX(transform, crossedLine[k * 2 + 2] ?? 0)
+      crossed[3] = flatOffsetY(transform, crossedLine[k * 2 + 3] ?? 0)
       return true
     }
     if ((edges.bend[edge] ?? 0) !== 0) return false
@@ -813,8 +813,8 @@ export function writeSvg(scene: SvgScene): string {
   function bundledShape(paths: EdgePaths, index: number, stroke: EdgeLine): EdgeShape | null {
     const count = paths.polyline(index, edges, positions, paths.mix, line)
     for (let k = 0; k < count; k++) {
-      line[k * 2] = (line[k * 2] ?? 0) * zoom + offsetX
-      line[k * 2 + 1] = (line[k * 2 + 1] ?? 0) * zoom + offsetY
+      line[k * 2] = flatOffsetX(transform, line[k * 2] ?? 0)
+      line[k * 2 + 1] = flatOffsetY(transform, line[k * 2 + 1] ?? 0)
       lengths[k] =
         k === 0
           ? 0
@@ -1330,8 +1330,8 @@ export function writeSvg(scene: SvgScene): string {
     for (let k = 0; k < length; k++) {
       const at = k * outlineStride
       const extent = (data[at + 4] ?? 0) + reach
-      const x = ((data[at] ?? 0) + (data[at + 2] ?? 0) * extent) * zoom + offsetX
-      const y = ((data[at + 1] ?? 0) + (data[at + 3] ?? 0) * extent) * zoom + offsetY
+      const x = flatOffsetX(transform, (data[at] ?? 0) + (data[at + 2] ?? 0) * extent)
+      const y = flatOffsetY(transform, (data[at + 1] ?? 0) + (data[at + 3] ?? 0) * extent)
       path += `${k === 0 ? 'M' : 'L'}${num(x)} ${num(y)}`
     }
     return `${path}Z`

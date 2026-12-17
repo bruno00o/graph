@@ -1,5 +1,6 @@
 import { worldSize } from './geo'
 import { type GlobeCamera, globeScreen, type ScreenPoint, sphereOf } from './globe'
+import type { ViewProjection } from './view'
 
 export const arcStations = 17
 export const arcThreshold = 0.5
@@ -8,13 +9,10 @@ const turn = Math.PI * 2
 const radians = turn / worldSize
 const start = new Float64Array(3)
 const end = new Float64Array(3)
+const input = { x: 0, y: 0 }
 
 export interface ArcFrame {
-  readonly x: number
-  readonly y: number
-  readonly zoom: number
-  readonly width: number
-  readonly height: number
+  readonly projection: ViewProjection
   readonly globe: GlobeCamera | null
 }
 
@@ -96,7 +94,7 @@ export function edgeRoute(
   if (!geodesic) return 1
   let bulge =
     ((Math.abs(Math.sin(latitude)) * Math.abs(deltaX * radians) * length) / 8 / radians) *
-    frame.zoom
+    frame.projection.view.zoom
   const span = length * Math.cos(latitude)
   if (globe) bulge += (globe.mix * globe.scale * span * span) / 8 / radians
   return bulge > arcThreshold ? 1 : 0
@@ -181,7 +179,8 @@ export function arcPolyline(
 
 export function screenOf(frame: ArcFrame, x: number, y: number, out: ScreenPoint): number {
   if (frame.globe && frame.globe.mix > 0) return globeScreen(frame.globe, x, y, out)
-  out.x = (x - frame.x) * frame.zoom + frame.width / 2
-  out.y = (y - frame.y) * frame.zoom + frame.height / 2
+  input.x = x
+  input.y = y
+  frame.projection.screen(input, out)
   return 1
 }
