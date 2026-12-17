@@ -212,7 +212,8 @@ skills:
       unfolding groups from code, from a double-click or from React state,
       giving a group a layout of its own, making room around a group that grows,
       merging parallel edges, the edges between groups or the edges toward a
-      folded group into one, merged edges that follow the time window, hiding
+      folded group into one, merged edges that follow the time window, opening
+      one merged edge at a time from a double-click or from code, hiding
       elements with a state without removing their data, or finding why a group
       does not fold, a key does not match or the layout ignores a fold.
     sources:
@@ -236,11 +237,12 @@ skills:
       Groups and the transformations that change what is drawn while the data
       stays as it is: parent channels, containers, spreading, fold and unfold
       (instance and controlled), groups() by a field, merge and aggregate for
-      edges (aggregateMembers in a time window), betweenGroups, groupRoom, and
-      hide states, with the key, layout and typing mistakes that go with them.
+      edges (aggregateMembers, openMerges), betweenGroups, groupRoom, and hide
+      states, with the key, layout and typing mistakes that go with them.
     references:
       - references/group-room.md
       - references/windowed-aggregates.md
+      - references/open-merges.md
   - name: multilayer
     slug: multilayer
     domain: structure
@@ -626,6 +628,7 @@ skills:
     references:
       - references/state-badges-and-size-scale.md
       - references/restyle-a-few-elements.md
+      - references/partly-in-a-state.md
   - name: tools
     slug: tools
     domain: tools-and-output

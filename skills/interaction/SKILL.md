@@ -70,6 +70,7 @@ const definition = defineGraph({
     lasso: false,
     keyboard: true,
     fold: true,
+    openMerges: false,
     lens: false,
   },
 })
@@ -80,7 +81,7 @@ const definition = defineGraph({
 - `zoom` and `autoPan` take `true`, `false`, or `{ speed }` (a finite number, 0 or more, or `defineGraph` throws a `RangeError`).
 - `wheel` is `'zoom'`, `'pan'` or `'page'`; anything else throws a `TypeError`.
 - `wheelGlide` is the glide of a mouse notch in milliseconds, 200 by default and 0 to jump; a finite number, 0 or more, or `defineGraph` throws a `RangeError`.
-- `fold` makes a double click on a group, or Enter on a focused group, fold it. `lens` belongs to the tools skill.
+- `fold` makes a double click on a group, or Enter on a focused group, fold it. `openMerges` (off by default) makes a double click on a merged edge open its members one by one, and a double click on one of them close it back (groups skill). `lens` belongs to the tools skill.
 - The zoom range and the reachable area are not here: they are the `view` of `defineGraph` (view skill).
 
 ### Select, and control the selection
@@ -170,7 +171,7 @@ controller.abort()
 ```
 
 - `target` is `{ kind, key, datum, mark }`, with `kind` `'node'`, `'edge'`, or `'shape'` when the definition has a shape mark (a shape under the pointer never beats a node, an edge or a container drawn over it). It is `null` over the background for `click`, `doubleclick`, `contextmenu` and `pointermove`, and never `null` for `pointerenter` and `pointerleave`. An edge target also has `endpoints` (the key of a folded group stands for an end hidden in it), `end` (`'source'` or `'target'`) on a mark with `ends`, and `aggregate` (every merged edge, split into `forward` and `backward`, plus `id`, the identity of the aggregated edge) on a merged edge or an edge between folded groups. On a half of a two-way merged edge (`merge: { directed: false, halves: true }`), `direction` is `'forward'` for the half next to `aggregate.target` and `'backward'` for the half next to `aggregate.source`; `key` and `datum` are those of the first edge of that direction. Hover enters and leaves per half too (`pointerleave` then `pointerenter` when the pointer crosses from one half to the other).
-- `click` fires before the default selection, so a handler sees the selection as it was. A `doubleclick` on a group folds it after the handlers run, unless one calls `originalEvent.preventDefault()`.
+- `click` fires before the default selection, so a handler sees the selection as it was. A `doubleclick` the graph handles runs after the handlers: it folds a group, and with `openMerges` opens or closes one merged edge, unless one calls `originalEvent.preventDefault()`, which keeps the click to the page.
 - `contextmenu` only reports the secondary click: it does not stop the menu of the browser. Call `originalEvent.preventDefault()` in the handler, as above, to show your own.
 - `pointermove` fires at most once per frame; the graph tracks the pointer for it only while a handler is subscribed. During a drag its target is the dragged node.
 - `dragstart`, `drag` and `dragend` carry `keys`: every moved node (the whole selection when the dragged node is selected, the nodes inside a dragged group, the hidden members of a dragged folded group, and its key only when its data places it). `positionchange` reports the positions, with `origin` `'drag'`, `'api'`, `'layout'` or `'agent'`; on a map it also carries `geo`, the same nodes in degrees.
@@ -283,7 +284,7 @@ The key table, `graph.focus`, what the view does and what screen readers hear: [
 
 ### Style states beyond a highlight
 
-A state style takes `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, `raise`, `hide` and `others`, and for nodes `badges` (styling skill). Declare states in `defineGraph({ states })` and fill them by key (core skill). On a shape only `opacity`, `fill`, `stroke`, `strokeWidth`, `label`, `labelColor`, `raise`, `hide` and `others` apply (shapes skill); `label` and `labelColor` act on its label. These properties are the ones to reach for:
+A state style takes `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, `raise`, `hide` and `others`, for nodes `badges` and for the edges of a free state `partial` (styling skill). Declare states in `defineGraph({ states })` and fill them by key (core skill). On a shape only `opacity`, `fill`, `stroke`, `strokeWidth`, `label`, `labelColor`, `raise`, `hide` and `others` apply (shapes skill); `label` and `labelColor` act on its label. These properties are the ones to reach for:
 
 ```ts
 import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
@@ -330,7 +331,7 @@ graph.states.clear('path')
 - `hide: true` takes members out of drawing, labels, picking, exports and legend counts, and hides the edges of a hidden node. Members keep their position, selection and other states. `others: { hide: true }` keeps only the members while the state has one.
 - Built-in states take the same options: `hovered: { others: { opacity: 0.3 } }` fades everything but the hovered element at the cost of one state change per hover. A style merges with the default of that built-in state, property by property.
 - Priority: each property comes from the first state that sets it, in the order `selected`, `hovered`, `focused`, then your states in declaration order; `others` takes the rank of its state. The opacity of the winning state multiplies the element's own.
-- A definition holds at most 29 free states; more throws a `RangeError`.
+- A definition holds at most 29 free states and partial looks together; more throws a `RangeError`.
 
 ## Common Mistakes
 

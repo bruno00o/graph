@@ -242,6 +242,7 @@ skills:
       - initialPositions and initialFolded as props
       - suspended, keepFrame and onSuspendChange props
       - looks prop
+      - openMerges, onMergeChange and initialOpenMerges props
     tasks:
       - Render a graph from props or state without restyling on every render
       - Show a tooltip or overlay over the hovered node
@@ -721,11 +722,13 @@ skills:
       - spread of the definition left to nodes outside groups
       - groupRoom
       - aggregateMembers
+      - merges opened one at a time (graph.merges, openMerges)
     tasks:
       - Nest nodes in groups with a parent field
       - Group items by a field with groups()
       - Fold and unfold groups from code or controlled state
       - Merge parallel edges and edges between groups
+      - Open one merged edge at a time from a double-click or from code
       - Select and style each direction of a two-way merged edge by its half
       - Hide elements without removing their data
     failure_modes:
@@ -849,6 +852,24 @@ skills:
         correct_pattern: |
           edges(links, { source: 'from', target: 'to', time: 'time', merge: true, aggregateMembers: 'window', aggregate: { width: (aggregate) => aggregate.count } })
         source: docs/content/docs/(guide)/transformations.mdx, src/core/member-times.ts
+        priority: MEDIUM
+        status: active
+      - mistake: Passing a string to merges open, close or set
+        mechanism: They take a list of identifiers and toggle takes one, and in plain JavaScript a string is read as its characters with a development warning, so open opens nothing and set replaces the open list with the characters.
+        wrong_pattern: |
+          graph.merges.open('l1')
+        correct_pattern: |
+          graph.merges.open(['l1'])
+        source: src/host/merge-control.ts, docs/content/docs/(guide)/transformations.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Expecting merges to open a folded group
+        mechanism: merges opens aggregated edges only, the identifier of a group key is null from merges.of and opening that key changes nothing drawn, while a folded group unfolds with groups unfold, toggle or set.
+        wrong_pattern: |
+          graph.merges.open([groupKey])
+        correct_pattern: |
+          graph.groups.unfold([groupKey])
+        source: src/host/merge-control.ts, src/host/graph-instance.ts
         priority: MEDIUM
         status: active
   - name: multilayer
@@ -1153,6 +1174,7 @@ skills:
       - per-node drag and container.drag
       - elastic drag and LayoutFollower
       - halo of a state
+      - openMerges double-click
     tasks:
       - Configure selection, drag, lasso, wheel and touch
       - Control the selection from application state
@@ -2153,6 +2175,7 @@ skills:
       - color scale shared with shapes, category order across kinds
       - legend entries for colors set by fill or states
       - looks, states and refresh for a few elements, overlays kept out of scales
+      - partial look of a merged edge partly in a state
     tasks:
       - Map data values to colors, sizes and widths with scales
       - Style node labels
@@ -2300,6 +2323,24 @@ skills:
         correct_pattern: |
           width: (link) => overlay.get(link.id)?.width ?? link.weight, scales: { width: { domain: [0, 10], range: [1, 6] } }
         source: docs/content/docs/(guide)/marks.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Putting partial where edges cannot take it
+        mechanism: The types carry partial on every style but others, so a partial on the nodes, the shapes or a built-in state compiles and defineGraph throws a TypeError, while others and partial with hide do not compile.
+        wrong_pattern: |
+          states: { selected: { edges: { partial: { opacity: 0.5 } } } }
+        correct_pattern: |
+          states: { down: { edges: { partial: { opacity: 0.5 } } } }
+        source: src/define-graph.ts, docs/content/docs/(guide)/states.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Dashing the edges of a state
+        mechanism: A state look has no dash, only flow moves dashes along edges, and the types refuse dash in a state style.
+        wrong_pattern: |
+          states: { down: { edges: { dash: 'dashed' } } }
+        correct_pattern: |
+          edges(links, { source: 'from', target: 'to', dash: 'dashed' }), states: { down: { edges: { flow: true } } }
+        source: src/types.ts, docs/content/docs/(guide)/states.mdx
         priority: MEDIUM
         status: active
   - name: tools

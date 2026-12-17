@@ -248,7 +248,7 @@ graph.on('doubleclick', ({ target }) => {
 - A `hide` state works whatever the layers do: layers and states combine, an element shows only when neither hides it. A drill down usually shows every layer and lets states do the opening.
 - Open with `carriers(key, { maxDepth: 1 })` (direct carriers only); close with `carriers(key)` without `maxDepth` (everything below), so closing an edge also closes what was opened under it.
 - Write the states only on open, close and reset; show a hover status through your own UI, not through these states.
-- A double-click on an edge has no default effect and the view does not zoom: `doubleclick` arrives after the two clicks that select the edge, and only a double-click on a group folds it.
+- A double-click on an edge has no default effect and the view does not zoom: `doubleclick` arrives after the two clicks that select the edge, and only a double-click on a group folds it (a merged edge opens with `openMerges`, groups skill).
 - The alternative, giving the graph only the visible edges and finding carriers with `createSupportFinder` on the full data, sends new marks at every step and a hidden edge leaves the selection, the states and the counts.
 
 ## Common Mistakes

@@ -305,7 +305,7 @@ export function ControlledGraph() {
 }
 ```
 
-Folded groups (`folded`, `onFoldChange`), hidden layers (`hiddenLayers`, `onLayerChange`) and the time window (`time`, `onTimeChange`) work the same way.
+Folded groups (`folded`, `onFoldChange`), hidden layers (`hiddenLayers`, `onLayerChange`), the time window (`time`, `onTimeChange`) and the open merged edges (`openMerges`, `onMergeChange`, groups skill) work the same way.
 
 `looks` sets the looks of the names declared in the definition (core skill, `references/looks.md`), with `graph.looks`, in a layout effect after the definition: `looks={{ loading }}` where `loading` is `{ nodes: { keys, look } }` or a `Map`. A name whose object is the same as at the last render is not set again, so keep each one in `useMemo` or state; a new object is compared key by key and redraws only the elements whose look changed. `null` clears a name. `<MapGraph>` takes the same prop.
 
@@ -352,7 +352,7 @@ A graph whose context the browser took (more than 16 on the page) stays empty an
 
 The adapters also run under TanStack Redact (`redact()` from `@tanstack/redact/vite`). With server rendering, add `ssr: { noExternal: true }` or the server render mixes both runtimes. Under Redact, StrictMode does not mount twice: check double-mount behaviour under React.
 
-Props that start the graph are read once, at the mount, and StrictMode mounts twice: `initialView`, `initialTime`, `initialHiddenLayers`, `initialFolded` and `initialPositions`. To bring nodes back where they were when the component mounts again, keep `graph.positions.snapshot()` before it unmounts and pass it as `initialPositions` (layouts skill): a `Map` or an array, never a one-shot iterator. `initialFolded` also takes a function of the group node, asked once for each group when it first has a child (groups skill); the function of the latest render is the one called.
+Props that start the graph are read once, at the mount, and StrictMode mounts twice: `initialView`, `initialTime`, `initialHiddenLayers`, `initialFolded`, `initialOpenMerges` and `initialPositions`. To bring nodes back where they were when the component mounts again, keep `graph.positions.snapshot()` before it unmounts and pass it as `initialPositions` (layouts skill): a `Map` or an array, never a one-shot iterator. `initialFolded` also takes a function of the group node, asked once for each group when it first has a child (groups skill); the function of the latest render is the one called.
 
 ```tsx
 import type { Key, Point } from '@bruno00o/graph'
@@ -423,7 +423,7 @@ Annotate the parameter (`(state: GraphState<string, Marks>) => ...`), type `useG
 
 ### MEDIUM Switching to a controlled prop after mount
 
-`selection`, `view`, `folded`, `hiddenLayers` and `time` decide at mount whether the graph is controlled. A prop that starts `undefined` and is set later does not take control. Initialize the state before the first render (`{ nodes: [] }`), or use `initialView`, `initialFolded`, `initialTime`, `initialHiddenLayers` and `initialPositions` for a starting value without control.
+`selection`, `view`, `folded`, `hiddenLayers`, `time` and `openMerges` decide at mount whether the graph is controlled. A prop that starts `undefined` and is set later does not take control. Initialize the state before the first render (`{ nodes: [] }`), or use `initialView`, `initialFolded`, `initialOpenMerges`, `initialTime`, `initialHiddenLayers` and `initialPositions` for a starting value without control.
 
 ### MEDIUM Giving `initialPositions` an iterator that StrictMode consumes
 
