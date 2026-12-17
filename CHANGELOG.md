@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.0](https://github.com/bruno00o/graph/compare/1.3.1...1.4.0) (2026-12-17)
+
+
+### Features
+
+* open one merged edge at a time ([886f813](https://github.com/bruno00o/graph/commit/886f81318e834f405539ff0ac9cb87f1913223f3))
+* style a merged edge whose members are partly in a state ([d48a578](https://github.com/bruno00o/graph/commit/d48a578e35a5c2866098d0d0a9e62fe854db4107))
+
 ## [1.3.1](https://github.com/bruno00o/graph/compare/1.3.0...1.3.1) (2026-12-16)
 
 
