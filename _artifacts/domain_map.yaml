@@ -959,7 +959,7 @@ skills:
     slug: view
     domain: navigation-and-input
     type: sub-skill
-    description: Fit, zoom and move the view, limit it, control it, and show elements by zoom.
+    description: Fit, zoom and move the view, limit it, control it, show elements by zoom, and tilt it into stacked layers.
     covers:
       - graph.view
       - FitOptions
@@ -975,6 +975,9 @@ skills:
       - requests of a controlled view during a wheel glide
       - zoomClusters
       - createZoomClusters
+      - stackedLayers
+      - TiltOptions
+      - View.yaw and View.pitch
     tasks:
       - Fit the view to some nodes or edges
       - Zoom and pan from code with animation
@@ -986,6 +989,7 @@ skills:
       - Frame the complete data of a live source that loads in batches
       - Group nodes close on screen by zoom level and merge their edges
       - Keep groups by zoom in step with a layout and drags
+      - Tilt the view into stacked layers
     failure_modes:
       - mistake: Passing a list of keys to view.fit
         mechanism: fit takes an options object, so a list does not compile and untyped code throws a TypeError.
@@ -1144,6 +1148,34 @@ skills:
         correct_pattern: |
           graph.view.fit()
         source: src/host/view-control.ts, docs/content/docs/(guide)/view.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Passing true or a raw object to tilt
+        mechanism: defineGraph takes only the frozen engine returned by stackedLayers(), so a raw options object or the literal true throws a TypeError, and a nonzero yaw or pitch without the engine throws a RangeError.
+        wrong_pattern: |
+          defineGraph({ marks, tilt: true })
+        correct_pattern: |
+          defineGraph({ marks, tilt: stackedLayers() })
+        source: src/define-graph.ts, src/tilt/index.ts, docs/content/docs/api/tilt.mdx
+        priority: HIGH
+        status: active
+      - mistake: Keeping the Shift lasso next to the tilt engine
+        mechanism: The tilt gesture and the default lasso both claim Shift and a drag, so defineGraph throws while the lasso keeps its default modifier; disable the lasso or set its modifier to null.
+        wrong_pattern: |
+          defineGraph({ marks, tilt: stackedLayers(), interaction: { lasso: true } })
+        correct_pattern: |
+          defineGraph({ marks, tilt: stackedLayers(), interaction: { lasso: { modifier: null } } })
+        source: src/define-graph.ts, src/tilt/gesture.ts, docs/content/docs/(guide)/view.mdx
+        priority: HIGH
+        status: active
+      - mistake: Naming a layer no mark declares in the tilt heights
+        mechanism: The keys of heights are the layer names the marks declare through their layer option, so a name no mark declares throws a TypeError.
+        wrong_pattern: |
+          stackedLayers({ heights: { routes: 240 } })
+        correct_pattern: |
+          nodes(items, { layer: 'layer' })
+          stackedLayers({ heights: { routes: 240 } })
+        source: src/tilt/options.ts, docs/content/docs/api/tilt.mdx
         priority: MEDIUM
         status: active
   - name: interaction

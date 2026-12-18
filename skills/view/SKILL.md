@@ -6,9 +6,10 @@ description: >
   pan, choosing what the graph frames on its own (first data, layouts or nothing),
   limiting the zoom and the area people can reach, keeping the view in application
   state, converting between screen pixels and world units to place overlays or
-  drop nodes, and showing nodes, edges and shapes only within a range of zoom (level of
+  drop nodes, showing nodes, edges and shapes only within a range of zoom (level of
   detail, clusters that give way to members, nodes grouped by screen distance
-  with zoomClusters). Gesture options such as the wheel
+  with zoomClusters), and tilting the view into stacked layers with stackedLayers
+  and the experimental yaw and pitch. Gesture options such as the wheel
   belong to the interaction skill; a graph on a MapLibre map does not use this
   skill's view limits, and the view of a graph that moves between its canvas and
   a map is covered by the map skill.
@@ -16,8 +17,9 @@ metadata:
   purpose: >
     The camera of a @bruno00o/graph graph: the view as a center and a zoom,
     fit and its options, the first view and automatic framing, view limits,
-    the controlled view, screen and world coordinates, and the minZoom and
-    maxZoom ranges of nodes, edges and shapes, and groups made by zoom level.
+    the controlled view, screen and world coordinates, the minZoom and
+    maxZoom ranges of nodes, edges and shapes, groups made by zoom level,
+    and the tilted view of stackedLayers.
   type: sub-skill
   library: '@bruno00o/graph'
 sources:
@@ -35,6 +37,11 @@ sources:
   - src/clusters/index.ts
   - src/clusters/follow.ts
   - docs/content/docs/api/zoom-clusters.mdx
+  - src/tilt/index.ts
+  - src/tilt/options.ts
+  - src/tilt/gesture.ts
+  - src/core/tilt-engine.ts
+  - docs/content/docs/api/tilt.mdx
 requires:
   - core
 ---
@@ -103,6 +110,28 @@ graph.on('viewchange', ({ view: next, origin }) => console.log(next.zoom, origin
 - `zoomBy` multiplies the zoom around the center of the view. Every move, gestures and animation frames included, stays within the view limits.
 - `x`, `y`, `zoom`, `factor` and `duration` must be finite, or the call throws a `RangeError` and changes nothing. `zoomBy` also needs a factor above 0.
 - `viewchange` carries `origin`: `'user'` for gestures, the wheel, the keyboard and edge scrolling, `'api'` for `graph.view`, `update({ view })` and automatic framing, `'agent'` for the actions of the agent bridge (`@bruno00o/graph/agent`). Use it to ignore your own moves. A glide after a wheel notch fires `viewchange` on every frame with `origin: 'user'` (about 30 frames for 200 ms), so debounce whatever you do with it.
+
+### Tilt into stacked layers (experimental)
+
+`stackedLayers()` from `@bruno00o/graph/tilt` stacks the [layers](https://bruno00o.github.io/graph/docs/multilayer) at heights, and the view takes `yaw` and `pitch` in radians on top of `x`, `y` and `zoom`:
+
+```ts
+import { defineGraph, mountGraph, nodes } from '@bruno00o/graph'
+import { stackedLayers } from '@bruno00o/graph/tilt'
+
+type Item = { id: string; layer: string }
+declare const items: Item[]
+
+const definition = defineGraph({
+  marks: [nodes(items, { layer: 'layer' })],
+  tilt: stackedLayers({ heights: { routes: 240 }, planes: true }),
+})
+```
+
+- `tilt` takes the frozen engine and nothing else: `true` or a raw options object throws a `TypeError`, as does a nonzero `yaw` or `pitch` on a graph without the engine (`RangeError`). At `yaw: 0` and `pitch: 0` the view draws exactly as flat.
+- Options: `gap`, `heights` by layer name, `maxPitch` (default 62°, which the gestures never exceed) and `planes`. Every height scales by `min(1, pitch / maxPitch)`, so the layers coincide at pitch zero.
+- Shift and a drag from empty space incline and rotate the view, PageUp, PageDown, Shift and the two page keys and Home step it or return it to flat, and a release below 0.03 rad glides back to flat. The default lasso uses Shift too: `defineGraph` refuses the two together unless the lasso is off or its `modifier` is `null` (interaction skill).
+- Groups, hulls, shapes and the grid hide while tilted, routed, bundled and waypoint edges straighten, the lens stops, the editor pauses, exports stay flat and a map refuses the view, each with a development warning: [tilt the view](references/tilt.md).
 
 ### Choose what frames on its own
 
@@ -375,12 +404,13 @@ The task is done when:
 - limits, `padding`, `autoFit` and `fitOnResize` live in the `view` of `defineGraph`, and none of them is set for a map graph, whose views are converted when a graph moves between surfaces;
 - a controlled view is mounted with both `view` and `onViewChange`, and the handler always calls `update({ view })`;
 - elements that show by zoom use `minZoom` and `maxZoom` on the marks, with handovers offset by `2 ** 0.25`;
+- a tilted view comes from `stackedLayers()` of `@bruno00o/graph/tilt`, never `tilt: true`, and its exports, map and lens keep a flat behavior;
 - `tsc` accepts the code with no cast on `View`, targets or options.
 
 ## References
 
 Every page has a Markdown version: add `.md` to its URL.
 
-- [View and camera](https://bruno00o.github.io/graph/docs/view), [Zoom and level of detail](https://bruno00o.github.io/graph/docs/zoom), [GraphInstance](https://bruno00o.github.io/graph/docs/api/graph-instance), [defineGraph](https://bruno00o.github.io/graph/docs/api/define-graph)
-- Examples: [view controls](https://bruno00o.github.io/graph/examples/view-controls), [click to zoom](https://bruno00o.github.io/graph/examples/click-to-zoom), [controlled view](https://bruno00o.github.io/graph/examples/controlled-view), [edges by zoom](https://bruno00o.github.io/graph/examples/edges-by-zoom), [groups that open with the zoom](https://bruno00o.github.io/graph/examples/zoom-clusters), [places grouped by zoom on a map](https://bruno00o.github.io/graph/examples/map-clusters), [groups by zoom with forces](https://bruno00o.github.io/graph/examples/clusters-and-forces), [zoomClusters API](https://bruno00o.github.io/graph/docs/api/zoom-clusters)
+- [View and camera](https://bruno00o.github.io/graph/docs/view), [Zoom and level of detail](https://bruno00o.github.io/graph/docs/zoom), [GraphInstance](https://bruno00o.github.io/graph/docs/api/graph-instance), [defineGraph](https://bruno00o.github.io/graph/docs/api/define-graph), [tilt](https://bruno00o.github.io/graph/docs/api/tilt)
+- Examples: [view controls](https://bruno00o.github.io/graph/examples/view-controls), [click to zoom](https://bruno00o.github.io/graph/examples/click-to-zoom), [controlled view](https://bruno00o.github.io/graph/examples/controlled-view), [edges by zoom](https://bruno00o.github.io/graph/examples/edges-by-zoom), [groups that open with the zoom](https://bruno00o.github.io/graph/examples/zoom-clusters), [places grouped by zoom on a map](https://bruno00o.github.io/graph/examples/map-clusters), [groups by zoom with forces](https://bruno00o.github.io/graph/examples/clusters-and-forces), [stacked layers](https://bruno00o.github.io/graph/examples/stacked-layers), [zoomClusters API](https://bruno00o.github.io/graph/docs/api/zoom-clusters)
 - Wheel, pinch and keyboard zoom are options of the interaction skill.

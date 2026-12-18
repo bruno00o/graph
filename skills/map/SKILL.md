@@ -410,7 +410,7 @@ MapLibre takes `[longitude, latitude]`; `geoToWorld` takes `{ longitude, latitud
 
 ### MEDIUM Expecting rotation, pitch, terrain, lens or minimap
 
-The map stays north up and without pitch, in a flat or globe projection. While the graph is on a map, the lens shows nothing (`graph.lens.set` does not draw) and the minimap is empty; a minimap created there warns in development. Both come back when the graph moves back to its canvas. The SVG export draws the flat map. In development the graph warns when the map is rotated or tilted.
+The map stays north up and without pitch, in a flat or globe projection. While the graph is on a map, the lens shows nothing (`graph.lens.set` does not draw) and the minimap is empty; a minimap created there warns in development. Both come back when the graph moves back to its canvas. The SVG export draws the flat map. In development the graph warns when the map is rotated or tilted. A tilted view refuses the map: `update({ surface })` throws a `RangeError` while `yaw` or `pitch` is nonzero, and the tilt engine never activates there (view skill).
 
 ### MEDIUM Hiding the map element with `display: none`
 
