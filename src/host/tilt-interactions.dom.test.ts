@@ -48,7 +48,7 @@ function layered(interaction: InteractionOptions = {}) {
       nodes<Item>([{ id: 'ground', x: 0, y: 0 }], { x: 'x', y: 'y' }),
       nodes<Item>([{ id: 'raised', x: 0, y: 0 }], { x: 'x', y: 'y', layer: 'high' }),
     ],
-    tilt: stackedLayers({ heights: { high: height } }),
+    tilt: stackedLayers({ heights: { high: height }, maxPitch: pitch }),
     interaction,
   })
 }
@@ -60,7 +60,7 @@ function press(graph: GraphInstance, key: string, init: KeyboardEventInit = {}):
   dom.flushFrames()
 }
 
-function pointer(graph: GraphInstance, type: string, point: Point): void {
+function pointer(graph: GraphInstance, type: string, point: Point, shiftKey = true): void {
   const canvas = graph.element.querySelector('canvas')
   if (!canvas) throw new Error('no canvas')
   canvas.dispatchEvent(
@@ -70,7 +70,7 @@ function pointer(graph: GraphInstance, type: string, point: Point): void {
       button: 0,
       pointerId: 1,
       pointerType: 'mouse',
-      shiftKey: true,
+      shiftKey,
       bubbles: true,
     }),
   )
@@ -214,26 +214,26 @@ describe('tilt interactions', () => {
   })
 
   it('selects lasso nodes at their projected heights', () => {
-    const graph = mount(layered({ lasso: true }), tilted)
+    const graph = mount(layered({ lasso: { modifier: null } }), tilted)
     const raised = screen(tilted, { x: 0, y: 0 }, height)
     const start = { x: raised.x - 70, y: raised.y - 60 }
-    pointer(graph, 'pointerdown', start)
-    pointer(graph, 'pointermove', { x: raised.x + 70, y: raised.y - 60 })
-    pointer(graph, 'pointermove', { x: raised.x + 70, y: raised.y + 35 })
-    pointer(graph, 'pointermove', { x: raised.x - 70, y: raised.y + 35 })
-    pointer(graph, 'pointerup', { x: raised.x - 70, y: raised.y + 34 })
+    pointer(graph, 'pointerdown', start, false)
+    pointer(graph, 'pointermove', { x: raised.x + 70, y: raised.y - 60 }, false)
+    pointer(graph, 'pointermove', { x: raised.x + 70, y: raised.y + 35 }, false)
+    pointer(graph, 'pointermove', { x: raised.x - 70, y: raised.y + 35 }, false)
+    pointer(graph, 'pointerup', { x: raised.x - 70, y: raised.y + 34 }, false)
     dom.flushFrames()
     expect(graph.selection.get().nodes).toEqual(['raised'])
     graph.destroy()
   })
 
   it('keeps auto-pan off during a screen-space lasso', () => {
-    const graph = mount(layered({ lasso: true }), tilted)
-    pointer(graph, 'pointerdown', { x: 100, y: 100 })
-    pointer(graph, 'pointermove', { x: 5, y: 100 })
+    const graph = mount(layered({ lasso: { modifier: null } }), tilted)
+    pointer(graph, 'pointerdown', { x: 100, y: 100 }, false)
+    pointer(graph, 'pointermove', { x: 5, y: 100 }, false)
     dom.flushFrames()
     expect(graph.view.get()).toEqual(tilted)
-    pointer(graph, 'pointerup', { x: 5, y: 100 })
+    pointer(graph, 'pointerup', { x: 5, y: 100 }, false)
     graph.destroy()
   })
 
@@ -249,7 +249,7 @@ describe('tilt interactions', () => {
   })
 
   it('dispatches an engine gesture and yields to a user tool', () => {
-    const factory = tiltEngineOf(stackedLayers({ heights: { high: height } }))
+    const factory = tiltEngineOf(stackedLayers({ heights: { high: height }, maxPitch: pitch }))
     if (!factory) throw new Error('no tilt engine')
     const calls: string[] = []
     let forced: TiltLayout | null = null

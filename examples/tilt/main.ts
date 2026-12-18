@@ -52,6 +52,7 @@ const layers = [
 ] as const
 
 const params = new URLSearchParams(location.search)
+const maxPitch = (62 * Math.PI) / 180
 const definition = defineGraph({
   marks: [
     edges<Link>(links, {
@@ -78,12 +79,17 @@ const definition = defineGraph({
   tilt: params.has('notilt') ? null : stackedLayers({ gap: 110, planes: true }),
 })
 
-const { main } = createPage('Inclinaison')
+const { header, main } = createPage('Stacked layers')
+const hint = document.createElement('span')
+hint.className = 'hint'
+hint.textContent =
+  'Shift+drag from empty space to tilt and rotate. PageUp/PageDown tilt, Shift+PageUp/PageDown rotates, Home flattens.'
+header.append(hint)
 const flat = params.has('flat') || params.has('notilt')
 const graph = mountGraph(main, {
   definition,
   ariaLabel: 'Calques empilés',
-  initialView: { x: 0, y: 20, zoom: 1.15, ...(flat ? {} : { yaw: 0.55, pitch: 0.85 }) },
+  initialView: { x: 0, y: 20, zoom: 1.15, ...(flat ? {} : { yaw: 0.55, pitch: maxPitch }) },
 })
 graph.view.fit({ duration: 0 })
 

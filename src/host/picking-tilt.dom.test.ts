@@ -68,7 +68,7 @@ function definition() {
       nodes<Item>(items, { x: 'x', y: 'y' }),
       nodes<Item>(raised, { x: 'x', y: 'y', layer: 'high' }),
     ],
-    tilt: stackedLayers({ heights: { high: height } }),
+    tilt: stackedLayers({ heights: { high: height }, maxPitch: pitch }),
   })
 }
 

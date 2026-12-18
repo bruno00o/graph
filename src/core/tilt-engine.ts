@@ -129,16 +129,40 @@ export interface TiltGesture {
   key(event: KeyboardEvent): boolean
 }
 
+export interface TiltGestureCenter {
+  readonly point: Point
+  readonly height: number
+  readonly bounds: Bounds
+  readonly low: number
+  readonly high: number
+  readonly reach: number
+  readonly overlay: number
+  readonly growth: (zoom: number) => number
+}
+
+export interface TiltGestureCenterSource {
+  readonly layout: TiltLayout
+  readonly nodes: NodeColumns
+  readonly positions: Positions
+  readonly shown: object
+  readonly keys: readonly Key[]
+  readonly version: number
+  index(key: Key): number
+}
+
 export interface TiltGestureContext {
   view(): View
   viewport(): Viewport
-  layout(force?: boolean): TiltLayout | null
+  limits(): ZoomLimits
+  keyboardEnabled(): boolean
+  layout(force?: boolean, view?: View): TiltLayout | null
+  center(view: View): TiltGestureCenter | null
   commit(view: View): boolean
   animate(view: View, duration: number): void
 }
 
 export interface TiltEngine {
-  layout(layers: MarkLayers, bounds: Bounds | null): TiltLayout
+  layout(layers: MarkLayers, bounds: Bounds | null, scale?: number): TiltLayout
   frame(layout: TiltLayout, palette: number, color: (css: string) => readonly number[]): TiltFrame
   labelMask(): TiltLabelMask
   pick(
@@ -166,6 +190,7 @@ export interface TiltEngine {
     layers: MarkLayers,
     active: boolean,
     bounds: () => Bounds | null,
+    pitch?: number,
   ): TiltLayout | null
   measure(
     layout: TiltLayout,
@@ -198,6 +223,7 @@ export interface TiltEngine {
     height: (index: number) => number,
   ): TiltFocusPolicy | null
   gesture?(context: TiltGestureContext): TiltGesture | null
+  center?(source: TiltGestureCenterSource): TiltGestureCenter | null
   height(layout: TiltLayout, nodes: NodeColumns, index: number): number
   focusHeight(
     layout: TiltLayout,

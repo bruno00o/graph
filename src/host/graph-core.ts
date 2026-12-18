@@ -26,7 +26,7 @@ import type { HideFilter } from '../core/state-buffers'
 import { StateBuffers } from '../core/state-buffers'
 import { freeStateNames, partialStateNames } from '../core/state-names'
 import { SupportIndex } from '../core/support'
-import type { TiltLayout } from '../core/tilt-engine'
+import type { TiltGestureCenter, TiltLayout } from '../core/tilt-engine'
 import { readWindow } from '../core/time-range'
 import { type Bounds, tiltActive, zoomAround } from '../core/view'
 import {
@@ -941,7 +941,7 @@ export function createGraphCore<
     for (const [, message] of entries) console.warn(message)
   }
 
-  function currentTiltLayout(force = false): TiltLayout | null {
+  function currentTiltLayout(force = false, view = store.get().view): TiltLayout | null {
     const engine = definition.tilt
     if (engine === null) return null
     return engine.hostLayout(
@@ -950,8 +950,26 @@ export function createGraphCore<
       sceneVersion,
       positions.version,
       scene.markLayers,
-      surface.tilt && (force || tiltActive(store.get().view)),
+      surface.tilt && (force || tiltActive(view)),
       () => bounds(null, positions, false),
+      view.pitch ?? 0,
+    )
+  }
+
+  function currentTiltCenter(view: View): TiltGestureCenter | null {
+    const layout = currentTiltLayout(true, { ...view, pitch: Math.PI / 2 })
+    if (!layout) return null
+    const shown = reads.shown({ ...sight(), zoom: view.zoom }, sceneVersion)
+    return (
+      layout.engine.center?.({
+        layout,
+        nodes: scene.nodes,
+        positions,
+        shown,
+        keys: shown.nodes,
+        version: positions.version,
+        index: (key) => model.node(key)?.index ?? -1,
+      }) ?? null
     )
   }
 
@@ -961,9 +979,12 @@ export function createGraphCore<
     gestureEngine = engine
     gesture =
       engine?.gesture?.({
-        view: () => store.get().view,
+        view: () => views.base(),
         viewport: () => views.viewport(),
-        layout: (force) => currentTiltLayout(force),
+        limits: () => definition.view,
+        keyboardEnabled: () => definition.interaction.keyboard,
+        layout: (force, view) => currentTiltLayout(force, view),
+        center: currentTiltCenter,
         commit: (view) => views.commit(view, 'user'),
         animate: (view, duration) => views.animateTo(view, duration, 'user'),
       }) ?? null

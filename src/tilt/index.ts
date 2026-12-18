@@ -10,6 +10,7 @@ export function stackedLayers(options: TiltOptions = {}): TiltDefinition {
   const given = Object.freeze({
     gap: options.gap,
     heights: Object.freeze({ ...options.heights }),
+    maxPitch: options.maxPitch,
     planes:
       typeof options.planes === 'object' && options.planes !== null
         ? Object.freeze({ ...options.planes })

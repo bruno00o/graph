@@ -8,6 +8,7 @@ import type {
 } from '../core/tilt-engine'
 import type { Bounds } from '../core/view'
 import { flattenTilt, tiltHeight, tiltScreen, writeTiltFrame } from './frame'
+import { centerTiltGesture, createTiltGesture } from './gesture'
 import { tiltFocusHeight, tiltFocusPolicy, tiltPointerPolicy } from './interaction'
 import { createTiltLabelMask } from './labels'
 import { createTiltLayer } from './layer'
@@ -36,6 +37,7 @@ interface LayoutCache {
   readonly names: readonly string[]
   readonly nodeLayers: Int32Array
   readonly bounds: Bounds | null
+  readonly scale: number
   readonly layout: TiltLayout
 }
 
@@ -46,6 +48,7 @@ interface HostLayoutCache {
   readonly names: readonly string[]
   readonly nodeLayers: Int32Array
   readonly active: boolean
+  readonly pitch: number
   readonly layout: TiltLayout | null
 }
 
@@ -68,17 +71,18 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
   let frameCache: FrameCache | null = null
   const hostCaches = new WeakMap<object, HostLayoutCache>()
   const engine: TiltEngine = {
-    layout(layers, bounds) {
+    layout(layers, bounds, scale = 1) {
       const cached = layoutCache
       if (
         cached?.names === layers.names &&
         cached.nodeLayers === layers.nodeLayers &&
+        cached.scale === scale &&
         sameBounds(cached.bounds, bounds)
       ) {
         return cached.layout
       }
-      const layout = resolveTiltLayout(engine, options, layers, bounds)
-      layoutCache = { names: layers.names, nodeLayers: layers.nodeLayers, bounds, layout }
+      const layout = resolveTiltLayout(engine, options, layers, bounds, scale)
+      layoutCache = { names: layers.names, nodeLayers: layers.nodeLayers, bounds, scale, layout }
       return layout
     },
     frame(layout, palette, color) {
@@ -103,6 +107,8 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
     flatten: flattenTilt,
     pointer: tiltPointerPolicy,
     focus: tiltFocusPolicy,
+    gesture: (context) => createTiltGesture(context, options),
+    center: centerTiltGesture,
     constrain: constrainTiltView,
     fit: fitTiltBounds,
     glide: glideTiltView,
@@ -117,7 +123,7 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
       for (const index of selected) heights.add(tiltNodeHeight(layout, nodes.slot[index] ?? -1))
       return [...heights]
     },
-    hostLayout(cache, surface, sceneVersion, positionsVersion, layers, active, bounds) {
+    hostLayout(cache, surface, sceneVersion, positionsVersion, layers, active, bounds, pitch = 0) {
       const cached = hostCaches.get(cache)
       if (
         cached?.surface === surface &&
@@ -125,11 +131,13 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
         cached.positionsVersion === positionsVersion &&
         cached.names === layers.names &&
         cached.nodeLayers === layers.nodeLayers &&
-        cached.active === active
+        cached.active === active &&
+        cached.pitch === pitch
       ) {
         return cached.layout
       }
-      const layout = active ? this.layout(layers, bounds()) : null
+      const scale = options.maxPitch > 0 ? Math.min(1, Math.max(0, pitch) / options.maxPitch) : 0
+      const layout = active ? this.layout(layers, bounds(), scale) : null
       hostCaches.set(cache, {
         surface,
         sceneVersion,
@@ -137,6 +145,7 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
         names: layers.names,
         nodeLayers: layers.nodeLayers,
         active,
+        pitch,
         layout,
       })
       return layout

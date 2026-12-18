@@ -10,7 +10,7 @@ const tilt = stackedLayers({ gap: 120, heights: { routes: 240 }, planes: true })
 defineGraph({ marks, tilt })
 ```
 
-`stackedLayers` returns a frozen engine for the `tilt` option of [`defineGraph`](/docs/api/define-graph#tilt). Its entry point holds the layer heights, the plane drawing, the tilted passes, picking and label selection: a graph without this engine does not load them. Import it from the same copy of the package as the graph. `defineGraph` refuses `true`, a raw options object or an engine from another copy with a `TypeError`. See [Tilted view](/docs/view#tilted-view-experimental).
+`stackedLayers` returns a frozen engine for the `tilt` option of [`defineGraph`](/docs/api/define-graph#tilt). Its entry point holds the layer heights, the plane drawing, the tilted passes, picking, label selection and the tilt gesture: a graph without this engine does not load them. Import it from the same copy of the package as the graph. `defineGraph` refuses `true`, a raw options object or an engine from another copy with a `TypeError`. See [Tilted view](/docs/view#tilted-view-experimental).
 
 ## Options
 
@@ -18,7 +18,13 @@ defineGraph({ marks, tilt })
 
 <api-table path="tilt/index.ts" name="TiltPlanesOptions" />
 
-The gap and every computed height must stay finite when rounded to float32. A height that names a layer no mark declares throws a `TypeError`; an invalid gap or height throws a `RangeError`. `planes` takes a boolean or an options object, anything else throws a `TypeError`.
+The gap and every computed height must stay finite when rounded to float32. They are the values at `maxPitch`, scaled by `min(1, pitch / maxPitch)`, so the layers coincide at pitch zero. A height that names a layer no mark declares throws a `TypeError`; an invalid gap, height or `maxPitch` throws a `RangeError`. `maxPitch` defaults to 62° and must be at least 0 and strictly below `PI/2`. `planes` takes a boolean or an options object, anything else throws a `TypeError`.
+
+## Gesture
+
+Shift+drag from empty space tilts and rotates the view. PageUp and PageDown change pitch by 10°, Shift+PageUp and Shift+PageDown rotate by 15°, and Home returns to an exact flat view. A release below 0.03 rad glides to that flat view too, without `yaw` or `pitch`; reduced motion jumps directly. See [Gesture and keyboard](/docs/view#gesture-and-keyboard) for sensitivities, the stack-center pivot, controlled views and touch behavior.
+
+The default Shift lasso conflicts with this gesture. `defineGraph` throws a `TypeError` if `interaction.lasso` is enabled with its default `modifier: 'Shift'`; disable the lasso or use `modifier: null`.
 
 ## Planes
 
