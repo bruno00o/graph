@@ -27,4 +27,21 @@ describe('resolveStyle', () => {
     })
     expect(resolveStyle({ halo: { width: 0 } }, id).halo).toBe(0)
   })
+
+  it('resolves a null fill or stroke to no paint, without interning a color', () => {
+    const local: string[] = []
+    const localId = (color: string) => {
+      local.push(color)
+      return local.length - 1
+    }
+    expect(resolveStyle({ fill: null, stroke: null }, localId)).toMatchObject({
+      fill: undefined,
+      stroke: undefined,
+    })
+    expect(local).toEqual([])
+    expect(resolveStyle({ fill: '#f00', stroke: '#0f0' }, localId)).toMatchObject({
+      fill: 0,
+      stroke: 1,
+    })
+  })
 })

@@ -2,9 +2,11 @@ import { defineGraph, edges, type GraphInstance, mountGraph, nodes } from '@brun
 import { stackedLayers } from '@bruno00o/graph/tilt'
 import { createStackedSample, type Item, type Link, layerNames } from './data'
 import { messages } from './messages'
+import '../shared/overlays.css'
 
 const { items, links } = createStackedSample(23)
 const maxPitch = (62 * Math.PI) / 180
+const duration = 400
 
 const definition = defineGraph({
   marks: [
@@ -28,8 +30,33 @@ const definition = defineGraph({
       ),
     ),
   ],
-  tilt: stackedLayers({ gap: 90, planes: true }),
+  tilt: stackedLayers({
+    gap: 90,
+    planes: {
+      fill: Object.fromEntries(
+        layerNames.map((layer, at) => [
+          layer,
+          `color-mix(in srgb, var(--graph-cat-${at + 1}) 10%, transparent)`,
+        ]),
+      ),
+      stroke: Object.fromEntries(
+        layerNames.map((layer, at) => [layer, `var(--graph-cat-${at + 1})`]),
+      ),
+      label: Object.fromEntries(
+        layerNames.map((layer) => [layer, messages.layerNames[layer] ?? layer]),
+      ),
+    },
+  }),
 })
+
+function button(text: string, onClick: () => void): HTMLButtonElement {
+  const element = document.createElement('button')
+  element.type = 'button'
+  element.className = 'example-button'
+  element.textContent = text
+  element.addEventListener('click', onClick)
+  return element
+}
 
 export function mount(container: HTMLElement): GraphInstance {
   const graph = mountGraph(container, {
@@ -38,5 +65,21 @@ export function mount(container: HTMLElement): GraphInstance {
     initialView: { x: 0, y: 0, zoom: 1, yaw: 0.55, pitch: maxPitch },
   })
   graph.view.fit({ duration: 0 })
+  const actions = document.createElement('div')
+  actions.className = 'example-actions'
+  actions.append(
+    button(messages.stacked, () => {
+      const view = graph.view.get()
+      graph.view.set({ ...view, yaw: 0.55, pitch: maxPitch }, { duration })
+    }),
+    button(messages.flat, () => {
+      const view = graph.view.get()
+      graph.view.set({ x: view.x, y: view.y, zoom: view.zoom }, { duration })
+    }),
+    ...layerNames.map((layer) =>
+      button(messages.layerNames[layer] ?? layer, () => graph.layers.toggle(layer)),
+    ),
+  )
+  container.append(actions)
   return graph
 }

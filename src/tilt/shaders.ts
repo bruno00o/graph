@@ -1,4 +1,5 @@
 import { fixedFlag } from '../webgl/bundle-glsl'
+import { hullGlyph, planeGlyph } from '../webgl/glyph-attributes'
 import {
   badgeFragment,
   badgeVertex,
@@ -235,6 +236,18 @@ ${edgeHeights}  bool globe`,
     )
   }
   if (kind === 'label') {
+    out = must(
+      out,
+      `  if (kind != 2u && (glyphKind & ${hullGlyph}u) != 0u) {`,
+      `  if (kind != 2u && (glyphKind & ${planeGlyph}u) != 0u) {
+    float planePixels = glyphSize * min(1.0, glyphFit.x * scaleAt(glyphAnchor.xy) + glyphFit.y);
+    vOpacity = 1.0;
+    gl_Position = glyphAnchor.w < 0.5 || planePixels < labelMin || worldSide(glyphAnchor.xy) < 0.0 ? hidden
+      : toClip(toScreenZ(glyphAnchor.xy, glyphAnchor.z) + layoutGlyph(kind, planePixels, 0.0, none, 0u));
+    return;
+  }
+  if (kind != 2u && (glyphKind & ${hullGlyph}u) != 0u) {`,
+    )
     if (out.includes('  vec2 a = toScreen(a0);')) {
       out = must(
         out,

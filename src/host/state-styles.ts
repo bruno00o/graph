@@ -19,7 +19,7 @@ export function resolveStyle(
   style: StateLook & { readonly raise?: boolean | undefined },
   id: (color: string) => number,
 ): ResolvedStateStyle {
-  const color = (value: string | undefined) => (value === undefined ? undefined : id(value))
+  const color = (value: string | null | undefined) => (value == null ? undefined : id(value))
   const ringed = style.outlineWidth !== undefined || style.outline !== undefined
   return {
     opacity: style.opacity,

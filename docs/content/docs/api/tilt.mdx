@@ -35,4 +35,6 @@ At nonzero `pitch`, `planes` draws one translucent quadrilateral per distinct la
 | `--graph-plane-fill` | `#6e8d8b1a` | `#5d7b7b1f` | Fill of each plane |
 | `--graph-plane-stroke` | `#6e8d8b` | `#5d7b7b` | Outline of each plane |
 
-`planes: false` draws none. `planes: { fill, stroke }` replaces either color.
+`planes: false` draws none. `planes: { fill, stroke, label }` replaces either color or adds a name: each of the three takes a single value for every plane, or an object mapping a layer name to its own value. A layer missing from an object keeps the token color, or gets no name. A name no mark declares throws a `TypeError`, like `heights`.
+
+A plane name is drawn near a corner of the quadrilateral, on the plane, by the label program: it follows the gesture, claims its screen cells so node labels never overlap it illegibly, and hides when its layer is hidden. When two layers share a height, the first declared layer gives the plane its colors and name.

@@ -1,4 +1,4 @@
-import type { TiltDrawContext, TiltLayer } from '../core/tilt-engine'
+import type { TiltDrawContext, TiltFramePlane, TiltLayer } from '../core/tilt-engine'
 import { createProgram, createVertexArray } from '../webgl/gl'
 import { tiltPasses } from './layout'
 import { planeFragment, planeVertex } from './plane-shaders'
@@ -32,10 +32,9 @@ export function createTiltLayer(
     return planePass
   }
 
-  function drawPlane(context: TiltDrawContext, height: number): void {
-    const bounds = context.layout.planeBounds?.get(height) ?? context.layout.bounds
-    const colors = context.planes
-    if (!bounds || !colors || (context.view.pitch ?? 0) === 0) return
+  function drawPlane(context: TiltDrawContext, plane: TiltFramePlane): void {
+    const bounds = context.layout.planeBounds?.get(plane.height) ?? context.layout.bounds
+    if (!bounds || (context.view.pitch ?? 0) === 0) return
     const pass = planeProgram()
     gl.useProgram(pass.program)
     gl.uniform4f(
@@ -45,20 +44,20 @@ export function createTiltLayer(
       bounds.maxX - context.originX,
       bounds.maxY - context.originY,
     )
-    gl.uniform1f(pass.height, height)
+    gl.uniform1f(pass.height, plane.height)
     gl.uniform4f(
       pass.fill,
-      (colors.fill[0] ?? 0) / 255,
-      (colors.fill[1] ?? 0) / 255,
-      (colors.fill[2] ?? 0) / 255,
-      (colors.fill[3] ?? 0) / 255,
+      (plane.fill[0] ?? 0) / 255,
+      (plane.fill[1] ?? 0) / 255,
+      (plane.fill[2] ?? 0) / 255,
+      (plane.fill[3] ?? 0) / 255,
     )
     gl.uniform4f(
       pass.stroke,
-      (colors.stroke[0] ?? 0) / 255,
-      (colors.stroke[1] ?? 0) / 255,
-      (colors.stroke[2] ?? 0) / 255,
-      (colors.stroke[3] ?? 0) / 255,
+      (plane.stroke[0] ?? 0) / 255,
+      (plane.stroke[1] ?? 0) / 255,
+      (plane.stroke[2] ?? 0) / 255,
+      (plane.stroke[3] ?? 0) / 255,
     )
     gl.bindVertexArray(pass.vao)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
@@ -72,11 +71,13 @@ export function createTiltLayer(
         for (const mark of marks) context.drawMark(mark)
         context.drawLabels()
       } else {
-        const { heights, planes } = tiltPasses(context.layout)
+        const { heights } = tiltPasses(context.layout)
+        const planes = new Map((context.planes ?? []).map((plane) => [plane.height, plane]))
         for (const height of heights) {
           context.pass(height, 2)
           for (const mark of marks) if (mark.kind === 'edges') context.drawMark(mark)
-          if (planes.has(height)) drawPlane(context, height)
+          const plane = planes.get(height)
+          if (plane) drawPlane(context, plane)
           context.pass(height, 3)
           for (const mark of marks) if (mark.kind === 'edges') context.drawMark(mark)
           context.pass(height, 1)
@@ -85,6 +86,7 @@ export function createTiltLayer(
         }
       }
       context.pass(null, 1)
+      context.drawPlaneLabels()
       context.drawOverlays()
     },
 

@@ -323,6 +323,8 @@ A mark rebuilt with new functions restyles all its elements (180 to 240 ms at 10
 
 A merged edge takes a state as soon as one of its merged edges is in it, and hides only when all of them do; `partial`, on the style of the edges of a free state, styles an aggregated edge whose members are partly in the state, over the style of the state. Rules, the bits `partial` shares with the free states and mistakes: [references/partly-in-a-state.md](references/partly-in-a-state.md).
 
+`fill` and `stroke` of a state also take `null`: the element keeps its own color, which removes the color a built-in state would set (`hovered: { stroke: null }` keeps the mark color on hover). See [Override the built-in states](https://bruno00o.github.io/graph/docs/states#override-the-built-in-states).
+
 ## Common Mistakes
 
 ### HIGH Expecting a gradient from a numeric color

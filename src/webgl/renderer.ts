@@ -124,6 +124,9 @@ interface LabelSet {
   readonly hullGlyphs: WebGLBuffer
   readonly hullAnchors: WebGLBuffer
   readonly hulls: WebGLVertexArrayObject
+  planeGlyphs: WebGLBuffer | null
+  planeAnchors: WebGLBuffer | null
+  planes: WebGLVertexArrayObject | null
   anchors: Float32Array
   stale: boolean
   moved: boolean
@@ -848,6 +851,9 @@ function createRenderer(
         ...glyphs(hullGlyphs),
         ...anchorAttributes(gl, hullAnchors),
       ]),
+      planeGlyphs: null,
+      planeAnchors: null,
+      planes: null,
       anchors: new Float32Array(0),
       stale: true,
       moved: false,
@@ -859,16 +865,52 @@ function createRenderer(
 
   function destroyLabelSet(set: LabelSet): void {
     shapeLayer?.forget(set)
-    for (const buffer of [...set.buffers, set.hullGlyphs, set.hullAnchors]) {
+    for (const buffer of [
+      ...set.buffers,
+      set.hullGlyphs,
+      set.hullAnchors,
+      set.planeGlyphs,
+      set.planeAnchors,
+    ]) {
+      if (!buffer) continue
       copies?.buffers.delete(buffer)
       flat?.drop(buffer)
       gl.deleteBuffer(buffer)
     }
-    for (const vao of [set.main, set.highlight, set.edgeMain, set.edgeHighlight, set.hulls]) {
+    for (const vao of [
+      set.main,
+      set.highlight,
+      set.edgeMain,
+      set.edgeHighlight,
+      set.hulls,
+      set.planes,
+    ]) {
+      if (!vao) continue
       copies?.arrays.delete(vao)
       flat?.forget(vao)
       gl.deleteVertexArray(vao)
     }
+  }
+
+  function planeTarget(set: LabelSet): {
+    readonly glyphs: WebGLBuffer
+    readonly anchors: WebGLBuffer
+    readonly vao: WebGLVertexArrayObject
+  } {
+    const existing = set.planes
+    if (existing && set.planeGlyphs && set.planeAnchors) {
+      return { glyphs: set.planeGlyphs, anchors: set.planeAnchors, vao: existing }
+    }
+    const glyphBuffer = arrayBuffer(new Uint8Array(0), gl.DYNAMIC_DRAW)
+    const anchorBuffer = arrayBuffer(new Uint8Array(0), gl.DYNAMIC_DRAW)
+    const vao = vertexArray(glyphProgram, [
+      ...glyphs(glyphBuffer),
+      ...anchorAttributes(gl, anchorBuffer),
+    ])
+    set.planeGlyphs = glyphBuffer
+    set.planeAnchors = anchorBuffer
+    set.planes = vao
+    return { glyphs: glyphBuffer, anchors: anchorBuffer, vao }
   }
 
   function writeHullAnchors(set: LabelSet): void {
@@ -1539,7 +1581,9 @@ function createRenderer(
   function selectLabels(set: LabelSet, frame: LabelArea, now: number): number {
     if (!input) return -1
     const tilt = frame.tilt
-    const key = `${frame.view.x},${frame.view.y},${frame.view.zoom},${frame.width},${frame.height},${frame.mode},${timeWindow?.serial ?? 0},${layerFilter?.serial ?? 0},${input.states.hide?.serial ?? 0},${frame.globe?.mix ?? 0}${tilt ? `,${frame.view.yaw ?? 0},${frame.view.pitch ?? 0},${tilt.gap},${tilt.nodeHeights.join(',')}` : ''}`
+    const planeKey =
+      tilt?.planes?.map((plane) => `${plane.hidden ? 1 : 0}${plane.label ?? ''}`).join('|') ?? ''
+    const key = `${frame.view.x},${frame.view.y},${frame.view.zoom},${frame.width},${frame.height},${frame.mode},${timeWindow?.serial ?? 0},${layerFilter?.serial ?? 0},${input.states.hide?.serial ?? 0},${frame.globe?.mix ?? 0}${tilt ? `,${frame.view.yaw ?? 0},${frame.view.pitch ?? 0},${tilt.gap},${tilt.nodeHeights.join(',')},${planeKey}` : ''}`
     if (!set.stale && !set.moved && key === set.view) return -1
     const wait = labelInterval - (now - set.time)
     if (!set.stale && wait > 0) return wait
@@ -1626,6 +1670,19 @@ function createRenderer(
       gl.DYNAMIC_DRAW,
     )
     writeHullAnchors(set)
+    if (layer.planeMain.count > 0) {
+      const target = planeTarget(set)
+      arrayData(
+        target.glyphs,
+        new Uint8Array(layer.planeMain.data, 0, layer.planeMain.count * glyphStride),
+        gl.DYNAMIC_DRAW,
+      )
+      arrayData(
+        target.anchors,
+        layer.planeAnchors.subarray(0, layer.planeMain.count * 6),
+        gl.DYNAMIC_DRAW,
+      )
+    }
     set.stale = false
     set.moved = false
     set.time = now
@@ -1987,6 +2044,9 @@ function createRenderer(
         },
         drawMark,
         drawLabels,
+        drawPlaneLabels: () => {
+          if (set.planes) draw(glyphProgram, set.planes, label.planeMain.count, 0, 0)
+        },
         drawOverlays,
       })
       gl.bindVertexArray(null)

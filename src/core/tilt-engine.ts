@@ -8,6 +8,15 @@ import type { Layer } from './scene'
 import type { Bounds, PanLimits, Sides, ViewProjection, Viewport, ZoomLimits } from './view'
 import type { Sight } from './visibility'
 
+export interface TiltPlane {
+  readonly height: number
+  readonly name: string
+  readonly hidden: boolean
+  readonly fill: string
+  readonly stroke: string
+  readonly label: string | null
+}
+
 export interface TiltLayout {
   readonly engine: TiltEngine
   readonly gap: number
@@ -15,7 +24,7 @@ export interface TiltLayout {
   readonly planeBounds?: ReadonlyMap<number, Bounds> | null
   readonly layerHeights: Float32Array
   readonly nodeHeights: Float32Array
-  readonly planes: { readonly fill: string; readonly stroke: string } | null
+  readonly planes: readonly TiltPlane[] | null
 }
 
 export interface TiltWaypointBox {
@@ -47,14 +56,15 @@ export interface TiltWarningState {
   readonly density: boolean
 }
 
-export interface TiltPlaneColors {
+export interface TiltFramePlane {
+  readonly height: number
   readonly fill: readonly number[]
   readonly stroke: readonly number[]
 }
 
 export interface TiltFrame {
   readonly layout: TiltLayout
-  readonly planes: TiltPlaneColors | null
+  readonly planes: readonly TiltFramePlane[] | null
 }
 
 export interface TiltExportSnapshot {
@@ -65,13 +75,14 @@ export interface TiltExportSnapshot {
 export interface TiltDrawContext {
   readonly layout: TiltLayout
   readonly view: View
-  readonly planes: TiltPlaneColors | null
+  readonly planes: readonly TiltFramePlane[] | null
   readonly originX: number
   readonly originY: number
   readonly marks: readonly Layer[]
   pass(height: number | null, kind: number): void
   drawMark(mark: Layer): void
   drawLabels(): void
+  drawPlaneLabels(): void
   drawOverlays(): void
 }
 
@@ -132,6 +143,16 @@ export interface TiltGesturePointer {
   readonly hit: TiltGestureTarget | null
 }
 
+export interface PinchFlags {
+  readonly zoom: boolean
+  readonly pan: boolean
+}
+
+export interface PinchControl {
+  move(points: ReadonlyMap<number, Point>): void
+  end(cancelled: boolean): void
+}
+
 export interface TiltGesture {
   down(pointer: TiltGesturePointer): boolean
   move(pointer: TiltGesturePointer): void
@@ -139,6 +160,7 @@ export interface TiltGesture {
   cursor(pointer: TiltGesturePointer): string | null
   doubleClick?(): boolean
   key(event: KeyboardEvent): boolean
+  pinch?(view: View, flags: PinchFlags, points: ReadonlyMap<number, Point>): PinchControl | null
 }
 
 export interface TiltGestureCenter {
