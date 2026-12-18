@@ -1,6 +1,6 @@
 {
   "name": "@bruno00o/graph",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Framework-agnostic, typed graph visualization rendered with WebGL2.",
   "keywords": [
     "graph",
