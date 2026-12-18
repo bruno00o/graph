@@ -202,6 +202,8 @@ A press on a node that cannot be dragged pans the view, or draws a lasso, as on 
 - `modifier: null` draws a lasso from every drag that does not move a node, with no key, as in the lasso mode of a drawing tool. The view then pans only with the wheel, the keyboard or two fingers (on a map, the map stops panning by drag).
 - `edges: true` also selects the edges whose two drawn ends are inside: a merged edge gives all its edges, a hidden edge is left out. Without it, edges are never taken.
 
+A tilted view (view skill) uses Shift and a drag from empty space too. `defineGraph` throws a `TypeError` when the lasso keeps its default `Shift` modifier together with the tilt engine: disable the lasso or set `modifier: null`, then an unmodified drag draws the lasso and Shift and drag tilts.
+
 To switch between panning and drawing from a button, update with a new definition that keeps the same marks, so the data is not read again and the next press uses the new mode:
 
 ```ts
@@ -264,7 +266,7 @@ Glide: a notch of a mouse wheel eases the view to where the jump would take it, 
 
 ### Navigate with the keyboard
 
-With `keyboard: true` the element is focusable (`tabindex="0"`, `role="application"`). Arrows move the focus to the nearest node, Enter or Space selects it, Shift and arrows pan, `+` and `-` zoom, `0` fits the whole graph, and Escape cancels the lasso, then clears the selection, then removes the focus. Keys from a child element, such as an input in an overlay, are ignored.
+With `keyboard: true` the element is focusable (`tabindex="0"`, `role="application"`). Arrows move the focus to the nearest node, Enter or Space selects it, Shift and arrows pan, `+` and `-` zoom, `0` fits the whole graph, and Escape cancels the lasso, then clears the selection, then removes the focus. Keys from a child element, such as an input in an overlay, are ignored. With the tilt engine (view skill), PageUp and PageDown change the pitch, Shift and the two page keys rotate, and Home returns to a flat view; `keyboard: false` leaves them to the page too.
 
 `keyboard` also takes `KeyboardOptions { zoom, fit, clear }`, each `true` by default, to leave a key to the page: `zoom: false` for `+` and `-`, `fit: false` for `0`, `clear: false` for Escape once no lasso is drawn (the selection and the focus stay). Escape still cancels a lasso.
 
