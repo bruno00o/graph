@@ -152,7 +152,7 @@ function render(
       ...(from.strokeWidth !== undefined ? { strokeWidth: from.strokeWidth } : {}),
       ...(from.halo !== undefined ? haloOf(from.halo) : {}),
       ...(from.label !== undefined ? { label: from.label } : {}),
-      ...(from.stroke !== undefined ? { stroke: scene.palette.id(from.stroke) } : {}),
+      ...(from.stroke != null ? { stroke: scene.palette.id(from.stroke) } : {}),
       ...(from.flow !== undefined ? { flow: flowSpeed(from.flow) } : {}),
     })
     for (const kind of ['nodes', 'edges'] as const) {
