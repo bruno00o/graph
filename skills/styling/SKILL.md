@@ -321,6 +321,8 @@ Example: [theme tokens](https://bruno00o.github.io/graph/examples/theme-tokens).
 
 A mark rebuilt with new functions restyles all its elements (180 to 240 ms at 100,000 nodes, whatever changed). To style a few elements for a while, keep the definition: a state gives one style to all its members; a look (`defineGraph({ looks })` and `graph.looks`, core skill) gives each element plain values, never through a scale; a registry read by the functions of the marks, followed by `graph.refresh` on the old and new keys, goes through the channels and scales. Drawing order: mark, looks, states, so the selection shows over a look; where two looks set one property, the first declared name wins, property by property and corner by corner for badges. Comparison, costs, the `refresh` recipe and the scale trap: [references/restyle-a-few-elements.md](references/restyle-a-few-elements.md).
 
+A merged edge takes a state as soon as one of its merged edges is in it, and hides only when all of them do; `partial`, on the style of the edges of a free state, styles an aggregated edge whose members are partly in the state, over the style of the state. Rules, the bits `partial` shares with the free states and mistakes: [references/partly-in-a-state.md](references/partly-in-a-state.md).
+
 ## Common Mistakes
 
 ### HIGH Expecting a gradient from a numeric color
