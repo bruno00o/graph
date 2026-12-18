@@ -278,13 +278,14 @@ skills:
       path, animating zoom and pan, choosing what the graph frames on its own
       (first data, layouts or nothing), limiting the zoom and the area people
       can reach, keeping the view in application state, converting between
-      screen pixels and world units to place overlays or drop nodes, and showing
+      screen pixels and world units to place overlays or drop nodes, showing
       nodes, edges and shapes only within a range of zoom (level of detail,
       clusters that give way to members, nodes grouped by screen distance with
-      zoomClusters). Gesture options such as the wheel belong to the interaction
-      skill; a graph on a MapLibre map does not use this skill's view limits,
-      and the view of a graph that moves between its canvas and a map is covered
-      by the map skill.
+      zoomClusters), and tilting the view into stacked layers with stackedLayers
+      and the experimental yaw and pitch. Gesture options such as the wheel belong
+      to the interaction skill; a graph on a MapLibre map does not use this skill's
+      view limits, and the view of a graph that moves between its canvas and a map
+      is covered by the map skill.
     sources:
       - src/types.ts
       - src/define-graph.ts
@@ -300,15 +301,22 @@ skills:
       - src/clusters/index.ts
       - src/clusters/follow.ts
       - docs/content/docs/api/zoom-clusters.mdx
+      - src/tilt/index.ts
+      - src/tilt/options.ts
+      - src/tilt/gesture.ts
+      - src/core/tilt-engine.ts
+      - docs/content/docs/api/tilt.mdx
     requires:
       - core
     purpose: >
       The camera of a @bruno00o/graph graph: the view as a center and a zoom,
       fit and its options, the first view and automatic framing, view limits,
-      the controlled view, screen and world coordinates, and the minZoom and
-      maxZoom ranges of nodes, edges and shapes, and groups made by zoom level.
+      the controlled view, screen and world coordinates, the minZoom and
+      maxZoom ranges of nodes, edges and shapes, groups made by zoom level,
+      and the tilted view of stackedLayers.
     references:
       - references/zoom-clusters.md
+      - references/tilt.md
   - name: interaction
     slug: interaction
     domain: navigation-and-input
