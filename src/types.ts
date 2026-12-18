@@ -1640,10 +1640,16 @@ export interface ShapeScalesOptions {
 export interface StateLook {
   /** Multiplies the opacity of the element. */
   readonly opacity?: number | undefined
-  /** Fill color of a node or of a shape. */
-  readonly fill?: string | undefined
-  /** Inner contour color of a node, line color of an edge, outline color of a shape. */
-  readonly stroke?: string | undefined
+  /**
+   * Fill color of a node or of a shape. `null` keeps the color of the element, overriding
+   * the color a built-in state would set.
+   */
+  readonly fill?: string | null | undefined
+  /**
+   * Inner contour color of a node, line color of an edge, outline color of a shape. `null`
+   * keeps the color of the element, overriding the color a built-in state would set.
+   */
+  readonly stroke?: string | null | undefined
   /**
    * Inner contour width of a node, line width of an edge, outline width of a shape, in screen
    * pixels.

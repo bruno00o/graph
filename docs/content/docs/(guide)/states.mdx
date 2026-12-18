@@ -56,7 +56,7 @@ An aggregated edge shows the states of any of its [merged edges](/docs/transform
 
 ## Style options
 
-A style sets any of the properties of [`NodeStateStyle`](/docs/api/define-graph#state-styles): `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, which moves dashes along edges (see [Flows](/docs/marks#flows)), `badges` (see [Badges](#badges)), `raise` (see [Raise a state](#raise-a-state)), `hide` (see [Hide members](#hide-members)), `partial` (see [Part of a merged edge in a state](#part-of-a-merged-edge-in-a-state)) and `others` (see [Style the others](#style-the-others)). Leave a property out and the element keeps its own value. An `opacity` of `0.2` pushes an element into the background.
+A style sets any of the properties of [`NodeStateStyle`](/docs/api/define-graph#state-styles): `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, which moves dashes along edges (see [Flows](/docs/marks#flows)), `badges` (see [Badges](#badges)), `raise` (see [Raise a state](#raise-a-state)), `hide` (see [Hide members](#hide-members)), `partial` (see [Part of a merged edge in a state](#part-of-a-merged-edge-in-a-state)) and `others` (see [Style the others](#style-the-others)). Leave a property out and the element keeps its own value. Set `fill` or `stroke` to `null` and the element keeps its own color too, even against the color a built-in state would set (see [Override the built-in states](#override-the-built-in-states)). An `opacity` of `0.2` pushes an element into the background.
 
 ## Part of a merged edge in a state
 
@@ -191,11 +191,19 @@ states: {
 
 By default, a selected node gets an accent ring, a halo and its label; a hovered node an ink ring; a focused node a focus ring. A selected edge changes color and gets a halo but keeps its width.
 
+`fill` and `stroke` also take `null`: the element keeps its own color, which removes the color the built-in state would set. With `hovered: { stroke: null }`, a hovered node or edge stays in its mark color instead of taking the ink ring.
+
+```ts
+states: {
+  hovered: { stroke: null },
+}
+```
+
 A style by kind merges with the default of that kind, and a kind left out keeps its default: `selected: { edges: { stroke: 'var(--graph-cat-1)' } }` recolors selected edges and leaves selected nodes as they were.
 
 ## Priority
 
-An element can be in several states at once. Each property comes from the first state that sets it, in this order: `selected`, `hovered`, `focused`, then your states in the order you declared them. The opacity of the winning state multiplies the element's own.
+An element can be in several states at once. Each property comes from the first state that sets it, in this order: `selected`, `hovered`, `focused`, then your states in the order you declared them. The opacity of the winning state multiplies the element's own. A `null` `fill` or `stroke` counts as not set by that state: the next state in the order sets it, or the element keeps its own color.
 
 States draw over [looks](/docs/looks), which draw over the values of the marks.
 
