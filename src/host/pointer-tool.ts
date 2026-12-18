@@ -1,4 +1,5 @@
-import type { Point } from '../types'
+import type { PinchControl, PinchFlags } from '../core/tilt-engine'
+import type { Point, View } from '../types'
 import type { GraphTarget } from './events'
 
 export interface ToolPointer {
@@ -14,4 +15,5 @@ export interface PointerTool {
   cursor(pointer: ToolPointer): string | null
   doubleClick?(): boolean
   key(event: KeyboardEvent): boolean
+  pinch?(view: View, flags: PinchFlags, points: ReadonlyMap<number, Point>): PinchControl | null
 }

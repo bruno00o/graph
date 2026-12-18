@@ -10,12 +10,13 @@ import type {
 import { centeredView, type Viewport, viewProjection } from '../core/view'
 import type { Point, View } from '../types'
 import type { ResolvedTiltOptions } from './options'
+import { createTiltPinch } from './touch'
 import { fitTiltBounds } from './view'
 
-const verticalRange = 240
+export const verticalRange = 240
 const yawPerPixel = 0.006
-const flatPitch = 0.03
-const flatDuration = 160
+export const flatPitch = 0.03
+export const flatDuration = 160
 const keyDuration = 200
 const keyPitch = Math.PI / 18
 const keyYaw = Math.PI / 12
@@ -151,7 +152,7 @@ function withAngles(view: View, yaw: number, pitch: number): View {
   return next
 }
 
-function fallbackCenter(view: View): TiltGestureCenter {
+export function fallbackCenter(view: View): TiltGestureCenter {
   return {
     point: { x: view.x, y: view.y },
     height: 0,
@@ -164,7 +165,7 @@ function fallbackCenter(view: View): TiltGestureCenter {
   }
 }
 
-function screen(
+export function screen(
   view: View,
   viewport: Viewport,
   center: TiltGestureCenter,
@@ -224,7 +225,7 @@ function framed(
   )
 }
 
-function target(
+export function target(
   context: TiltGestureContext,
   from: View,
   center: TiltGestureCenter,
@@ -332,6 +333,9 @@ export function createTiltGesture(
         key === 'Home' ? flatDuration : keyDuration,
       )
       return true
+    },
+    pinch(view, flags, points) {
+      return createTiltPinch(context, options, view, flags, points)
     },
   }
 }

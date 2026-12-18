@@ -33,7 +33,9 @@ With the engine, **Shift and a drag from empty space** incline and rotate the vi
 
 On release, a pitch below 0.03 rad glides for 160 ms to an exact flat view with neither `yaw` nor `pitch`. Higher pitches stay where they are. With `prefers-reduced-motion`, this return and the keyboard steps jump directly. In a controlled view, every pointer and animation step is a request with origin `'user'`.
 
-When the graph has focus, **PageUp** and **PageDown** change pitch by 10°, **Shift and PageUp** and **Shift and PageDown** rotate by 15°, and **Home** returns to the exact flat view. These keys do nothing without the engine or with `interaction.keyboard: false`. Touch adds no tilt gesture: two fingers remain pinch-zoom.
+When the graph has focus, **PageUp** and **PageDown** change pitch by 10°, **Shift and PageUp** and **Shift and PageDown** rotate by 15°, and **Home** returns to the exact flat view. These keys do nothing without the engine or with `interaction.keyboard: false`.
+
+With the engine, a two-finger session tilts and turns as well: spreading the fingers zooms as before, moving the pair vertically inclines at the same 240-pixel rate, rotating the pair turns around the same pivot, and moving it horizontally pans. Vertical travel and rotation only take effect past 12 pixels and 4 degrees, so a wobbling grip does not move the view. Lifting one finger leaves the tilted view in place; releasing the last below 0.03 rad glides to flat like the pointer release. Without the engine, two fingers remain pinch-zoom and pan.
 
 The default lasso also uses Shift. To keep the two gestures unambiguous, `defineGraph` throws a `TypeError` when `interaction.lasso` is enabled with `modifier: 'Shift'` (the default) together with the engine. Disable the lasso or set `interaction.lasso: { modifier: null }`: an unmodified drag then draws the lasso, while Shift and drag tilts.
 
