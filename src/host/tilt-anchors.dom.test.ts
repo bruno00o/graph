@@ -30,7 +30,7 @@ function mount(
   items: Item[],
   links: Link[],
   view: View,
-  tilt = stackedLayers({ heights: { high: height } }),
+  tilt = stackedLayers({ heights: { high: height }, maxPitch: pitch }),
 ): GraphInstance {
   const container = document.createElement('div')
   document.body.append(container)
@@ -168,7 +168,7 @@ describe('anchors under tilt', () => {
 
   it('reuses the host layout across anchors and invalidates it when positions move', () => {
     let calls = 0
-    const factory = tiltEngineOf(stackedLayers({ heights: { high: height } }))
+    const factory = tiltEngineOf(stackedLayers({ heights: { high: height }, maxPitch: pitch }))
     if (!factory) throw new Error('no tilt engine')
     const tilt = registerTiltEngine({
       create(marks) {

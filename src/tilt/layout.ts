@@ -14,17 +14,19 @@ export function resolveTiltLayout(
   options: ResolvedTiltOptions,
   layers: MarkLayers,
   bounds: Bounds | null,
+  scale = 1,
 ): TiltLayout {
-  const gap = options.gap ?? automaticTiltGap(bounds)
+  const maximumGap = options.gap ?? automaticTiltGap(bounds)
+  const gap = maximumGap * scale
   const layerHeights = new Float32Array(layers.names.length)
   for (let at = 0; at < layers.names.length; at++) {
     const name = layers.names[at]
     if (name !== undefined) {
-      const height = options.heights[name] ?? (at + 1) * gap
-      if (!Number.isFinite(Math.fround(height))) {
+      const maximum = options.heights[name] ?? (at + 1) * maximumGap
+      if (!Number.isFinite(Math.fround(maximum))) {
         throw new RangeError(`tilt layer ${name} must have a finite float32 height`)
       }
-      layerHeights[at] = height
+      layerHeights[at] = maximum * scale
     }
   }
   const nodeHeights = new Float32Array(maxLayerSlots)
@@ -32,7 +34,7 @@ export function resolveTiltLayout(
     const layer = layers.nodeLayers[slot] ?? -1
     nodeHeights[slot] = layer >= 0 ? (layerHeights[layer] ?? 0) : 0
   }
-  const margin = Math.max(8, gap / 8)
+  const margin = Math.max(8, maximumGap / 8)
   const planeBounds = bounds
     ? {
         minX: bounds.minX - margin,

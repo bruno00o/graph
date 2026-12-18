@@ -50,7 +50,7 @@ describe('focus reveal under tilt', () => {
     const graph = mount(
       defineGraph({
         marks: [nodes<Item>([{ id: 'n', x: 0, y: -250 }], { x: 'x', y: 'y', layer: 'high' })],
-        tilt: stackedLayers({ heights: { high: height } }),
+        tilt: stackedLayers({ heights: { high: height }, maxPitch: pitch }),
       }),
       tilted,
     )
@@ -83,7 +83,7 @@ describe('focus reveal under tilt', () => {
     const graph = mount(
       defineGraph({
         marks: [nodes<Item>([{ id: 'n', x: 0, y: -250 }], { x: 'x', y: 'y', layer: 'high' })],
-        tilt: stackedLayers({ heights: { high: height } }),
+        tilt: stackedLayers({ heights: { high: height }, maxPitch: pitch }),
       }),
       { x: 0, y: 0, zoom: 1 },
     )
@@ -101,7 +101,7 @@ describe('focus reveal under tilt', () => {
           nodes<Item>([{ id: 'a', x: 0, y: -300 }], { x: 'x', y: 'y' }),
           nodes<Item>([{ id: 'b', x: 0, y: -300 }], { x: 'x', y: 'y', layer: 'high' }),
         ],
-        tilt: stackedLayers({ heights: { high: height } }),
+        tilt: stackedLayers({ heights: { high: height }, maxPitch: pitch }),
       }),
       tilted,
     )

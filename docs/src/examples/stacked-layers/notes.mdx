@@ -1,0 +1,11 @@
+## How it works
+
+A fixed-seed generator places seven neutral sites, then repeats their exact `x` and `y` coordinates on the `lower`, `middle` and `upper` layers. Links join neighboring sites inside each layer; dotted arrows join the same site on adjacent layers. The definition loads `stackedLayers()` from `@bruno00o/graph/tilt` with a maximum gap of 90 world units.
+
+The initial view has a pitch of 62° and a yaw of 0.55 rad, then fits the projected planes without changing those angles. At lower pitches every layer height is scaled by `pitch / maxPitch`, so the three layers coincide in an exact flat view.
+
+## Try it
+
+- Shift+drag upward from empty space to increase pitch, and sideways to rotate around the center of the displayed stack.
+- Press PageUp or PageDown to change pitch by 10°. Hold Shift with those keys to rotate by 15°.
+- Release below 0.03 rad, or press Home, to return to a view with no `yaw` or `pitch` fields.

@@ -132,13 +132,25 @@ import { stackedLayers } from '@bruno00o/graph/tilt'
 
 defineGraph({
   marks,
-  tilt: stackedLayers({ gap: 120, heights: { routes: 240 }, planes: true }),
+  tilt: stackedLayers({ gap: 120, heights: { routes: 240 }, maxPitch: 0.9, planes: true }),
 })
 
 graph.view.set({ x: 0, y: 0, zoom: 1, yaw: 0.6, pitch: 0.9 })
 ```
 
-Each [layer](/docs/multilayer) sits at a height in world units. `heights` sets the absolute height of a layer by name. In declaration order, an omitted layer at index `i` uses `(i + 1) * gap`; `gap` itself defaults to `clamp(max(spanX, spanY) / 6, 32, 240)` world units, where the spans are those of the graph bounds. Heights must stay finite when rounded to float32. `planes` draws, when pitch is nonzero, a translucent quadrilateral per distinct layer height, filled and stroked with the [`--graph-plane-fill` and `--graph-plane-stroke`](/docs/api/tilt#planes) tokens, unless `planes: { fill, stroke }` sets other colors. See [`TiltOptions`](/docs/api/tilt#options) for the full option list.
+Each [layer](/docs/multilayer) sits at a height in world units. `heights` sets the height of a layer by name at `maxPitch`. In declaration order, an omitted layer at index `i` uses `(i + 1) * gap`; `gap` itself defaults at `maxPitch` to `clamp(max(spanX, spanY) / 6, 32, 240)` world units, where the spans are those of the graph bounds. At pitch `p`, every height is multiplied by `min(1, p / maxPitch)`: the layers coincide at pitch zero and reach their configured separation at `maxPitch`. When `maxPitch` is zero, they always coincide. Heights must stay finite when rounded to float32. `planes` draws, when pitch is nonzero, a translucent quadrilateral per distinct layer height, filled and stroked with the [`--graph-plane-fill` and `--graph-plane-stroke`](/docs/api/tilt#planes) tokens, unless `planes: { fill, stroke }` sets other colors. See [`TiltOptions`](/docs/api/tilt#options) for the full option list.
+
+`maxPitch` defaults to 62° and takes radians, at least 0 and strictly below `PI/2`; any other value throws a `RangeError`. The pointer and keyboard gestures never exceed it. A programmatic `View` may still use a higher pitch, up to the general `PI/2` limit, but the layer separation stays capped at its `maxPitch` value.
+
+### Gesture and keyboard
+
+With the `/tilt` engine, **Shift+drag from empty space** inclines and rotates the view; starting on a node, edge or shape never starts this gesture. Dragging up increases pitch, with 240 pixels from flat to `maxPitch`. Horizontal movement rotates by 0.006 rad per pixel. The pivot is the center of the displayed nodes at their mid-height, not whichever world point happens to be at the screen center. The pivot and zoom stay put while the projected stack fits; if it would leave the element, the view recenters it and zooms out only as much as needed, never zooming in. Framing covers every drawn plane, including a plane whose layer is hidden, and respects the view limits.
+
+On release, a pitch below 0.03 rad glides for 160 ms to an exact flat view with neither `yaw` nor `pitch`. Higher pitches stay where they are. With `prefers-reduced-motion`, this return and the keyboard steps jump directly. In a controlled view, every pointer and animation step is a request with origin `'user'`.
+
+When the graph has focus, **PageUp** and **PageDown** change pitch by 10°, **Shift+PageUp** and **Shift+PageDown** rotate by 15°, and **Home** returns to the exact flat view. These keys do nothing without the `/tilt` engine or with `interaction.keyboard: false`. Touch adds no tilt gesture: two fingers remain pinch-zoom.
+
+The default lasso also uses Shift. To keep the two gestures unambiguous, `defineGraph` throws a `TypeError` when `interaction.lasso` is enabled with `modifier: 'Shift'` (the default) together with `/tilt`. Disable the lasso or set `interaction.lasso: { modifier: null }`: an unmodified drag then draws the lasso, while Shift+drag tilts.
 
 At `yaw: 0` and `pitch: 0`, the view draws exactly as flat. This first version tilts nodes, straight and parallel edges and loops, edge ends, halos, flows, badges and labels, picking, hover and selection, dragging a node within its plane, anchors, `view.fit`, the view limits, animations, the controlled view, React and `settled()`. A [map](/docs/map) refuses the tilt.
 

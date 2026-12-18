@@ -517,6 +517,13 @@ export function defineGraph<
   checkLayers(options.marks)
   checkWidths(options.marks)
   checkSizes(options.marks)
+  const interaction = resolveInteraction(options.interaction)
+  const tilt = resolveTilt(options.tilt, options.marks)
+  if (tilt && interaction.lasso && interaction.lassoModifier === 'Shift') {
+    throw new TypeError(
+      'defineGraph: tilt uses Shift+drag; disable interaction.lasso or set its modifier to null',
+    )
+  }
   const states = freezeStates(options.states ?? ({} as StateStyles<S>))
   const free = freeStateNames(states)
   const partial = partialStateNames(states)
@@ -535,9 +542,9 @@ export function defineGraph<
     relayout: options.relayout ?? false,
     groupRoom: options.groupRoom ?? false,
     waitForData: resolveWait(options.waitForData),
-    interaction: resolveInteraction(options.interaction),
+    interaction,
     view: resolveView(options.view),
-    tilt: resolveTilt(options.tilt, options.marks),
+    tilt,
     transitions: resolveTransitions(options.transitions),
     background: resolveBackground(options.background),
     hulls: Object.freeze([...(options.hulls ?? [])]),

@@ -110,7 +110,7 @@ describe('createGraphAgent without a page', () => {
             layer: 'high',
           }),
         ],
-        tilt: stackedLayers({ gap: 120, planes: false }),
+        tilt: stackedLayers({ gap: 120, planes: false, maxPitch: 0.5 }),
         layout: null,
       }),
       size: { width: 800, height: 600 },

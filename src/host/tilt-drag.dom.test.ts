@@ -32,7 +32,7 @@ function mount(view: View): GraphInstance {
           nodes<Item>(ground, { x: 'x', y: 'y' }),
           nodes<Item>(elevated, { x: 'x', y: 'y', layer: 'high' }),
         ],
-        tilt: stackedLayers({ heights: { high: height } }),
+        tilt: stackedLayers({ heights: { high: height }, maxPitch: pitch }),
       }),
       ariaLabel: 'graph',
       initialView: view,
