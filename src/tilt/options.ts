@@ -2,12 +2,24 @@ import { planeColor } from './tokens'
 
 const defaultMaxPitch = (62 * Math.PI) / 180
 
-/** Colors of the optional planes drawn by `stackedLayers`. @experimental */
+/** Colors and name of the optional planes drawn by `stackedLayers`. @experimental */
 export interface TiltPlanesOptions {
-  /** Fill color of each plane. Defaults to the `plane-fill` theme token. */
-  readonly fill?: string | undefined
-  /** Stroke color of each plane. Defaults to the `plane-stroke` theme token. */
-  readonly stroke?: string | undefined
+  /**
+   * Fill color of the planes, as a CSS color for all of them or an object mapping a layer
+   * name to its color. A layer missing from the object keeps the `plane-fill` theme token.
+   */
+  readonly fill?: string | Readonly<Record<string, string>> | undefined
+  /**
+   * Stroke color of the planes, as a CSS color for all of them or an object mapping a layer
+   * name to its color. A layer missing from the object keeps the `plane-stroke` theme token.
+   */
+  readonly stroke?: string | Readonly<Record<string, string>> | undefined
+  /**
+   * Text drawn near a corner of each plane, on the plane, as a string for all of them or an
+   * object mapping a layer name to its text. A layer missing from the object gets no text.
+   * @default undefined
+   */
+  readonly label?: string | Readonly<Record<string, string>> | undefined
 }
 
 /** Options of `stackedLayers`. @experimental */
@@ -43,7 +55,11 @@ export interface ResolvedTiltOptions {
   readonly gap: number | null
   readonly heights: Readonly<Record<string, number>>
   readonly maxPitch: number
-  readonly planes: { readonly fill: string; readonly stroke: string } | null
+  readonly planes: {
+    readonly fill: string | Readonly<Record<string, string>>
+    readonly stroke: string | Readonly<Record<string, string>>
+    readonly label: string | Readonly<Record<string, string>> | null
+  } | null
 }
 
 function positive(value: number, name: string): number {
@@ -51,6 +67,34 @@ function positive(value: number, name: string): number {
     throw new RangeError(`defineGraph: ${name} must be a positive number`)
   }
   return value
+}
+
+function planeValue(
+  value: unknown,
+  field: 'fill' | 'stroke' | 'label',
+  layers: ReadonlySet<string>,
+  marks: readonly object[] | null,
+): string | Readonly<Record<string, string>> | undefined {
+  if (value === undefined) return undefined
+  if (typeof value === 'string') return value
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new TypeError(
+      `defineGraph: tilt.planes.${field} must be a string or an object mapping a layer name to a string`,
+    )
+  }
+  const out: Record<string, string> = {}
+  for (const [name, given] of Object.entries(value)) {
+    if (marks !== null && !layers.has(name)) {
+      throw new TypeError(
+        `defineGraph: tilt.planes.${field} refers to an undeclared layer: ${name}`,
+      )
+    }
+    if (typeof given !== 'string') {
+      throw new TypeError(`defineGraph: tilt.planes.${field}.${name} must be a string`)
+    }
+    out[name] = given
+  }
+  return Object.freeze(out)
 }
 
 export function resolveTiltOptions(
@@ -113,8 +157,10 @@ export function resolveTiltOptions(
     planeOption === false
       ? null
       : Object.freeze({
-          fill: planeGiven.fill ?? planeColor('plane-fill'),
-          stroke: planeGiven.stroke ?? planeColor('plane-stroke'),
+          fill: planeValue(planeGiven.fill, 'fill', layers, marks) ?? planeColor('plane-fill'),
+          stroke:
+            planeValue(planeGiven.stroke, 'stroke', layers, marks) ?? planeColor('plane-stroke'),
+          label: planeValue(planeGiven.label, 'label', layers, marks) ?? null,
         })
   return Object.freeze({ gap, heights: Object.freeze(heights), maxPitch, planes })
 }

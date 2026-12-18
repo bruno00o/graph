@@ -1,7 +1,8 @@
 import { type MarkLayers, maxLayerSlots } from '../core/mark-layers'
-import type { TiltEngine, TiltLayout } from '../core/tilt-engine'
+import type { TiltEngine, TiltLayout, TiltPlane } from '../core/tilt-engine'
 import type { Bounds } from '../core/view'
 import type { ResolvedTiltOptions } from './options'
+import { planeColor } from './tokens'
 
 export function automaticTiltGap(bounds: Bounds | null): number {
   if (!bounds) return 32
@@ -43,16 +44,49 @@ export function resolveTiltLayout(
         maxY: bounds.maxY + margin,
       }
     : null
-  return { engine, gap, bounds: planeBounds, layerHeights, nodeHeights, planes: options.planes }
+  const given = options.planes
+  const hidden = new Set(layers.hiddenNames())
+  const planes: TiltPlane[] | null = given === null ? null : []
+  if (planes !== null && given !== null) {
+    const seen = new Set<number>()
+    for (let at = 0; at < layers.names.length; at++) {
+      const name = layers.names[at]
+      if (name === undefined) continue
+      const height = layerHeights[at] ?? 0
+      if (seen.has(height)) continue
+      seen.add(height)
+      planes.push({
+        height,
+        name,
+        hidden: hidden.has(name),
+        fill:
+          typeof given.fill === 'string'
+            ? given.fill
+            : (given.fill[name] ?? planeColor('plane-fill')),
+        stroke:
+          typeof given.stroke === 'string'
+            ? given.stroke
+            : (given.stroke[name] ?? planeColor('plane-stroke')),
+        label:
+          given.label === null
+            ? null
+            : typeof given.label === 'string'
+              ? given.label
+              : (given.label[name] ?? null),
+      })
+    }
+  }
+  return { engine, gap, bounds: planeBounds, layerHeights, nodeHeights, planes }
 }
 
 export function tiltPasses(layout: TiltLayout): {
   readonly heights: number[]
   readonly planes: ReadonlySet<number>
 } {
-  const planes = new Set(layout.layerHeights)
+  const planes = new Set<number>()
+  for (const plane of layout.planes ?? []) planes.add(plane.height)
   return {
-    heights: [...new Set([0, ...planes, ...layout.nodeHeights])].sort((a, b) => a - b),
+    heights: [...new Set([0, ...layout.layerHeights, ...layout.nodeHeights])].sort((a, b) => a - b),
     planes,
   }
 }

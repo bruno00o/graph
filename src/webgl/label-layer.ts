@@ -49,7 +49,7 @@ import { edgeShown, nodeShown, type Sight } from '../core/visibility'
 import type { LabelMode } from '../host/renderer'
 import type { View } from '../types'
 import { atlasWidth, type GlyphAtlas, type LineLayout } from './glyph-atlas'
-import { glyphStride, hullGlyph, worldGlyph } from './glyph-attributes'
+import { glyphStride, hullGlyph, planeGlyph, worldGlyph } from './glyph-attributes'
 import {
   builtInRaise,
   cullMargin,
@@ -805,10 +805,13 @@ export class LabelLayer {
   readonly shapeMain: GlyphBuffer = new GlyphBuffer()
   readonly shapeHighlight: GlyphBuffer = new GlyphBuffer()
   readonly hullMain: GlyphBuffer = new GlyphBuffer()
+  readonly planeMain: GlyphBuffer = new GlyphBuffer()
   nodeLabels = 0
   edgeLabels = 0
   shapeLabels = 0
   hullLabels = 0
+  planeLabels = 0
+  planeAnchors: Float32Array = new Float32Array(0)
   #occupancy: Uint8Array = new Uint8Array(0)
   #tiltMask: TiltLabelMask | null = null
   #cols = 0
@@ -961,10 +964,12 @@ export class LabelLayer {
     this.shapeMain.clear()
     this.shapeHighlight.clear()
     this.hullMain.clear()
+    this.planeMain.clear()
     this.nodeLabels = 0
     this.edgeLabels = 0
     this.shapeLabels = 0
     this.hullLabels = 0
+    this.planeLabels = 0
     const { nodes, edges, positions, view, width, height } = frame
     const projection = viewProjection(view, frame)
     const centerX = view.x - positions.originX
@@ -1571,6 +1576,65 @@ export class LabelLayer {
       )
       placed++
       this.hullLabels++
+    }
+
+    const planes = tilt?.planes ?? null
+    if (tilt && planes && tilt.bounds && (view.pitch ?? 0) !== 0) {
+      const bounds = tilt.bounds
+      const size = nodeLabelSize
+      const pixels = size * Math.min(1, view.zoom)
+      if (pixels >= minimumPixels) {
+        const scale = pixels / atlasFontSize
+        for (let at = 0; at < planes.length; at++) {
+          const plane = planes[at]
+          if (!plane || plane.hidden || plane.label === null) continue
+          if (placed >= limit) break
+          point.x = bounds.minX
+          point.y = bounds.minY
+          projection.screen(point, projected, plane.height)
+          const x = projected.x
+          const y = projected.y
+          if (x < -cullMargin || x > width + cullMargin) continue
+          if (y < -cullMargin || y > height + cullMargin) continue
+          const block = textBlock(atlas, plane.label, null, primaryWeight, null, 0, size)
+          const box = this.#box
+          boxEdges(box, x, y, 1, false, block.width, block.height, scale)
+          if (box.right < 0 || box.left > width || box.bottom < 0 || box.top > height) continue
+          if (!this.#claimBox(box.left, box.top, box.right, box.bottom, all)) continue
+          const before = this.planeMain.count
+          emit(
+            this.planeMain,
+            at,
+            planeGlyph,
+            block,
+            atlas.height,
+            -block.height,
+            0,
+            0,
+            noColor,
+            size,
+          )
+          if (this.planeAnchors.length < this.planeMain.count * 6) {
+            const grown = new Float32Array(
+              Math.max(this.planeMain.count * 6, this.planeAnchors.length * 2),
+            )
+            grown.set(this.planeAnchors)
+            this.planeAnchors = grown
+          }
+          const anchors = this.planeAnchors
+          for (let index = before; index < this.planeMain.count; index++) {
+            const anchor = index * 6
+            anchors[anchor] = bounds.minX - positions.originX
+            anchors[anchor + 1] = bounds.minY - positions.originY
+            anchors[anchor + 2] = plane.height
+            anchors[anchor + 3] = 1
+            anchors[anchor + 4] = 1
+            anchors[anchor + 5] = 0
+          }
+          placed++
+          this.planeLabels++
+        }
+      }
     }
 
     const xy = positions.xy

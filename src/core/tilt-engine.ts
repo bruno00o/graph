@@ -8,13 +8,22 @@ import type { Layer } from './scene'
 import type { Bounds, PanLimits, Sides, ViewProjection, Viewport, ZoomLimits } from './view'
 import type { Sight } from './visibility'
 
+export interface TiltPlane {
+  readonly height: number
+  readonly name: string
+  readonly hidden: boolean
+  readonly fill: string
+  readonly stroke: string
+  readonly label: string | null
+}
+
 export interface TiltLayout {
   readonly engine: TiltEngine
   readonly gap: number
   readonly bounds: Bounds | null
   readonly layerHeights: Float32Array
   readonly nodeHeights: Float32Array
-  readonly planes: { readonly fill: string; readonly stroke: string } | null
+  readonly planes: readonly TiltPlane[] | null
 }
 
 export interface TiltPick {
@@ -35,14 +44,15 @@ export interface TiltWarningState {
   readonly density: boolean
 }
 
-export interface TiltPlaneColors {
+export interface TiltFramePlane {
+  readonly height: number
   readonly fill: readonly number[]
   readonly stroke: readonly number[]
 }
 
 export interface TiltFrame {
   readonly layout: TiltLayout
-  readonly planes: TiltPlaneColors | null
+  readonly planes: readonly TiltFramePlane[] | null
 }
 
 export interface TiltExportSnapshot {
@@ -53,13 +63,14 @@ export interface TiltExportSnapshot {
 export interface TiltDrawContext {
   readonly layout: TiltLayout
   readonly view: View
-  readonly planes: TiltPlaneColors | null
+  readonly planes: readonly TiltFramePlane[] | null
   readonly originX: number
   readonly originY: number
   readonly marks: readonly Layer[]
   pass(height: number | null, kind: number): void
   drawMark(mark: Layer): void
   drawLabels(): void
+  drawPlaneLabels(): void
   drawOverlays(): void
 }
 
