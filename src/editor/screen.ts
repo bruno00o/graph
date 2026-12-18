@@ -5,6 +5,7 @@ import {
   globeWorld,
   type ScreenPoint,
 } from '../core/globe'
+import { centeredView, type ViewProjection, viewProjection } from '../core/view'
 import { readOutline } from '../shapes/read'
 import type { Point, View } from '../types'
 import { type Bounds, isGeo, type Outline, writeEditable } from './geometry'
@@ -14,6 +15,7 @@ export interface Screen {
   readonly width: number
   readonly height: number
   readonly globe: GlobeCamera | null
+  readonly projection: ViewProjection
 }
 
 export interface Rings {
@@ -42,22 +44,19 @@ const handleLimit = 1000
 const margin = 32
 
 const cache = new WeakMap<Outline, Rings>()
+const input = { x: 0, y: 0 }
 
 export function project(screen: Screen, x: number, y: number, out: ScreenPoint): boolean {
   if (screen.globe) return globeScreen(screen.globe, x, y, out) >= 0
-  const { view } = screen
-  out.x = (x - view.x) * view.zoom + screen.width / 2
-  out.y = (y - view.y) * view.zoom + screen.height / 2
+  input.x = x
+  input.y = y
+  screen.projection.screen(input, out)
   return true
 }
 
 export function worldAt(screen: Screen, point: Point): Point | null {
   if (screen.globe) return globeWorld(screen.globe, point.x, point.y)
-  const { view } = screen
-  return {
-    x: (point.x - screen.width / 2) / view.zoom + view.x,
-    y: (point.y - screen.height / 2) / view.zoom + view.y,
-  }
+  return screen.projection.world(point, { x: 0, y: 0 })
 }
 
 export function roundOutline(outline: Outline): boolean {
@@ -80,11 +79,17 @@ export function shapeScreen(
   const zoom = globeScale(globe, cy)
   if (!(zoom > 0)) return null
   const { width, height } = screen
+  const view = centeredView(
+    viewProjection({ ...screen.view, x: cx, y: cy, zoom }, screen),
+    { x: cx, y: cy },
+    at,
+  )
   return {
-    view: { x: cx - (at.x - width / 2) / zoom, y: cy - (at.y - height / 2) / zoom, zoom },
+    view,
     width,
     height,
     globe: null,
+    projection: viewProjection(view, screen),
   }
 }
 

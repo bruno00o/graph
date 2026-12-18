@@ -1,5 +1,5 @@
 import type { EdgePaths } from '../core/edge-paths'
-import { globeScale, globeWorld } from '../core/globe'
+import { globeScale } from '../core/globe'
 import type { Endpoints, GraphModel } from '../core/graph-model'
 import type { LayerFilter } from '../core/mark-layers'
 import { PickIndex, type PickSource } from '../core/pick-index'
@@ -9,7 +9,6 @@ import type { Scene } from '../core/scene'
 import type { ShapePicker } from '../core/shape-engine'
 import type { StateBuffers, StateKind } from '../core/state-buffers'
 import type { TimeFilter } from '../core/time-range'
-import { toWorld } from '../core/view'
 import { nodeShown, type Sight, shapeShown } from '../core/visibility'
 import type { Key, Point } from '../types'
 import type { HostCamera } from './camera'
@@ -106,9 +105,7 @@ export class HostPicker {
     }
     const globe = camera.sphere()
     const lensView = camera.viewAt(point)
-    const world = globe
-      ? globeWorld(globe, point.x, point.y)
-      : toWorld(lensView, source.viewport(), point)
+    const world = camera.worldAtOrNull(point, lensView)
     if (!world) return null
     const seen: Sight = {
       zoom: lensView.zoom,

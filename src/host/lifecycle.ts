@@ -8,7 +8,7 @@ import { createScene } from '../core/scene'
 import { freeStateNames } from '../core/state-names'
 import { noWalk } from '../core/support'
 import { readWindow } from '../core/time-range'
-import { toScreen, toWorld } from '../core/view'
+import { toScreen, toWorld, viewProjection } from '../core/view'
 import { dev } from '../dev'
 import type { ResolvedDefinition } from '../resolved-definition'
 import type { Key, LayoutWork, Mark } from '../types'
@@ -78,8 +78,8 @@ export function coreAfterDestroy<S extends string, M extends Mark>(
       set: nothing,
       fit: nothing,
       zoomBy: nothing,
-      toScreen: (point) => toScreen(state().view, size(), point),
-      toWorld: (point) => toWorld(state().view, size(), point),
+      toScreen: (point) => toScreen(viewProjection(state().view, size()), point),
+      toWorld: (point) => toWorld(viewProjection(state().view, size()), point),
     },
     selection: { get: () => state().selection, set: nothing, clear: nothing },
     states: {

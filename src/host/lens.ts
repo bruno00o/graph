@@ -1,4 +1,4 @@
-import { toWorld, type Viewport } from '../core/view'
+import { centeredView, toWorld, type Viewport, viewProjection } from '../core/view'
 import type { Point, View } from '../types'
 import type { LensFrame } from './renderer'
 
@@ -62,17 +62,13 @@ export function lensContains(lens: GraphLensState, point: Point): boolean {
 }
 
 export function lensView(view: View, size: Viewport, lens: GraphLensState): View {
-  const center = toWorld(view, size, lens.at)
+  const center = toWorld(viewProjection(view, size), lens.at)
   const zoom = view.zoom * lens.zoom
-  return {
-    x: center.x - (lens.at.x - size.width / 2) / zoom,
-    y: center.y - (lens.at.y - size.height / 2) / zoom,
-    zoom,
-  }
+  return centeredView(viewProjection({ ...view, zoom }, size), center, lens.at)
 }
 
 export function lensFrame(view: View, size: Viewport, lens: GraphLensState): LensFrame {
-  const center = toWorld(view, size, lens.at)
+  const center = toWorld(viewProjection(view, size), lens.at)
   return {
     x: lens.at.x,
     y: lens.at.y,

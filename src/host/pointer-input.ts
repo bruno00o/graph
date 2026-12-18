@@ -1,11 +1,10 @@
 import { containerShape } from '../core/columns'
-import { globeWorld } from '../core/globe'
 import type { GraphModel } from '../core/graph-model'
 import type { Hierarchy } from '../core/hierarchy'
 import { edgesBetween, forEachNodeInside } from '../core/lasso'
 import type { Positions } from '../core/positions'
 import type { Scene } from '../core/scene'
-import { edgePush, panBy, toWorld, wheelFactor, wheelPixels, zoomAround } from '../core/view'
+import { edgePush, panBy, wheelFactor, wheelPixels, zoomAround } from '../core/view'
 import type { Sight } from '../core/visibility'
 import { listenPinch, type PinchGesture } from '../dom/gestures'
 import type { ResolvedDefinition } from '../resolved-definition'
@@ -732,7 +731,7 @@ export class PointerInput {
   }
 
   #moveDrag(drag: NodeDrag, point: Point, event: PointerEvent): void {
-    const { spread, positions, camera, emitter, views } = this.#source
+    const { spread, positions, camera, emitter } = this.#source
     if (!drag.started) {
       drag.started = true
       emitter.emit('dragstart', this.#dragEvent(drag, event))
@@ -741,10 +740,7 @@ export class PointerInput {
       spread.settle(performance.now())
       this.#source.follow.start(drag.indices)
     }
-    const globe = camera.sphere()
-    const world = globe
-      ? globeWorld(globe, point.x, point.y)
-      : toWorld(camera.dragView(drag.inLens), views.viewport(), point)
+    const world = camera.worldAtOrNull(point, camera.dragView(drag.inLens))
     if (!world) return
     drag.indices.forEach((index, i) => {
       const x = world.x + (drag.offsets[i * 2] ?? 0)

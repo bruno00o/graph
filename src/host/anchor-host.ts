@@ -7,6 +7,7 @@ import { halfWidthOf, isBox, nodeUnit } from '../core/node-shape'
 import type { Positions } from '../core/positions'
 import type { Scene } from '../core/scene'
 import { isBuiltInState } from '../core/state-names'
+import { type ViewProjection, viewProjection } from '../core/view'
 import { edgeShown, nodeShown, type Sight } from '../core/visibility'
 import type { ResolvedDefinition } from '../resolved-definition'
 import type { Key, Point, View } from '../types'
@@ -42,10 +43,16 @@ export interface AnchorHost {
 export function createAnchorHost(context: AnchorContext): AnchorHost {
   const { model, scene, positions, registry } = context
   const screenPoint = { x: 0, y: 0 }
+  const input = { x: 0, y: 0 }
   const edgePoint: EdgeAnchor = { x: 0, y: 0, ax: 0, ay: 0, room: 0 }
+  let prepared: ViewProjection | null = null
 
   function view(): View {
     return context.state().view
+  }
+
+  function projection(): ViewProjection {
+    return prepared ?? viewProjection(view(), context.state())
   }
 
   const layer = new AnchorLayer(
@@ -71,11 +78,13 @@ export function createAnchorHost(context: AnchorContext): AnchorHost {
           y = screenPoint.y
           zoom = globeScale(globe, y0)
         } else {
-          const { width, height } = context.state()
-          const current = view()
-          x = (x0 - current.x) * current.zoom + width / 2
-          y = (y0 - current.y) * current.zoom + height / 2
-          zoom = current.zoom
+          const current = projection()
+          input.x = x0
+          input.y = y0
+          current.screen(input, screenPoint)
+          x = screenPoint.x
+          y = screenPoint.y
+          zoom = current.view.zoom
         }
         const boxes = nodes.shape[index] === containerShape ? context.containers()?.boxes : null
         const outline = nodes.outlineWidth[index] ?? 0
@@ -97,18 +106,19 @@ export function createAnchorHost(context: AnchorContext): AnchorHost {
         const index = context.edgeIndex(key)
         if (index < 0 || scene.edges.alive[index] !== 1) return false
         if (!edgeShown(scene.nodes, scene.edges, index, context.sight())) return false
-        const { width, height } = context.state()
+        const current = projection()
+        const { width, height } = current
         const frame = {
           nodes: scene.nodes,
           edges: scene.edges,
           positions,
-          view: view(),
+          view: current.view,
           width,
           height,
           paths: context.paths ?? null,
           globe: context.sphere?.() ?? null,
         }
-        if (!edgeAnchor(frame, index, edgePoint)) return false
+        if (!edgeAnchor(frame, current, index, edgePoint)) return false
         box.x0 = box.x1 = edgePoint.x
         box.y0 = box.y1 = edgePoint.y
         box.scale = frame.globe
@@ -130,11 +140,13 @@ export function createAnchorHost(context: AnchorContext): AnchorHost {
           box.scale = globeScale(globe, point.y)
           return true
         }
-        const { width, height } = context.state()
-        const current = view()
-        box.x0 = box.x1 = (point.x - current.x) * current.zoom + width / 2
-        box.y0 = box.y1 = (point.y - current.y) * current.zoom + height / 2
-        box.scale = current.zoom
+        const current = projection()
+        input.x = point.x
+        input.y = point.y
+        current.screen(input, screenPoint)
+        box.x0 = box.x1 = screenPoint.x
+        box.y0 = box.y1 = screenPoint.y
+        box.scale = current.view.zoom
         return true
       },
       stateNodes: (name) => stateNodes(context.state(), name),
@@ -153,7 +165,13 @@ export function createAnchorHost(context: AnchorContext): AnchorHost {
       remove: (element) => layer.remove(element),
     },
     place() {
-      layer.update()
+      const state = context.state()
+      prepared = viewProjection(state.view, state)
+      try {
+        layer.update()
+      } finally {
+        prepared = null
+      }
     },
     destroy() {
       layer.destroy()

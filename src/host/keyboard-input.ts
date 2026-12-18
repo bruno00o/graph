@@ -1,4 +1,4 @@
-import { panBy, toScreen, zoomAround } from '../core/view'
+import { panBy, toScreen, viewProjection, zoomAround } from '../core/view'
 import type { ResolvedDefinition } from '../resolved-definition'
 import type { FocusControl } from './focus-control'
 import { keyDuration } from './focus-control'
@@ -56,7 +56,7 @@ export class KeyboardInput {
         if (!interaction.zoom || !interaction.keyboardZoom) return false
         const point = focused ? focus.point(focused) : null
         const anchor = point
-          ? toScreen(view, size, point)
+          ? toScreen(viewProjection(view, size), point)
           : { x: size.width / 2, y: size.height / 2 }
         const zoomed = zoomAround(view, size, anchor, action.factor, definition.view)
         views.animateTo(zoomed, keyDuration, 'user')

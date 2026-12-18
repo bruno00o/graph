@@ -7,6 +7,38 @@ export interface Viewport {
   readonly height: number
 }
 
+export interface ViewProjection {
+  readonly view: View
+  readonly width: number
+  readonly height: number
+  readonly a: number
+  readonly b: number
+  readonly c: number
+  readonly d: number
+  readonly e: number
+  readonly inverseA: number
+  readonly inverseB: number
+  readonly inverseC: number
+  readonly inverseD: number
+  readonly flat: boolean
+  readonly screen: (point: Point, out: { x: number; y: number }, height?: number) => Point
+  readonly world: (point: Point, out: { x: number; y: number }, height?: number) => Point
+}
+
+interface AffineCoefficients {
+  readonly a: number
+  readonly b: number
+  readonly c: number
+  readonly d: number
+  readonly e: number
+}
+
+export interface FlatOffset {
+  readonly zoom: number
+  readonly offsetX: number
+  readonly offsetY: number
+}
+
 export interface ZoomLimits {
   readonly minZoom: number
   readonly maxZoom: number
@@ -51,18 +83,135 @@ export function constrainView(
   return x === view.x && y === view.y && zoom === view.zoom ? view : { x, y, zoom }
 }
 
-export function toScreen(view: View, viewport: Viewport, point: Point): Point {
+export function viewProjection(
+  view: View,
+  viewport: Viewport,
+  coefficients?: AffineCoefficients,
+): ViewProjection {
+  const zoom = view.zoom
+  const inverse = 1 / zoom
+  const centerX = view.x
+  const centerY = view.y
+  const width = viewport.width
+  const viewportHeight = viewport.height
+  const a = coefficients?.a ?? zoom
+  const b = coefficients?.b ?? 0
+  const c = coefficients?.c ?? 0
+  const d = coefficients?.d ?? zoom
+  const e = coefficients?.e ?? 0
+  const flat =
+    coefficients === undefined || (a === zoom && b === 0 && c === 0 && d === zoom && e === 0)
+  const determinant = a * d - b * c
+  const inverseA = flat ? inverse : d / determinant
+  const inverseB = flat ? 0 : -b / determinant
+  const inverseC = flat ? 0 : -c / determinant
+  const inverseD = flat ? inverse : a / determinant
+  let screen: ViewProjection['screen']
+  let world: ViewProjection['world']
+  if (flat) {
+    screen = (point: Point, out: { x: number; y: number }): Point => {
+      out.x = (point.x - centerX) * zoom + width / 2
+      out.y = (point.y - centerY) * zoom + viewportHeight / 2
+      return out
+    }
+    world = (point: Point, out: { x: number; y: number }): Point => {
+      out.x = (point.x - width / 2) / zoom + centerX
+      out.y = (point.y - viewportHeight / 2) / zoom + centerY
+      return out
+    }
+  } else {
+    screen = (point: Point, out: { x: number; y: number }, height = 0): Point => {
+      const dx = point.x - centerX
+      const dy = point.y - centerY
+      out.x = dx * a + dy * b + width / 2
+      out.y = dx * c + dy * d + height * e + viewportHeight / 2
+      return out
+    }
+    world = (point: Point, out: { x: number; y: number }, height = 0): Point => {
+      const u = point.x - width / 2
+      const v = point.y - viewportHeight / 2 - height * e
+      out.x = centerX + u * inverseA + v * inverseB
+      out.y = centerY + u * inverseC + v * inverseD
+      return out
+    }
+  }
   return {
-    x: (point.x - view.x) * view.zoom + viewport.width / 2,
-    y: (point.y - view.y) * view.zoom + viewport.height / 2,
+    view,
+    width,
+    height: viewportHeight,
+    a,
+    b,
+    c,
+    d,
+    e,
+    inverseA,
+    inverseB,
+    inverseC,
+    inverseD,
+    flat,
+    screen,
+    world,
   }
 }
 
-export function toWorld(view: View, viewport: Viewport, point: Point): Point {
-  return {
-    x: (point.x - viewport.width / 2) / view.zoom + view.x,
-    y: (point.y - viewport.height / 2) / view.zoom + view.y,
+export function toScreen(
+  projection: ViewProjection,
+  point: Point,
+  out: { x: number; y: number } = { x: 0, y: 0 },
+  height = 0,
+): Point {
+  return projection.screen(point, out, height)
+}
+
+export function toWorld(
+  projection: ViewProjection,
+  point: Point,
+  out: { x: number; y: number } = { x: 0, y: 0 },
+  height = 0,
+): Point {
+  return projection.world(point, out, height)
+}
+
+export function centeredView(
+  projection: ViewProjection,
+  world: Point,
+  screen: Point,
+  height = 0,
+): View {
+  const { view, width } = projection
+  const viewportHeight = projection.height
+  const zoom = view.zoom
+  if (projection.flat) {
+    return {
+      ...view,
+      x: world.x - (screen.x - width / 2) / zoom,
+      y: world.y - (screen.y - viewportHeight / 2) / zoom,
+      zoom,
+    }
   }
+  const at = toWorld(projection, screen, { x: 0, y: 0 }, height)
+  return {
+    ...view,
+    x: world.x - (at.x - view.x),
+    y: world.y - (at.y - view.y),
+    zoom,
+  }
+}
+
+export function flatOffset(view: View, viewport: Viewport): FlatOffset {
+  return {
+    zoom: view.zoom,
+    offsetX: viewport.width / 2 - view.x * view.zoom,
+    offsetY: viewport.height / 2 - view.y * view.zoom,
+  }
+}
+
+export function flatOffsetX(offset: FlatOffset, x: number): number {
+  return x * offset.zoom + offset.offsetX
+}
+
+export function flatOffsetY(offset: FlatOffset, y: number): number {
+  return y * offset.zoom + offset.offsetY
 }
 
 export function panBy(view: View, dx: number, dy: number): View {
@@ -70,8 +219,8 @@ export function panBy(view: View, dx: number, dy: number): View {
 }
 
 export function zoomAt(view: View, viewport: Viewport, anchor: Point, zoom: number): View {
-  const before = toWorld(view, viewport, anchor)
-  const after = toWorld({ x: view.x, y: view.y, zoom }, viewport, anchor)
+  const before = toWorld(viewProjection(view, viewport), anchor)
+  const after = toWorld(viewProjection({ ...view, zoom }, viewport), anchor)
   return { x: view.x + before.x - after.x, y: view.y + before.y - after.y, zoom }
 }
 
@@ -168,8 +317,8 @@ export function glideView(
   t: number,
 ): View {
   const zoom = Math.exp(Math.log(from.zoom) + (Math.log(to.zoom) - Math.log(from.zoom)) * t)
-  const start = toWorld(from, viewport, anchor)
-  const end = toWorld(to, viewport, anchor)
+  const start = toWorld(viewProjection(from, viewport), anchor)
+  const end = toWorld(viewProjection(to, viewport), anchor)
   return {
     x: start.x + (end.x - start.x) * t - (anchor.x - viewport.width / 2) / zoom,
     y: start.y + (end.y - start.y) * t - (anchor.y - viewport.height / 2) / zoom,

@@ -1,4 +1,4 @@
-import { toWorld } from '../core/view'
+import { toWorld, viewProjection } from '../core/view'
 import type { Mark, Point } from '../types'
 import { canvasCapabilities } from './canvas-surface'
 import type {
@@ -95,7 +95,7 @@ export function afterDestroy<S extends string, M extends Mark>(
       toWorld: (point: Point) => {
         const { view, lens } = state()
         const seen = lens && lensContains(lens, point) ? lensView(view, size(), lens) : view
-        return toWorld(seen, size(), point)
+        return toWorld(viewProjection(seen, size()), point)
       },
     },
     element,

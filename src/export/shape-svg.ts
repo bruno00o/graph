@@ -1,26 +1,26 @@
 import { type ShapeLook, type ShapeSvgPen, shapeKinds } from '../core/shape-engine'
 import type { ShapeStore } from '../core/shape-store'
+import { flatOffsetX, flatOffsetY } from '../core/view'
 import { withCopies } from '../shapes/wrap'
 import { num, paintAttribute } from './svg-format'
 
 export function writeShapesSvg(store: ShapeStore, pen: ShapeSvgPen): string {
   const zoom = pen.zoom
-  let offsetX = pen.offsetX
-  let offsetY = pen.offsetY
+  const offset = { zoom, offsetX: pen.offsetX, offsetY: pen.offsetY }
   const body: string[] = []
 
   function place(index: number): void {
     const node = store.pinNode?.[index] ?? -1
     const positions = pen.positions
-    offsetX = pen.offsetX + (node >= 0 && positions ? positions.x(node) * zoom : 0)
-    offsetY = pen.offsetY + (node >= 0 && positions ? positions.y(node) * zoom : 0)
+    offset.offsetX = pen.offsetX + (node >= 0 && positions ? positions.x(node) * zoom : 0)
+    offset.offsetY = pen.offsetY + (node >= 0 && positions ? positions.y(node) * zoom : 0)
   }
 
   function ringPath(points: Float64Array, from: number, to: number, closed: boolean): string {
     let path = ''
     for (let k = from; k < to; k++) {
-      const x = (points[k * 2] ?? 0) * zoom + offsetX
-      const y = (points[k * 2 + 1] ?? 0) * zoom + offsetY
+      const x = flatOffsetX(offset, points[k * 2] ?? 0)
+      const y = flatOffsetY(offset, points[k * 2 + 1] ?? 0)
       path += `${k === from ? 'M' : 'L'}${num(x)} ${num(y)}`
     }
     return closed ? `${path}Z` : path
@@ -29,8 +29,8 @@ export function writeShapesSvg(store: ShapeStore, pen: ShapeSvgPen): string {
   function roundPath(index: number): string {
     const round = store.geometry[index]?.round
     if (!round) return ''
-    const cx = (round[0] ?? 0) * zoom + offsetX
-    const cy = (round[1] ?? 0) * zoom + offsetY
+    const cx = flatOffsetX(offset, round[0] ?? 0)
+    const cy = flatOffsetY(offset, round[1] ?? 0)
     if (store.geometry[index]?.kind === shapeKinds.circle) {
       const circle = (r: number) =>
         r > 0
