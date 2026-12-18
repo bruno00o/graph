@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.0](https://github.com/bruno00o/graph/compare/1.4.0...1.5.0) (2026-12-18)
+
+
+### Features
+
+* tilt a graph into stacked layers ([fc8fe81](https://github.com/bruno00o/graph/commit/fc8fe8178cdc14c4c7c370a6a1e82133c5d14623))
+* tilt the view with shift and drag ([a289bd7](https://github.com/bruno00o/graph/commit/a289bd76a4555c3d2cdde2ab6ece009406e37f30))
+
 ## [1.4.0](https://github.com/bruno00o/graph/compare/1.3.1...1.4.0) (2026-12-17)
 
 
