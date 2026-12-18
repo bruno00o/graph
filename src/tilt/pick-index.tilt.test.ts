@@ -10,6 +10,7 @@ import {
   sampleCubic,
 } from '../core/edge-curve'
 import { EdgePaths } from '../core/edge-paths'
+import { EdgeWaypoints } from '../core/edge-waypoints'
 import { createGraphModel } from '../core/graph-model'
 import {
   loopShift,
@@ -68,12 +69,14 @@ interface SetupOptions {
   readonly ends?: boolean
   readonly geodesic?: readonly string[]
   readonly routed?: Readonly<Record<string, readonly (readonly [number, number])[]>>
+  readonly waypoints?: Readonly<Record<string, readonly (readonly [number, number])[]>>
 }
 
 function fabricatePaths(
   scene: Scene,
   model: Model,
   routed: Readonly<Record<string, readonly (readonly [number, number])[]>>,
+  waypoints?: Readonly<Record<string, readonly (readonly [number, number])[]>>,
 ): EdgePaths {
   const paths = new EdgePaths()
   paths.capacity = scene.edges.capacity
@@ -95,6 +98,15 @@ function fabricatePaths(
     start += count
   }
   paths.data = new Float32Array(data)
+  if (waypoints) {
+    const fixed = new EdgeWaypoints()
+    for (const [id, points] of Object.entries(waypoints)) {
+      const index = model.edge(id)?.index ?? -1
+      if (index < 0) continue
+      fixed.set(index, points)
+    }
+    paths.fixed = fixed
+  }
   return paths
 }
 
@@ -134,7 +146,10 @@ function setup(layers: Record<string, Item[]>, links: Link[], options: SetupOpti
     positions,
     order: options.order ?? ((_kind, index) => index),
     raised: (kind, index) => (kind === 'nodes' ? raisedNodes : raisedEdges).has(index),
-    paths: options.routed ? fabricatePaths(scene, model, options.routed) : null,
+    paths:
+      options.routed || options.waypoints
+        ? fabricatePaths(scene, model, options.routed ?? {}, options.waypoints)
+        : null,
   }
   const index = new PickIndex()
   index.build(source)
@@ -254,6 +269,47 @@ function naiveLoop(source: PickSource, index: number, tilt: PickTilt, zoom: numb
   return loopCurve(center.x + shift, center.y, reach)
 }
 
+function naiveFixed(
+  source: PickSource,
+  index: number,
+  x: number,
+  y: number,
+  tilt: PickTilt,
+): number {
+  const { edges, positions, nodes, paths } = source
+  if (!paths) return Number.POSITIVE_INFINITY
+  const { layout, projection } = tilt
+  const s = edges.source[index] ?? 0
+  const t = edges.target[index] ?? 0
+  const zs = tiltNodeHeight(layout, nodes.slot[s] ?? -1)
+  const zt = tiltNodeHeight(layout, nodes.slot[t] ?? -1)
+  const plane = Math.max(zs, zt)
+  const line = new Float64Array(paths.longest * 2)
+  const count = paths.polyline(index, edges, positions, 1, line)
+  const projected: number[] = []
+  for (let k = 0; k < count; k++) {
+    const height = k === 0 ? zs : k === count - 1 ? zt : plane
+    const at = projection.screen(
+      { x: line[k * 2] ?? 0, y: line[k * 2 + 1] ?? 0 },
+      { x: 0, y: 0 },
+      height,
+    )
+    projected.push(at.x, at.y)
+  }
+  let best = Number.POSITIVE_INFINITY
+  for (let k = 0; k + 3 < projected.length; k += 2) {
+    const ax = projected[k] ?? 0
+    const ay = projected[k + 1] ?? 0
+    const dx = (projected[k + 2] ?? 0) - ax
+    const dy = (projected[k + 3] ?? 0) - ay
+    const squared = dx * dx + dy * dy
+    const share =
+      squared > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / squared)) : 0
+    best = Math.min(best, Math.hypot(x - ax - dx * share, y - ay - dy * share))
+  }
+  return best
+}
+
 function naiveEndOf(
   source: PickSource,
   index: number,
@@ -371,6 +427,8 @@ function naivePick(
     let distance: number
     if (s === t) {
       distance = distanceToCubic(naiveLoop(source, index, tilt, zoom), x, y, pickSegments)
+    } else if (source.paths?.isFixed(index)) {
+      distance = naiveFixed(source, index, x, y, tilt)
     } else if ((edges.bend[index] ?? 0) !== 0) {
       distance = distanceToCubic(naiveParallel(source, index, tilt), x, y, pickSegments)
     } else {
@@ -450,7 +508,9 @@ describe('pickTilted', () => {
 
   function tiltOf(rig: Rig): PickTilt {
     return {
-      layout: resolveTiltLayout(engine, tiltOptions(heights), rig.scene.markLayers, null),
+      layout: resolveTiltLayout(engine, tiltOptions(heights), rig.scene.markLayers, {
+        bounds: null,
+      }),
       projection,
     }
   }
@@ -763,6 +823,53 @@ describe('pickTilted', () => {
     expect(keyOf(rig, hit)).toBe(keyOf(rig, naivePick(rig.source, mid.x, mid.y, sight, tilt)))
   })
 
+  it('picks a waypoint edge along its projected bends, not along its chord', () => {
+    const rig = setup(
+      {
+        low: [
+          { id: 'a', x: 0, y: 0, size: 10 },
+          { id: 'b', x: 200, y: 0, size: 10 },
+        ],
+      },
+      [{ id: 'ab', from: 'a', to: 'b' }],
+      { waypoints: { ab: [[100, 120]] } },
+    )
+    const tilt = tiltOf(rig)
+    const bend = projection.screen({ x: 100, y: 120 }, { x: 0, y: 0 }, 0)
+    const hit = engine.pick(rig.index, rig.source, bend.x, bend.y, sight, tolerance, tilt)
+    expect(keyOf(rig, hit)).toBe('ab')
+    expect(keyOf(rig, hit)).toBe(keyOf(rig, naivePick(rig.source, bend.x, bend.y, sight, tilt)))
+    const a = projection.screen({ x: 0, y: 0 }, { x: 0, y: 0 }, 0)
+    const b = projection.screen({ x: 200, y: 0 }, { x: 0, y: 0 }, 0)
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+    expect(engine.pick(rig.index, rig.source, mid.x, mid.y, sight, tolerance, tilt)).toBeNull()
+    expect(keyOf(rig, naivePick(rig.source, mid.x, mid.y, sight, tilt))).toBeNull()
+  })
+
+  it('picks an inter-plane waypoint edge with its interior stations on the higher plane', () => {
+    const rig = setup(
+      {
+        low: [{ id: 'a', x: 0, y: 0, size: 10 }],
+        high: [{ id: 'f', x: 200, y: 0, size: 10 }],
+      },
+      [{ id: 'af', from: 'a', to: 'f' }],
+      { waypoints: { af: [[100, 60]] } },
+    )
+    const tilt = tiltOf(rig)
+    const bend = projection.screen({ x: 100, y: 60 }, { x: 0, y: 0 }, 100)
+    const hit = engine.pick(rig.index, rig.source, bend.x, bend.y, sight, tolerance, tilt)
+    expect(keyOf(rig, hit)).toBe('af')
+    expect(keyOf(rig, hit)).toBe(keyOf(rig, naivePick(rig.source, bend.x, bend.y, sight, tilt)))
+    const grounded = projection.screen({ x: 100, y: 60 }, { x: 0, y: 0 }, 0)
+    expect(
+      engine.pick(rig.index, rig.source, grounded.x, grounded.y, sight, tolerance, tilt),
+    ).toBeNull()
+    const a = projection.screen({ x: 0, y: 0 }, { x: 0, y: 0 }, 0)
+    const f = projection.screen({ x: 200, y: 0 }, { x: 0, y: 0 }, 100)
+    const mid = { x: (a.x + f.x) / 2, y: (a.y + f.y) / 2 }
+    expect(engine.pick(rig.index, rig.source, mid.x, mid.y, sight, tolerance, tilt)).toBeNull()
+  })
+
   it('picks a routed bent edge along its screen curve under tilt', () => {
     const rig = setup(
       {
@@ -805,12 +912,9 @@ describe('pickTilted', () => {
   it('matches the naive search when every height is equal under a pitched view', () => {
     const rig = directed()
     const tilt: PickTilt = {
-      layout: resolveTiltLayout(
-        engine,
-        tiltOptions({ low: 30, high: 30 }),
-        rig.scene.markLayers,
-        null,
-      ),
+      layout: resolveTiltLayout(engine, tiltOptions({ low: 30, high: 30 }), rig.scene.markLayers, {
+        bounds: null,
+      }),
       projection,
     }
     let state = 0x1234567
@@ -871,11 +975,30 @@ describe('pickTilted fuzz against a naive screen-space search', () => {
         ]
       }
     })
+    const itemOf = (id: string) =>
+      Object.values(layers)
+        .flat()
+        .find((item) => item.id === id)
+    const waypoints: Record<string, readonly (readonly [number, number])[]> = {}
+    links.forEach((link, at) => {
+      if (at % 5 === 3 && link.from !== link.to && !geodesic.includes(link.id)) {
+        const from = itemOf(link.from)
+        const to = itemOf(link.to)
+        if (!from || !to) return
+        const mx = (from.x + to.x) / 2
+        const my = (from.y + to.y) / 2
+        waypoints[link.id] = [
+          [mx + range(-60, 60), my + range(-60, 60)],
+          [mx + range(-60, 60), my + range(-60, 60)],
+        ]
+      }
+    })
     const rig = setup(layers, links, {
       raisedNodes: ['low-3', 'high-4'],
       raisedEdges: ['e5', 'par-a'],
       geodesic,
       routed,
+      waypoints,
     })
     const { source, scene, positions } = rig
     const aliveNodes: number[] = []
@@ -898,7 +1021,7 @@ describe('pickTilted fuzz against a naive screen-space search', () => {
         engine,
         resolveTiltOptions({ gap: range(10, 60), heights }, null),
         scene.markLayers,
-        null,
+        { bounds: null },
       )
       const view: View = {
         x: range(-100, 500),
@@ -934,6 +1057,17 @@ describe('pickTilted fuzz against a naive screen-space search', () => {
           let point: { x: number; y: number }
           if (s === t) {
             point = pointOnCubic(naiveLoop(source, index, tilt, view.zoom), range(0.1, 0.9))
+          } else if (source.paths?.isFixed(index)) {
+            const line = new Float64Array(source.paths.longest * 2)
+            const count = source.paths.polyline(index, scene.edges, positions, 1, line)
+            const k = 1 + Math.floor(next() * Math.max(1, count - 2))
+            const zs = heightOf(s)
+            const zt = heightOf(t)
+            point = tilt.projection.screen(
+              { x: line[k * 2] ?? 0, y: line[k * 2 + 1] ?? 0 },
+              { x: 0, y: 0 },
+              k === count - 1 ? zt : Math.max(zs, zt),
+            )
           } else if ((scene.edges.bend[index] ?? 0) !== 0) {
             point = pointOnCubic(naiveParallel(source, index, tilt), range(0.1, 0.9))
           } else {

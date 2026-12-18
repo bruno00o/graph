@@ -131,7 +131,7 @@ const definition = defineGraph({
 - `tilt` takes the frozen engine and nothing else: `true` or a raw options object throws a `TypeError`, as does a nonzero `yaw` or `pitch` on a graph without the engine (`RangeError`). At `yaw: 0` and `pitch: 0` the view draws exactly as flat.
 - Options: `gap`, `heights` by layer name, `maxPitch` (default 62°, which the gestures never exceed) and `planes` (per-layer `fill`, `stroke` and `label`, see the tilt reference). Every height scales by `min(1, pitch / maxPitch)`, so the layers coincide at pitch zero.
 - Shift and a drag from empty space incline and rotate the view, PageUp, PageDown, Shift and the two page keys and Home step it or return it to flat, and a release below 0.03 rad glides back to flat. The default lasso uses Shift too: `defineGraph` refuses the two together unless the lasso is off or its `modifier` is `null` (interaction skill).
-- Groups, hulls, shapes and the grid hide while tilted, routed, bundled and waypoint edges straighten, the lens stops, the editor pauses, exports stay flat and a map refuses the view, each with a development warning: [tilt the view](references/tilt.md).
+- Groups, hulls, shapes and the grid hide while tilted, routed and bundled edges straighten (waypoint edges keep their bends, laid on their layer plane), the lens stops, the editor pauses, exports stay flat and a map refuses the view, each with a development warning: [tilt the view](references/tilt.md).
 
 ### Choose what frames on its own
 
