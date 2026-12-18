@@ -3,7 +3,7 @@
   "baseline": "651f9b710b92a59b04c2b3fd7b84c1be53f8a920",
   "items": {
     "skill:skills/core/SKILL.md": {
-      "fingerprint": "a6fd2ebe84048c2326708a624debf19a59f3271384aed1970410182d6c41f268",
+      "fingerprint": "16c5bfb899f333b97dd9b76058a72c9b3bdb41d643e7b62c050930b962a0f5b6",
       "snapshot": {
         "docs/content/docs/(guide)/browser-support.mdx": "dda9c7292fcefb72f4bb9445b9133d5afff660d329522438453f1574e730d5fb",
         "docs/content/docs/(guide)/data.mdx": "161848cdc1f5d694c0e2124c29c9feed224b88cd9aae6a8e9ff1840d26f0ac09",
@@ -13,10 +13,10 @@
         "docs/content/docs/(guide)/states.mdx": "e46d99c3d2cfef1f930f6defb5e3bce91b96ba8da62d9d2003f284dd32b9e83a",
         "docs/content/docs/(guide)/typescript.mdx": "bb5c06e61c1b93743107e2f95cc8ad346cbccdc35893ba0104341e9968601967",
         "docs/content/docs/(guide)/vanilla.mdx": "dabaa2aa2557ed477e71c19db6fc6e421b030bc6f0284ec8290f123cbf1e6e48",
-        "docs/content/docs/api/define-graph.mdx": "f29cf584c2c77d0d5ae36bf66ddc9bf1b675192044a8f7c110f98f770e672394",
+        "docs/content/docs/api/define-graph.mdx": "9aa95671b792fa967856461053da8ff776f420086fbb6a2b23eefc54da508f3d",
         "docs/content/docs/api/events.mdx": "3c24885ad9da3b9ff56a164e0b5dbb71c6cdff458352e3adafba0180e9e4bcd1",
         "docs/content/docs/api/graph-core.mdx": "7973a8548ce29fc1b71e426e32d9135e194c2642efa73eb65a7b6745f5006b51",
-        "docs/content/docs/api/graph-instance.mdx": "4df7b9af416febdf746ccd68b4163d18dbf60102440f47cca9c3259915f486f2",
+        "docs/content/docs/api/graph-instance.mdx": "c6dda75812e485129ab88f7c610fe1141223cb58ce22f3f3b12ed7dc79d17efc",
         "docs/content/docs/api/mount-graph.mdx": "80d3d192c94ad1164ab3577550b7a2a0c9f8619617181269f048c88d75c98d66",
         "skills/core/SKILL.md": "6344d42fe1fbecffe219a947b329bc8fc398eb37d35b171f6df75a5acca3eeca",
         "skills/core/references/live-data.md": "93ea5f644e8bac16d887a869f5d9b9e9dd7bb04f35dee1d568e027df718cbb3f",
@@ -27,23 +27,23 @@
         "src/core/looks.ts": "0768ec07ec80bc7d12f79e31a6464c273a6b145e335bd05925f61abccd281efc",
         "src/core/raw.ts": "d04297fb30d75cc597292405bcf74258cb0e62df5eeecd29305829e20b0b1dff",
         "src/core/source-table.ts": "3bc90f8855746a955ada1736dfe74de42da79f6b63867bd510ef376e836f405d",
-        "src/define-graph.ts": "ad6eed83a20a84d846c2d4a923b84bb17e3805f89b5dfc34ecaa6a5fc347de57",
+        "src/define-graph.ts": "a49f9f66c0b381779b0b7b0b37547e8fccc69eb3b96b964a9c679fed3aae0cbf",
         "src/host/data-reads.ts": "95591b8b9ebd42614683045453cf320ec871aa833e937809723add52d8583b0b",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
-        "src/host/graph-core.ts": "49b8392a4aaa6d5a3f94a260a0dffe0f33d1bdc87cb284c901a22bdbe8d4c504",
-        "src/host/graph-instance.ts": "84eadaf2ef178bf4487399496da81f5d6edabed255aeb58f174384335f1ff82e",
-        "src/host/render-host.ts": "ff17b12c41e563911fe6305e2432331b1defd7a71746a2bed2fe1558d685c392",
+        "src/host/graph-core.ts": "13a4a1ebfab978bb7e74f5eef0bbfdde18a81eb5cc55150affe3c46132cf6e55",
+        "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
+        "src/host/render-host.ts": "ace818056167b36b66041782a5268321bcef150a4f2c83117915b1945c249ebf",
         "src/index.ts": "28373976b310c307fc637b60c3868b2bdbd2c0539acccf08fea7403631bc2769",
         "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
-        "src/types.ts": "ac82df4a71a4cfb97e135023fa5fe731ae1652aa87654a150c9edf84fa6ef669",
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
-      "outcome": "updated",
-      "reason": "partial in the state style properties, mergechange in the events list.",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "src/host/graph-instance.ts"
+        "skills/core/SKILL.md"
       ]
     },
     "skill:skills/react/SKILL.md": {
@@ -69,11 +69,11 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "c3bf3bdd4a045859a46e970a4492158af002f8304fcc5cfd058cc014b7a3d017",
+      "fingerprint": "19c9ee97990630e9579afc8a8192072ba6e47a49d3e82b00cc44563f541731c2",
       "snapshot": {
-        "_artifacts/domain_map.yaml": "dd9c778bf34b272731b6ec4b8310196f4c1a3b5fae67909fb43c2db6f4ae9221",
-        "_artifacts/skill_spec.md": "4017a289f6546367b7d711aebc7e7b5b21a75178ae459382b498ffb6d158df43",
-        "_artifacts/skill_tree.yaml": "7e90cf6a6f8af83caa509f5057628472e20749c381c51244e6f25ec4302b018c",
+        "_artifacts/domain_map.yaml": "b81d74a606943005ea7edc641a05e0261c924da0d33d328ead576757f87faef3",
+        "_artifacts/skill_spec.md": "317f65187e0ea8c3608dc42382dcf762c51922708275c6095620572edd9e7ffc",
+        "_artifacts/skill_tree.yaml": "0f50cde7aff4fcbd4f4e53a127024cfd395fb1648ca141388cae9267654544d2",
         "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
         "docs/content/docs/(guide)/analysis.mdx": "43806fae9759edda6ac67efb7235e6609260d9f61012479d7a230fc9f8e882a4",
         "docs/content/docs/(guide)/browser-support.mdx": "dda9c7292fcefb72f4bb9445b9133d5afff660d329522438453f1574e730d5fb",
@@ -114,7 +114,7 @@
         "docs/content/docs/(guide)/transformations.mdx": "a4f2088314b1b841858515f0b12d568b06efa17c92aee6039a35d370c58205cc",
         "docs/content/docs/(guide)/typescript.mdx": "bb5c06e61c1b93743107e2f95cc8ad346cbccdc35893ba0104341e9968601967",
         "docs/content/docs/(guide)/vanilla.mdx": "dabaa2aa2557ed477e71c19db6fc6e421b030bc6f0284ec8290f123cbf1e6e48",
-        "docs/content/docs/(guide)/view.mdx": "2cc0f64cb1b2618b0b02682dc79da31d3b1463a943e81d0b130d4838c834eef6",
+        "docs/content/docs/(guide)/view.mdx": "e29daa2b4295c5fd319a2a253304f78fcbfebecb88e24ced7f36a5e89dcb6202",
         "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
         "docs/content/docs/api/agent-vite.mdx": "64d6d8be4e368f5c9e665da4dce3016bec4b1a6e69c934869d7515be92c1ea48",
         "docs/content/docs/api/agent.mdx": "e2c5a3be01ee25e3e95cba869d26ba1313be46fa745b5ffb405f486c00647480",
@@ -125,7 +125,7 @@
         "docs/content/docs/api/create-exploration.mdx": "3bd905d354f9ed09c3778a3475eb293e7202bc6d9e702a017174344a4a3c3f69",
         "docs/content/docs/api/create-graph.mdx": "e8a8eb49fb518ab00463b18819f53ec5009c4d6817dc30ba8828518554211367",
         "docs/content/docs/api/cypher-graph.mdx": "f78a2096a958c625e497769bb7d6d515bfc19928b63ee80223f9a180c26ae5c6",
-        "docs/content/docs/api/define-graph.mdx": "f29cf584c2c77d0d5ae36bf66ddc9bf1b675192044a8f7c110f98f770e672394",
+        "docs/content/docs/api/define-graph.mdx": "9aa95671b792fa967856461053da8ff776f420086fbb6a2b23eefc54da508f3d",
         "docs/content/docs/api/devtools.mdx": "154824212bf4f7394efc66231f3678d5984db846a40d95b2c8288e401b67746f",
         "docs/content/docs/api/edges.mdx": "141c9a3dc77965c48f6553f631ced99832a67bb56af4d5972a188e9cebf39877",
         "docs/content/docs/api/editor.mdx": "2e72adfd0f2ee2156b57d8b2af0569226d33708ca389f0c8cf38ed2350799b0f",
@@ -135,7 +135,7 @@
         "docs/content/docs/api/formats.mdx": "243ae3b52b5d7c33c2b4bd4a8ad631f6235e322ce6dc885c94019435e9938d41",
         "docs/content/docs/api/graph-component.mdx": "7e737d0bffa406f7da23818a954593a65bb3d55d90e59791533a7d2bb3f6c534",
         "docs/content/docs/api/graph-core.mdx": "7973a8548ce29fc1b71e426e32d9135e194c2642efa73eb65a7b6745f5006b51",
-        "docs/content/docs/api/graph-instance.mdx": "4df7b9af416febdf746ccd68b4163d18dbf60102440f47cca9c3259915f486f2",
+        "docs/content/docs/api/graph-instance.mdx": "c6dda75812e485129ab88f7c610fe1141223cb58ce22f3f3b12ed7dc79d17efc",
         "docs/content/docs/api/groups.mdx": "bfc086808ce0aa290ee60c9c17bd6e2f574616426c62ecda65c5d994d40106b8",
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
         "docs/content/docs/api/hooks.mdx": "3c84f384df7f631ccd2bceb7dea8c8c728eed4c65a1364b666bd4963867d949b",
@@ -159,6 +159,7 @@
         "docs/content/docs/api/subset.mdx": "c853303f9c7a06eafc06b68f40dd9d0a2f6b094a16f4d46d59526d786b825365",
         "docs/content/docs/api/support.mdx": "4289ed748764c7ac8ab7a04b7b577def3f58bcf1c13b6e9980d5f6e3c8f7c79e",
         "docs/content/docs/api/theme-tokens.mdx": "08d5697b13bf523987647ebde18b8e548f2839671063d02a411bd802a55deb36",
+        "docs/content/docs/api/tilt.mdx": "9ca9bd4f2d6d3eda551aafdb9392e996413d60e4228fa75caac09fd05fc0f9b7",
         "docs/content/docs/api/timeline.mdx": "9c6481a7005fe7c91fd50104295afcb4c8e6e21ffa0c0f5c29e43c77b213c98b",
         "docs/content/docs/api/use-hover-preview.mdx": "6c8a214c9d0fc4e9ed364340d0fb08d589df6a2af52c69e15452ace78430183e",
         "docs/content/docs/api/ways.mdx": "6595764c437c42484f922f45b0c401168c28d063f11a67f053322c5717647c36",
@@ -174,7 +175,7 @@
         "skills/editor/SKILL.md": "22516a25f165df9503c6c88b4a913e8279a289c08e962268938fa1bb155f0b9b",
         "skills/editor/references/persistence.md": "d1da99f00e7dc839d3ef3c0510d62fba5a438634bd9e014a9791e809a86aedd0",
         "skills/editor/references/presence.md": "870cfcffa895be4a1b0c80ce72d3f550516cb5c186ccd59048faabc68bb8fed0",
-        "skills/export/SKILL.md": "76bf283d9e1c1f0c16caf2db0ec24184da938c425c58571ec8bf370cd9824de3",
+        "skills/export/SKILL.md": "16f25c87669f41ff86fd897e01392dc998b735f37352c74023c50832086685ec",
         "skills/file-formats/SKILL.md": "7d033e0645bc9fe7110bc4fcfc7e1bc3913c34c3ce8814f178ae81a62002f628",
         "skills/groups/SKILL.md": "f0256a3db8bca013377f3b6f9460931a993015d9be7d1231dc658c17ef6140ff",
         "skills/groups/references/group-room.md": "c80646c2fb24f543a8705e1db17d476c5f791404ee9ac7eaacd44f7b442fb1b1",
@@ -182,7 +183,7 @@
         "skills/groups/references/windowed-aggregates.md": "cc0e1e3bf323a9c450022b043beeecc4aa282749df1546446ff5a379dc1d938d",
         "skills/headless/SKILL.md": "736c4c0189f4785c60f7f0f174ec1a1d2c19e10819117450685fbfb248438010",
         "skills/headless/references/extracts-at-scale.md": "11c1a5c935446398409aadac74305c7ccacf44ce8b729c11d20cde8b29547092",
-        "skills/interaction/SKILL.md": "4ea25c20d5d26ab7b9ed4c03e9bfe56fd27d41c1fe837e9bc7bf56ad7d3e00b5",
+        "skills/interaction/SKILL.md": "063b27102e88863de6470e420c81812b666fd1413bf87d1dd1c06322e3f75ae1",
         "skills/interaction/references/elastic-drag.md": "0b44c9207c5b6b347fa858aa705ee565d6c4430261731b9671157b699d3748d3",
         "skills/interaction/references/keyboard.md": "367ccea7d97e481e34abe4f1de60286c385e56a048c33e53c2b5b815e128a29a",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
@@ -192,7 +193,7 @@
         "skills/layouts/references/layer-edges.md": "024549a12c053a3c486b264bb121a680415c8fbb79afd7e98041df69bf66aed2",
         "skills/layouts/references/progress.md": "5b258bcdee55644d9d589b97014c2508eb226eae8fddf730861b49a27ddb06b3",
         "skills/layouts/references/saving-arrangements.md": "04eee97bf1923afa4c3ba42f7049ba331e3b7eec41df24bcd09656e3b9d6e340",
-        "skills/map/SKILL.md": "1a7fac9e23ba1f82a5de1c0c6ea13ba6f3d36cebe411f7176c57ede08baafb71",
+        "skills/map/SKILL.md": "4ad631e5a22128474b755c0108ba2f83c353b6abfcfa0787fe3e9131c9e9847a",
         "skills/map/references/surfaces.md": "674dd4af13ae21a4e457ed34d1a657176b4874f8984478f70769385103ad830d",
         "skills/multilayer/SKILL.md": "8a725a111f5c6dc066f73894012a303330b0236805b333c47beeeb4da5377752",
         "skills/paths/SKILL.md": "ce4deee72489d0eb1f5f5dbe0ff4fb737415e9dd5523e7f7f0b154ab0cd4dd59",
@@ -215,15 +216,16 @@
         "skills/tools/references/hulls.md": "be59e08cbce460403bf959cd29136a311b4636b88fa1e087315fc30f5704d79b",
         "skills/tools/references/legend-entries.md": "4324ca593103825c306c5aa655f931078cda0c46034845ccca01da9125b5fc8c",
         "skills/tools/references/previews.md": "c05b3fdf2af3ef2bf8d7909b3d35cdcd79d18fa4bb7a6c25e38d8f3c784bb319",
-        "skills/view/SKILL.md": "c3021de1eb90bf956555a9f00e25ccda90805491cda465e7ef3763ea28c46652",
+        "skills/view/SKILL.md": "34a75e78db59524ddeb0061c16558e2a7af5038fefce2e7642d8812834441317",
+        "skills/view/references/tilt.md": "b411c629f24d31a773bdf65cd920530d9a8fd0abfb20955b8563009fe8c57d4c",
         "skills/view/references/zoom-clusters.md": "46e06513d043808b6c0fed2043b75c6d018294088c728ccedd9f92d14a432296",
-        "src/agent/act.ts": "c197ec44ccc41aea9b2d9c903dedbb175ac58e108a7d805398372c1dc7ff234f",
+        "src/agent/act.ts": "ade8054a4e2cddd54b9d9d7c7693467288e6b5ae4837fffe7cdfef8a994ba451",
         "src/agent/agent.ts": "679656ad864884ff43b26d3f448dc203200b10066f9834cf3cef70d5090a34cf",
         "src/agent/cli.ts": "60879463b64d136642b66b439c872a6873c8cf63c208b255f2862b173dadad21",
         "src/agent/dev.ts": "4cf97f21da1e4d032fc54797311bdaaf1f1a4ff7de90d9dd23658081c27b340a",
         "src/agent/index.ts": "4ba0c84f4ec0e2425d2bfc16400c3bf2ca33435788c08c1ce2a8e5170dbd97d5",
         "src/agent/query.ts": "eb2aca90eeea725dcc5474166ab8c667985c10e6bb3d326bf65638df6cc83305",
-        "src/agent/read.ts": "e6b1d9d974afc55452b2120fa6580f07683cf1ca7894d66e1457bd3c41f68c32",
+        "src/agent/read.ts": "5db864742d84ca2e968b47d14d2d3e60f8c216bb04a6336c2a2ce49d470fb83c",
         "src/agent/types.ts": "ef3977914df6d8a0b5698a1a9753ec57898edff3566c7f1bc9e698a958e4f6f1",
         "src/agent/vite.ts": "bb87b8b5b3077c94dac431ae3c55200d7e5865bd34d9ae4bc848db2de78c90e8",
         "src/analysis/index.ts": "8915b4d517b85dae440469da5cfdc6b07484a832cea6d7568e0a3876ec3bcfbd",
@@ -237,7 +239,7 @@
         "src/core/hierarchy.ts": "8f32d5b30633fe9a6b042d5ddf81d4fb6716f1119aaba940773c07d9e55b839d",
         "src/core/history.ts": "be05f8fb5ae4f7f681c89697e072f3b0537b9442ed01d937b8db4378273f0812",
         "src/core/issues.ts": "96cde3472ef876d05d7aa40fe160daa8b1ddd9b66ebbf20cc2865bedc1ef8a9e",
-        "src/core/lasso.ts": "e6e337b0baa0757d1bbb5c9d3620013b9c9c8a8b0052afc02dd3a948b91879fe",
+        "src/core/lasso.ts": "30064efdc38e378c728b8795c9fa90ad1e6eb4b30c558e22fb082bf037ab120a",
         "src/core/layout-slots.ts": "fda731a422e2ff5b9798e5212ae907c4c6ca5b4d9d1a5aeb229f49f6362f85ac",
         "src/core/live-source.ts": "c8238bcf8d17ae8be6bbc2a948e19f78be3b936f7f9a1089b6a5ff9d1ecbd856",
         "src/core/looks.ts": "0768ec07ec80bc7d12f79e31a6464c273a6b145e335bd05925f61abccd281efc",
@@ -246,11 +248,12 @@
         "src/core/periods.ts": "7bf8e85c865f77d2fb0e6355df3ee263613950291547acd3b2c959c3edac1a9d",
         "src/core/projection.ts": "39722689007b885f2c7f89f9bf4c4a429ce52ff65d77d187c70860f29f252615",
         "src/core/raw.ts": "d04297fb30d75cc597292405bcf74258cb0e62df5eeecd29305829e20b0b1dff",
-        "src/core/shape-engine.ts": "fb204a6b9accbcc4930c71e415051da42f6f63dd845497f121239f5d3039133f",
+        "src/core/shape-engine.ts": "fe6b969ba9a323226fa6dd5c89e44e33ef1984641e2b952a579230aa08eca903",
         "src/core/shape-store.ts": "d40bcad9fd3805557e5ca61c74c21a992dc8192ba3b5856b958f4620b47f1c4c",
         "src/core/size-scale.ts": "22002efb8453a809507c66c2c8866f63e1980657ba00f81b8a5072a1a3aca677",
         "src/core/source-table.ts": "3bc90f8855746a955ada1736dfe74de42da79f6b63867bd510ef376e836f405d",
         "src/core/state-names.ts": "9227429acd1fff687819552f5046459b6af200358232158f87ee9ddf3709ca21",
+        "src/core/tilt-engine.ts": "daac11270d763ad44035a6082160a2897ae9842186609ec9e73d66effc23406c",
         "src/core/time-range.ts": "5f5585432c2ee6ada4efe50823419b31a0b6fa8d4e4d372d3d1e725e4ea1c864",
         "src/core/width-scale.ts": "50c4c93ce11bc11bc724beb23b6a95ff362c9d5eaa912c8cb1a54686b072deb9",
         "src/core/zoom-range.ts": "d4e664d0658c21479c316c256718be6f954448cfb4011967fe412e8d054a6f79",
@@ -260,11 +263,11 @@
         "src/db/persist-shapes.ts": "957b4139f282a9bcde37ececc75d3feb1e2206fc36b0aaa2b2221c7dfe5cf716",
         "src/db/presence.ts": "92ada31a3dc5e3f9b3b12e81c2a49f21fd7dd1086adee94b04cd207e8cb87d9e",
         "src/db/subset.ts": "23364a86c1db26a77d85371f1b6e101addc5eb0352500ad63208aec4d3d93398",
-        "src/define-graph.ts": "ad6eed83a20a84d846c2d4a923b84bb17e3805f89b5dfc34ecaa6a5fc347de57",
+        "src/define-graph.ts": "a49f9f66c0b381779b0b7b0b37547e8fccc69eb3b96b964a9c679fed3aae0cbf",
         "src/devtools/index.ts": "3d9e3657b1c8b4badaf7e87d7fb1ad7957704a026623287e30d017565a9619cc",
         "src/devtools/react.tsx": "015b341e7b502b5942a8b1c5f5c83fe2c87b46f234dcf332e5367f72e2de4cfa",
         "src/editor/draw.ts": "a22f89beef72156dd3d25dea462a60bb2c3e72a9557067ca2a15e75c1aa3eaeb",
-        "src/editor/editor.ts": "012b29ef91c0a35ac96d683adf2201064805ff3b4bd5ea7061b3d580fb28a2ef",
+        "src/editor/editor.ts": "e13197381eb061abff89e7b61d243164656e29d6ddf5aa8485045ef63701f4eb",
         "src/editor/edits.ts": "439204c5d900bd464c3f4b2af7455c49c2042b27c3194c4c51857fee5c942138",
         "src/editor/index.ts": "c01bcb3f845d604122efd3e0396473e4eb5e1e7adb9d107f57f1fca5c3109f65",
         "src/editor/react.tsx": "7d3916cb89ee5391773f93687443996cd7bddd1a5a0d36e0e18e7a550cd4a0d2",
@@ -272,7 +275,7 @@
         "src/export/diagram.ts": "527ae79488d5aac05cc53d2947586f88a89a4d78370c4b476b387d8461c29bc9",
         "src/export/drawio.ts": "834a05d256d86d9bf05f100f1064d2afab230eb6e47967d6a1f165934d068c3e",
         "src/export/index.ts": "68646ce5ee191487009f655ece28244db97593cfe6063a1e0dfa3e33d3cfedd7",
-        "src/export/png.ts": "f77242fa4a2613cd88d102894736059593029cf1b8e977674d03d017c23a3b23",
+        "src/export/png.ts": "f1904ac47617ff7f0cc854034211ea9b3f782268a630268ed5a71b78a4d4501e",
         "src/export/size.ts": "ffe31ceae62d538bb968a5bf2cb83a1d32d2ffc4953755b235b9316513b31b5f",
         "src/export/vsdx.ts": "9e13d25c9f7a2da0353693f3271f9b6122fb45cdfd867ba2cf3c9af51f6f1880",
         "src/formats/csv.ts": "e4dacd48f38261104fca459ec6c8ce228abd06c2e0ca172b8755e675cf31e309",
@@ -286,35 +289,35 @@
         "src/formats/types.ts": "1730032437189189b73575d8944b30918158c95c00245d01ca408199b5e16ccb",
         "src/headless/colors.ts": "5ce33e239a7ddb0ec3b1ad693d5a5c3466318027395c2217656148ead0ff90d2",
         "src/headless/index.ts": "1705effc8c8944f88a2687c2702c50ef3cdd4dbcf6dd6927823fe58b69401686",
-        "src/headless/page.ts": "9087b33719c557b27aaf02b49212e8a5285e938519c822ae7ea0167f91b73426",
+        "src/headless/page.ts": "0608f96be02bc0a4b14006905d89b834f56671a343575adc2f3523ba33084d46",
         "src/headless/read-font.ts": "4ffffdb7317d1cc8708e7504df459a9b3235c30d3cfafc8c742b834f7c3c0cd0",
         "src/headless/text-estimate.ts": "5d4fc7b8aa1915c40b0f9b51c3d750d512a12b94ac5ead099c07a7f3bbe660cb",
         "src/history/index.ts": "49b0b55f50a4f4963001ecc20dd41825ee5272fe9160b8b7c878cd35ffff676f",
         "src/history/presence.ts": "a7d46e8c3afa1ede44a1c226919fcfc33c8424e67c90436cc0b8a4e418062207",
         "src/host/anchors.ts": "a7316dccbd620427131ac3a6b0d83387ebe01228a26318578f758eb0e6c44076",
-        "src/host/canvas-surface.ts": "4d0866f8480006cea92e8d5b030485a8c94f6c9a4a2fa824810c2ce7c883fa9b",
+        "src/host/canvas-surface.ts": "e63d7f2a0190ae83956269c42c3d00bd172037a24a42d4bd603207eca74e41b3",
         "src/host/data-reads.ts": "95591b8b9ebd42614683045453cf320ec871aa833e937809723add52d8583b0b",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/drag-follow.ts": "dfea39ab59d67390337edea2b6cf2c77f8bb29f08a08c3f6a3791624f0644ef9",
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
         "src/host/folding.ts": "7ed32732fc207a3813be2f0905e50e63c8a99dd7f18fd30f2e18d9a4b21c3304",
-        "src/host/graph-core.ts": "49b8392a4aaa6d5a3f94a260a0dffe0f33d1bdc87cb284c901a22bdbe8d4c504",
-        "src/host/graph-instance.ts": "84eadaf2ef178bf4487399496da81f5d6edabed255aeb58f174384335f1ff82e",
-        "src/host/keyboard-input.ts": "76e4046b761418a07d7a905fc65a29f6fa763b71211c7197406e89ab4d5ddf8d",
+        "src/host/graph-core.ts": "13a4a1ebfab978bb7e74f5eef0bbfdde18a81eb5cc55150affe3c46132cf6e55",
+        "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
+        "src/host/keyboard-input.ts": "a8fe9d8028121e239c792043eee78280ec6292175007998b85ec3310aa50dda1",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
         "src/host/layout-graph.ts": "e70afb161769aae7dd279999b1f076c1e3820741cf104497aae92ac033f4503e",
         "src/host/layout-session.ts": "c377ea0b804eeaef578c1c84fd5da25dd056769750378bf970a42b1995d4caf2",
-        "src/host/lens.ts": "1c6a66c6e0c2e6a669940ffd7577412f2158b447eebf265cf1d0934ca5523b50",
-        "src/host/picking.ts": "24b95c55bdf05905f1de039f9d85bc70a30ec97267d974378235578aa551cb8c",
+        "src/host/lens.ts": "45dd963850a9921e3c00476ec1d247881ec5e949a7639db7295f824e8633921e",
+        "src/host/picking.ts": "1dee1df469f9c890593616f3cc19515081e36c9a975608433f044258614a86e7",
         "src/host/placement.ts": "a1cf5ac92e5392085feb20cefda934752dc989b77812a8a2cde817494dc638a8",
-        "src/host/pointer-input.ts": "158318cf8dce887f2c6ca5c3a328932d9bfe181edc50887c9d54cb41b573ed47",
+        "src/host/pointer-input.ts": "4253cb65cc02ff0a9050a7542cf4362ed661d02464d1c970837e3e94bc7f2abc",
         "src/host/position-event.ts": "4d1595dac089312fbce0a1997e909049a17da55b3c4865932c3bfef661bd1f80",
-        "src/host/render-host.ts": "ff17b12c41e563911fe6305e2432331b1defd7a71746a2bed2fe1558d685c392",
+        "src/host/render-host.ts": "ace818056167b36b66041782a5268321bcef150a4f2c83117915b1945c249ebf",
         "src/host/room.ts": "c2517058a75a98a2de8bcf944d65f22517305f47e92cb02f64df866114858a4a",
         "src/host/selection-control.ts": "a4758724ac15b068f070e95b166994a888e5af21726a6163cf3b0f809de07a66",
         "src/host/spread.ts": "28901b092a580945625e78e4ec4a3af0c80891bfccf6f3ad9ce5116a4a936b15",
-        "src/host/view-control.ts": "b19549cf78258470f99e5c9985490847d7d772b1ac059ae90c347eead1ef3f9c",
+        "src/host/view-control.ts": "22115edebda4e03764c0dac94e949fbee90bbe218c6f3f20a595acdc88578d3d",
         "src/host/wheel-glide.ts": "d1fe92a37e3703e3f134f775f56c1f7cd6afcca705acbc1db236c674015ff87a",
         "src/hulls.ts": "0d083a6b8c4374b8d1a5d1cba2796ed8e00206e9968a489227464bc7000cd2ca",
         "src/index.ts": "28373976b310c307fc637b60c3868b2bdbd2c0539acccf08fea7403631bc2769",
@@ -333,10 +336,10 @@
         "src/legend/index.ts": "a2ee3d323ac0abd3de3329849b3b967aae715211159989e49526aacb3918eefe",
         "src/legend/view.ts": "595599935153d05b21df58aa5e0ec49a5633dff0a00de33a4f63a4bd2283a952",
         "src/map/export.ts": "f02e9fac3f65b68c8fde3ddd1d60689042e44cbdd323f39c07e4cf3245344daa",
-        "src/map/index.ts": "a694106e3e97017d240192d4850bf5fb20427313ae0347dddd6fc87df7384e41",
+        "src/map/index.ts": "f5dcd4959902ac5cc07aece4b80aee1d56dfd7dfc0ffafaae4aedaa688c491c7",
         "src/map/react.tsx": "e8f8e65a7a551a1e0849bb46228f1892ffd852d54671a0bcb0ddec3ec911b2f3",
         "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
-        "src/minimap/index.ts": "98ab556c067a23e377a7655ffacfa2a15e120bef29e68fa8fdb44bd7b648a99e",
+        "src/minimap/index.ts": "4c6eac1c18a1c1162a8d8e48e5e85488eaf96eb5b2286cf5be229ed56f1caa9f",
         "src/paths.ts": "3752269ca343c394695cf0b355230b212653f3c9882a8b87754832b1a489c9d0",
         "src/preview/hover.ts": "2c7dd14dc93f3a9d610abdce060bbbfdd472316f81a883b9ea396e529e83b9dd",
         "src/preview/react.tsx": "7fba0dd6e38477125fb5a9d1366c547e21dfa17cae469858f16122599e17b7c3",
@@ -353,19 +356,22 @@
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
         "src/support.ts": "447f57be80e2a3915d79cbda6bed07c747ced73d2d754528bbc7a4c97aba3a83",
-        "src/theme/theme.css": "244a97cbd97835d55a01d3e84df3e0aedcbd319f11635c36e7d50b7c9f4784b1",
+        "src/theme/theme.css": "921e6aeaa87c3f9c28de22d013a0eb05e3532d926dd95708cbaba9a34a6e89d7",
         "src/theme/tokens.ts": "6201ae723f26f7642cf5beefc1dca4784ab59721e11acb00a7538ecc15baeec4",
+        "src/tilt/gesture.ts": "10410baf4289b8bd324e991c8cb7d2da08aff23a428347cf92751b15c43d8deb",
+        "src/tilt/index.ts": "3fac59f32f8e92c4587f170690de639863b82156d864f9897d96621a90d9b269",
+        "src/tilt/options.ts": "b2ca05d66f0de41969442fed583fdcdbc4a83b55a61ab13ffc060a67a5b4f8be",
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "23befbf7169c34e676f7bc589bd1f1126a11bf30babcc23330f319ec3a48bf9a",
-        "src/types.ts": "ac82df4a71a4cfb97e135023fa5fe731ae1652aa87654a150c9edf84fa6ef669",
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "updated",
-      "reason": "domain_map, skill_spec and skill_tree aligned: failure modes of groups and styling, new references.",
+      "reason": "domain_map, skill_spec and skill_tree aligned for the view skill and its tilt reference.",
       "evidence": [
         "_artifacts/domain_map.yaml"
       ]
@@ -414,7 +420,7 @@
       ]
     },
     "skill:skills/edges/SKILL.md": {
-      "fingerprint": "692601fcd320eeaa5a5a92dd2a7d24f12a7ee72ebf6bdc8c9342ef6709ad62a3",
+      "fingerprint": "eb83c16078c7affa0719176f406d7e638c0468d62efebededaa1d5fd6bd3fedc",
       "snapshot": {
         "docs/content/docs/(guide)/bundling.mdx": "2e7ce5553a531b1f791438feb857d2a29b765ce34c965dfac7e305de5b22c8a8",
         "docs/content/docs/(guide)/labels.mdx": "aab4ca7eb5e86a40ac64614e2455fa219745bb5edeea3571ae2e57a386d4caee",
@@ -429,35 +435,35 @@
         "src/core/width-scale.ts": "50c4c93ce11bc11bc724beb23b6a95ff362c9d5eaa912c8cb1a54686b072deb9",
         "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
         "src/routing/index.ts": "e6f8da80b2b57a5ae39d9db8bf8985ce992c4c590908908b51fa8607a32ca958",
-        "src/types.ts": "ac82df4a71a4cfb97e135023fa5fe731ae1652aa87654a150c9edf84fa6ef669",
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Opening and partial live in groups and styling; edge options unchanged.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "src/core/projection.ts"
+        "skills/edges/SKILL.md"
       ]
     },
     "skill:skills/export/SKILL.md": {
-      "fingerprint": "eb8551b97eed44f6d2bf714fe49d32e39aa65d3f11b6f17c3a3ffb5bac39c6f4",
+      "fingerprint": "e0c0043c7b4e48e414b00ddc573cda247de7809a1ccb89cb99db466e3aa4ec04",
       "snapshot": {
         "docs/content/docs/(guide)/export.mdx": "1d0fbe1067ce866a553091d5da15e18402db5811df7dd356d06ca8e51617e545",
         "docs/content/docs/(guide)/server-side-extracts.mdx": "7606262b5c05d96c4d7f187906d30701be0202501966e181811603dd2e2c999e",
         "docs/content/docs/api/export.mdx": "1332912b0787d211741b7c1baa30ff981f7e204e8d27610fefe3f082ce694090",
-        "skills/export/SKILL.md": "76bf283d9e1c1f0c16caf2db0ec24184da938c425c58571ec8bf370cd9824de3",
+        "skills/export/SKILL.md": "16f25c87669f41ff86fd897e01392dc998b735f37352c74023c50832086685ec",
         "src/export/diagram.ts": "527ae79488d5aac05cc53d2947586f88a89a4d78370c4b476b387d8461c29bc9",
         "src/export/drawio.ts": "834a05d256d86d9bf05f100f1064d2afab230eb6e47967d6a1f165934d068c3e",
         "src/export/index.ts": "68646ce5ee191487009f655ece28244db97593cfe6063a1e0dfa3e33d3cfedd7",
-        "src/export/png.ts": "f77242fa4a2613cd88d102894736059593029cf1b8e977674d03d017c23a3b23",
+        "src/export/png.ts": "f1904ac47617ff7f0cc854034211ea9b3f782268a630268ed5a71b78a4d4501e",
         "src/export/size.ts": "ffe31ceae62d538bb968a5bf2cb83a1d32d2ffc4953755b235b9316513b31b5f",
         "src/export/vsdx.ts": "9e13d25c9f7a2da0353693f3271f9b6122fb45cdfd867ba2cf3c9af51f6f1880"
       },
-      "head": "1b35b8af299b40069d56be2b149d392365416015",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "updated",
-      "reason": "exportPng on a GraphCore, PNG in a page or worker without a page, device ratio by default in software, SVG images not decoded in workers.",
+      "reason": "Exports of a tilted graph are drawn flat.",
       "evidence": [
-        "src/export/index.ts"
+        "src/host/export-source.ts"
       ]
     },
     "skill:skills/file-formats/SKILL.md": {
@@ -484,7 +490,7 @@
       ]
     },
     "skill:skills/groups/SKILL.md": {
-      "fingerprint": "92a90d2246b3f6d9c33ccb370c75096287bb89fba37c6c90ea904876dc3a86b1",
+      "fingerprint": "1253752bb596bc8a7b104551e525f91a4a9c7e6eb523cadf212478cf441380da",
       "snapshot": {
         "docs/content/docs/(guide)/groups.mdx": "b375fcb8e297b37af0514a74f6d743035334aba87a3b8151f724f2275031d8de",
         "docs/content/docs/(guide)/transformations.mdx": "a4f2088314b1b841858515f0b12d568b06efa17c92aee6039a35d370c58205cc",
@@ -499,54 +505,54 @@
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
         "src/host/folding.ts": "7ed32732fc207a3813be2f0905e50e63c8a99dd7f18fd30f2e18d9a4b21c3304",
-        "src/host/graph-instance.ts": "84eadaf2ef178bf4487399496da81f5d6edabed255aeb58f174384335f1ff82e",
-        "src/host/picking.ts": "24b95c55bdf05905f1de039f9d85bc70a30ec97267d974378235578aa551cb8c",
+        "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
+        "src/host/picking.ts": "1dee1df469f9c890593616f3cc19515081e36c9a975608433f044258614a86e7",
         "src/host/room.ts": "c2517058a75a98a2de8bcf944d65f22517305f47e92cb02f64df866114858a4a",
         "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
-        "src/types.ts": "ac82df4a71a4cfb97e135023fa5fe731ae1652aa87654a150c9edf84fa6ef669"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
-      "outcome": "updated",
-      "reason": "Open one merged edge section and reference open-merges.md: graph.merges, openMerges, controlled mode, mistakes.",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "src/host/merge-control.ts"
+        "skills/groups/SKILL.md"
       ]
     },
     "skill:skills/interaction/SKILL.md": {
-      "fingerprint": "3fd010bcd6be64b4b86eebdbd0be78a4280f9e671464bb39f9a7d8fce529a9c7",
+      "fingerprint": "f48647bb07ff1ee36dec934599c5b4ccc7041af7d8f19215eeff0fbdfd2f1979",
       "snapshot": {
         "docs/content/docs/(guide)/interaction.mdx": "7e7f8bdee52a48686490160cfa7a6c3e055b9f88d73b95758ab9a1158bcdc92b",
         "docs/content/docs/(guide)/states.mdx": "e46d99c3d2cfef1f930f6defb5e3bce91b96ba8da62d9d2003f284dd32b9e83a",
-        "docs/content/docs/api/define-graph.mdx": "f29cf584c2c77d0d5ae36bf66ddc9bf1b675192044a8f7c110f98f770e672394",
+        "docs/content/docs/api/define-graph.mdx": "9aa95671b792fa967856461053da8ff776f420086fbb6a2b23eefc54da508f3d",
         "docs/content/docs/api/events.mdx": "3c24885ad9da3b9ff56a164e0b5dbb71c6cdff458352e3adafba0180e9e4bcd1",
-        "skills/interaction/SKILL.md": "4ea25c20d5d26ab7b9ed4c03e9bfe56fd27d41c1fe837e9bc7bf56ad7d3e00b5",
+        "skills/interaction/SKILL.md": "063b27102e88863de6470e420c81812b666fd1413bf87d1dd1c06322e3f75ae1",
         "skills/interaction/references/elastic-drag.md": "0b44c9207c5b6b347fa858aa705ee565d6c4430261731b9671157b699d3748d3",
         "skills/interaction/references/keyboard.md": "367ccea7d97e481e34abe4f1de60286c385e56a048c33e53c2b5b815e128a29a",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
-        "src/core/lasso.ts": "e6e337b0baa0757d1bbb5c9d3620013b9c9c8a8b0052afc02dd3a948b91879fe",
+        "src/core/lasso.ts": "30064efdc38e378c728b8795c9fa90ad1e6eb4b30c558e22fb082bf037ab120a",
         "src/core/state-names.ts": "9227429acd1fff687819552f5046459b6af200358232158f87ee9ddf3709ca21",
-        "src/define-graph.ts": "ad6eed83a20a84d846c2d4a923b84bb17e3805f89b5dfc34ecaa6a5fc347de57",
+        "src/define-graph.ts": "a49f9f66c0b381779b0b7b0b37547e8fccc69eb3b96b964a9c679fed3aae0cbf",
         "src/host/drag-follow.ts": "dfea39ab59d67390337edea2b6cf2c77f8bb29f08a08c3f6a3791624f0644ef9",
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
-        "src/host/graph-instance.ts": "84eadaf2ef178bf4487399496da81f5d6edabed255aeb58f174384335f1ff82e",
-        "src/host/keyboard-input.ts": "76e4046b761418a07d7a905fc65a29f6fa763b71211c7197406e89ab4d5ddf8d",
+        "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
+        "src/host/keyboard-input.ts": "a8fe9d8028121e239c792043eee78280ec6292175007998b85ec3310aa50dda1",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
-        "src/host/pointer-input.ts": "158318cf8dce887f2c6ca5c3a328932d9bfe181edc50887c9d54cb41b573ed47",
+        "src/host/pointer-input.ts": "4253cb65cc02ff0a9050a7542cf4362ed661d02464d1c970837e3e94bc7f2abc",
         "src/host/selection-control.ts": "a4758724ac15b068f070e95b166994a888e5af21726a6163cf3b0f809de07a66",
         "src/host/wheel-glide.ts": "d1fe92a37e3703e3f134f775f56c1f7cd6afcca705acbc1db236c674015ff87a",
         "src/layouts/force/follow.ts": "3952fde1d1a2546477efc5b48f72c2c8749ab8e6d94d2c36c8a902ee4feca485",
-        "src/types.ts": "ac82df4a71a4cfb97e135023fa5fe731ae1652aa87654a150c9edf84fa6ef669"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "updated",
-      "reason": "interaction.openMerges, the double-click on a merged edge, partial in state styles, 29 free states and partial looks together.",
+      "reason": "Lasso on Shift conflicts with the tilt gesture; tilt keys follow keyboard: false.",
       "evidence": [
-        "src/host/pointer-input.ts"
+        "src/tilt/interaction.ts"
       ]
     },
     "skill:skills/layouts/SKILL.md": {
-      "fingerprint": "0754e3dcc4e20eaa002a617f35fe97290cacf3fcd1bc9dc5bf19e37cfffcc686",
+      "fingerprint": "23ad314fe051b8ff47f8b06c0083d2deac5ba2bb3574abc3e9c8fbbfbb5967f7",
       "snapshot": {
         "docs/content/docs/(guide)/layout.mdx": "ef579db2e63eac2a46f66a97d77467ea72b1820fa3d6fbc8f373bd68eee2648d",
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
@@ -561,7 +567,7 @@
         "skills/layouts/references/saving-arrangements.md": "04eee97bf1923afa4c3ba42f7049ba331e3b7eec41df24bcd09656e3b9d6e340",
         "src/core/layout-slots.ts": "fda731a422e2ff5b9798e5212ae907c4c6ca5b4d9d1a5aeb229f49f6362f85ac",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
-        "src/host/graph-instance.ts": "84eadaf2ef178bf4487399496da81f5d6edabed255aeb58f174384335f1ff82e",
+        "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
         "src/host/layout-graph.ts": "e70afb161769aae7dd279999b1f076c1e3820741cf104497aae92ac033f4503e",
         "src/host/layout-session.ts": "c377ea0b804eeaef578c1c84fd5da25dd056769750378bf970a42b1995d4caf2",
         "src/layouts/chains/index.ts": "788eec6f8bf225845c2e3a3542028e7803a9f99bd49ef9ee4fb005cc760aae80",
@@ -574,64 +580,64 @@
         "src/layouts/radial.ts": "bb91ec925dc66d29f7395e2f4e39d22ef368b6edecd3a209db4b4b117843a650",
         "src/layouts/rings.ts": "bdbfe2712da2b2a1d5bb00141bd1aea01d92c1214e4a51c7c326c691d7318010",
         "src/layouts/scopes.ts": "b7b88240750acf3a07cd5e39ea06c64164cf7fa4c6122e60c6921daf800572ef",
-        "src/types.ts": "ac82df4a71a4cfb97e135023fa5fe731ae1652aa87654a150c9edf84fa6ef669"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Opening a merged edge runs no layout.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "src/host/merge-control.ts"
+        "skills/layouts/SKILL.md"
       ]
     },
     "skill:skills/map/SKILL.md": {
-      "fingerprint": "ef32be8c272b85de15c8359ee1b754cb1d707bdd403aaffebd1ed3174f884c34",
+      "fingerprint": "26b3877d135858dd8b2ba9a4c3c895f087497d8d1c739fcde53eda573de1c2f3",
       "snapshot": {
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
         "docs/content/docs/api/graph-component.mdx": "7e737d0bffa406f7da23818a954593a65bb3d55d90e59791533a7d2bb3f6c534",
         "docs/content/docs/api/map-graph.mdx": "d66fb7d76df8e3bf06d2a5ef2695539720fd5430ae2269a47f663c5a6581a7e3",
         "docs/content/docs/api/map.mdx": "a0b69b9c81db16361dde66d24d4837ea788c3a4a8b00e673b5d9953f580b821c",
-        "skills/map/SKILL.md": "1a7fac9e23ba1f82a5de1c0c6ea13ba6f3d36cebe411f7176c57ede08baafb71",
+        "skills/map/SKILL.md": "4ad631e5a22128474b755c0108ba2f83c353b6abfcfa0787fe3e9131c9e9847a",
         "skills/map/references/surfaces.md": "674dd4af13ae21a4e457ed34d1a657176b4874f8984478f70769385103ad830d",
         "src/core/geo.ts": "086260640f45190182b6ff576227d98fcf7e2c267a936283d4f7e3a2960135d0",
-        "src/host/canvas-surface.ts": "4d0866f8480006cea92e8d5b030485a8c94f6c9a4a2fa824810c2ce7c883fa9b",
+        "src/host/canvas-surface.ts": "e63d7f2a0190ae83956269c42c3d00bd172037a24a42d4bd603207eca74e41b3",
         "src/host/placement.ts": "a1cf5ac92e5392085feb20cefda934752dc989b77812a8a2cde817494dc638a8",
         "src/host/position-event.ts": "4d1595dac089312fbce0a1997e909049a17da55b3c4865932c3bfef661bd1f80",
         "src/host/spread.ts": "28901b092a580945625e78e4ec4a3af0c80891bfccf6f3ad9ce5116a4a936b15",
         "src/map/export.ts": "f02e9fac3f65b68c8fde3ddd1d60689042e44cbdd323f39c07e4cf3245344daa",
-        "src/map/index.ts": "a694106e3e97017d240192d4850bf5fb20427313ae0347dddd6fc87df7384e41",
+        "src/map/index.ts": "f5dcd4959902ac5cc07aece4b80aee1d56dfd7dfc0ffafaae4aedaa688c491c7",
         "src/map/react.tsx": "e8f8e65a7a551a1e0849bb46228f1892ffd852d54671a0bcb0ddec3ec911b2f3",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "ac82df4a71a4cfb97e135023fa5fe731ae1652aa87654a150c9edf84fa6ef669",
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
-      "outcome": "no-change",
-      "reason": "MapGraph takes the same props as Graph, covered by react and groups.",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "updated",
+      "reason": "A tilted view refuses the map surface with a RangeError.",
       "evidence": [
-        "src/react/graph.tsx"
+        "src/map/index.ts"
       ]
     },
     "skill:skills/multilayer/SKILL.md": {
-      "fingerprint": "1f8b724f9aac70cfce38e7281f270fe6c69a8922ec6ecc55862b4b6a78b9dd60",
+      "fingerprint": "2d4d69f3b9006f747ff4fc49897b0f263aa9b074f2120e0c1710b83052a44dee",
       "snapshot": {
         "docs/content/docs/(guide)/multilayer.mdx": "5d2b375c32c23813b510704e49675482ae450937219c8aaa5c1405b2de387c01",
         "docs/content/docs/api/support.mdx": "4289ed748764c7ac8ab7a04b7b577def3f58bcf1c13b6e9980d5f6e3c8f7c79e",
         "skills/multilayer/SKILL.md": "8a725a111f5c6dc066f73894012a303330b0236805b333c47beeeb4da5377752",
-        "src/host/graph-instance.ts": "84eadaf2ef178bf4487399496da81f5d6edabed255aeb58f174384335f1ff82e",
+        "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
         "src/support.ts": "447f57be80e2a3915d79cbda6bed07c747ced73d2d754528bbc7a4c97aba3a83",
-        "src/types.ts": "ac82df4a71a4cfb97e135023fa5fe731ae1652aa87654a150c9edf84fa6ef669"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
-      "outcome": "updated",
-      "reason": "The double-click on an edge sentence points to openMerges.",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "src/host/pointer-input.ts"
+        "skills/multilayer/SKILL.md"
       ]
     },
     "skill:skills/paths/SKILL.md": {
-      "fingerprint": "de86ff3a67213dca370263df120cefea529a9d774c76b3326c2713ae872c5ef0",
+      "fingerprint": "d6f6b689b07d164c05d2145c41d2adaed20c882ea92bc59ae2bff93e4a3ba7db",
       "snapshot": {
         "docs/content/docs/(guide)/analysis.mdx": "43806fae9759edda6ac67efb7235e6609260d9f61012479d7a230fc9f8e882a4",
         "docs/content/docs/(guide)/paths.mdx": "79762b1900e766831d6f3945c9c0c53d9155a91f59458ef9cd43099284fd2790",
@@ -642,18 +648,18 @@
         "skills/paths/references/analysis.md": "dacb61475469855dca4883dd83964807af52a1ceaf4d58039a993f2e2b0f15e3",
         "src/analysis/index.ts": "8915b4d517b85dae440469da5cfdc6b07484a832cea6d7568e0a3876ec3bcfbd",
         "src/paths.ts": "3752269ca343c394695cf0b355230b212653f3c9882a8b87754832b1a489c9d0",
-        "src/types.ts": "ac82df4a71a4cfb97e135023fa5fe731ae1652aa87654a150c9edf84fa6ef669",
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Paths read the data, not the open merges.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "src/core/projection.ts"
+        "skills/paths/SKILL.md"
       ]
     },
     "skill:skills/styling/SKILL.md": {
-      "fingerprint": "d8020d650116cdbb131be6a498d66773fa84d3c205e53a64913311ba551db7a4",
+      "fingerprint": "2765e18c3eb369f9a62fb97bf6fd6b706d24e38d645cb7f6f1f28c77c476dabe",
       "snapshot": {
         "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
         "docs/content/docs/(guide)/labels.mdx": "aab4ca7eb5e86a40ac64614e2455fa219745bb5edeea3571ae2e57a386d4caee",
@@ -673,15 +679,15 @@
         "src/core/node-order.ts": "7c61a89ceebabd31a847be1e79686003853887f48c7606c1813b97f466bedd8e",
         "src/core/size-scale.ts": "22002efb8453a809507c66c2c8866f63e1980657ba00f81b8a5072a1a3aca677",
         "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
-        "src/theme/theme.css": "244a97cbd97835d55a01d3e84df3e0aedcbd319f11635c36e7d50b7c9f4784b1",
+        "src/theme/theme.css": "921e6aeaa87c3f9c28de22d013a0eb05e3532d926dd95708cbaba9a34a6e89d7",
         "src/theme/tokens.ts": "6201ae723f26f7642cf5beefc1dca4784ab59721e11acb00a7538ecc15baeec4",
-        "src/types.ts": "ac82df4a71a4cfb97e135023fa5fe731ae1652aa87654a150c9edf84fa6ef669"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
-      "outcome": "updated",
-      "reason": "partial look of a merged edge partly in a state, reference partly-in-a-state.md.",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "src/host/state-registry.ts"
+        "skills/styling/SKILL.md"
       ]
     },
     "skill:skills/tanstack-db/SKILL.md": {
@@ -723,7 +729,7 @@
       ]
     },
     "skill:skills/time/SKILL.md": {
-      "fingerprint": "a7bcdffd4ecc87bd74c77372c717fc819cadabd6ad79059ff4a3507a7b308bc1",
+      "fingerprint": "dfa5db1dee910950cf5ff31b88d44f952ab44e0a360d7f2f75d1565238ee71fb",
       "snapshot": {
         "docs/content/docs/(guide)/time.mdx": "d34ad9ae4e89692910dcdb2422340c3d1b1e1be4f3a2dddfd4e009801fbd87d5",
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
@@ -737,22 +743,22 @@
         "src/history/index.ts": "49b0b55f50a4f4963001ecc20dd41825ee5272fe9160b8b7c878cd35ffff676f",
         "src/history/presence.ts": "a7d46e8c3afa1ede44a1c226919fcfc33c8424e67c90436cc0b8a4e418062207",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
-        "src/host/graph-instance.ts": "84eadaf2ef178bf4487399496da81f5d6edabed255aeb58f174384335f1ff82e",
+        "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
         "src/react/index.tsx": "01bdf912f3b5d889d661ca20b24f25cf0ccd8c615d63564eeba7604901f64e9f",
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "23befbf7169c34e676f7bc589bd1f1126a11bf30babcc23330f319ec3a48bf9a",
-        "src/types.ts": "ac82df4a71a4cfb97e135023fa5fe731ae1652aa87654a150c9edf84fa6ef669"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Nothing about time changed.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "src/core/projection.ts"
+        "skills/time/SKILL.md"
       ]
     },
     "skill:skills/tools/SKILL.md": {
-      "fingerprint": "af9001e0764a3d29d9ca736a0c6807f9f7b16759be2ccf7f0db42d737aaacbb7",
+      "fingerprint": "6f8654b81ecc54f2d8004b0ee427f3283cb8eb1905cd27ed2d4d02248f9110c1",
       "snapshot": {
         "docs/content/docs/(guide)/devtools.mdx": "a5b5fda977b664a437482af9c59e62691f6a7321bdbdcbf271f0b45888bbe900",
         "docs/content/docs/(guide)/drawing-layers.mdx": "bd972c6ae70efe7a279b9d1af7edccfda418ff5f3dc39d7d38c2327d5b081b11",
@@ -773,49 +779,55 @@
         "src/devtools/index.ts": "3d9e3657b1c8b4badaf7e87d7fb1ad7957704a026623287e30d017565a9619cc",
         "src/devtools/react.tsx": "015b341e7b502b5942a8b1c5f5c83fe2c87b46f234dcf332e5367f72e2de4cfa",
         "src/host/anchors.ts": "a7316dccbd620427131ac3a6b0d83387ebe01228a26318578f758eb0e6c44076",
-        "src/host/lens.ts": "1c6a66c6e0c2e6a669940ffd7577412f2158b447eebf265cf1d0934ca5523b50",
+        "src/host/lens.ts": "45dd963850a9921e3c00476ec1d247881ec5e949a7639db7295f824e8633921e",
         "src/hulls.ts": "0d083a6b8c4374b8d1a5d1cba2796ed8e00206e9968a489227464bc7000cd2ca",
         "src/legend/entries.ts": "20569427265187e967b4f3c2ca1c0c62daabc73142d616d95992de02cdbcf7b6",
         "src/legend/index.ts": "a2ee3d323ac0abd3de3329849b3b967aae715211159989e49526aacb3918eefe",
         "src/legend/view.ts": "595599935153d05b21df58aa5e0ec49a5633dff0a00de33a4f63a4bd2283a952",
-        "src/minimap/index.ts": "98ab556c067a23e377a7655ffacfa2a15e120bef29e68fa8fdb44bd7b648a99e",
+        "src/minimap/index.ts": "4c6eac1c18a1c1162a8d8e48e5e85488eaf96eb5b2286cf5be229ed56f1caa9f",
         "src/preview/hover.ts": "2c7dd14dc93f3a9d610abdce060bbbfdd472316f81a883b9ea396e529e83b9dd",
         "src/preview/react.tsx": "7fba0dd6e38477125fb5a9d1366c547e21dfa17cae469858f16122599e17b7c3",
         "src/preview/subgraph.ts": "3d8653070c603daf6d45c3bc2d1f96a5933855f1cc3e15163988ea9396340cbd",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "The legend sees state names only, partial bits never.",
+      "reason": "Lens and minimap pause while tilted, described in view references/tilt.md.",
       "evidence": [
-        "src/legend/entries.ts"
+        "src/host/lens.ts"
       ]
     },
     "skill:skills/view/SKILL.md": {
-      "fingerprint": "b17dc3c0763255565be95ab04bd28ce519f22c44ec1aad4fe72ec892a609aa44",
+      "fingerprint": "b216e6837754f804292c8157d52de3a3a0a779afec8d5e4c508643d0a5a07ab9",
       "snapshot": {
-        "docs/content/docs/(guide)/view.mdx": "2cc0f64cb1b2618b0b02682dc79da31d3b1463a943e81d0b130d4838c834eef6",
+        "docs/content/docs/(guide)/view.mdx": "e29daa2b4295c5fd319a2a253304f78fcbfebecb88e24ced7f36a5e89dcb6202",
         "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
-        "docs/content/docs/api/define-graph.mdx": "f29cf584c2c77d0d5ae36bf66ddc9bf1b675192044a8f7c110f98f770e672394",
-        "docs/content/docs/api/graph-instance.mdx": "4df7b9af416febdf746ccd68b4163d18dbf60102440f47cca9c3259915f486f2",
+        "docs/content/docs/api/define-graph.mdx": "9aa95671b792fa967856461053da8ff776f420086fbb6a2b23eefc54da508f3d",
+        "docs/content/docs/api/graph-instance.mdx": "c6dda75812e485129ab88f7c610fe1141223cb58ce22f3f3b12ed7dc79d17efc",
+        "docs/content/docs/api/tilt.mdx": "9ca9bd4f2d6d3eda551aafdb9392e996413d60e4228fa75caac09fd05fc0f9b7",
         "docs/content/docs/api/zoom-clusters.mdx": "f263c9291cda853e7d3c0bd1499b12a3b72f62d608a5864c8b48eba943d648f7",
-        "skills/view/SKILL.md": "c3021de1eb90bf956555a9f00e25ccda90805491cda465e7ef3763ea28c46652",
+        "skills/view/SKILL.md": "34a75e78db59524ddeb0061c16558e2a7af5038fefce2e7642d8812834441317",
+        "skills/view/references/tilt.md": "b411c629f24d31a773bdf65cd920530d9a8fd0abfb20955b8563009fe8c57d4c",
         "skills/view/references/zoom-clusters.md": "46e06513d043808b6c0fed2043b75c6d018294088c728ccedd9f92d14a432296",
         "src/clusters/follow.ts": "68a9582ca00a7eb6c73328a4b15f173cdec11d6e592f2de4067974e76108195a",
         "src/clusters/index.ts": "60ecfcbf184828b6c99aae09d1344c5078ccd1ed31bdcbef10fd583db6c5d7f1",
+        "src/core/tilt-engine.ts": "daac11270d763ad44035a6082160a2897ae9842186609ec9e73d66effc23406c",
         "src/core/zoom-range.ts": "d4e664d0658c21479c316c256718be6f954448cfb4011967fe412e8d054a6f79",
-        "src/define-graph.ts": "ad6eed83a20a84d846c2d4a923b84bb17e3805f89b5dfc34ecaa6a5fc347de57",
+        "src/define-graph.ts": "a49f9f66c0b381779b0b7b0b37547e8fccc69eb3b96b964a9c679fed3aae0cbf",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
-        "src/host/graph-instance.ts": "84eadaf2ef178bf4487399496da81f5d6edabed255aeb58f174384335f1ff82e",
-        "src/host/view-control.ts": "b19549cf78258470f99e5c9985490847d7d772b1ac059ae90c347eead1ef3f9c",
-        "src/types.ts": "ac82df4a71a4cfb97e135023fa5fe731ae1652aa87654a150c9edf84fa6ef669"
+        "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
+        "src/host/view-control.ts": "22115edebda4e03764c0dac94e949fbee90bbe218c6f3f20a595acdc88578d3d",
+        "src/tilt/gesture.ts": "10410baf4289b8bd324e991c8cb7d2da08aff23a428347cf92751b15c43d8deb",
+        "src/tilt/index.ts": "3fac59f32f8e92c4587f170690de639863b82156d864f9897d96621a90d9b269",
+        "src/tilt/options.ts": "b2ca05d66f0de41969442fed583fdcdbc4a83b55a61ab13ffc060a67a5b4f8be",
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
-      "outcome": "no-change",
-      "reason": "No view change.",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "updated",
+      "reason": "Tilt into stacked layers section and references/tilt.md: stackedLayers, yaw and pitch, gesture, keys, lasso conflict, what is hidden, straightened or paused.",
       "evidence": [
-        "src/host/graph-core.ts"
+        "src/tilt/engine.ts"
       ]
     },
     "source:docs/content/docs/api/index.mdx": {
@@ -844,13 +856,13 @@
       ]
     },
     "source:src/host/exposure.ts": {
-      "fingerprint": "3a484cef2031a51b59c1e56853f70d0211d6e28d69fc778563862b084c413aa3",
+      "fingerprint": "5eb8b96c845e8f0c28ed1b1240bec9d2169432db9017920051e4da64f206fdf4",
       "snapshot": {
-        "src/host/exposure.ts": "37e453dc285a4b11bad261fdb0b5d8d1ee8882ada433f8c9ecbc075f465f7013"
+        "src/host/exposure.ts": "31690a55710ca04269186884259d617287ec3b6f11eaadb81f0d7c9c6693a336"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Internal change for open merges and partial looks (state bits, merge control, exposure, lifecycle) whose user-facing behaviour is covered by the skills above.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/host/exposure.ts"
       ]
@@ -905,25 +917,25 @@
       ]
     },
     "source:src/host/lifecycle.ts": {
-      "fingerprint": "adcae84dba1e67f6679fe4299f8c2ca63d3b310539c76eca65d7814a3b0c8f19",
+      "fingerprint": "ae29192e39f3eec5686e356ec41008e0792dcca29a4db88ae129fec7f8a78b9d",
       "snapshot": {
-        "src/host/lifecycle.ts": "8f5c5012eb96a37ea7d6aa9afe2fc54c2946258e0da631a1ff6d081638956b3a"
+        "src/host/lifecycle.ts": "316fc9986cc7378459678af172e08ed608bdfbce7b450cb216940a65090a8f06"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Internal change for open merges and partial looks (state bits, merge control, exposure, lifecycle) whose user-facing behaviour is covered by the skills above.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/host/lifecycle.ts"
       ]
     },
     "source:src/host/mount-graph.ts": {
-      "fingerprint": "72018361be9f7bcb5fcee49870ae6555f7cffde3a4f5cdbd062601ad9216e155",
+      "fingerprint": "43c6df0440887c803d586a87a8bf56b8e2cd1c80cc4fbb1c8e246e936cb9b449",
       "snapshot": {
-        "src/host/mount-graph.ts": "e46ad423f28fbd3128127c2884ffe41ff6a6321e10f8d771ae6cd89ad3a6298e"
+        "src/host/mount-graph.ts": "25ca9fa74efa53b0ff17e044092d49a7ba31e03d0fd0088da90e5533feedfd55"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Internal change for open merges and partial looks (state bits, merge control, exposure, lifecycle) whose user-facing behaviour is covered by the skills above.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/host/mount-graph.ts"
       ]
@@ -990,15 +1002,15 @@
       ]
     },
     "source:src/core/pick-index.ts": {
-      "fingerprint": "c8a7b576947d029a6bdc309fc28b79451b86d3bdf4f144594093136c25b80d1d",
+      "fingerprint": "a63010e3a514c23b24178d08ff1c98ed428c445c78542f6fa34703d94cb1bd49",
       "snapshot": {
-        "src/core/pick-index.ts": "791a715d4e00ac98b8bd78024b3dcf584939fabd5e7cc264f141584dde8802a4"
+        "src/core/pick-index.ts": "b7ee3c270290e518a6c3c6faedb3a274a28d21897690f2a9cf57486e8cac2d1a"
       },
-      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/core/pick-index.ts since 1.0.0 read"
+        "src/core/pick-index.ts"
       ]
     },
     "source:src/core/scene.ts": {
@@ -1050,15 +1062,15 @@
       ]
     },
     "source:src/export/svg.ts": {
-      "fingerprint": "9fc8b06e8ada18a8ec97d3ca56babd5afa1d2329b1fc0f15f88b94a33af47621",
+      "fingerprint": "f4120b7d21311115005195efb2e5df8b52c4586965da3d7f1eb7d49fa73e6933",
       "snapshot": {
-        "src/export/svg.ts": "4ea00846f1d46dfe03686fdc9a590da338a0ab6984f3209d177cca9932479c43"
+        "src/export/svg.ts": "c837496ef7484cfd85b68bfdc5be1c4dd06da40456c82316d8e5d6fa34221c51"
       },
-      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/export/svg.ts since 1.0.0 read"
+        "src/export/svg.ts"
       ]
     },
     "source:src/host/state-registry.ts": {
@@ -1147,13 +1159,13 @@
       ]
     },
     "source:src/webgl/renderer.ts": {
-      "fingerprint": "0ab01ac1f28261ae5b56431661b7381fee9a54d481aaf67df2121fdf46c7aca1",
+      "fingerprint": "4ac686b083a3d9ef89bd0a4afd64e03cac0b6bdae30491e5176537e3f2293330",
       "snapshot": {
-        "src/webgl/renderer.ts": "28a8ef6228a9b1652b8ceb31baee63e4e26ff9bc6838237296ec331cf76fc310"
+        "src/webgl/renderer.ts": "428891817d010eba88b55fc25ba4f0d1f5703419ff5dc01287b09f590ffeef35"
       },
-      "head": "1b35b8af299b40069d56be2b149d392365416015",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Internal change (looks plumbing, export snapshot, chaining, renderer without a page) whose user-facing behaviour is covered by the skills above.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/webgl/renderer.ts"
       ]
@@ -1183,7 +1195,7 @@
       ]
     },
     "skill:skills/shapes/SKILL.md": {
-      "fingerprint": "5f88d0aa3233974e26437392e82f4a81854ebfb8dacc51aa120f11f8f4c5f5d2",
+      "fingerprint": "c17dbf8e210bce4d033dfaba876a8e6d691f5456db5939b722d1ccc52d0fc0aa",
       "snapshot": {
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/shapes.mdx": "54adb1d1319dd8c484854e50826c9fe3eed47e43be071b12d19073f7aab8d8e6",
@@ -1191,36 +1203,36 @@
         "skills/shapes/SKILL.md": "c2d0ad9c97515ea267f184ab36854a20bd18f8430a88073176f643828bfd75ed",
         "skills/shapes/references/labels-and-pins.md": "c0e4ae66bda4895ea9ea52ad732a7b3f73d97f269bfeae33e2bac809ab83bb69",
         "skills/shapes/references/maps.md": "bcf6f4641b271d6987b8b61f77acb1c02092dcf3a55b9f26edc7a69dd210a739",
-        "src/core/shape-engine.ts": "fb204a6b9accbcc4930c71e415051da42f6f63dd845497f121239f5d3039133f",
+        "src/core/shape-engine.ts": "fe6b969ba9a323226fa6dd5c89e44e33ef1984641e2b952a579230aa08eca903",
         "src/core/shape-store.ts": "d40bcad9fd3805557e5ca61c74c21a992dc8192ba3b5856b958f4620b47f1c4c",
         "src/core/width-scale.ts": "50c4c93ce11bc11bc724beb23b6a95ff362c9d5eaa912c8cb1a54686b072deb9",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
-        "src/host/graph-instance.ts": "84eadaf2ef178bf4487399496da81f5d6edabed255aeb58f174384335f1ff82e",
+        "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
         "src/shapes/anchor.ts": "faa6c99b6e97aefabe7457db463d272fa46924089916ca0410bbaa0bc9bf2e6b",
         "src/shapes/index.ts": "b1862eb6735485ce72ddc698ab30f71b1a2518bd62364e8635a9a32b6cab4c09",
         "src/shapes/pick.ts": "edf9bfa400511cbb732c20611552a1a3884d802fce262a787d62e632774e5f49",
         "src/shapes/read.ts": "81c55d633f91fd51580d34fa505ccf1a0df7790b9a3346bfcc35815a5f48c713",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "ac82df4a71a4cfb97e135023fa5fe731ae1652aa87654a150c9edf84fa6ef669"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "partial refuses shapes, said in styling.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "src/define-graph.ts"
+        "skills/shapes/SKILL.md"
       ]
     },
     "source:docs/content/docs/api/meta.json": {
-      "fingerprint": "dab045273253a72911b3d930a698e0f4ec97ee01acbe3c1ba6a046411a9255cf",
+      "fingerprint": "1b2cb327e4ec34f180961ae5fe485d131bd3c57e054ebdbd76891b900e4ab918",
       "snapshot": {
-        "docs/content/docs/api/meta.json": "a936d5f82f5615f9c67417fc0bba0a26ba8d8190a1500bfd04e246eb4c354a5f"
+        "docs/content/docs/api/meta.json": "15286d338654ca0d70305348bea710df9f69e02201fc37ac9a454bc01420a5d8"
       },
-      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of docs/content/docs/api/meta.json since 1.0.0 read"
+        "docs/content/docs/api/meta.json"
       ]
     },
     "source:src/core/hierarchy.ts": {
@@ -1311,15 +1323,15 @@
       ]
     },
     "source:src/export/shape-svg.ts": {
-      "fingerprint": "7011b7eb507242c0532ed32c1d48a9fe250b429db6839619187df23bc82b53f2",
+      "fingerprint": "b159f6ca0326428d0a1e6dff2e1978be868c65c9ff31f8bf6faff79f7203a3b6",
       "snapshot": {
-        "src/export/shape-svg.ts": "c8ef2816b093f35727d191fa280391dfa075bdff2a37460f4e6ab908f1749026"
+        "src/export/shape-svg.ts": "b6c7318e0a7be7f68570805f446dbf7506fca10c8848ca83a5242e5d52521ffc"
       },
-      "head": "ce4e77ddc158139baeb6c0e7b00a5a7b21d5c407",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Export internals of PRs 170, 172 or 174 (shapes on maps, shape labels, PNG waiting for fills); the behavior is in the export and shapes skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/export/shape-svg.ts since 0.25.0 read in PRs 170, 172 and 174"
+        "src/export/shape-svg.ts"
       ]
     },
     "source:src/export/svg-format.ts": {
@@ -1348,27 +1360,27 @@
       ]
     },
     "source:src/host/focus-control.ts": {
-      "fingerprint": "cce6bcd7e889c2c9c8c33ce7b5feeab31320b0b7089cb51a52b6f47aa99dfac0",
+      "fingerprint": "e0704c259e385e63dc1cd128733c7d291eb8cba9023517c62f524232ca704b83",
       "snapshot": {
-        "src/host/focus-control.ts": "434a8ce56fee41ebdb15f9eba42826b19862f8243b4f205112e421bf32f8203d"
+        "src/host/focus-control.ts": "e5ac6ae2cd1c97e9d55c95ed2916b238d43011d4d6ecd74f172eee5baacde7c5"
       },
-      "head": "db40df6965db7c3183b51df79162be3456ed992f",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Internal module changed by the opaque definition (ResolvedDefinition), the named payloads, the mount without WebGL2 or the export pixel ratio (PRs 272 to 277); its public effect is taught by the updated skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/host/focus-control.ts since 0.33.0 read"
+        "src/host/focus-control.ts"
       ]
     },
     "source:src/host/framing.ts": {
-      "fingerprint": "50ec43451a30d09b33339bd411607c938a09a077b149b004b58fd3b6f584d394",
+      "fingerprint": "2f4c676949dc1b3be6941af07b00e92cca225e956ec2dca31699c379c317c856",
       "snapshot": {
-        "src/host/framing.ts": "fda1a31c717d727ac1edb981237be10640f6665238e2f52ee608608f5b1c789f"
+        "src/host/framing.ts": "3ed3767096413f7a756103b1f551f97e72b0bc2b5fab8ee9d8f8b7893baf4a8e"
       },
-      "head": "ce4e77ddc158139baeb6c0e7b00a5a7b21d5c407",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Host internals of PRs 170, 172 or 174 (shapes on maps, pins, framing, counting); the behavior is in the shapes, map and view skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/host/framing.ts since 0.25.0 read in PRs 170, 172 and 174"
+        "src/host/framing.ts"
       ]
     },
     "source:src/host/inspect.ts": {
@@ -1492,15 +1504,15 @@
       ]
     },
     "source:src/export/labels.ts": {
-      "fingerprint": "9fdde25d05b3b54ba47e90607933d1b59b115041d03dca9492bb867c697dff3a",
+      "fingerprint": "586a72abb3f63699c1a27c5ddb79c411a97c24012f3530dda1756d19707ad2c8",
       "snapshot": {
-        "src/export/labels.ts": "7ea7ff6a5a10bf81c6c3028cfec07879905ce672ff2b84ed5827d0d573d1de50"
+        "src/export/labels.ts": "d2295df45d64ba9f749a97bb6c8ba683d847a0fb4c9f332c62ba197b67e225be"
       },
-      "head": "f9dad7c5f78a8c7fa46f4a90ff008aeb8a8069eb",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Internal module changed by the split of the host from its page and the graph without a page (PRs 253 to 264); its public effect is taught by core, export, headless and layouts.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/export/labels.ts since 0.32.0 read"
+        "src/export/labels.ts"
       ]
     },
     "source:src/export/png.ts": {
@@ -1552,15 +1564,15 @@
       ]
     },
     "source:src/shapes/labels.ts": {
-      "fingerprint": "e542c2cdefadee14f6688ddd4e5ac7cdde46fb2081f0af51e2f2aea73166568f",
+      "fingerprint": "5e1171667da679c01217a58446af6342526ae22f6d95c7a09fcc684fb573404c",
       "snapshot": {
-        "src/shapes/labels.ts": "fb43babe7b052b88181cb202e5f5ca9cba295c8416a3c42cad204f0c3154863e"
+        "src/shapes/labels.ts": "52f7e29a56839e22071cb393969b0a5c7bdecfe5b45b54791f06b42cf9cbde15"
       },
-      "head": "f9dad7c5f78a8c7fa46f4a90ff008aeb8a8069eb",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Internal module changed by the split of the host from its page and the graph without a page (PRs 253 to 264); its public effect is taught by core, export, headless and layouts.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/shapes/labels.ts since 0.32.0 read"
+        "src/shapes/labels.ts"
       ]
     },
     "source:src/shapes/simplify.ts": {
@@ -1612,15 +1624,15 @@
       ]
     },
     "source:src/webgl/label-layer.ts": {
-      "fingerprint": "bd2d71935ca77efcddea361f8190d65853f679c90c3ff1b137e9cacd429e794f",
+      "fingerprint": "3d35d16cbb546da3b7f5a8a61767727266ab783bf23476a1f9c11341dbc2afa3",
       "snapshot": {
-        "src/webgl/label-layer.ts": "f49892c18eb05b2a421256852b7f09c9f8e21e8311d13a8acbc71373314bf306"
+        "src/webgl/label-layer.ts": "bb75d8034c2ed44f0ceebe7d766a4ac9444d893a08bdb65a16fc8d0c9eedcc13"
       },
-      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/webgl/label-layer.ts since 1.0.0 read"
+        "src/webgl/label-layer.ts"
       ]
     },
     "source:src/webgl/label-levels.ts": {
@@ -1648,7 +1660,7 @@
       ]
     },
     "skill:skills/editor/SKILL.md": {
-      "fingerprint": "3be7c30ce2c8e076bd5a77a1711a3b0142393fa7541a1b45da61dd8a38cebd3f",
+      "fingerprint": "85fa66cdcc742216eaf0c27d5c7e1eaaa847322b11ac6b96d044a87f9d54e460",
       "snapshot": {
         "docs/content/docs/(guide)/editing-shapes.mdx": "838c2e86b6407710b595b77a097b610fa3308e370fd0a7948b52bcdc700596bb",
         "docs/content/docs/api/editor.mdx": "2e72adfd0f2ee2156b57d8b2af0569226d33708ca389f0c8cf38ed2350799b0f",
@@ -1661,17 +1673,17 @@
         "src/db/persist-shapes.ts": "957b4139f282a9bcde37ececc75d3feb1e2206fc36b0aaa2b2221c7dfe5cf716",
         "src/db/presence.ts": "92ada31a3dc5e3f9b3b12e81c2a49f21fd7dd1086adee94b04cd207e8cb87d9e",
         "src/editor/draw.ts": "a22f89beef72156dd3d25dea462a60bb2c3e72a9557067ca2a15e75c1aa3eaeb",
-        "src/editor/editor.ts": "012b29ef91c0a35ac96d683adf2201064805ff3b4bd5ea7061b3d580fb28a2ef",
+        "src/editor/editor.ts": "e13197381eb061abff89e7b61d243164656e29d6ddf5aa8485045ef63701f4eb",
         "src/editor/edits.ts": "439204c5d900bd464c3f4b2af7455c49c2042b27c3194c4c51857fee5c942138",
         "src/editor/index.ts": "c01bcb3f845d604122efd3e0396473e4eb5e1e7adb9d107f57f1fca5c3109f65",
         "src/editor/react.tsx": "7d3916cb89ee5391773f93687443996cd7bddd1a5a0d36e0e18e7a550cd4a0d2",
         "src/editor/view.ts": "52693c80acc770dad2e4749f543a7229d1179fb4b2ec155c079c8ffc80df338d"
       },
-      "head": "e968f627bc3786514b60eac7778fda38efea036c",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "src/editor/editor.ts follows the rename of internals.shape to internals.record; no change for users.",
+      "reason": "The editor pauses while tilted, described in view references/tilt.md.",
       "evidence": [
-        "Diff of src/editor/editor.ts since 0.39.0 read"
+        "src/editor/editor.ts"
       ]
     },
     "source:docs/content/docs/(guide)/index.mdx": {
@@ -1723,15 +1735,15 @@
       ]
     },
     "source:src/editor/screen.ts": {
-      "fingerprint": "8e801d35063df74871097c4d70059430524dc6ed9cbe86d0dffdbe57b6053580",
+      "fingerprint": "0418e2e46a0e94fc27974eecfdbce0282129554350ce4219b397d2a35850685b",
       "snapshot": {
-        "src/editor/screen.ts": "ae0a8e0130bd32832acc4c561fe1917104af8b8dd6c4b08856012b5cb3621184"
+        "src/editor/screen.ts": "9cb080a3dca05edea1217c8acc5f2f0ae464875bcda0f65637ca05a5e5c9d38f"
       },
-      "head": "0e905dbed94d6a3da526c68a6a3b2ddc0def630a",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Deep copy of written geometry and WritableShapeGeometry (PR 189), local flat screen for round shapes on the globe (PR 188); taught by the editor skill.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/editor/screen.ts since 0.27.0 read in PRs 188, 189 and 191"
+        "src/editor/screen.ts"
       ]
     },
     "source:src/editor/text.ts": {
@@ -1843,15 +1855,15 @@
       ]
     },
     "source:src/host/renderer.ts": {
-      "fingerprint": "6c8bd7db658602a6e32c19bf5e4c4fec14e4eac509f7035de3484b466cf74bf7",
+      "fingerprint": "6e54114b6b6c2a093d611ed9115110922a1afe892d4e4c55384c5176a6fc1c59",
       "snapshot": {
-        "src/host/renderer.ts": "42a34f18007878a45e6134747e899bf061133b39dc95c7ddb6ca3bcd48578081"
+        "src/host/renderer.ts": "680845bc660b6ec2c55e6660272cf2ba559fe6e87713ce2095c36796672e34c0"
       },
-      "head": "f1f677d61349e84e9e5a9b449c634d61fde65c96",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Renderer port gains suspend, lost, holding and limits (PRs 223, 225, 227); taught by the core skill.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/host/renderer.ts since 0.29.0 read in PRs 220 to 228"
+        "src/host/renderer.ts"
       ]
     },
     "source:src/core/positions.ts": {
@@ -2071,15 +2083,15 @@
       ]
     },
     "source:src/host/lens-control.ts": {
-      "fingerprint": "74f8f70ca6e0c45402d39832231653427592c4d49c573c08fdc5dfda33f9f437",
+      "fingerprint": "9399e3ec930d14eabef2b374737d9f5d9fc1bbb7c1a33930d46eba1c3663b541",
       "snapshot": {
-        "src/host/lens-control.ts": "0108287ee2008c46e5eb1c5c7a562ea8b99252843ad0ad821bb8af5faad7aa9b"
+        "src/host/lens-control.ts": "1d07df89f30f08c0db7e8af9b5c15cb38a3b860906019c04db41ef4404e4b0e6"
       },
-      "head": "db40df6965db7c3183b51df79162be3456ed992f",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Internal module changed by the opaque definition (ResolvedDefinition), the named payloads, the mount without WebGL2 or the export pixel ratio (PRs 272 to 277); its public effect is taught by the updated skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/host/lens-control.ts since 0.33.0 read"
+        "src/host/lens-control.ts"
       ]
     },
     "source:src/host/position-motion.ts": {
@@ -2323,15 +2335,15 @@
       ]
     },
     "source:src/core/view.ts": {
-      "fingerprint": "ff0c2d6fb68a20337b9a7912b2e0bb8a2901aad134f59139fda92720c84bc04c",
+      "fingerprint": "554e7c3bc837f70f29de2d05ec527402ff4e4128aab99e216413a1160a0c46ef",
       "snapshot": {
-        "src/core/view.ts": "23845d45a4f0e036c2deb8fd70aa61969207d875488c947337874edf87b9f302"
+        "src/core/view.ts": "19fa1bc4facb82d47a79eb6396f125059aede7f3490a9742093a6ddaafa10806"
       },
-      "head": "3a03df65efce1b5b2dc0c1380def40ecd3ee7eb3",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "zoomAt, glideView and easeOut for the wheel glide (PR 230); taught by interaction and view.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/core/view.ts since 0.30.0 read in PRs 230 and 233"
+        "src/core/view.ts"
       ]
     },
     "source:src/export/frozen.ts": {
@@ -2347,19 +2359,19 @@
       ]
     },
     "source:src/host/export-source.ts": {
-      "fingerprint": "041d86813a0a6f9918e65d73af014f4583d76fedafbb17e2e33f4a9d731e6da9",
+      "fingerprint": "a1ca5a0978bb924193992e217d67b3f6cddb82a1fa65d232e48a3216f4b687da",
       "snapshot": {
-        "src/host/export-source.ts": "8bc18b7bb6eb8126f10c89df95e6b9164c3dbf462c7982657c0a194ef2abce88"
+        "src/host/export-source.ts": "19119e33554662344908500561a7b8892c0e2059356b6e06ddba9bb077e81e5a"
       },
-      "head": "1b35b8af299b40069d56be2b149d392365416015",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Internal change (looks plumbing, export snapshot, chaining, renderer without a page) whose user-facing behaviour is covered by the skills above.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/host/export-source.ts"
       ]
     },
     "skill:skills/headless/SKILL.md": {
-      "fingerprint": "b7a6f63f2ed6444799ceb1e7e4c7f35f2acda56faf2a15a26bc0cd82019ea14a",
+      "fingerprint": "4ae10aaf6b425c504dd4ae42f6964ead45ecf907d787cd5e6e0213f13160f19d",
       "snapshot": {
         "docs/content/docs/(guide)/server-side-extracts.mdx": "7606262b5c05d96c4d7f187906d30701be0202501966e181811603dd2e2c999e",
         "docs/content/docs/api/create-graph.mdx": "e8a8eb49fb518ab00463b18819f53ec5009c4d6817dc30ba8828518554211367",
@@ -2370,20 +2382,20 @@
         "skills/headless/references/extracts-at-scale.md": "11c1a5c935446398409aadac74305c7ccacf44ce8b729c11d20cde8b29547092",
         "src/core/chain.ts": "6713423979a80d7b275f27ad52d8e129e653a3190d2c58852e15b64685120602",
         "src/export/index.ts": "68646ce5ee191487009f655ece28244db97593cfe6063a1e0dfa3e33d3cfedd7",
-        "src/export/png.ts": "f77242fa4a2613cd88d102894736059593029cf1b8e977674d03d017c23a3b23",
+        "src/export/png.ts": "f1904ac47617ff7f0cc854034211ea9b3f782268a630268ed5a71b78a4d4501e",
         "src/headless/colors.ts": "5ce33e239a7ddb0ec3b1ad693d5a5c3466318027395c2217656148ead0ff90d2",
         "src/headless/index.ts": "1705effc8c8944f88a2687c2702c50ef3cdd4dbcf6dd6927823fe58b69401686",
-        "src/headless/page.ts": "9087b33719c557b27aaf02b49212e8a5285e938519c822ae7ea0167f91b73426",
+        "src/headless/page.ts": "0608f96be02bc0a4b14006905d89b834f56671a343575adc2f3523ba33084d46",
         "src/headless/read-font.ts": "4ffffdb7317d1cc8708e7504df459a9b3235c30d3cfafc8c742b834f7c3c0cd0",
         "src/headless/text-estimate.ts": "5d4fc7b8aa1915c40b0f9b51c3d750d512a12b94ac5ead099c07a7f3bbe660cb",
-        "src/host/graph-core.ts": "49b8392a4aaa6d5a3f94a260a0dffe0f33d1bdc87cb284c901a22bdbe8d4c504",
-        "src/host/graph-instance.ts": "84eadaf2ef178bf4487399496da81f5d6edabed255aeb58f174384335f1ff82e"
+        "src/host/graph-core.ts": "13a4a1ebfab978bb7e74f5eef0bbfdde18a81eb5cc55150affe3c46132cf6e55",
+        "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "No change without a page.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "src/host/graph-core.ts"
+        "skills/headless/SKILL.md"
       ]
     },
     "source:src/core/label-metrics.ts": {
@@ -2471,15 +2483,15 @@
       ]
     },
     "source:src/host/anchor-host.ts": {
-      "fingerprint": "a96fb23568e961fcaa5998d3d4416f2a592459f624526f7eafee805274f9084d",
+      "fingerprint": "d6ed5730d1cce333576214e5cd0e03d9997e93465b273402ca6cc3ea81b5b68f",
       "snapshot": {
-        "src/host/anchor-host.ts": "eab645aa3978ff7363ad01b77452620cf506b5570bedd6e456edbc764c76a061"
+        "src/host/anchor-host.ts": "5feae06d376d52a11c78bb08fd56d2d61db4ec9ea1e4d2b1b103cff5de9d6f29"
       },
-      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/host/anchor-host.ts since 1.0.0 read"
+        "src/host/anchor-host.ts"
       ]
     },
     "source:src/host/bridges.ts": {
@@ -2519,15 +2531,15 @@
       ]
     },
     "source:src/host/page-lifecycle.ts": {
-      "fingerprint": "0c1fa4f5a8f53d3fb950a6a90819c6095d9e524c7f9c40d253588c15d5ff77a4",
+      "fingerprint": "66364661bfd324b857c43852a514a96d8f79791a0691f6299f63dab6cae46050",
       "snapshot": {
-        "src/host/page-lifecycle.ts": "e28c13b86102794a58bf0bd1a4edbbe3ff45996992f07bb9431d6f94b8d32df3"
+        "src/host/page-lifecycle.ts": "802ab825044745f43cb8480db4f72f16816f2e65ef9a88a32b8cc3ac737b35a4"
       },
-      "head": "f9dad7c5f78a8c7fa46f4a90ff008aeb8a8069eb",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Internal module changed by the split of the host from its page and the graph without a page (PRs 253 to 264); its public effect is taught by core, export, headless and layouts.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of src/host/page-lifecycle.ts since 0.32.0 read"
+        "src/host/page-lifecycle.ts"
       ]
     },
     "source:src/host/palette-colors.ts": {
@@ -2579,15 +2591,15 @@
       ]
     },
     "source:docs/content/docs/(guide)/versioning.mdx": {
-      "fingerprint": "c0c2b11eb100a345e057364d971d976756d7b586ff26146b2e6dffa5480ea0cd",
+      "fingerprint": "5dfd9243c6174fc6c4682cc43d05268d268409ac93873394820210443d5b34e3",
       "snapshot": {
-        "docs/content/docs/(guide)/versioning.mdx": "eedeec09849de48b0744f73ee4952e2d960ee59092ef4f89d74346662591ec38"
+        "docs/content/docs/(guide)/versioning.mdx": "eb41831037986916ca693e046bcc1a637c59563fb3b292e623f5d2f1a853a524"
       },
-      "head": "12cab7f94043d48e30cdf46a458a1adb93abafe4",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Versioning wording for 1.0.0 (README, getting started, versioning page); no skill teaches it.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "Diff of docs/content/docs/(guide)/versioning.mdx since 0.41.1 read"
+        "docs/content/docs/(guide)/versioning.mdx"
       ]
     },
     "source:docs/og/card.ts": {
@@ -2675,13 +2687,13 @@
       ]
     },
     "source:src/resolved-definition.ts": {
-      "fingerprint": "54b8d5a6df21a6e1b7dc337593e7bef14aa08f9e858c7ecd48264ec741664c35",
+      "fingerprint": "dfdbf13ae359dea1cbf0a39f4e8b6e53de4a9d0b3122e110830028de9890f5d4",
       "snapshot": {
-        "src/resolved-definition.ts": "2db9c262726bb3eed6351c96b5285f90afa61ca21c9a845f4bdad8355e9828b5"
+        "src/resolved-definition.ts": "f49851679974d36fb8f255eef961785e9e487b03c4c62641f38e4b02b39b5a56"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Internal change for open merges and partial looks (state bits, merge control, exposure, lifecycle) whose user-facing behaviour is covered by the skills above.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/resolved-definition.ts"
       ]
@@ -2795,27 +2807,27 @@
       ]
     },
     "skill:skills/agent/SKILL.md": {
-      "fingerprint": "6014cb70e4daf80918746b9ff4740ae863b6ff3f3b4735ffb358e1f4d5af95e9",
+      "fingerprint": "ddd81622d1cef22bc09de9724790154539138234c3628c76d0fc04e588e15799",
       "snapshot": {
         "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
         "docs/content/docs/api/agent-vite.mdx": "64d6d8be4e368f5c9e665da4dce3016bec4b1a6e69c934869d7515be92c1ea48",
         "docs/content/docs/api/agent.mdx": "e2c5a3be01ee25e3e95cba869d26ba1313be46fa745b5ffb405f486c00647480",
         "skills/agent/SKILL.md": "90d20be707d6be8b316f09e1242bcb26d64953e6083b30403589dbd7727123ed",
-        "src/agent/act.ts": "c197ec44ccc41aea9b2d9c903dedbb175ac58e108a7d805398372c1dc7ff234f",
+        "src/agent/act.ts": "ade8054a4e2cddd54b9d9d7c7693467288e6b5ae4837fffe7cdfef8a994ba451",
         "src/agent/agent.ts": "679656ad864884ff43b26d3f448dc203200b10066f9834cf3cef70d5090a34cf",
         "src/agent/cli.ts": "60879463b64d136642b66b439c872a6873c8cf63c208b255f2862b173dadad21",
         "src/agent/dev.ts": "4cf97f21da1e4d032fc54797311bdaaf1f1a4ff7de90d9dd23658081c27b340a",
         "src/agent/index.ts": "4ba0c84f4ec0e2425d2bfc16400c3bf2ca33435788c08c1ce2a8e5170dbd97d5",
         "src/agent/query.ts": "eb2aca90eeea725dcc5474166ab8c667985c10e6bb3d326bf65638df6cc83305",
-        "src/agent/read.ts": "e6b1d9d974afc55452b2120fa6580f07683cf1ca7894d66e1457bd3c41f68c32",
+        "src/agent/read.ts": "5db864742d84ca2e968b47d14d2d3e60f8c216bb04a6336c2a2ce49d470fb83c",
         "src/agent/types.ts": "ef3977914df6d8a0b5698a1a9753ec57898edff3566c7f1bc9e698a958e4f6f1",
         "src/agent/vite.ts": "bb87b8b5b3077c94dac431ae3c55200d7e5865bd34d9ae4bc848db2de78c90e8"
       },
-      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "The bridge reads state names through the allocated bits; no change visible to an agent.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "src/agent/read.ts"
+        "skills/agent/SKILL.md"
       ]
     },
     "source:src/agent/keys.ts": {
@@ -3332,6 +3344,198 @@
       "reason": "Internal change for open merges and partial looks (state bits, merge control, exposure, lifecycle) whose user-facing behaviour is covered by the skills above.",
       "evidence": [
         "src/host/merge-control.ts"
+      ]
+    },
+    "source:src/core/geo-arc.ts": {
+      "fingerprint": "8db852fde5cdbed57734db888e9970a670005649438082e9ac4f43f12724e13f",
+      "snapshot": {
+        "src/core/geo-arc.ts": "8c75797e12f917e8534ed1186d34af64bf9dbc09700ad7a0ee6ccd90bd63ff51"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/core/geo-arc.ts"
+      ]
+    },
+    "source:src/core/globe.ts": {
+      "fingerprint": "899f948247746072d565af1da52d21d1f9f7a8723df64ad7cc89afdf43a08285",
+      "snapshot": {
+        "src/core/globe.ts": "897e69dbe5ba78673eeb50386e550142149fc05282d3797a0b9960f0b48c3128"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/core/globe.ts"
+      ]
+    },
+    "source:src/core/spatial.ts": {
+      "fingerprint": "70fd794fac699656e58be23fee144a9a43f1c61c24171d91afb72850ae22fff0",
+      "snapshot": {
+        "src/core/spatial.ts": "ae7a756a028764998f4fa2f2115b2d4586b70ce4aeaacd3d6383ebf89e902e2b"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/core/spatial.ts"
+      ]
+    },
+    "source:src/host/camera.ts": {
+      "fingerprint": "65fac97b7e8580263c8cc542dfe6d3c85b5d3e8ae9cff6adb80f523efe3e8c0f",
+      "snapshot": {
+        "src/host/camera.ts": "4540ec7d726fa7b56f5f0c2340c50998000ce97f7131928105fdf2a0c8ad76a3"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/host/camera.ts"
+      ]
+    },
+    "source:src/host/inputs.ts": {
+      "fingerprint": "b68a21f25386b97ba2ffd95a5e6901b7c38cf72a83dd7583844a99bec0c8f189",
+      "snapshot": {
+        "src/host/inputs.ts": "244aea7954e7bbb1327549fc589eb79aab525faa952dfffd376c38d44592ed4d"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/host/inputs.ts"
+      ]
+    },
+    "source:src/tilt/engine.ts": {
+      "fingerprint": "942a2c358a968e40f5a5afef1614ef005c5fb23440eebb5e27229f772042e65a",
+      "snapshot": {
+        "src/tilt/engine.ts": "8f902ce7a61741d3b3d065a7db8e77115e561524676175b35ace8031f36b712c"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/tilt/engine.ts"
+      ]
+    },
+    "source:src/tilt/frame.ts": {
+      "fingerprint": "b33161265f9b793dd004091d5582fc248e6ff75953172660ce280c7a53f0f823",
+      "snapshot": {
+        "src/tilt/frame.ts": "081289c4db0296a6a414092020810c9e2ece72a3002bbb627f10b9b12f4df27f"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/tilt/frame.ts"
+      ]
+    },
+    "source:src/tilt/interaction.ts": {
+      "fingerprint": "b97df1dffe3b546654b94068d4018a52dba8c7d8f8d0eb5949f6b2999d338aac",
+      "snapshot": {
+        "src/tilt/interaction.ts": "1b7987e641b7d88e6d5c4278e02a47f33e62c021d3a799c583f1c783c18bc6b3"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/tilt/interaction.ts"
+      ]
+    },
+    "source:src/tilt/labels.ts": {
+      "fingerprint": "962e309232b0615e86cb5383a31a4611317bef4038cf22e5ee862b1a33022369",
+      "snapshot": {
+        "src/tilt/labels.ts": "032c63f828a148e10f89a6ac133810c3f342678831e9bc25e097c1a7bceffe2c"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/tilt/labels.ts"
+      ]
+    },
+    "source:src/tilt/layer.ts": {
+      "fingerprint": "3c9b9b23e8ce9615712f8bd7d5de988f95a03c04465a1ddd35732ca53c3680d2",
+      "snapshot": {
+        "src/tilt/layer.ts": "34d80244be28d8010fa7a82c9d80b7ee033f73a2524ffa88ac649afae2a692ce"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/tilt/layer.ts"
+      ]
+    },
+    "source:src/tilt/layout.ts": {
+      "fingerprint": "645e2e1e837ab8af5c765eff82cbc37ad1ae46bf916afc3af115dbf554d85750",
+      "snapshot": {
+        "src/tilt/layout.ts": "dfa7e8f4b6b85787e84abd3f9304e47838c71418d347b3007d2454394a7b896a"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/tilt/layout.ts"
+      ]
+    },
+    "source:src/tilt/picking.ts": {
+      "fingerprint": "0395669f992f5aa5abb1dd25768ed23b8dc6808122e0498d6279cae65707b3cb",
+      "snapshot": {
+        "src/tilt/picking.ts": "cfd713069e09ed6d351c5f828935751a9836ece6ebd5d534a153dc1909fb26ff"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/tilt/picking.ts"
+      ]
+    },
+    "source:src/tilt/plane-shaders.ts": {
+      "fingerprint": "47a529374dd6bf87e3df7d1815aa654754a9bca0023ee18bb706ad9b992ec47d",
+      "snapshot": {
+        "src/tilt/plane-shaders.ts": "3151131e7218d813a91601d07b1663595c9913f364bce101afae2c7121adbffa"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/tilt/plane-shaders.ts"
+      ]
+    },
+    "source:src/tilt/shaders.ts": {
+      "fingerprint": "81d5f582b260f6ee1b84146802e7d9ea98b5047543485026afeebe584212534c",
+      "snapshot": {
+        "src/tilt/shaders.ts": "89fe67c75c7cb5b7892ae7d821a58bfb67d899680cb318fae2b61025200ed9b8"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/tilt/shaders.ts"
+      ]
+    },
+    "source:src/tilt/tokens.ts": {
+      "fingerprint": "cecb4c778d972dd6fc976a6e83e7ae846d8681159fee7d5c43ed30ba98c8a4bc",
+      "snapshot": {
+        "src/tilt/tokens.ts": "016d0267b7a4bc34c7df2cddc3e4d2c4695a714c82bf58779d84cfe71ad4e48a"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/tilt/tokens.ts"
+      ]
+    },
+    "source:src/tilt/view.ts": {
+      "fingerprint": "4b6551ff596a002dd283430ca78c3899cd2bb0bda257420cffe554c819a19783",
+      "snapshot": {
+        "src/tilt/view.ts": "4a370c2e200dc9ed20249c4da2d6efebfd3ad8a7c5b18a4b6405f274b129cae3"
+      },
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "evidence": [
+        "src/tilt/view.ts"
       ]
     }
   }
