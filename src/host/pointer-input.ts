@@ -4,7 +4,7 @@ import type { Hierarchy } from '../core/hierarchy'
 import { edgesBetween, forEachNodeInside } from '../core/lasso'
 import type { Positions } from '../core/positions'
 import type { Scene } from '../core/scene'
-import type { TiltLayout } from '../core/tilt-engine'
+import type { PinchControl, TiltLayout } from '../core/tilt-engine'
 import { edgePush, panBy, wheelFactor, wheelPixels, zoomAround } from '../core/view'
 import type { Sight } from '../core/visibility'
 import { listenPinch, type PinchGesture } from '../dom/gestures'
@@ -85,6 +85,7 @@ interface Pinch {
   readonly points: Map<number, Point>
   center: Point
   distance: number
+  session: PinchControl | null
 }
 
 interface ToolGesture {
@@ -191,6 +192,7 @@ function stopGesture(current: Gesture): void {
 export class PointerInput {
   #gesture: Gesture | null = null
   #pinch: Pinch | null = null
+  #tail: { readonly session: PinchControl; readonly id: number } | null = null
   #autoPanning = false
   #autoPanTime = -1
   #pendingMove: PointerMove | null = null
@@ -725,7 +727,16 @@ export class PointerInput {
       [id, last],
       [event.pointerId, this.#local(event)],
     ])
-    this.#pinch = { points, ...pinchShape(points) }
+    const source = this.#source
+    const interaction = source.definition().interaction
+    const session =
+      this.#activeTool()?.pinch?.(
+        source.views.base(),
+        { zoom: interaction.zoom !== false, pan: interaction.pan },
+        points,
+      ) ?? null
+    this.#tail = null
+    this.#pinch = { points, ...pinchShape(points), session }
     this.#canvas.setPointerCapture?.(event.pointerId)
     this.updateCursor()
   }
@@ -734,6 +745,12 @@ export class PointerInput {
     const source = this.#source
     if (!source.surface().viewGestures) return
     const { center, distance } = pinchShape(current.points)
+    if (current.session) {
+      current.session.move(current.points)
+      current.center = center
+      current.distance = distance
+      return
+    }
     const definition = source.definition()
     const { zoom, pan } = definition.interaction
     const views = source.views
@@ -748,12 +765,15 @@ export class PointerInput {
     views.commit(view, 'user')
   }
 
-  #endPinch(current: Pinch, event: PointerEvent): void {
+  #endPinch(current: Pinch, event: PointerEvent, cancelled: boolean): void {
     const canvas = this.#canvas
+    const session = current.session
     current.points.delete(event.pointerId)
     if (canvas.hasPointerCapture?.(event.pointerId)) canvas.releasePointerCapture(event.pointerId)
     this.#pinch = null
     const [rest] = current.points
+    this.#tail = session && !cancelled && rest ? { session, id: rest[0] } : null
+    if (session && !this.#tail) session.end(cancelled)
     if (rest) {
       const [id, point] = rest
       this.#gesture = {
@@ -1016,7 +1036,7 @@ export class PointerInput {
     const source = this.#source
     const pinch = this.#pinch
     if (pinch?.points.has(event.pointerId)) {
-      this.#endPinch(pinch, event)
+      this.#endPinch(pinch, event, cancelled)
       return
     }
     const held = this.#toolGesture
@@ -1036,6 +1056,11 @@ export class PointerInput {
       source.emitter.emit('dragend', this.#dragEvent(ended.drag, event))
     }
     if (source.destroyed()) return
+    if (this.#tail?.id === ended.id) {
+      const tail = this.#tail
+      this.#tail = null
+      tail.session.end(cancelled)
+    }
     if (ended.lasso) {
       this.#drawLasso(null)
       if (!cancelled && ended.moved) this.#selectInside(ended.lasso, ended.lassoScreen)
@@ -1199,6 +1224,7 @@ export class PointerInput {
     }
     const pinch = this.#pinch
     this.#pinch = null
+    this.#tail = null
     for (const id of pinch?.points.keys() ?? []) {
       if (canvas.hasPointerCapture?.(id)) canvas.releasePointerCapture(id)
     }

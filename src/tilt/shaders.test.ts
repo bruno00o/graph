@@ -31,11 +31,11 @@ const cases: readonly (readonly [string, string, string])[] = [
     '2d9838de395c4adf2b7272f3ac99d27f331896b277ddcdeb1213f1c4617b873f',
   ],
   ['curveVertex', curveVertex, '086f41f5b82c7bebbd9824a557a5f63701fc3d87bf17c119d8cf43b8cd8371e0'],
-  ['labelVertex', labelVertex, '0c953fd67a6384e056f52d481b1d9c57cc567631f10ff9eedaac43baccd7f788'],
+  ['labelVertex', labelVertex, '6cf7eb93b541758e93bd7cb25becc21f8fc4183bcb2d75305085fde2f6a6e9bb'],
   [
     'labelVertexOf(false)',
     labelVertexOf(false),
-    '8374cf7160d04683d17d1383f8e39b8043820069f51c6e648b062fa0033dfe4d',
+    'fd95bb26f528c556caca8686cd6a9b1c1305daf02a5872276680dab7ef8331f9',
   ],
   [
     'labelFragment',

@@ -36,6 +36,7 @@ function warnings(state: TiltWarningState): readonly (readonly [string, string])
 interface LayoutCache {
   readonly names: readonly string[]
   readonly nodeLayers: Int32Array
+  readonly hidden: string
   readonly bounds: Bounds | null
   readonly scale: number
   readonly layout: TiltLayout
@@ -47,6 +48,7 @@ interface HostLayoutCache {
   readonly positionsVersion: number
   readonly names: readonly string[]
   readonly nodeLayers: Int32Array
+  readonly hidden: string
   readonly active: boolean
   readonly pitch: number
   readonly layout: TiltLayout | null
@@ -72,17 +74,26 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
   const hostCaches = new WeakMap<object, HostLayoutCache>()
   const engine: TiltEngine = {
     layout(layers, bounds, scale = 1) {
+      const hidden = layers.hiddenNames().join('\u0000')
       const cached = layoutCache
       if (
         cached?.names === layers.names &&
         cached.nodeLayers === layers.nodeLayers &&
+        cached.hidden === hidden &&
         cached.scale === scale &&
         sameBounds(cached.bounds, bounds)
       ) {
         return cached.layout
       }
       const layout = resolveTiltLayout(engine, options, layers, bounds, scale)
-      layoutCache = { names: layers.names, nodeLayers: layers.nodeLayers, bounds, scale, layout }
+      layoutCache = {
+        names: layers.names,
+        nodeLayers: layers.nodeLayers,
+        hidden,
+        bounds,
+        scale,
+        layout,
+      }
       return layout
     },
     frame(layout, palette, color) {
@@ -91,7 +102,13 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
       const planes = layout.planes
       const frame: TiltFrame = {
         layout,
-        planes: planes ? { fill: color(planes.fill), stroke: color(planes.stroke) } : null,
+        planes: planes
+          ? planes.map((plane) => ({
+              height: plane.height,
+              fill: color(plane.fill),
+              stroke: color(plane.stroke),
+            }))
+          : null,
       }
       frameCache = { layout, palette, frame }
       return frame
@@ -124,6 +141,7 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
       return [...heights]
     },
     hostLayout(cache, surface, sceneVersion, positionsVersion, layers, active, bounds, pitch = 0) {
+      const hidden = layers.hiddenNames().join('\u0000')
       const cached = hostCaches.get(cache)
       if (
         cached?.surface === surface &&
@@ -131,6 +149,7 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
         cached.positionsVersion === positionsVersion &&
         cached.names === layers.names &&
         cached.nodeLayers === layers.nodeLayers &&
+        cached.hidden === hidden &&
         cached.active === active &&
         cached.pitch === pitch
       ) {
@@ -144,6 +163,7 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
         positionsVersion,
         names: layers.names,
         nodeLayers: layers.nodeLayers,
+        hidden,
         active,
         pitch,
         layout,
