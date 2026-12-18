@@ -33,7 +33,7 @@ export function createTiltLayer(
   }
 
   function drawPlane(context: TiltDrawContext, height: number): void {
-    const bounds = context.layout.bounds
+    const bounds = context.layout.planeBounds?.get(height) ?? context.layout.bounds
     const colors = context.planes
     if (!bounds || !colors || (context.view.pitch ?? 0) === 0) return
     const pass = planeProgram()

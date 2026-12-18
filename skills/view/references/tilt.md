@@ -42,7 +42,7 @@ The default lasso also uses Shift. To keep the two gestures unambiguous, `define
 The remaining surfaces never draw a misleading tilted geometry silently, and each logs a development warning when it applies:
 
 - Groups and containers, hulls and shapes are hidden, and their labels are hidden too. The background grid is also hidden.
-- Routed, bundled and waypoint edges straighten. Edge bridges are omitted and, on stencil-capable devices, the edge-density cap is not applied; each of the two logs a warning only when the graph uses it.
+- Routed and bundled edges straighten. Waypoint edges keep their bends, laid on their layer plane; their labels still sit on the chord. Edge bridges are omitted and, on stencil-capable devices, the edge-density cap is not applied; each of the two logs a warning only when the graph uses it.
 - The lens is disabled. The minimap keeps its flat raster but hides its view rectangle, and preserves the angles when panning.
 - An existing editor pauses: it cancels the current gesture, proposes the text being typed, hides handles and previews, and ignores its tools and keys. It resumes on a flat view with its history and subscriptions intact. Creating an editor while tilted is refused with an error.
 - Exports stay flat: every export reads the stacked layers flattened to the ground plane. Agent snapshots and queries keep the tilted view and project nodes at their own heights.

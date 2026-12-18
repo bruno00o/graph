@@ -367,13 +367,15 @@ describe('defineGraph', () => {
     expect(Object.isFrozen(stackedLayers())).toBe(true)
     const layers = new MarkLayers()
     layers.setMarks(definition.marks)
-    const layout = engine.layout(layers, { minX: 0, minY: 0, maxX: 600, maxY: 300 })
+    const layout = engine.layout(layers, { bounds: { minX: 0, minY: 0, maxX: 600, maxY: 300 } })
     expect(layout.engine).toBe(engine)
     expect(layout.gap).toBe(120)
     expect([...layout.layerHeights]).toEqual([240])
     expect(layout.planes).toEqual({ fill: 'red', stroke: 'var(--graph-plane-stroke, #6e8d8b)' })
     const automatic = engineOf(defineGraph({ marks: [layered], tilt: stackedLayers() }))
-    const automaticLayout = automatic.layout(layers, { minX: 0, minY: 0, maxX: 600, maxY: 300 })
+    const automaticLayout = automatic.layout(layers, {
+      bounds: { minX: 0, minY: 0, maxX: 600, maxY: 300 },
+    })
     expect(automaticLayout.gap).toBe(100)
     expect([...automaticLayout.layerHeights]).toEqual([100])
     expect(automaticLayout.planes).toEqual({
@@ -383,11 +385,11 @@ describe('defineGraph', () => {
     const noPlanes = engineOf(
       defineGraph({ marks: [layered], tilt: stackedLayers({ planes: false }) }),
     )
-    expect(noPlanes.layout(layers, null).planes).toBeNull()
+    expect(noPlanes.layout(layers, { bounds: null }).planes).toBeNull()
     const withPlanes = engineOf(
       defineGraph({ marks: [layered], tilt: stackedLayers({ planes: true }) }),
     )
-    expect(withPlanes.layout(layers, null).planes).toEqual({
+    expect(withPlanes.layout(layers, { bounds: null }).planes).toEqual({
       fill: 'var(--graph-plane-fill, #6e8d8b1a)',
       stroke: 'var(--graph-plane-stroke, #6e8d8b)',
     })

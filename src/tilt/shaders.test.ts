@@ -13,6 +13,7 @@ import {
   nodeFragment,
   nodeVertex,
 } from '../webgl/shaders'
+import { waypointVertex } from '../webgl/waypoint-shaders'
 import { planeFragment, planeVertex } from './plane-shaders'
 import { tiltHeader, tiltShader } from './shaders'
 
@@ -24,13 +25,13 @@ const cases: readonly (readonly [string, string, string])[] = [
     nodeFragment,
     '82b98c3bf4e074f4f8a300b82631fdb81fcba86428eddb390df7bea4adf40ce9',
   ],
-  ['edgeVertex', edgeVertex, '4fa3fc55d364eb87400b83fcad17feb825161a45f07a032d427a95bc8192074b'],
+  ['edgeVertex', edgeVertex, '474f8dc4518852c5579deedb1ababb8a4cc7eacef7333ebcdd888b3cbd2563fc'],
   [
     'clippedEdgeFragment',
     clippedEdgeFragment,
     '2d9838de395c4adf2b7272f3ac99d27f331896b277ddcdeb1213f1c4617b873f',
   ],
-  ['curveVertex', curveVertex, '086f41f5b82c7bebbd9824a557a5f63701fc3d87bf17c119d8cf43b8cd8371e0'],
+  ['curveVertex', curveVertex, '950ed7e12324d0ea85ba2aa6a13af474fa8cf91835b8e1624f27eb48f44466ea'],
   ['labelVertex', labelVertex, '0c953fd67a6384e056f52d481b1d9c57cc567631f10ff9eedaac43baccd7f788'],
   [
     'labelVertexOf(false)',
@@ -47,6 +48,11 @@ const cases: readonly (readonly [string, string, string])[] = [
     'badgeFragment',
     badgeFragment,
     '4eebf7433af4981ea682cac36384fa45310c5aa87eff6795ef01e4289413dd97',
+  ],
+  [
+    'waypointVertex',
+    waypointVertex,
+    'ddce4f4c31227581c6ed6bb86c42657772e05b231b3d5b3220e38eb9fa246258',
   ],
 ]
 

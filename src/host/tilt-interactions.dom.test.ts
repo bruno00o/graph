@@ -7,7 +7,7 @@ import {
 } from '../core/tilt-engine'
 import { viewProjection } from '../core/view'
 import { defineGraph } from '../define-graph'
-import { groups, nodes } from '../marks'
+import { edges, groups, nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
 import { stackedLayers } from '../tilt'
 import type { InteractionOptions, Point, View } from '../types'
@@ -160,6 +160,46 @@ describe('tilt interactions', () => {
     expect(point.x).toBeCloseTo(400, 8)
     expect(point.y).toBeCloseTo(300, 8)
     raised.destroy()
+  })
+
+  it('frames waypoint bends in whole and selective fits under tilt', () => {
+    interface Link {
+      readonly id: string
+      readonly from: string
+      readonly to: string
+      readonly via: readonly (readonly [number, number])[]
+    }
+    const links: Link[] = [{ id: 'ab', from: 'a', to: 'b', via: [[100, 400]] }]
+    const definition = defineGraph({
+      marks: [
+        edges<Link>(links, { source: 'from', target: 'to', waypoints: (link) => link.via }),
+        nodes<Item>(
+          [
+            { id: 'a', x: 0, y: 0 },
+            { id: 'b', x: 200, y: 0 },
+          ],
+          { x: 'x', y: 'y' },
+        ),
+      ],
+      tilt: stackedLayers({ maxPitch: pitch }),
+    })
+    const inside = (point: Point) => {
+      expect(point.x).toBeGreaterThanOrEqual(32)
+      expect(point.x).toBeLessThanOrEqual(768)
+      expect(point.y).toBeGreaterThanOrEqual(32)
+      expect(point.y).toBeLessThanOrEqual(568)
+    }
+    const whole = mount(definition, { ...tilted, zoom: 8 })
+    whole.view.fit({ duration: 0 })
+    dom.flushFrames()
+    inside(screen(whole.view.get(), { x: 100, y: 400 }, 0))
+    whole.destroy()
+
+    const selective = mount(definition, { ...tilted, zoom: 8 })
+    selective.view.fit({ edges: ['ab'], duration: 0 })
+    dom.flushFrames()
+    inside(screen(selective.view.get(), { x: 100, y: 400 }, 0))
+    selective.destroy()
   })
 
   it('leaves hidden group boxes out of whole and selective fits', () => {
