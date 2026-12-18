@@ -1,3 +1,4 @@
+import type { FollowHost } from '../core/follow'
 import type { GraphModel } from '../core/graph-model'
 import type { Hierarchy } from '../core/hierarchy'
 import { type AnyIssue, describeIssues, IssueSet } from '../core/issues'
@@ -71,6 +72,7 @@ export interface ReadSource {
   readonly projection: Projection
   readonly hierarchy: Hierarchy
   readonly support: SupportIndex
+  readonly traces: () => FollowHost | null
   readonly scene: Scene
   readonly buffers: StateBuffers
   readonly emitter: Emitter
@@ -120,15 +122,21 @@ export class DataReads {
   }
 
   refreshIssues(): void {
-    const { model, hierarchy, support, scene } = this.#source
+    const { model, hierarchy, support, traces, scene } = this.#source
+    const host = traces()
     const version =
-      model.issueVersion + hierarchy.issueVersion + support.issueVersion + scene.shapes.issueVersion
+      model.issueVersion +
+      hierarchy.issueVersion +
+      support.issueVersion +
+      (host?.issueVersion ?? 0) +
+      scene.shapes.issueVersion
     if (version === this.#issuesAt) return
     this.#issuesAt = version
     const found: AnyIssue[] = []
     model.collectIssues(found)
     hierarchy.collectIssues(found)
     support.collectIssues(found)
+    host?.collectIssues(found)
     scene.shapes.collectIssues(found)
     const added = this.#issues.refresh(found)
     if (!added) return

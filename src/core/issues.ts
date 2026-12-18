@@ -74,7 +74,7 @@ export interface ParentCycleIssue {
   readonly parent: Key
 }
 
-/** An edge whose `supportedBy` names a key that is no edge drawn from the data. */
+/** An edge whose `supportedBy` or `follow` names a key that is no edge drawn from the data. */
 export interface MissingCarrierIssue {
   /** Type of the issue. */
   readonly type: 'missing-carrier'

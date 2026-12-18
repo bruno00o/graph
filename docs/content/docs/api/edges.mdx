@@ -138,6 +138,10 @@ type LineGeometry = LineStringGeometry | MultiLineStringGeometry
 
 <api-table path="index.ts" name="MultiLineStringGeometry" />
 
+## Follow
+
+`follow` gives, for each edge, a key or a list of keys of the edges whose trace it draws along, in order from its source to its target. A key that names no edge is reported in `issues` as `missing-carrier` and skipped until that edge arrives. See [Follow](/docs/marks#follow) for the rules. It cannot be combined with `waypoints` or `merge` on the same mark.
+
 ## Parallel edges and loops
 
 Edges that share the same two nodes, in either direction, bend apart in symmetric arcs; an edge alone on its pair stays straight. An edge from a node to itself is a loop, and several loops nest. There is no option for the curvature yet.
@@ -159,6 +163,7 @@ type AggregateEdgeOptions<T> = Omit<
   | 'source'
   | 'target'
   | 'supportedBy'
+  | 'follow'
   | 'merge'
   | 'aggregate'
   | 'aggregateMembers'

@@ -331,3 +331,39 @@ describe('restored positions', () => {
     expect(positions.restored[index]).toBe(0)
   })
 })
+
+describe('takeMoved', () => {
+  it('tracks nothing until asked', () => {
+    const positions = new Positions()
+    positions.set(3, 1, 2)
+    expect(positions.takeMoved()).toBeNull()
+  })
+
+  it('lists the exact indices written since the last take and clears them', () => {
+    const positions = new Positions()
+    positions.trackMoves()
+    positions.set(3, 1, 2)
+    positions.set(7, 4, 5)
+    positions.set(3, 6, 7)
+    expect(positions.takeMoved()).toEqual([3, 7, 3])
+    expect(positions.takeMoved()).toEqual([])
+  })
+
+  it('reports everything moved once the list overflows', () => {
+    const positions = new Positions()
+    positions.trackMoves()
+    for (let index = 0; index < 3000; index++) positions.set(index, index, index)
+    expect(positions.takeMoved()).toBeNull()
+    positions.set(1, 0, 0)
+    expect(positions.takeMoved()).toEqual([1])
+  })
+
+  it('reports everything moved after a rebase', () => {
+    const positions = new Positions()
+    positions.trackMoves()
+    positions.set(0, 1, 2)
+    positions.takeMoved()
+    positions.rebase(10, 10)
+    expect(positions.takeMoved()).toBeNull()
+  })
+})

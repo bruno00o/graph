@@ -651,3 +651,52 @@ describe('defineGraph', () => {
     ).toThrow(TypeError)
   })
 })
+
+describe('follow option', () => {
+  const followed = [
+    { id: 'f', from: 'a', to: 'b', over: ['e1'], via: [[100, 100] as [number, number]] },
+  ]
+  const carried = [{ id: 'e1', from: 'a', to: 'b', via: [[100, 100] as [number, number]] }]
+
+  it('refuses follow combined with merge on the same edge mark', () => {
+    expect(() =>
+      defineGraph({
+        marks: [edges(followed, { source: 'from', target: 'to', follow: 'over', merge: true })],
+      }),
+    ).toThrow(TypeError)
+    expect(() =>
+      defineGraph({
+        marks: [
+          edges(followed, {
+            source: 'from',
+            target: 'to',
+            follow: 'over',
+            merge: { by: 'id' },
+          }),
+        ],
+      }),
+    ).toThrow(TypeError)
+  })
+
+  it('refuses follow combined with waypoints on the same edge mark', () => {
+    expect(() =>
+      defineGraph({
+        marks: [
+          edges(followed, { source: 'from', target: 'to', follow: 'over', waypoints: 'via' }),
+        ],
+      }),
+    ).toThrow(TypeError)
+  })
+
+  it('accepts follow alone or beside other marks', () => {
+    expect(() =>
+      defineGraph({
+        marks: [
+          edges(carried, { source: 'from', target: 'to', waypoints: 'via' }),
+          edges(followed, { source: 'from', target: 'to', follow: 'over' }),
+          nodes(items, { size: 8 }),
+        ],
+      }),
+    ).not.toThrow()
+  })
+})

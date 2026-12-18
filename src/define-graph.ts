@@ -36,6 +36,7 @@ import type {
   Badge,
   BadgeCorner,
   BridgeOptions,
+  EdgeMark,
   FitPadding,
   GraphDefinition,
   GraphDefinitionOptions,
@@ -338,6 +339,17 @@ function checkSizes(marks: readonly Mark[]): void {
   }
 }
 
+function checkFollow(marks: readonly Mark[]): void {
+  for (const mark of marks) {
+    if (mark.type !== 'edges') continue
+    const options = (mark as EdgeMark<unknown>).options
+    if (options.follow === undefined) continue
+    if (options.waypoints !== undefined || options.merge) {
+      throw new TypeError('defineGraph: an edge mark cannot combine follow with waypoints or merge')
+    }
+  }
+}
+
 function resolveSupport(
   options: SupportStateOptions | null | undefined,
   states: readonly string[],
@@ -517,6 +529,7 @@ export function defineGraph<
   checkLayers(options.marks)
   checkWidths(options.marks)
   checkSizes(options.marks)
+  checkFollow(options.marks)
   const interaction = resolveInteraction(options.interaction)
   const tilt = resolveTilt(options.tilt, options.marks)
   if (tilt && interaction.lasso && interaction.lassoModifier === 'Shift') {

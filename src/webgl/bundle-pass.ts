@@ -296,10 +296,14 @@ export function createBundlePass(
     return merged
   }
 
+  let stagingPoints: Float32Array = new Float32Array(0)
+
   function fixedPoints(fixed: EdgeWaypoints, positions: Positions | undefined): Float32Array {
     const used = fixed.used
     const rows = Math.max(1, Math.ceil(used / pathTextureWidth))
-    const staging = new Float32Array(rows * pathTextureWidth * 4)
+    const needed = rows * pathTextureWidth * 4
+    if (stagingPoints.length < needed) stagingPoints = new Float32Array(needed)
+    const staging = stagingPoints.subarray(0, needed)
     const originX = positions?.originX ?? 0
     const originY = positions?.originY ?? 0
     const { points, along } = fixed

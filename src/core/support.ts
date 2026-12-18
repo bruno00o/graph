@@ -11,7 +11,7 @@ export const noWalk: SupportWalk = Object.freeze({
   nodes: Object.freeze([]),
 })
 
-function carriersOf(value: unknown): readonly Key[] | null {
+export function carriersOf(value: unknown): readonly Key[] | null {
   if (isKey(value)) return [value]
   return Array.isArray(value) && value.length > 0 ? (value as readonly Key[]) : null
 }
