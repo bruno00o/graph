@@ -260,7 +260,7 @@ Glide: a notch of a mouse wheel eases the view to where the jump would take it, 
 
 ### Touch, auto-pan and turning gestures off
 
-- Touch: one finger pans and drags like the mouse, two fingers pinch (zoom by the distance, move by the midpoint). A second finger ends a node drag or a lasso. A tap selects like a click. The canvas sets `touch-action: none`, so the page does not scroll under the graph.
+- Touch: one finger pans and drags like the mouse, two fingers pinch (zoom by the distance, move by the midpoint). With the tilt engine (view skill) the same two-finger session also inclines and turns the view; without it, two fingers only zoom and pan. A second finger ends a node drag or a lasso. A tap selects like a click. The canvas sets `touch-action: none`, so the page does not scroll under the graph.
 - Auto-pan: while a node drag or a lasso is within 40 pixels of the element's edge, the view scrolls toward it, faster closer. `autoPan: false` turns it off; it needs `pan`.
 - `pan: false` and `zoom: false` stop people moving or zooming the view by pointer, fingers, wheel and keyboard alike. Your code still moves it with `graph.view` and `graph.focus.set`, which keeps the view fixed while a script tours the graph.
 
