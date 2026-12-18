@@ -120,6 +120,16 @@ export interface TiltGesturePointer {
   readonly hit: TiltGestureTarget | null
 }
 
+export interface PinchFlags {
+  readonly zoom: boolean
+  readonly pan: boolean
+}
+
+export interface PinchControl {
+  move(points: ReadonlyMap<number, Point>): void
+  end(cancelled: boolean): void
+}
+
 export interface TiltGesture {
   down(pointer: TiltGesturePointer): boolean
   move(pointer: TiltGesturePointer): void
@@ -127,6 +137,7 @@ export interface TiltGesture {
   cursor(pointer: TiltGesturePointer): string | null
   doubleClick?(): boolean
   key(event: KeyboardEvent): boolean
+  pinch?(view: View, flags: PinchFlags, points: ReadonlyMap<number, Point>): PinchControl | null
 }
 
 export interface TiltGestureCenter {
