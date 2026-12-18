@@ -51,6 +51,10 @@ export interface PanLimits {
 
 export const defaultZoomLimits: ZoomLimits = { minZoom: 1e-3, maxZoom: 64 }
 
+export function tiltActive(view: View): boolean {
+  return (view.yaw ?? 0) !== 0 || (view.pitch ?? 0) !== 0
+}
+
 const lineHeight = 16
 const wheelLimit = 120
 const wheelRate = 0.0025
@@ -80,10 +84,40 @@ export function constrainView(
     x = clampCenter(x, pan.box.minX - margin, pan.box.maxX + margin, viewport.width / 2 / zoom)
     y = clampCenter(y, pan.box.minY - margin, pan.box.maxY + margin, viewport.height / 2 / zoom)
   }
-  return x === view.x && y === view.y && zoom === view.zoom ? view : { x, y, zoom }
+  return x === view.x && y === view.y && zoom === view.zoom ? view : { ...view, x, y, zoom }
 }
 
-export function viewProjection(
+interface ProjectionCacheEntry {
+  readonly width: number
+  readonly height: number
+  readonly x: number
+  readonly y: number
+  readonly zoom: number
+  readonly yaw: number
+  readonly pitch: number
+  readonly projection: ViewProjection
+}
+
+const projectionCache = new WeakMap<View, ProjectionCacheEntry>()
+
+function tiltCoefficients(view: View): AffineCoefficients | undefined {
+  const yaw = view.yaw ?? 0
+  const pitch = view.pitch ?? 0
+  if (yaw === 0 && pitch === 0) return undefined
+  const zoom = view.zoom
+  const cosYaw = Math.cos(yaw)
+  const sinYaw = Math.sin(yaw)
+  const cosPitch = Math.cos(pitch)
+  return {
+    a: zoom * cosYaw,
+    b: -zoom * sinYaw,
+    c: zoom * sinYaw * cosPitch,
+    d: zoom * cosYaw * cosPitch,
+    e: -zoom * Math.sin(pitch),
+  }
+}
+
+function createProjection(
   view: View,
   viewport: Viewport,
   coefficients?: AffineCoefficients,
@@ -102,6 +136,12 @@ export function viewProjection(
   const flat =
     coefficients === undefined || (a === zoom && b === 0 && c === 0 && d === zoom && e === 0)
   const determinant = a * d - b * c
+  if (
+    !flat &&
+    (![a, b, c, d, e].every(Number.isFinite) || !Number.isFinite(determinant) || determinant === 0)
+  ) {
+    throw new RangeError('graph: a projection needs finite coefficients and a nonzero determinant')
+  }
   const inverseA = flat ? inverse : d / determinant
   const inverseB = flat ? 0 : -b / determinant
   const inverseC = flat ? 0 : -c / determinant
@@ -152,6 +192,42 @@ export function viewProjection(
     screen,
     world,
   }
+}
+
+export function viewProjection(
+  view: View,
+  viewport: Viewport,
+  coefficients?: AffineCoefficients,
+): ViewProjection {
+  if (coefficients !== undefined) return createProjection(view, viewport, coefficients)
+  const width = viewport.width
+  const height = viewport.height
+  const yaw = view.yaw ?? 0
+  const pitch = view.pitch ?? 0
+  const cached = projectionCache.get(view)
+  if (
+    cached?.width === width &&
+    cached.height === height &&
+    cached.x === view.x &&
+    cached.y === view.y &&
+    cached.zoom === view.zoom &&
+    cached.yaw === yaw &&
+    cached.pitch === pitch
+  ) {
+    return cached.projection
+  }
+  const projection = createProjection(view, viewport, tiltCoefficients(view))
+  projectionCache.set(view, {
+    width,
+    height,
+    x: view.x,
+    y: view.y,
+    zoom: view.zoom,
+    yaw,
+    pitch,
+    projection,
+  })
+  return projection
 }
 
 export function toScreen(
@@ -215,13 +291,30 @@ export function flatOffsetY(offset: FlatOffset, y: number): number {
 }
 
 export function panBy(view: View, dx: number, dy: number): View {
-  return { x: view.x - dx / view.zoom, y: view.y - dy / view.zoom, zoom: view.zoom }
+  const coefficients = tiltCoefficients(view)
+  if (coefficients === undefined) {
+    return { ...view, x: view.x - dx / view.zoom, y: view.y - dy / view.zoom, zoom: view.zoom }
+  }
+  const { a, b, c, d } = coefficients
+  const determinant = a * d - b * c
+  if (!Number.isFinite(determinant) || determinant === 0) {
+    throw new RangeError('graph: a projection needs finite coefficients and a nonzero determinant')
+  }
+  const x = (dx * d - dy * b) / determinant
+  const y = (dy * a - dx * c) / determinant
+  return { ...view, x: view.x - x, y: view.y - y }
 }
 
-export function zoomAt(view: View, viewport: Viewport, anchor: Point, zoom: number): View {
-  const before = toWorld(viewProjection(view, viewport), anchor)
-  const after = toWorld(viewProjection({ ...view, zoom }, viewport), anchor)
-  return { x: view.x + before.x - after.x, y: view.y + before.y - after.y, zoom }
+export function zoomAt(
+  view: View,
+  viewport: Viewport,
+  anchor: Point,
+  zoom: number,
+  height = 0,
+): View {
+  const before = toWorld(viewProjection(view, viewport), anchor, { x: 0, y: 0 }, height)
+  const after = toWorld(viewProjection({ ...view, zoom }, viewport), anchor, { x: 0, y: 0 }, height)
+  return { ...view, x: view.x + before.x - after.x, y: view.y + before.y - after.y, zoom }
 }
 
 export function zoomAround(
@@ -230,8 +323,9 @@ export function zoomAround(
   anchor: Point,
   factor: number,
   limits: ZoomLimits = defaultZoomLimits,
+  height = 0,
 ): View {
-  return zoomAt(view, viewport, anchor, clampZoom(view.zoom * factor, limits))
+  return zoomAt(view, viewport, anchor, clampZoom(view.zoom * factor, limits), height)
 }
 
 export interface Sides {
@@ -320,6 +414,7 @@ export function glideView(
   const start = toWorld(viewProjection(from, viewport), anchor)
   const end = toWorld(viewProjection(to, viewport), anchor)
   return {
+    ...from,
     x: start.x + (end.x - start.x) * t - (anchor.x - viewport.width / 2) / zoom,
     y: start.y + (end.y - start.y) * t - (anchor.y - viewport.height / 2) / zoom,
     zoom,
@@ -327,9 +422,23 @@ export function glideView(
 }
 
 export function interpolateView(from: View, to: View, t: number): View {
+  const angled =
+    from.yaw !== undefined ||
+    from.pitch !== undefined ||
+    to.yaw !== undefined ||
+    to.pitch !== undefined
+  const yaw = from.yaw ?? 0
+  const pitch = from.pitch ?? 0
   return {
+    ...from,
     x: from.x + (to.x - from.x) * t,
     y: from.y + (to.y - from.y) * t,
     zoom: Math.exp(Math.log(from.zoom) + (Math.log(to.zoom) - Math.log(from.zoom)) * t),
+    ...(angled
+      ? {
+          yaw: yaw + ((to.yaw ?? 0) - yaw) * t,
+          pitch: pitch + ((to.pitch ?? 0) - pitch) * t,
+        }
+      : {}),
   }
 }

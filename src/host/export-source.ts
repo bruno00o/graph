@@ -6,6 +6,7 @@ import type { LayerFilter } from '../core/mark-layers'
 import type { Positions } from '../core/positions'
 import type { Scene } from '../core/scene'
 import type { StateBuffers } from '../core/state-buffers'
+import type { TiltEngine, TiltLayout } from '../core/tilt-engine'
 import type { TimeFilter } from '../core/time-range'
 import type { Sight } from '../core/visibility'
 import type { ResolvedTheme, Rgba } from '../dom/theme'
@@ -24,6 +25,7 @@ export interface GraphSnapshot {
   readonly palette: Uint8Array
   readonly theme: ResolvedTheme
   readonly view: View
+  readonly tilt: TiltLayout | null
   readonly window: TimeFilter | null
   readonly windowMembers: boolean
   readonly layers: LayerFilter | null
@@ -37,7 +39,11 @@ export interface GraphSnapshot {
   color(css: string): Rgba
   ratioFor(): number
   hullsFor(sight: Sight, positions: Positions, containers: ContainerSource | null): HullInput
-  createRenderer(canvas: HTMLCanvasElement, invalidate: () => void): Renderer
+  createRenderer(
+    canvas: HTMLCanvasElement,
+    invalidate: () => void,
+    tilt?: TiltEngine | null,
+  ): Renderer
 }
 
 const sources = new WeakMap<object, () => GraphSnapshot>()
@@ -56,8 +62,10 @@ export function onPage(graph: object): boolean | undefined {
   return pages.get(graph)
 }
 
-export function takeSnapshot(graph: object): GraphSnapshot {
+export function takeSnapshot(graph: object, flat = true): GraphSnapshot {
   const take = sources.get(graph)
   if (!take) throw new Error('graph: export needs a graph created by mountGraph or createGraph')
-  return take()
+  const snapshot = take()
+  if (!flat || !snapshot.tilt) return snapshot
+  return snapshot.tilt.engine.flatten?.(snapshot, graph) ?? snapshot
 }

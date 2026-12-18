@@ -7,6 +7,7 @@ import { halfWidthOf, isBox, nodeUnit } from '../core/node-shape'
 import type { Positions } from '../core/positions'
 import type { Scene } from '../core/scene'
 import { isBuiltInState } from '../core/state-names'
+import type { TiltLayout } from '../core/tilt-engine'
 import { type ViewProjection, viewProjection } from '../core/view'
 import { edgeShown, nodeShown, type Sight } from '../core/visibility'
 import type { ResolvedDefinition } from '../resolved-definition'
@@ -32,6 +33,7 @@ export interface AnchorContext {
   readonly edgeIndex: (key: Key) => number
   readonly paths?: EdgePaths
   readonly sphere?: () => GlobeCamera | null
+  readonly tilt?: () => TiltLayout | null
 }
 
 export interface AnchorHost {
@@ -81,7 +83,9 @@ export function createAnchorHost(context: AnchorContext): AnchorHost {
           const current = projection()
           input.x = x0
           input.y = y0
-          current.screen(input, screenPoint)
+          const tilt = context.tilt?.() ?? null
+          if (tilt) tilt.engine.screen(tilt, current, scene.nodes, index, input, screenPoint)
+          else current.screen(input, screenPoint)
           x = screenPoint.x
           y = screenPoint.y
           zoom = current.view.zoom
@@ -117,6 +121,7 @@ export function createAnchorHost(context: AnchorContext): AnchorHost {
           height,
           paths: context.paths ?? null,
           globe: context.sphere?.() ?? null,
+          tilt: context.tilt?.() ?? null,
         }
         if (!edgeAnchor(frame, current, index, edgePoint)) return false
         box.x0 = box.x1 = edgePoint.x

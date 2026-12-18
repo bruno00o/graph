@@ -1,0 +1,70 @@
+import { type MarkLayers, maxLayerSlots } from '../core/mark-layers'
+import type { TiltEngine, TiltLayout } from '../core/tilt-engine'
+import type { Bounds } from '../core/view'
+import type { ResolvedTiltOptions } from './options'
+
+export function automaticTiltGap(bounds: Bounds | null): number {
+  if (!bounds) return 32
+  const span = Math.max(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY)
+  return Number.isFinite(span) ? Math.max(32, Math.min(240, span / 6)) : 32
+}
+
+export function resolveTiltLayout(
+  engine: TiltEngine,
+  options: ResolvedTiltOptions,
+  layers: MarkLayers,
+  bounds: Bounds | null,
+): TiltLayout {
+  const gap = options.gap ?? automaticTiltGap(bounds)
+  const layerHeights = new Float32Array(layers.names.length)
+  for (let at = 0; at < layers.names.length; at++) {
+    const name = layers.names[at]
+    if (name !== undefined) {
+      const height = options.heights[name] ?? (at + 1) * gap
+      if (!Number.isFinite(Math.fround(height))) {
+        throw new RangeError(`tilt layer ${name} must have a finite float32 height`)
+      }
+      layerHeights[at] = height
+    }
+  }
+  const nodeHeights = new Float32Array(maxLayerSlots)
+  for (let slot = 0; slot < layers.nodeLayers.length && slot < maxLayerSlots; slot++) {
+    const layer = layers.nodeLayers[slot] ?? -1
+    nodeHeights[slot] = layer >= 0 ? (layerHeights[layer] ?? 0) : 0
+  }
+  const margin = Math.max(8, gap / 8)
+  const planeBounds = bounds
+    ? {
+        minX: bounds.minX - margin,
+        minY: bounds.minY - margin,
+        maxX: bounds.maxX + margin,
+        maxY: bounds.maxY + margin,
+      }
+    : null
+  return { engine, gap, bounds: planeBounds, layerHeights, nodeHeights, planes: options.planes }
+}
+
+export function tiltPasses(layout: TiltLayout): {
+  readonly heights: number[]
+  readonly planes: ReadonlySet<number>
+} {
+  const planes = new Set(layout.layerHeights)
+  return {
+    heights: [...new Set([0, ...planes, ...layout.nodeHeights])].sort((a, b) => a - b),
+    planes,
+  }
+}
+
+export function tiltNodeHeight(layout: TiltLayout | null, slot: number): number {
+  return layout && slot >= 0 && slot < maxLayerSlots ? (layout.nodeHeights[slot] ?? 0) : 0
+}
+
+export function tiltEdgeHeight(
+  layout: TiltLayout | null,
+  sourceSlot: number,
+  targetSlot: number,
+  fallback = 0,
+): number {
+  if (!layout) return fallback
+  return Math.max(tiltNodeHeight(layout, sourceSlot), tiltNodeHeight(layout, targetSlot), fallback)
+}

@@ -4,6 +4,8 @@ import { mapSurface } from '../map/index'
 import { nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
 import { fakeMap } from '../testing/map'
+import { stackedLayers } from '../tilt'
+import type { View } from '../types'
 import type { GraphLensEvent } from './events'
 import { createGraphHost, type GraphInstance } from './mount-graph'
 
@@ -25,18 +27,21 @@ vi.mock('../webgl/renderer', () => ({
 
 let dom: FakeDom
 
-function mount(): GraphInstance {
+function mount(
+  definition: ReturnType<typeof defineGraph> = defineGraph({
+    marks: [nodes<Item>(items, { x: 'x', y: 'y' })],
+    interaction: { lens: true },
+  }),
+  initialView: View = { x: 0, y: 0, zoom: 1 },
+): GraphInstance {
   const container = document.createElement('div')
   document.body.append(container)
   const graph = createGraphHost(
     container,
     {
-      definition: defineGraph({
-        marks: [nodes<Item>(items, { x: 'x', y: 'y' })],
-        interaction: { lens: true },
-      }),
+      definition,
       ariaLabel: 'graph',
-      initialView: { x: 0, y: 0, zoom: 1 },
+      initialView,
     },
     () => fakeRenderer(),
   ) as unknown as GraphInstance
@@ -103,5 +108,36 @@ describe('the lens when the graph moves to a map and back', () => {
     graph.update({ surface })
     graph.destroy()
     expect(graph.lens.get()).toBeNull()
+  })
+
+  it('keeps map and tilt warnings independent and rearms the tilt warning when flat', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const flat: View = { x: 0, y: 0, zoom: 1 }
+    const tilted: View = { ...flat, yaw: 0, pitch: 0.5 }
+    const graph = mount(
+      defineGraph({
+        marks: [nodes<Item>(items, { x: 'x', y: 'y' })],
+        interaction: { lens: true },
+        tilt: stackedLayers(),
+      }),
+      flat,
+    )
+    const { map, render } = fakeMap()
+    graph.update({ surface: mapSurface(map) })
+    render()
+    graph.lens.set({ at: { x: 100, y: 50 } })
+    expect(warn).toHaveBeenCalledWith('graph: the lens does not work on a map')
+    graph.update({ surface: null })
+    dom.flushFrames()
+    graph.view.set(tilted)
+    dom.flushFrames()
+    const message = 'graph: the lens is disabled while the view is tilted'
+    expect(warn).toHaveBeenCalledWith(message)
+    graph.view.set(flat)
+    dom.flushFrames()
+    graph.view.set(tilted)
+    dom.flushFrames()
+    expect(warn.mock.calls.filter(([entry]) => entry === message)).toHaveLength(2)
+    graph.destroy()
   })
 })

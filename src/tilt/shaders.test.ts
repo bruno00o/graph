@@ -1,0 +1,67 @@
+import { createHash } from 'node:crypto'
+import { describe, expect, it } from 'vitest'
+import {
+  badgeFragment,
+  badgeVertex,
+  clippedEdgeFragment,
+  curveVertex,
+  edgeVertex,
+  header,
+  labelFragment,
+  labelVertex,
+  labelVertexOf,
+  nodeFragment,
+  nodeVertex,
+} from '../webgl/shaders'
+import { planeFragment, planeVertex } from './plane-shaders'
+import { tiltHeader, tiltShader } from './shaders'
+
+const cases: readonly (readonly [string, string, string])[] = [
+  ['header', header, 'a5418901c7da938e048d10c380b0fc0e49f2979fe858fb0761cc517e6cf5a3e4'],
+  ['nodeVertex', nodeVertex, '9e5ad88d542f37050318b57c938bd6653243deba799245b3e6eadd9d7764ae18'],
+  [
+    'nodeFragment',
+    nodeFragment,
+    '82b98c3bf4e074f4f8a300b82631fdb81fcba86428eddb390df7bea4adf40ce9',
+  ],
+  ['edgeVertex', edgeVertex, '4fa3fc55d364eb87400b83fcad17feb825161a45f07a032d427a95bc8192074b'],
+  [
+    'clippedEdgeFragment',
+    clippedEdgeFragment,
+    '2d9838de395c4adf2b7272f3ac99d27f331896b277ddcdeb1213f1c4617b873f',
+  ],
+  ['curveVertex', curveVertex, '086f41f5b82c7bebbd9824a557a5f63701fc3d87bf17c119d8cf43b8cd8371e0'],
+  ['labelVertex', labelVertex, '0c953fd67a6384e056f52d481b1d9c57cc567631f10ff9eedaac43baccd7f788'],
+  [
+    'labelVertexOf(false)',
+    labelVertexOf(false),
+    '8374cf7160d04683d17d1383f8e39b8043820069f51c6e648b062fa0033dfe4d',
+  ],
+  [
+    'labelFragment',
+    labelFragment,
+    '5739f7f2d61957e370aa4b361f437775611404d316a550dbd9f97a12f584e820',
+  ],
+  ['badgeVertex', badgeVertex, 'd99ac6a9861258e0fdfdb6baba0a28c5e4b6af37490c8e5390f5750a22a66c3e'],
+  [
+    'badgeFragment',
+    badgeFragment,
+    '4eebf7433af4981ea682cac36384fa45310c5aa87eff6795ef01e4289413dd97',
+  ],
+]
+
+describe('tilt shaders', () => {
+  it('reproduces the validated sources', () => {
+    for (const [name, source, hash] of cases) {
+      const actual = createHash('sha256').update(tiltShader(source)).digest('hex')
+      expect(actual, name).toBe(hash)
+    }
+  })
+
+  it('leaves unknown sources unchanged and gives planes the tilted header', () => {
+    expect(tiltShader('unknown')).toBe('unknown')
+    expect(tiltHeader).toBe(tiltShader(header))
+    expect(planeVertex.startsWith(tiltHeader)).toBe(true)
+    expect(planeFragment.startsWith(tiltHeader)).toBe(true)
+  })
+})

@@ -1,3 +1,4 @@
+import { tiltActive } from '../core/view'
 import { dev } from '../dev'
 import type { ResolvedDefinition } from '../resolved-definition'
 import type { Point } from '../types'
@@ -17,6 +18,7 @@ export interface LensSource {
   surface(): SurfaceCapabilities
   readonly emitter: Emitter
   definition(): ResolvedDefinition
+  state(): GraphState
   viewport(): { width: number; height: number }
   patch(next: Partial<GraphState>): void
   request(): void
@@ -30,7 +32,8 @@ export class LensControl {
   pointer: Point | null = null
   #keyLens = false
   #memory: { radius: number; zoom: number } | null = null
-  #warned = false
+  #warnedMap = false
+  #warnedTilt = false
   readonly #source: LensSource
 
   constructor(source: LensSource) {
@@ -40,7 +43,13 @@ export class LensControl {
   update(): void {
     let next: GraphLensState | null = null
     const wanted = this.wanted
-    if (wanted && this.#source.surface().lens) {
+    const tilted = tiltActive(this.#source.state().view)
+    if (!tilted) this.#warnedTilt = false
+    if (wanted && tilted && dev && !this.#warnedTilt) {
+      this.#warnedTilt = true
+      console.warn('graph: the lens is disabled while the view is tilted')
+    }
+    if (wanted && this.#source.surface().lens && !tilted) {
       const { follow } = wanted
       const at =
         follow === 'pointer'
@@ -61,8 +70,8 @@ export class LensControl {
   set(input: LensInput | null): void {
     this.#keyLens = false
     const source = this.#source
-    if (!source.surface().lens && input && dev && !this.#warned) {
-      this.#warned = true
+    if (!source.surface().lens && input && dev && !this.#warnedMap) {
+      this.#warnedMap = true
       console.warn('graph: the lens does not work on a map')
     }
     if (!input) {

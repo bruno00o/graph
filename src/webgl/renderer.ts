@@ -11,11 +11,19 @@ import type { Positions } from '../core/positions'
 import type { ShapeLabelFrame, ShapeLayer } from '../core/shape-engine'
 import { type SizeScales, sizeRuleShift, sizeSlots } from '../core/size-scale'
 import { maxStates, noPaint, type StateBuffers, stateRow, stateRows } from '../core/state-buffers'
+import type { TiltEngine, TiltLayer } from '../core/tilt-engine'
 import { openTime, type TimeFilter, type TimeSpans } from '../core/time-range'
 import { screenWidth, type WidthFloors, widthSlots } from '../core/width-scale'
 import type { ZoomRanges } from '../core/zoom-range'
 import type { ResolvedTheme } from '../dom/theme'
-import type { LabelArea, LensFrame, Renderer, RenderFrame, RenderInput } from '../host/renderer'
+import type {
+  LabelArea,
+  LensFrame,
+  Renderer,
+  RenderFrame,
+  RenderInput,
+  TiltFrame,
+} from '../host/renderer'
 import type { View } from '../types'
 import { arcVertex } from './arc-shaders'
 import { createBackdrop } from './backdrop'
@@ -94,6 +102,9 @@ const lensShadow = 10
 const lensMargin = 2
 const statesBlockSize = stateRows * 48 + 48
 const frameFloats = 80
+const tiltFloats = frameFloats + widthSlots * 2 + sizeSlots * 4
+const tiltHeightFloats = tiltFloats + 4
+const tiltFrameFloats = tiltHeightFloats + maxLayerSlots
 
 const units = textureUnits
 const unitCount = Math.max(...Object.values(units)) + 1
@@ -171,6 +182,7 @@ const softwareCrowd = 20_000
 export function createWebglRenderer(
   canvas: HTMLCanvasElement | OffscreenCanvas,
   invalidate: () => void = () => {},
+  engine: TiltEngine | null = null,
 ): Renderer {
   freshenContexts()
   const context = (canvas as OffscreenCanvas).getContext('webgl2', {
@@ -182,13 +194,13 @@ export function createWebglRenderer(
     powerPreference: 'high-performance',
   })
   if (!context) throw new DOMException('graph: WebGL2 is not available', 'NotSupportedError')
-  const renderer = createRenderer(context, invalidate, false)
+  const renderer = createRenderer(context, invalidate, false, engine)
   const untrack = trackContext(context)
   const extension = context.getExtension('WEBGL_lose_context')
   const destroy = renderer.destroy
-  renderer.destroy = () => {
+  renderer.destroy = (lose = true) => {
     untrack()
-    destroy()
+    destroy(lose)
   }
   renderer.suspend = () => {
     renderer.destroy()
@@ -208,9 +220,10 @@ export function createWebglRenderer(
 export function createSharedRenderer(
   gl: WebGL2RenderingContext,
   invalidate: () => void = () => {},
+  engine: TiltEngine | null = null,
 ): Renderer {
   const state = new GlState(gl, unitCount)
-  const inner = state.guard(() => createRenderer(gl, invalidate, true))
+  const inner = state.guard(() => createRenderer(gl, invalidate, true, engine))
   let palette: { readonly colors: Uint8Array; readonly count: number } | null = null
   const applyPalette = () => {
     if (!palette) return
@@ -244,7 +257,7 @@ export function createSharedRenderer(
       },
     ready: () => inner.ready?.() ?? Promise.resolve(),
     holding: () => !!inner.holding?.(),
-    destroy: () => state.guard(() => inner.destroy()),
+    destroy: (lose = true) => state.guard(() => inner.destroy(lose)),
   }
 }
 
@@ -252,8 +265,15 @@ function createRenderer(
   gl: WebGL2RenderingContext,
   invalidate: () => void,
   shared: boolean,
+  engine: TiltEngine | null,
 ): Renderer {
   const blocks = blockBindings(gl, shared)
+  const shader = (source: string): string => engine?.shader?.(source) ?? source
+  const compile = (
+    vertex: string,
+    fragment: string,
+    bindings: Readonly<Record<string, number>>,
+  ): WebGLProgram => createProgram(gl, shader(vertex), shader(fragment), bindings)
   const capEdges = !shared && (gl.getContextAttributes()?.stencil ?? false)
   const format = formats(gl)
   const caps = readCaps(gl)
@@ -356,6 +376,7 @@ function createRenderer(
     height: 0,
     mode: 'visible',
     globe: null,
+    tilt: null,
   }
   const boundUnits = bound.map(([unit]) => unit)
   const boundTextures = bound.map(([, texture]) => texture)
@@ -368,11 +389,12 @@ function createRenderer(
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter)
   }
 
-  const frameBlock = new Float32Array(frameFloats + widthSlots * 2 + sizeSlots * 4).fill(
+  const frameBlock = new Float32Array(tiltFrameFloats).fill(
     screenWidth,
     frameFloats,
     frameFloats + widthSlots * 2,
   )
+  frameBlock.set([1, 0, 1, 0], tiltFloats)
   const frameWords = new Uint32Array(frameBlock.buffer)
   const frameBuffer = gl.createBuffer()
   gl.bindBuffer(gl.UNIFORM_BUFFER, frameBuffer)
@@ -383,6 +405,7 @@ function createRenderer(
   let shapeFloorsVersion = -1
   let sizeScalesSent: SizeScales | null = null
   let sizeScalesVersion = -1
+  let tiltSent = false
   gl.bindBufferBase(gl.UNIFORM_BUFFER, blocks.Frame, frameBuffer)
   const statesBlock = new ArrayBuffer(statesBlockSize)
   const statesBuffer = gl.createBuffer()
@@ -392,12 +415,12 @@ function createRenderer(
   let tableVersion = -1
   let highlightVersion = -1
 
-  const nodeProgram = createProgram(gl, nodeVertex, nodeFragment, blocks)
-  const edgeProgram = createProgram(gl, edgeVertex, clippedEdgeFragment, blocks)
-  const labelProgram = createProgram(gl, labelVertex, labelFragment, blocks)
-  const badgeProgram = createProgram(gl, badgeVertex, badgeFragment, blocks)
+  const nodeProgram = compile(nodeVertex, nodeFragment, blocks)
+  const edgeProgram = compile(edgeVertex, clippedEdgeFragment, blocks)
+  const labelProgram = compile(labelVertex, labelFragment, blocks)
+  const badgeProgram = compile(badgeVertex, badgeFragment, blocks)
   const glyphProgram = caps.software
-    ? createProgram(gl, labelVertexOf(false), labelFragment, blocks)
+    ? compile(labelVertexOf(false), labelFragment, blocks)
     : labelProgram
   const programs = [nodeProgram, edgeProgram, labelProgram, badgeProgram]
   if (glyphProgram !== labelProgram) programs.push(glyphProgram)
@@ -413,11 +436,15 @@ function createRenderer(
       readonly bridgeLook: WebGLUniformLocation | null
       readonly arcPiece: WebGLUniformLocation | null
       readonly edgeHalf: WebGLUniformLocation | null
+      readonly tiltPass: WebGLUniformLocation | null
     }
   >()
   let arcPiece = 0
   let edgeHalf = 0
   let flowTime = 0
+  let passHeight: number | null = null
+  let passKind = 1
+  const tiltPassPrograms = new WeakSet<WebGLProgram>()
   const endSources = new Map<WebGLProgram, readonly [string, string]>()
   const endPrograms = new Map<WebGLProgram, WebGLProgram>()
   function prepare(program: WebGLProgram, sources?: readonly [string, string]): void {
@@ -437,10 +464,11 @@ function createRenderer(
       bridgeLook: gl.getUniformLocation(program, 'bridgeLook'),
       arcPiece: gl.getUniformLocation(program, 'arcPiece'),
       edgeHalf: gl.getUniformLocation(program, 'edgeHalf'),
+      tiltPass: gl.getUniformLocation(program, 'tiltPass'),
     })
   }
   for (const program of programs) prepare(program)
-  endSources.set(edgeProgram, [edgeVertex, clippedEdgeFragment])
+  endSources.set(edgeProgram, [shader(edgeVertex), shader(clippedEdgeFragment)])
   function withEndsOf(program: WebGLProgram): WebGLProgram {
     const made = endPrograms.get(program)
     if (made) return made
@@ -459,6 +487,15 @@ function createRenderer(
 
   const backdrop = createBackdrop(gl, blocks)
   let shapeLayer: ShapeLayer | null = null
+  let tiltLayer: TiltLayer | null = null
+  let tiltEngine: TiltEngine | null = null
+  function tiltLayerOf(engine: TiltEngine): TiltLayer {
+    if (tiltEngine === engine && tiltLayer) return tiltLayer
+    tiltLayer?.destroy()
+    tiltEngine = engine
+    tiltLayer = engine.layer(gl, blocks)
+    return tiltLayer
+  }
   let shapeLabelKey = ''
   let hullLabelVersion: number | undefined = -1
   let hullAnchorVersion = -1
@@ -723,8 +760,10 @@ function createRenderer(
 
   function curves(): NonNullable<typeof curvePass> {
     if (curvePass) return curvePass
-    const program = createProgram(gl, curveVertex, clippedEdgeFragment, blocks)
-    prepare(program, [curveVertex, clippedEdgeFragment])
+    const vertex = shader(curveVertex)
+    const fragment = shader(clippedEdgeFragment)
+    const program = createProgram(gl, vertex, fragment, blocks)
+    prepare(program, [vertex, fragment])
     programs.push(program)
     vertexCounts.set(program, cornerCurve.length / 3)
     curvePass = {
@@ -1498,7 +1537,8 @@ function createRenderer(
 
   function selectLabels(set: LabelSet, frame: LabelArea, now: number): number {
     if (!input) return -1
-    const key = `${frame.view.x},${frame.view.y},${frame.view.zoom},${frame.width},${frame.height},${frame.mode},${timeWindow?.serial ?? 0},${layerFilter?.serial ?? 0},${input.states.hide?.serial ?? 0},${frame.globe?.mix ?? 0}`
+    const tilt = frame.tilt
+    const key = `${frame.view.x},${frame.view.y},${frame.view.zoom},${frame.width},${frame.height},${frame.mode},${timeWindow?.serial ?? 0},${layerFilter?.serial ?? 0},${input.states.hide?.serial ?? 0},${frame.globe?.mix ?? 0}${tilt ? `,${frame.view.yaw ?? 0},${frame.view.pitch ?? 0},${tilt.gap},${tilt.nodeHeights.join(',')}` : ''}`
     if (!set.stale && !set.moved && key === set.view) return -1
     const wait = labelInterval - (now - set.time)
     if (!set.stale && wait > 0) return wait
@@ -1561,6 +1601,7 @@ function createRenderer(
         mode: frame.mode,
         paths: input.bundles ?? null,
         globe: frame.globe && frame.globe.mix > 0 ? frame.globe : null,
+        tilt: frame.tilt ?? null,
         shapes: shapeLabelFrame(input),
         hulls: input.hulls?.shapes ?? null,
       },
@@ -1608,8 +1649,8 @@ function createRenderer(
     }
   }
 
-  function edgeLayerCap(zoom: number): number {
-    if (!input || windowFading(timeWindow)) return 0
+  function edgeLayerCap(zoom: number, filter: TimeFilter | null = timeWindow): number {
+    if (!input || windowFading(filter)) return 0
     const edges = input.scene.edges
     if (input.scene.nodes.zoom.fading(zoom) || edges.zoom.fading(zoom)) return 0
     if (coverStale) {
@@ -1662,6 +1703,12 @@ function createRenderer(
     gl.useProgram(used)
     gl.uniform1i(location?.layerSlot ?? null, slot)
     gl.uniform1i(location?.overlay ?? null, overlay)
+    if (passHeight === null) {
+      if (tiltPassPrograms.delete(used)) gl.uniform2f(location?.tiltPass ?? null, 0, 0)
+    } else {
+      gl.uniform2f(location?.tiltPass ?? null, passKind, passHeight)
+      tiltPassPrograms.add(used)
+    }
     if (location?.flowTime) gl.uniform1f(location.flowTime, flowTime)
     if (location?.bundleMix) gl.uniform1f(location.bundleMix, bundles.mix)
     if (location?.pathLanes) gl.uniform1f(location.pathLanes, bundles.lanes)
@@ -1704,6 +1751,7 @@ function createRenderer(
     pixelRatio: number,
     all: boolean,
     globe: GlobeCamera | null,
+    tilt: TiltFrame | null,
   ) {
     const viewX = view.x - originX
     const viewY = view.y - originY
@@ -1741,8 +1789,23 @@ function createRenderer(
     frameBlock[65] = globe ? Math.min(arcSpan(globe), 3e38) : 3e38
     if (layerFilter) frameWords.set(layerFilter.masks.subarray(0, 8), 68)
     else frameWords.fill(0, 68, 76)
+    let send = frameFloats + floorsToSend()
+    const engine = tilt?.layout.engine ?? tiltEngine
+    if (engine) {
+      send = engine.writeFrame(
+        frameBlock,
+        tiltFloats,
+        tiltHeightFloats,
+        tiltFrameFloats,
+        tilt,
+        view,
+        tiltSent,
+        send,
+      )
+      tiltSent = tilt !== null
+    }
     gl.bindBuffer(gl.UNIFORM_BUFFER, frameBuffer)
-    gl.bufferSubData(gl.UNIFORM_BUFFER, 0, frameBlock, 0, frameFloats + floorsToSend())
+    gl.bufferSubData(gl.UNIFORM_BUFFER, 0, frameBlock, 0, send)
   }
 
   function floorsToSend(): number {
@@ -1826,14 +1889,88 @@ function createRenderer(
   }
 
   function drawScene(frame: RenderFrame, set: LabelSet, all: boolean): void {
+    passHeight = null
+    passKind = 1
     const globe = frame.globe && frame.globe.mix > 0 ? frame.globe : null
-    writeFrame(frame.view, frame.width, frame.height, frame.pixelRatio, all, globe)
+    writeFrame(
+      frame.view,
+      frame.width,
+      frame.height,
+      frame.pixelRatio,
+      all,
+      globe,
+      frame.tilt ?? null,
+    )
     const spans = globe ? spanCount(arcSpan(globe) * 0.9) : 0
     let stencilClean = false
     const edgeLayers = capEdges ? edgeLayerCap(frame.view.zoom) : 0
     bridgeShown = bridgeRadiusAt(bridgeRadius * 2, frame.view.zoom)
     const jumping = bridgeSet !== null && bridgeShown > 0
-    backdrop.drawGrid(frame)
+    const tilt = frame.tilt
+    if (!tilt) backdrop.drawGrid(frame)
+    if (tilt) {
+      const curve = curved.size > 0 ? curves() : null
+      const marks = input?.scene.layers ?? []
+      const label = set.layer
+      const drawMark = (mark: (typeof marks)[number]): void => {
+        if (layerFilter && layerFilter[mark.kind][mark.slot] === 1) return
+        if (mark.kind === 'nodes') {
+          draw(nodeProgram, vertexArrays.nodes, nodeDrawCount, mark.slot, 0)
+          return
+        }
+        const count = Math.min(edgeCapacity, dataLimit)
+        draw(edgeProgram, vertexArrays.edges, count, mark.slot, 0)
+        if (curve) draw(curve.program, curve.main, curved.size, mark.slot, 0)
+        if (halvesUsed && halved.size > 0) {
+          edgeHalf = 1
+          draw(edgeProgram, vertexArrays.edgeHalves, halved.size, mark.slot, 0)
+          if (curve) draw(curve.program, curve.halves, halved.size, mark.slot, 0)
+          edgeHalf = 0
+        }
+      }
+      const drawLabels = (): void => {
+        if (badgesOn) {
+          draw(badgeProgram, vertexArrays.badges, badgeCount, 0, 0)
+          draw(glyphProgram, vertexArrays.badgeGlyphs, badgeGlyphs.count, 0, 0)
+        }
+        draw(labelProgram, set.edgeMain, label.edgeMain.count, 0, 0)
+        draw(glyphProgram, set.main, label.main.count, 0, 0)
+      }
+      const drawOverlays = (): void => {
+        draw(edgeProgram, vertexArrays.edgeOverlay, edgeOverlayCount, 0, 1)
+        if (curve) draw(curve.program, curve.overlay, edgeOverlayCount, 0, 1)
+        if (halvesUsed && halved.size > 0) {
+          edgeHalf = 1
+          draw(edgeProgram, vertexArrays.edgeOverlay, edgeOverlayCount, 0, 1)
+          if (curve) draw(curve.program, curve.overlay, edgeOverlayCount, 0, 1)
+          edgeHalf = 0
+        }
+        draw(nodeProgram, vertexArrays.nodeOverlay, nodeOverlayCount, 0, 1)
+        if (nodeOverlayCount > 0 && badgesOn) {
+          draw(badgeProgram, vertexArrays.badges, badgeCount, 0, 1)
+          draw(glyphProgram, vertexArrays.badgeGlyphs, badgeGlyphs.count, 0, 1)
+        }
+        draw(labelProgram, set.edgeHighlight, label.edgeHighlight.count, 0, 1)
+        draw(glyphProgram, set.highlight, label.highlight.count, 0, 1)
+      }
+      tiltLayerOf(tilt.layout.engine).draw({
+        layout: tilt.layout,
+        view: frame.view,
+        planes: tilt.planes,
+        originX,
+        originY,
+        marks,
+        pass: (height, kind) => {
+          passHeight = height
+          passKind = kind
+        },
+        drawMark,
+        drawLabels,
+        drawOverlays,
+      })
+      gl.bindVertexArray(null)
+      return
+    }
     shapeLayer?.draw(
       layerFilter,
       {
@@ -2160,7 +2297,9 @@ function createRenderer(
         badgesOn = badgeFlag
         touch()
       }
-      const area: LabelArea = frame.labels ?? visibleArea(frame)
+      const area: LabelArea = frame.labels
+        ? { ...frame.labels, tilt: frame.tilt?.layout ?? null }
+        : visibleArea(frame)
       const all = area.mode === 'all'
       gl.bindBufferBase(gl.UNIFORM_BUFFER, blocks.Frame, frameBuffer)
       gl.bindBufferBase(gl.UNIFORM_BUFFER, blocks.States, statesBuffer)
@@ -2174,7 +2313,10 @@ function createRenderer(
       const now = performance.now()
       let wait = selectLabels(mainLabels, area, now)
       if (inLens && lensLabels) {
-        wait = waitOf(wait, selectLabels(lensLabels, { ...inLens, mode: 'visible' }, now))
+        wait = waitOf(
+          wait,
+          selectLabels(lensLabels, { ...inLens, mode: 'visible', tilt: null }, now),
+        )
         if (mainLabels.stale) selectLabels(mainLabels, area, now)
       }
       if (atlas.generation !== generation) rebuildBadges()
@@ -2236,6 +2378,16 @@ function createRenderer(
       return false
     },
 
+    edgeDensityCap(zoom, filter) {
+      if (!capEdges || !input) return 0
+      const edges = input.scene.edges
+      const count = Math.min(edges.capacity, dataLimit)
+      for (let index = 0; index < count; index++) {
+        if (edges.alive[index] === 1) return edgeLayerCap(zoom, filter)
+      }
+      return 0
+    },
+
     limits() {
       return {
         drawingBuffer: caps.maxDrawingBuffer,
@@ -2258,7 +2410,7 @@ function createRenderer(
 
     holding: () => holding,
 
-    destroy() {
+    destroy(lose = true) {
       if (fence) gl.deleteSync(fence)
       fence = null
       for (const texture of [...nodeTextures, ...edgeTextures, ...rangeTextures]) texture.destroy()
@@ -2267,6 +2419,7 @@ function createRenderer(
       images.destroy()
       backdrop.destroy()
       shapeLayer?.destroy()
+      tiltLayer?.destroy()
       bundles.destroy()
       if (bridgeTexture) gl.deleteTexture(bridgeTexture)
       releaseLens()
@@ -2292,7 +2445,8 @@ function createRenderer(
         gl.deleteProgram(lensPass.program)
       }
       for (const program of programs) gl.deleteProgram(program)
-      if (!shared && !gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext()
+      if (lose && !shared && !gl.isContextLost())
+        gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
   }
 
@@ -2307,6 +2461,7 @@ function createRenderer(
     screenArea.width = frame.width
     screenArea.height = frame.height
     screenArea.globe = frame.globe ?? null
+    screenArea.tilt = frame.tilt?.layout ?? null
     return screenArea
   }
 

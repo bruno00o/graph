@@ -30,6 +30,7 @@ const mapCapabilities: SurfaceCapabilities = Object.freeze({
   viewGestures: false,
   layouts: false,
   lens: false,
+  tilt: false,
   minimap: false,
   onMap: true,
   screenPadding: true,

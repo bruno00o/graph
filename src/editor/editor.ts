@@ -3,7 +3,7 @@ import { toAccessor } from '../core/accessor'
 import { worldSize } from '../core/geo'
 import type { GraphChanges, ShapeRecord } from '../core/graph-model'
 import { type ShapeShift, shiftSlots } from '../core/shape-store'
-import { viewProjection } from '../core/view'
+import { tiltActive, viewProjection } from '../core/view'
 import { type Sight, shapeShown } from '../core/visibility'
 import { screenSlot } from '../core/width-scale'
 import { dev } from '../dev'
@@ -494,6 +494,19 @@ const emptyState: ShapeEditorState = Object.freeze({
   canLower: false,
   text: null,
 })
+const pausedFrame = Object.freeze({
+  frame: Object.freeze({
+    shapes: Object.freeze([]),
+    box: '',
+    handles: '',
+    middles: '',
+    active: '',
+    drawing: '',
+    drawingFill: false,
+  }),
+  handles: Object.freeze([]),
+  owner: null,
+})
 const resizeCursors = [
   'nwse-resize',
   'ns-resize',
@@ -559,13 +572,19 @@ function squares(handles: readonly Handle[], size: number): string {
 /**
  * Lets the pointer and the keys move and reshape the shapes of a graph. The editor proposes each
  * change through `onEdit` and the `edit` event; the application writes it to its data. Draw it
- * with `mountShapeEditor`. One editor per graph.
+ * with `mountShapeEditor`. One editor per graph. A tilted view refuses creation; tilting a graph
+ * with an editor pauses it and hides its previews, then resumes it on a flat view with its history
+ * and subscriptions intact.
  */
 export function createShapeEditor<S extends string, M extends Mark>(
   graph: GraphInstance<S, M>,
   options: ShapeEditorOptions<M> = {},
 ): ShapeEditor<M, S> {
   const internals = internalsOf(graph, 'createShapeEditor')
+  if (tiltActive(graph.store.state.view)) {
+    if (dev) console.warn('graph: the editor is refused while the view is tilted')
+    throw new Error('createShapeEditor: the editor does not support a tilted view')
+  }
   if (editing.has(graph)) {
     throw new Error('createShapeEditor: this graph has an editor already, destroy it first')
   }
@@ -604,6 +623,9 @@ export function createShapeEditor<S extends string, M extends Mark>(
   let shifted: readonly ShapeShift[] = noShifts
   let batches = 0
   let destroyed = false
+  let paused = false
+  let lastTilt = false
+  let warnedTilt = false
   let spaceHeld = false
   let request = 0
   let drawnStamp = ''
@@ -999,6 +1021,13 @@ export function createShapeEditor<S extends string, M extends Mark>(
   }
 
   function syncDrafts(): void {
+    if (paused) {
+      if (drafted.length === 0 && shifted.length === 0) return
+      drafted = noKeys
+      shifted = noShifts
+      internals.draft(drafted, shifted)
+      return
+    }
     const keys: Key[] = []
     const groups: { x: number; y: number; keys: Key[] }[] = []
     const seen = new Set<Key>()
@@ -1053,6 +1082,42 @@ export function createShapeEditor<S extends string, M extends Mark>(
     schedule()
   }
 
+  function pause(): void {
+    if (destroyed || paused) return
+    cancelGesture()
+    if (destroyed) return
+    stopDrawing()
+    endText()
+    if (destroyed) return
+    hover = null
+    active = null
+    lastClick = null
+    spaceHeld = false
+    cached = null
+    cachedStamp = ''
+    drawnStamp = ''
+    paused = true
+    if (dev && !warnedTilt) {
+      warnedTilt = true
+      console.warn(
+        'graph: the editor is paused while the view is tilted; it resumes on a flat view',
+      )
+    }
+    changed()
+    if (!tiltActive(graph.store.state.view)) resume()
+  }
+
+  function resume(): void {
+    if (destroyed || !paused || tiltActive(graph.store.state.view)) return
+    paused = false
+    lastTilt = false
+    warnedTilt = false
+    cached = null
+    cachedStamp = ''
+    drawnStamp = ''
+    changed()
+  }
+
   function schedule(): void {
     if (destroyed || request !== 0 || listeners.size === 0) return
     request = requestAnimationFrame(() => {
@@ -1072,6 +1137,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
   }
 
   function frame(): { frame: EditorFrame; handles: readonly Handle[]; owner: Key | null } {
+    if (paused) return pausedFrame
     const view = screen()
     const stamp = `${stampOf(view)}:${hover?.x}:${hover?.y}`
     if (cached && cachedStamp === stamp && !view.globe) return cached
@@ -1264,7 +1330,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
   }
 
   function submit(proposals: readonly Proposal[], record: boolean): void {
-    if (proposals.length === 0 || destroyed) return
+    if (proposals.length === 0 || destroyed || paused) return
     const batch = ++batches
     for (const { edit, outline, order, pin, look, shift = null } of proposals) {
       pending.set(edit.key, { edit, outline, batch, order, pin, look, shift })
@@ -1290,7 +1356,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
 
   function selectKeys(keys: readonly Key[]): void {
     const mode = internals.definition().interaction.select
-    if (mode === false || keys.length === 0 || destroyed) return
+    if (mode === false || keys.length === 0 || destroyed || paused) return
     const shapes = mode === 'multiple' ? [...keys] : keys.slice(0, 1)
     graph.selection.set({ nodes: [], edges: [], shapes })
   }
@@ -1383,7 +1449,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
 
   function endText(): void {
     const current = typing
-    if (!current || destroyed) return
+    if (!current || destroyed || paused) return
     typing = null
     const text = current.text
     const outline = typedOutline(current, screen())
@@ -1956,7 +2022,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
 
   function setTool(next: ShapeEditorTool): void {
     const chosen = checkTool(next, 'setTool')
-    if (destroyed || (chosen === tool && !draw)) return
+    if (destroyed || paused || (chosen === tool && !draw)) return
     endText()
     gesture = null
     draw = null
@@ -2211,7 +2277,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
 
   const pointerTool: PointerTool = {
     down(pointer) {
-      if (destroyed || spaceHeld || pointer.event.button !== 0) return false
+      if (destroyed || paused || spaceHeld || pointer.event.button !== 0) return false
       if (typing) {
         endText()
         return true
@@ -2238,7 +2304,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
     },
 
     move(pointer) {
-      if (destroyed) return
+      if (destroyed || paused) return
       const press = draw?.press
       if (draw && press) {
         drawMove(draw, press, pointer)
@@ -2281,7 +2347,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
     },
 
     up(pointer, cancelled) {
-      if (destroyed) return false
+      if (destroyed || paused) return false
       const press = draw?.press
       if (draw && press) {
         drawUp(draw, press, pointer, cancelled)
@@ -2336,7 +2402,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
     },
 
     cursor(pointer) {
-      if (destroyed || spaceHeld) return null
+      if (destroyed || paused || spaceHeld) return null
       if (tool !== 'select') {
         const previous = hover
         hover = pointer.point
@@ -2362,7 +2428,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
     },
 
     doubleClick() {
-      if (destroyed) return false
+      if (destroyed || paused) return false
       if (tool !== 'select') return true
       const last = lastClick
       lastClick = null
@@ -2370,7 +2436,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
     },
 
     key(event) {
-      if (destroyed) return false
+      if (destroyed || paused) return false
       if (typing) {
         const ends =
           event.key === 'Escape' || (event.key === 'Enter' && (event.metaKey || event.ctrlKey))
@@ -2460,7 +2526,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
   }
 
   function onKey(event: KeyboardEvent): void {
-    if (event.key !== ' ') return
+    if (destroyed || paused || event.key !== ' ') return
     const target = event.target as HTMLElement | null
     if (target?.isContentEditable || target?.closest?.('input, textarea, select')) return
     spaceHeld = event.type === 'keydown'
@@ -2471,8 +2537,15 @@ export function createShapeEditor<S extends string, M extends Mark>(
   }
 
   const subscription = graph.store.subscribe(() => {
+    if (destroyed) return
     const state = graph.store.state
-    if (state.selection === lastSelection) return
+    const tilted = tiltActive(state.view)
+    if (tilted !== lastTilt) {
+      lastTilt = tilted
+      if (tilted) pause()
+      else resume()
+    }
+    if (destroyed || state.selection === lastSelection) return
     lastSelection = state.selection
     active = null
     changed()
@@ -2480,7 +2553,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
 
   const unwatch = internals.watch({
     frame() {
-      if (destroyed) return
+      if (destroyed || paused) return
       checkBackground()
       const { detail } = internals.stamp()
       if (detail !== seenDetail) {
@@ -2625,32 +2698,32 @@ export function createShapeEditor<S extends string, M extends Mark>(
     },
     setTool,
     remove(keys) {
-      if (destroyed) return
+      if (destroyed || paused) return
       removeShapes(keys ? [...keys] : selectedKeys())
     },
     duplicate(keys) {
-      if (!destroyed) duplicate(keys ? [...keys] : selectedKeys())
+      if (!destroyed && !paused) duplicate(keys ? [...keys] : selectedKeys())
     },
     raise(keys) {
-      if (!destroyed) reorder(keys ? [...keys] : selectedKeys(), true)
+      if (!destroyed && !paused) reorder(keys ? [...keys] : selectedKeys(), true)
     },
     lower(keys) {
-      if (!destroyed) reorder(keys ? [...keys] : selectedKeys(), false)
+      if (!destroyed && !paused) reorder(keys ? [...keys] : selectedKeys(), false)
     },
     undo() {
-      if (!destroyed) undo()
+      if (!destroyed && !paused) undo()
     },
     redo() {
-      if (!destroyed) redo()
+      if (!destroyed && !paused) redo()
     },
     editText(key) {
-      if (destroyed) return
+      if (destroyed || paused) return
       const selected = selectedKeys()
       const target = key ?? (selected.length === 1 ? selected[0] : undefined)
       if (target !== undefined) startText(target)
     },
     setText(text) {
-      if (destroyed || !typing || typeof text !== 'string' || typing.text === text) return
+      if (destroyed || paused || !typing || typeof text !== 'string' || typing.text === text) return
       typing.text = text
       changed()
     },
@@ -2658,7 +2731,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
       endText()
     },
     cancel() {
-      if (destroyed) return
+      if (destroyed || paused) return
       cancelGesture()
       stopDrawing()
       dropText()
@@ -2671,8 +2744,12 @@ export function createShapeEditor<S extends string, M extends Mark>(
       given = merged
       checkBackground()
       entries.clear()
-      if (chosen !== null && chosen !== tool) setTool(chosen)
-      else changed()
+      if (chosen !== null && chosen !== tool) {
+        if (paused) {
+          tool = chosen
+          changed()
+        } else setTool(chosen)
+      } else changed()
     },
     destroy() {
       unwatch()

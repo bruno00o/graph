@@ -53,7 +53,7 @@ export class Frame {
   #labels: Labels | null = null
 
   constructor(graph: GraphCore, internals: GraphInternals) {
-    const shot = takeSnapshot(graph)
+    const shot = takeSnapshot(graph, false)
     this.shot = shot
     this.zoom = shot.view.zoom
     this.projection = viewProjection(shot.view, shot)
@@ -105,7 +105,12 @@ export class Frame {
       return globeScreen(globe, positions.x(index), positions.y(index), out) >= 0
     this.#world.x = positions.x(index)
     this.#world.y = positions.y(index)
-    this.projection.screen(this.#world, out)
+    const tilt = this.shot.tilt
+    if (tilt) {
+      tilt.engine.screen(tilt, this.projection, this.shot.scene.nodes, index, this.#world, out)
+    } else {
+      this.projection.screen(this.#world, out)
+    }
     return true
   }
 
@@ -144,7 +149,14 @@ export class Frame {
         shapes: scene.shapes,
         hulls: shot.hulls.shapes ?? null,
       },
-      { view, width, height, window: shot.window, layers: shot.layers, hide: states.hide },
+      {
+        view,
+        width,
+        height,
+        window: shot.window,
+        layers: shot.layers,
+        hide: states.hide,
+      },
       'visible',
       widthMeasure(scene.textWidth),
       {
@@ -159,6 +171,7 @@ export class Frame {
           if (!refused.has(index)) refused.set(index, reason)
         },
       },
+      shot.tilt,
     )
     this.#labels = labels
     return labels

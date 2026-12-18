@@ -1,0 +1,104 @@
+import { planeColor } from './tokens'
+
+/** Colors of the optional planes drawn by `stackedLayers`. @experimental */
+export interface TiltPlanesOptions {
+  /** Fill color of each plane. Defaults to the `plane-fill` theme token. */
+  readonly fill?: string | undefined
+  /** Stroke color of each plane. Defaults to the `plane-stroke` theme token. */
+  readonly stroke?: string | undefined
+}
+
+/** Options of `stackedLayers`. @experimental */
+export interface TiltOptions {
+  /**
+   * Default distance between layers, in world units. By default it is
+   * `clamp(max(spanX, spanY) / 6, 32, 240)`, where the spans are those of the graph bounds.
+   * The value and every computed default height must stay finite when rounded to float32.
+   */
+  readonly gap?: number | undefined
+  /**
+   * Absolute height of a layer in world units, by layer name. An omitted layer at index `i` in
+   * declaration order uses `(i + 1) * gap`. Each value must stay finite when rounded to float32.
+   */
+  readonly heights?: Readonly<Record<string, number>> | undefined
+  /**
+   * Draws a translucent quadrilateral per distinct layer height when pitch is nonzero, with
+   * optional colors. @default true
+   */
+  readonly planes?: boolean | TiltPlanesOptions | undefined
+}
+
+export interface ResolvedTiltOptions {
+  readonly gap: number | null
+  readonly heights: Readonly<Record<string, number>>
+  readonly planes: { readonly fill: string; readonly stroke: string } | null
+}
+
+function positive(value: number, name: string): number {
+  if (!(value > 0) || !Number.isFinite(value)) {
+    throw new RangeError(`defineGraph: ${name} must be a positive number`)
+  }
+  return value
+}
+
+export function resolveTiltOptions(
+  input: unknown,
+  marks: readonly object[] | null,
+): ResolvedTiltOptions {
+  if (typeof input !== 'object' || input === null || Array.isArray(input)) {
+    throw new TypeError('defineGraph: tilt must be an options object')
+  }
+  const given = input as TiltOptions
+  const gap = given.gap === undefined ? null : positive(given.gap, 'tilt.gap')
+  if (gap !== null && !Number.isFinite(Math.fround(gap))) {
+    throw new RangeError('defineGraph: tilt.gap must be a finite float32 number')
+  }
+  const layers = new Set(
+    marks
+      ?.map((mark) => (mark as { readonly layer?: unknown }).layer)
+      .filter((layer) => typeof layer === 'string'),
+  )
+  const heights: Record<string, number> = {}
+  for (const [name, height] of Object.entries(given.heights ?? {})) {
+    if (marks !== null && !layers.has(name)) {
+      throw new TypeError(`defineGraph: tilt.heights refers to an undeclared layer: ${name}`)
+    }
+    if (
+      typeof height !== 'number' ||
+      !Number.isFinite(height) ||
+      !Number.isFinite(Math.fround(height))
+    ) {
+      throw new RangeError(`defineGraph: tilt.heights.${name} must be a finite float32 number`)
+    }
+    heights[name] = height
+  }
+  if (gap !== null && marks !== null) {
+    let at = 0
+    for (const name of layers) {
+      if (heights[name] === undefined && !Number.isFinite(Math.fround((at + 1) * gap))) {
+        throw new RangeError(
+          `defineGraph: tilt.gap produces a non-finite float32 height for layer ${name}`,
+        )
+      }
+      at++
+    }
+  }
+  const planeOption = given.planes
+  if (
+    planeOption !== undefined &&
+    planeOption !== true &&
+    planeOption !== false &&
+    (typeof planeOption !== 'object' || planeOption === null || Array.isArray(planeOption))
+  ) {
+    throw new TypeError('defineGraph: tilt.planes must be true, false or an options object')
+  }
+  const planeGiven = typeof planeOption === 'object' && planeOption !== null ? planeOption : {}
+  const planes =
+    planeOption === false
+      ? null
+      : Object.freeze({
+          fill: planeGiven.fill ?? planeColor('plane-fill'),
+          stroke: planeGiven.stroke ?? planeColor('plane-stroke'),
+        })
+  return Object.freeze({ gap, heights: Object.freeze(heights), planes })
+}

@@ -6,18 +6,24 @@ import { nodeShown, type Sight } from './visibility'
 const sideWeight = 2
 const cone = 2
 
+export type NodeProjection = (index: number) => Point
+
 export function nearestNode(
   point: Point,
   nodes: NodeColumns,
   positions: Positions,
   sight?: Sight,
+  project?: NodeProjection,
 ): number {
   let best = -1
   let bestDistance = Number.POSITIVE_INFINITY
   for (let index = 0; index < nodes.capacity; index++) {
     if (nodes.alive[index] !== 1) continue
     if (sight !== undefined && !nodeShown(nodes, index, sight)) continue
-    const distance = Math.hypot(positions.x(index) - point.x, positions.y(index) - point.y)
+    const projected = project?.(index)
+    const x = projected?.x ?? positions.x(index)
+    const y = projected?.y ?? positions.y(index)
+    const distance = Math.hypot(x - point.x, y - point.y)
     if (distance < bestDistance) {
       best = index
       bestDistance = distance
@@ -32,9 +38,11 @@ export function nodeToward(
   nodes: NodeColumns,
   positions: Positions,
   sight?: Sight,
+  project?: NodeProjection,
 ): number {
-  const x = positions.x(from)
-  const y = positions.y(from)
+  const origin = project?.(from)
+  const x = origin?.x ?? positions.x(from)
+  const y = origin?.y ?? positions.y(from)
   const length = Math.hypot(direction.x, direction.y)
   if (length === 0) return -1
   const dx = direction.x / length
@@ -44,8 +52,9 @@ export function nodeToward(
   for (let index = 0; index < nodes.capacity; index++) {
     if (index === from || nodes.alive[index] !== 1) continue
     if (sight !== undefined && !nodeShown(nodes, index, sight)) continue
-    const vx = positions.x(index) - x
-    const vy = positions.y(index) - y
+    const projected = project?.(index)
+    const vx = (projected?.x ?? positions.x(index)) - x
+    const vy = (projected?.y ?? positions.y(index)) - y
     const along = vx * dx + vy * dy
     if (along <= 0) continue
     const side = Math.abs(vx * dy - vy * dx)

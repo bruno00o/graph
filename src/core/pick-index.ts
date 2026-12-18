@@ -37,6 +37,7 @@ export interface PickSource {
   readonly positions: Positions
   readonly order: (kind: 'nodes' | 'edges', index: number, end?: EdgeEnd | null) => number
   readonly paths?: EdgePaths | null
+  readonly raised?: (kind: 'nodes' | 'edges', index: number, end?: EdgeEnd | null) => boolean
 }
 
 export interface PickSurface {
@@ -305,6 +306,49 @@ export class PickIndex {
   #reindexed = 0
   #polyline: Float64Array = new Float64Array(maxPathPoints * 2)
   #wraps = false
+
+  get worldRadius(): number {
+    return this.#maxWorldRadius
+  }
+
+  get screenRadius(): number {
+    return this.#maxScreenRadius
+  }
+
+  get outline(): number {
+    return this.#maxOutline
+  }
+
+  get edgeHalfWidth(): number {
+    return this.#maxEdgeHalfWidth
+  }
+
+  aroundNodes(x: number, y: number, reach: number, visit: (index: number) => void): void {
+    this.#around(
+      this.#frame,
+      0,
+      this.#nodes,
+      this.#nodeGeneration,
+      this.#extraNodes,
+      x,
+      y,
+      reach,
+      visit,
+    )
+  }
+
+  aroundEdges(x: number, y: number, reach: number, visit: (index: number) => void): void {
+    this.#levels.forEach((frame, level) => {
+      const extra = level === 0 ? this.#extraEdges : null
+      const base = this.#bases[level] ?? 0
+      this.#around(frame, base, this.#edges, this.#edgeGeneration, extra, x, y, reach, visit)
+    })
+  }
+
+  visitLoops(visit: (index: number) => void): void {
+    for (const index of this.#loops) if ((this.#edgeGeneration[index] ?? 0) === 0) visit(index)
+    visitStamped(this.#extraLoops, this.#edgeGeneration, visit)
+  }
 
   build(source: PickSource): void {
     const { nodes, edges, positions } = source
@@ -829,9 +873,7 @@ export class PickIndex {
       (screenReach + this.#maxOutline * Math.SQRT2 + minimumPickRadius + shapeSlack) / scale
     let best = -1
     let bestOrder = Number.NEGATIVE_INFINITY
-    const nodeGrid = this.#nodes
-    const generations = this.#nodeGeneration
-    this.#around(this.#frame, 0, nodeGrid, generations, this.#extraNodes, x, y, reach, (index) => {
+    this.aroundNodes(x, y, reach, (index) => {
       if (!pickable(source.nodes, index) || !nodeShown(source.nodes, index, sight)) return
       if (lens && !lens.visible(index)) return
       if (!this.#hits(source, index, x, y, scale)) return
@@ -921,17 +963,12 @@ export class PickIndex {
       }
       consider(index, Math.abs((x - ax) * dy - (y - ay) * dx) / length)
     }
-    this.#levels.forEach((frame, level) => {
-      const extra = level === 0 ? this.#extraEdges : null
-      const base = this.#bases[level] ?? 0
-      this.#around(frame, base, this.#edges, this.#edgeGeneration, extra, x, y, reach, visit)
-    })
+    this.aroundEdges(x, y, reach, visit)
     const loop = (index: number) => {
       if (edges.alive[index] !== 1 || !edgeShown(source.nodes, edges, index, sight)) return
       consider(index, distanceToCubic(this.#loop(source, index, scale), x, y, pickSegments))
     }
-    for (const index of this.#loops) if ((this.#edgeGeneration[index] ?? 0) === 0) loop(index)
-    visitStamped(this.#extraLoops, this.#edgeGeneration, loop)
+    this.visitLoops(loop)
     return best
   }
 }

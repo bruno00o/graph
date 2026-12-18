@@ -63,6 +63,7 @@ export default defineConfig({
     bundling: 'src/bundling/index.ts',
     routing: 'src/routing/index.ts',
     shapes: 'src/shapes/index.ts',
+    tilt: 'src/tilt/index.ts',
     timeline: 'src/timeline/index.ts',
     history: 'src/history/index.ts',
     headless: 'src/headless/index.ts',

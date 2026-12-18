@@ -129,6 +129,10 @@
       "types": "./dist/shapes.d.ts",
       "import": "./dist/shapes.js"
     },
+    "./tilt": {
+      "types": "./dist/tilt.d.ts",
+      "import": "./dist/tilt.js"
+    },
     "./timeline": {
       "types": "./dist/timeline.d.ts",
       "import": "./dist/timeline.js"
@@ -182,9 +186,10 @@
     "test:agent": "node scripts/agent-e2e.mjs",
     "test:browsers": "node scripts/browsers.mjs",
     "test:redact": "REDACT=1 vitest run --project dom",
+    "test:tilt-chunks": "node scripts/check-tilt-chunks.mjs",
     "lint:package": "publint && attw --pack . --profile esm-only --exclude-entrypoints ./theme.css",
     "lint:skills": "intent validate skills && node scripts/check-skills-publish.mjs",
-    "verify": "pnpm check && pnpm typecheck && pnpm test && pnpm lint:skills && pnpm build && pnpm lint:package",
+    "verify": "pnpm check && pnpm typecheck && pnpm test && pnpm lint:skills && pnpm build && pnpm test:tilt-chunks && pnpm lint:package",
     "prepublishOnly": "intent validate skills --set-version $npm_package_version"
   },
   "dependencies": {

@@ -2,6 +2,7 @@ import type { ReadonlyStore } from '@tanstack/store'
 import type { GlobeCamera } from '../core/globe'
 import type { Endpoints } from '../core/graph-model'
 import type { GraphIssue } from '../core/issues'
+import type { TiltEngine } from '../core/tilt-engine'
 import type { ResolvedDefinition } from '../resolved-definition'
 import type {
   BuiltInState,
@@ -190,12 +191,14 @@ export interface GraphView {
   zoomBy(factor: number, options?: ViewOptions): void
   /**
    * Converts a point in world units to screen pixels, relative to the graph element. On a map drawn
-   * as a globe, the point follows the globe, also on its far side.
+   * as a globe, the point follows the globe, also on its far side. On a tilted view, the point is
+   * on the ground plane `z = 0`.
    */
   toScreen(point: Point): Point
   /**
    * Converts a point in screen pixels, relative to the graph element, to world units. On a map
-   * drawn as a globe, a point beside the globe converts as on the flat map.
+   * drawn as a globe, a point beside the globe converts as on the flat map. On a tilted view, the
+   * result is on the ground plane `z = 0`.
    */
   toWorld(point: Point): Point
 }
@@ -1010,7 +1013,11 @@ export interface GraphInstance<
   update(options: GraphUpdateOptions<S, M, L>): void
 }
 
-export type RendererFactory = (canvas: HTMLCanvasElement, invalidate: () => void) => Renderer
+export type RendererFactory = (
+  canvas: HTMLCanvasElement,
+  invalidate: () => void,
+  tilt?: TiltEngine | null,
+) => Renderer
 
 export interface HostDriver {
   frame(now: number): void
@@ -1033,6 +1040,7 @@ export interface SurfaceCapabilities {
   readonly viewGestures: boolean
   readonly layouts: boolean
   readonly lens: boolean
+  readonly tilt: boolean
   readonly minimap: boolean
   readonly onMap: boolean
   readonly screenPadding: boolean

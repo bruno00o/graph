@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { darkPlaneTokens, lightPlaneTokens } from '../tilt/tokens'
 import { darkTheme } from './dark-tokens'
 import { lightTheme } from './tokens'
 
@@ -55,16 +56,17 @@ describe('theme.css', () => {
   })
 
   it('matches the light fallbacks used when the stylesheet is missing', () => {
-    for (const [name, value] of Object.entries(lightTheme)) {
+    for (const [name, value] of Object.entries({ ...lightTheme, ...lightPlaneTokens })) {
       expect(light.declarations.get(`--graph-${name}`)).toBe(value)
     }
   })
 
   it('matches the dark tokens of a graph without a page', () => {
     const declared = [...dark.declarations].filter(([name]) => name.startsWith('--graph-'))
-    expect(Object.fromEntries(declared.map(([name, value]) => [name.slice(8), value]))).toEqual(
-      darkTheme,
-    )
+    expect(Object.fromEntries(declared.map(([name, value]) => [name.slice(8), value]))).toEqual({
+      ...darkTheme,
+      ...darkPlaneTokens,
+    })
   })
 
   it('keeps the font out of the light block so a nested light theme keeps an override', () => {

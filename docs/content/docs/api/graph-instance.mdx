@@ -120,7 +120,7 @@ An event handler, a store subscriber or a controlled callback can call `destroy`
 
 Numbers given to the graph must be finite. A call with one that is not, such as `NaN` from a division by zero, throws a `RangeError` and changes nothing:
 
-- the `x`, `y` and `zoom` of `view.set`, and the factor of `view.zoomBy`, which must also be above 0;
+- the `x`, `y`, `zoom`, `yaw` and `pitch` of `view.set`, and the factor of `view.zoomBy`, which must also be above 0;
 - the `padding` and `maxZoom` of `view.fit`, and of the `fit` of `layout.run`;
 - every `duration`;
 - the `at`, `radius` and `zoom` of `lens.set`, whose `radius` must also be above 0;
@@ -134,7 +134,7 @@ Numbers given to the graph must be finite. A call with one that is not, such as 
 
 <api-table path="index.ts" name="View" />
 
-`fit` frames its `nodes`, `edges` and `shapes`, or every node and shape when it names none; a path or the selection fits as is. `padding` defaults to the `padding` of the [view of the definition](/docs/view#padding), 32 pixels unless set. Called before the element has a size, `fit` waits for one. During the first layout run, the view keeps framing the nodes of the last `fit` while they move, until the view is moved. Durations are in milliseconds, and zero with `prefers-reduced-motion`. An animation goes straight to its end when the last frames took longer than what is left of it. Every call, and each frame of its animation, stays within the [view limits](/docs/view#view-limits) of the definition, and works with `pan: false` and `zoom: false`. In controlled mode, `set`, `fit` and `zoomBy` call `onViewChange` instead of moving the view. A view, a factor or an option that is not finite throws a `RangeError`: see [Numbers](#numbers).
+`fit` frames its `nodes`, `edges` and `shapes`, or every node and shape when it names none; a path or the selection fits as is. `padding` defaults to the `padding` of the [view of the definition](/docs/view#padding), 32 pixels unless set. Called before the element has a size, `fit` waits for one. During the first layout run, the view keeps framing the nodes of the last `fit` while they move, until the view is moved. Durations are in milliseconds, and zero with `prefers-reduced-motion`. An animation goes straight to its end when the last frames took longer than what is left of it. Every call, and each frame of its animation, stays within the [view limits](/docs/view#view-limits) of the definition, and works with `pan: false` and `zoom: false`. In controlled mode, `set`, `fit` and `zoomBy` call `onViewChange` instead of moving the view. A view, a factor or an option that is not finite throws a `RangeError`: see [Numbers](#numbers). `yaw` and `pitch` are [experimental](/docs/versioning#experimental-ports): `pitch` must be at least 0 and strictly below `PI/2`, and a nonzero `yaw` or `pitch` requires the frozen engine returned by [`stackedLayers()`](/docs/api/tilt) in the [`tilt` option](/docs/api/define-graph#tilt) of the definition, or the call throws a `RangeError`. See [Tilted view](/docs/view#tilted-view-experimental). Under tilt, `toScreen` and `toWorld` convert on the ground plane `z = 0`; rendering, picking and node anchors apply the layer height. A whole-graph `fit` includes the projected layer heights and plane margins, while a selective fit uses the heights of its elements. Hidden groups, hulls and shapes are left out under tilt.
 
 ## Selection
 

@@ -1,3 +1,4 @@
+import type { TiltEngine } from './core/tilt-engine'
 import type {
   AutoFit,
   BackgroundGrid,
@@ -86,6 +87,7 @@ export interface ResolvedDefinition<S extends string = string, M extends Mark = 
   readonly waitForData: number
   readonly interaction: ResolvedInteraction
   readonly view: ResolvedViewLimits
+  readonly tilt: TiltEngine | null
   readonly transitions: ResolvedTransitions
   readonly background: ResolvedBackground | null
   readonly hulls: readonly Hull[]

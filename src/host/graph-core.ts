@@ -26,8 +26,9 @@ import type { HideFilter } from '../core/state-buffers'
 import { StateBuffers } from '../core/state-buffers'
 import { freeStateNames, partialStateNames } from '../core/state-names'
 import { SupportIndex } from '../core/support'
+import type { TiltLayout } from '../core/tilt-engine'
 import { readWindow } from '../core/time-range'
-import { type Bounds, zoomAround } from '../core/view'
+import { type Bounds, tiltActive, zoomAround } from '../core/view'
 import {
   detailStep,
   edgeOwnShown,
@@ -97,17 +98,26 @@ import { PaletteColors } from './palette-colors'
 import { HostPicker } from './picking'
 import { placementUnit } from './placement'
 import type { PointerInput } from './pointer-input'
+import type { PointerTool } from './pointer-tool'
 import { positionEvent } from './position-event'
 import { PositionMotion } from './position-motion'
 import { readonlyOf } from './readonly-store'
 import type { RenderHost } from './render-host'
+import type { TiltFrame } from './renderer'
 import { SelectionControl } from './selection-control'
 import { SpreadHost } from './spread'
 import { StateRegistry } from './state-registry'
 import { applyStateStyles } from './state-styles'
 import { hostSurfaceOf } from './surface-registry'
 import { TimeControl } from './time-control'
-import { fitRequest, originOf, sameView, ViewControl, type ViewMemory } from './view-control'
+import {
+  type FitKeys,
+  fitRequest,
+  originOf,
+  sameView,
+  ViewControl,
+  type ViewMemory,
+} from './view-control'
 
 export type PageRender = Pick<
   RenderHost,
@@ -201,6 +211,8 @@ export interface HostParts {
   readonly motion: PositionMotion
   readonly views: ViewControl
   readonly camera: HostCamera
+  readonly tilt?: (force?: boolean) => TiltLayout | null
+  readonly gesture: () => PointerTool | null
   readonly selection: SelectionControl
   readonly folds: FoldControl
   readonly merges: MergeControl
@@ -325,11 +337,16 @@ export function createGraphCore<
   let heldView: View | null = null
   const startCamera = surface.camera()
   const startView = options.view ?? options.initialView ?? null
+  if (startView) checkSurfaceView(startView)
+  if (startCamera) checkSurfaceView(startCamera.view)
 
   let destroyed = false
   let flushing = false
   let framing = false
   let sceneVersion = 0
+  const tiltLayoutCache = {}
+  let gestureEngine: ResolvedDefinition['tilt'] | undefined
+  let gesture: PointerTool | null = null
   let probe: GraphProbe | null = null
   let acting = 0
   let drafted: readonly Key[] = []
@@ -567,8 +584,18 @@ export function createGraphCore<
           : surface.move(sent.view),
       ),
     published: () => pointer.redrawLasso(),
-    measure: (keys) =>
-      withShapes(
+    measure: (keys) => {
+      const layout = currentTiltLayout()
+      if (layout) {
+        return layout.engine.measure(
+          layout,
+          keys === null,
+          (representatives) => fitIndices(keys, model, projection, scene.edges, representatives),
+          (indices, reader, includeContainers) => bounds(indices, reader, includeContainers),
+          motion.settled(),
+        )
+      }
+      return withShapes(
         withWaypoints(
           bounds(fitIndices(keys, model, projection, scene.edges), motion.settled()),
           keys,
@@ -581,14 +608,18 @@ export function createGraphCore<
         scene.shapes,
         (key) => model.shape(key)?.index ?? -1,
         motion.settled(),
-      ),
-    limitBounds: () => bounds(),
+      )
+    },
+    heights: tiltFitHeights,
+    limitBounds: () => bounds(null, positions, currentTiltLayout() === null),
     sceneVersion: () => sceneVersion,
     positionsVersion: () => positions.version,
     waiting: () => data.holds(),
   })
   const camera = new HostCamera({
     positions,
+    scene,
+    tilt: currentTiltLayout,
     state: () => store.get(),
     viewport: () => views.viewport(),
     lens: () => lens.shown,
@@ -708,6 +739,7 @@ export function createGraphCore<
     containers: containerBoxes,
     paths: bundles.paths,
     camera,
+    tilt: currentTiltLayout,
     layerPosition: (kind, index) => layers.position(kind, index),
     viewport: () => views.viewport(),
     timeFilter: () => timeWindow.filter,
@@ -735,6 +767,8 @@ export function createGraphCore<
     motion,
     views,
     camera,
+    tilt: currentTiltLayout,
+    gesture: currentGesture,
     selection,
     folds,
     merges,
@@ -863,9 +897,92 @@ export function createGraphCore<
   function bounds(
     indices: Iterable<number> | null = null,
     reader: PositionReader = positions,
+    includeContainers = true,
   ): Bounds | null {
     syncContainers()
-    return nodeBounds(scene.nodes, containerBoxes, positions, indices, reader)
+    return nodeBounds(
+      scene.nodes,
+      includeContainers ? containerBoxes : null,
+      positions,
+      indices,
+      reader,
+    )
+  }
+
+  function checkSurfaceView(
+    next: View,
+    target: HostSurface = surface,
+    tilt = definition.tilt !== null,
+  ): void {
+    if (!target.tilt && tiltActive(next)) {
+      throw new RangeError('graph: this surface does not support yaw or pitch')
+    }
+    checkView(next, tilt)
+  }
+
+  function warnTiltFeatures(): void {
+    if (!dev) return
+    const options = definition.tilt
+    if (!options) return
+    const entries = options.warnings(
+      {
+        groups: projection.active,
+        hulls: definition.hulls.length > 0,
+        shapes: scene.shapes.any,
+        bundling: definition.bundling !== null,
+        routing: definition.routing !== null,
+        waypoints: (scene.edges.waypoints?.edges ?? 0) > 0,
+        bridges: bridges.active,
+        density:
+          (render.renderer?.edgeDensityCap?.(store.get().view.zoom, timeWindow.filter) ?? 0) > 0,
+      },
+      scene,
+    )
+    for (const [, message] of entries) console.warn(message)
+  }
+
+  function currentTiltLayout(force = false): TiltLayout | null {
+    const engine = definition.tilt
+    if (engine === null) return null
+    return engine.hostLayout(
+      tiltLayoutCache,
+      surface,
+      sceneVersion,
+      positions.version,
+      scene.markLayers,
+      surface.tilt && (force || tiltActive(store.get().view)),
+      () => bounds(null, positions, false),
+    )
+  }
+
+  function currentGesture(): PointerTool | null {
+    const engine = definition.tilt
+    if (engine === gestureEngine) return gesture
+    gestureEngine = engine
+    gesture =
+      engine?.gesture?.({
+        view: () => store.get().view,
+        viewport: () => views.viewport(),
+        layout: (force) => currentTiltLayout(force),
+        commit: (view) => views.commit(view, 'user'),
+        animate: (view, duration) => views.animateTo(view, duration, 'user'),
+      }) ?? null
+    return gesture
+  }
+
+  function tiltFitHeights(keys: FitKeys | null): readonly number[] | null {
+    const layout = currentTiltLayout()
+    if (!layout) return null
+    return layout.engine.fitHeights(layout, scene.nodes, () =>
+      keys === null ? null : fitIndices(keys, model, projection, scene.edges, false),
+    )
+  }
+
+  function currentTiltFrame(): TiltFrame | null {
+    const layout = currentTiltLayout()
+    if (!layout) return null
+    warnTiltFeatures()
+    return layout.engine.frame(layout, palette.version, (css) => colors.color(css))
   }
 
   function writeDrafts(): void {
@@ -1161,6 +1278,7 @@ export function createGraphCore<
     const flowing = flows.moving(view, width, height)
     if (flowing) render.flowTime = flows.time(now)
     const time = render.flowTime
+    lens.update()
     const shown = lens.shown ? lensFrame(view, { width, height }, lens.shown) : null
     const wait = renderer.render({
       view,
@@ -1172,6 +1290,7 @@ export function createGraphCore<
       window: timeWindow.filter,
       layers: layers.filter,
       globe: camera.globe,
+      tilt: currentTiltFrame(),
     })
     const held = !!renderer.holding?.()
     if (!held) render.drawn(now)
@@ -1308,6 +1427,7 @@ export function createGraphCore<
 
   function moveTo(next: HostSurface, wanted: View | null): void {
     const previous = surface
+    const engine = definition.tilt
     flushPending()
     if (destroyed) return
     const focused = page.focused()
@@ -1336,6 +1456,7 @@ export function createGraphCore<
     next.bind(driverOf(next))
     applyDefinition()
     if (destroyed) return
+    if (engine !== definition.tilt) render.enter(next)
     if (scene.setGroupFillOpacity(next.groupFillOpacity)) scheduler.needsFlush = true
     flushPending()
     if (destroyed) return
@@ -1394,7 +1515,7 @@ export function createGraphCore<
   const view: GraphView = {
     get: () => store.get().view,
     set: (next, viewOptions = {}) => {
-      checkView(next)
+      checkSurfaceView(next)
       checkDuration(viewOptions)
       views.animateTo(next, viewOptions.duration, acting > 0 ? 'agent' : 'api')
     },
@@ -1735,7 +1856,20 @@ export function createGraphCore<
     update(next: CoreUpdate) {
       const target = next.surface === undefined ? surface : (hostSurfaceOf(next.surface) ?? home)
       const moving = target !== surface
-      if (next.view !== undefined && (moving || viewControlled)) checkView(next.view)
+      const candidate =
+        next.view !== undefined && (moving || viewControlled) ? next.view : store.get().view
+      const tilt = next.definition
+        ? (next.definition as ResolvedDefinition).tilt !== null
+        : definition.tilt !== null
+      if (next.definition && tiltActive(candidate) && !tilt) {
+        throw new RangeError('graph: removing tilt requires a flat view')
+      }
+      if (moving && !target.tilt && tiltActive(candidate)) {
+        throw new RangeError('graph: this surface does not support yaw or pitch')
+      }
+      if (next.view !== undefined && (moving || viewControlled)) {
+        checkSurfaceView(next.view, target, tilt)
+      }
       page.update(next)
       if (next.onSelectionChange !== undefined) selection.listen(next.onSelectionChange)
       if (controlled && next.selection !== undefined) {
@@ -1775,11 +1909,13 @@ export function createGraphCore<
       }
       if (next.definition && next.definition !== given) {
         const previous: Layout | null = definition.layout
+        const engine = definition.tilt
         given = next.definition as ResolvedDefinition
         definition = surface.adapt(given)
         layouts.replaced(previous)
         applyDefinition()
         if (destroyed) return
+        if (engine !== definition.tilt) render.enter(surface)
         request(true)
       }
     },

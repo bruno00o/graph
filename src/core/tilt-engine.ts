@@ -1,0 +1,251 @@
+import type { Key, Point, View } from '../types'
+import type { NodeColumns } from './columns'
+import type { GraphModel } from './graph-model'
+import type { MarkLayers } from './mark-layers'
+import type { PickHit, PickIndex, PickSource } from './pick-index'
+import type { PositionReader, Positions } from './positions'
+import type { Layer } from './scene'
+import type { Bounds, PanLimits, Sides, ViewProjection, Viewport, ZoomLimits } from './view'
+import type { Sight } from './visibility'
+
+export interface TiltLayout {
+  readonly engine: TiltEngine
+  readonly gap: number
+  readonly bounds: Bounds | null
+  readonly layerHeights: Float32Array
+  readonly nodeHeights: Float32Array
+  readonly planes: { readonly fill: string; readonly stroke: string } | null
+}
+
+export interface TiltPick {
+  readonly layout: TiltLayout
+  readonly projection: ViewProjection
+  readonly sceneVersion?: number
+  readonly pathsVersion?: number
+}
+
+export interface TiltWarningState {
+  readonly groups: boolean
+  readonly hulls: boolean
+  readonly shapes: boolean
+  readonly bundling: boolean
+  readonly routing: boolean
+  readonly waypoints: boolean
+  readonly bridges: boolean
+  readonly density: boolean
+}
+
+export interface TiltPlaneColors {
+  readonly fill: readonly number[]
+  readonly stroke: readonly number[]
+}
+
+export interface TiltFrame {
+  readonly layout: TiltLayout
+  readonly planes: TiltPlaneColors | null
+}
+
+export interface TiltExportSnapshot {
+  readonly view: View
+  readonly tilt: TiltLayout | null
+}
+
+export interface TiltDrawContext {
+  readonly layout: TiltLayout
+  readonly view: View
+  readonly planes: TiltPlaneColors | null
+  readonly originX: number
+  readonly originY: number
+  readonly marks: readonly Layer[]
+  pass(height: number | null, kind: number): void
+  drawMark(mark: Layer): void
+  drawLabels(): void
+  drawOverlays(): void
+}
+
+export interface TiltLayer {
+  draw(context: TiltDrawContext): void
+  destroy(): void
+}
+
+export interface TiltLabelAnchor {
+  readonly x: number
+  readonly y: number
+  readonly ax: number
+  readonly ay: number
+}
+
+export interface TiltLabelMaskFrame {
+  readonly layout: TiltLayout
+  readonly projection: ViewProjection
+  readonly nodes: NodeColumns
+  readonly positions: Positions
+  readonly sight: Sight
+  readonly cols: number
+  readonly rows: number
+  readonly cell: number
+  outline(index: number): number
+}
+
+export interface TiltLabelMask {
+  begin(frame: TiltLabelMaskFrame | null): void
+  crossed(
+    anchor: TiltLabelAnchor,
+    half: number,
+    low: number,
+    high: number,
+    sourceHeight: number,
+    targetHeight: number,
+  ): boolean
+}
+
+export interface TiltPointerPolicy {
+  readonly lassoScreen: boolean
+}
+
+export interface TiltFocusPolicy {
+  readonly center: Point
+  readonly project: ((index: number) => Point) | undefined
+  origin(point: Point, height: number): Point
+}
+
+export interface TiltGestureTarget {
+  readonly kind: 'node' | 'edge' | 'shape'
+  readonly key: Key
+}
+
+export interface TiltGesturePointer {
+  readonly event: PointerEvent
+  readonly point: Point
+  readonly hit: TiltGestureTarget | null
+}
+
+export interface TiltGesture {
+  down(pointer: TiltGesturePointer): boolean
+  move(pointer: TiltGesturePointer): void
+  up(pointer: TiltGesturePointer, cancelled: boolean): boolean
+  cursor(pointer: TiltGesturePointer): string | null
+  doubleClick?(): boolean
+  key(event: KeyboardEvent): boolean
+}
+
+export interface TiltGestureContext {
+  view(): View
+  viewport(): Viewport
+  layout(force?: boolean): TiltLayout | null
+  commit(view: View): boolean
+  animate(view: View, duration: number): void
+}
+
+export interface TiltEngine {
+  layout(layers: MarkLayers, bounds: Bounds | null): TiltLayout
+  frame(layout: TiltLayout, palette: number, color: (css: string) => readonly number[]): TiltFrame
+  labelMask(): TiltLabelMask
+  pick(
+    index: PickIndex,
+    source: PickSource,
+    x: number,
+    y: number,
+    sight: Sight,
+    tolerance: number,
+    tilt: TiltPick,
+  ): PickHit | null
+  layer(gl: WebGL2RenderingContext, blocks: Readonly<Record<string, number>>): TiltLayer
+  shader?(source: string): string
+  fitBounds(layout: TiltLayout, bounds: Bounds | null, whole: boolean): Bounds | null
+  fitHeights(
+    layout: TiltLayout,
+    nodes: NodeColumns,
+    indices: () => Iterable<number> | null,
+  ): readonly number[]
+  hostLayout(
+    cache: object,
+    surface: object,
+    sceneVersion: number,
+    positionsVersion: number,
+    layers: MarkLayers,
+    active: boolean,
+    bounds: () => Bounds | null,
+  ): TiltLayout | null
+  measure(
+    layout: TiltLayout,
+    whole: boolean,
+    indices: (representatives: boolean) => Iterable<number> | null,
+    bounds: (
+      indices: Iterable<number> | null,
+      reader: PositionReader,
+      includeContainers: boolean,
+    ) => Bounds | null,
+    reader: PositionReader,
+  ): Bounds | null
+  constrain?(view: View, viewport: Viewport, limits: ZoomLimits, pan: PanLimits | null): View | null
+  fit?(
+    bounds: Bounds,
+    viewport: Viewport,
+    padding: Sides,
+    limits: ZoomLimits,
+    view: View,
+    heights: readonly number[] | undefined,
+  ): View
+  glide?(from: View, to: View, viewport: Viewport, anchor: Point, t: number): View | null
+  interpolate?(from: View, to: View, t: number): View | null
+  pointer?(layout: TiltLayout | null): TiltPointerPolicy | null
+  focus?(
+    layout: TiltLayout | null,
+    view: View,
+    viewport: Viewport,
+    positions: Positions,
+    height: (index: number) => number,
+  ): TiltFocusPolicy | null
+  gesture?(context: TiltGestureContext): TiltGesture | null
+  height(layout: TiltLayout, nodes: NodeColumns, index: number): number
+  focusHeight(
+    layout: TiltLayout,
+    kind: 'node' | 'edge' | 'shape',
+    key: Key,
+    model: GraphModel,
+    nodes: NodeColumns,
+  ): number
+  screen(
+    layout: TiltLayout,
+    projection: ViewProjection,
+    nodes: NodeColumns,
+    index: number,
+    point: Point,
+    out: { x: number; y: number },
+  ): void
+  writeFrame(
+    block: Float32Array,
+    offset: number,
+    heights: number,
+    end: number,
+    frame: TiltFrame | null,
+    view: View,
+    sent: boolean,
+    send: number,
+  ): number
+  flatten?<S extends TiltExportSnapshot>(snapshot: S, owner: object): S
+  warnings(state: TiltWarningState, owner: object): readonly (readonly [string, string])[]
+}
+
+export interface TiltEngineFactory {
+  create(marks: readonly object[]): TiltEngine
+}
+
+const brand: unique symbol = Symbol('graph.tilt')
+
+export interface TiltDefinition {
+  readonly [brand]: true
+}
+
+const factories = new WeakMap<object, TiltEngineFactory>()
+
+export function registerTiltEngine(factory: TiltEngineFactory): TiltDefinition {
+  const definition = Object.freeze({ [brand]: true }) as TiltDefinition
+  factories.set(definition, factory)
+  return definition
+}
+
+export function tiltEngineOf(definition: object): TiltEngineFactory | undefined {
+  return factories.get(definition)
+}

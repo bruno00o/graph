@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { stackedLayers } from '../tilt'
 import type { BridgeOptions, BundleListener, BundlePaths, EdgeRouting, RouteGraph } from '../types'
 import { createGraphHost, type GraphInstance } from './mount-graph'
 import type { RenderInput } from './renderer'
@@ -83,6 +84,7 @@ interface Options {
   readonly layered?: boolean
   readonly merged?: boolean
   readonly far?: boolean
+  readonly tilt?: boolean
 }
 
 function definition(options: Options) {
@@ -107,6 +109,7 @@ function definition(options: Options) {
     states: { off: { hide: true } },
     routing: options.routing ?? null,
     bridges: options.bridges ?? null,
+    tilt: options.tilt ? stackedLayers() : null,
   })
 }
 
@@ -329,5 +332,31 @@ describe('bridges in the host', () => {
     settle()
     settle()
     expect(input?.bridges ?? null).toBeNull()
+  })
+
+  it('warns when tilt skips calculated bridges', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const graph = mount({ bridges: true, tilt: true })
+    settle()
+    settle()
+    expect(input?.bridges?.count).toBe(1)
+    warn.mockClear()
+    graph.view.set({ x: 100, y: 150, zoom: 1, pitch: 0.6 })
+    dom.flushFrames()
+    expect(warn).toHaveBeenCalledWith('graph: edge bridges are not drawn while tilted')
+  })
+
+  it('does not warn about bridges without a crossing', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const graph = mount({ bridges: true, tilt: true })
+    graph.states.set('off', { edges: ['cd'] })
+    dom.flushFrames()
+    settle()
+    settle()
+    expect(input?.bridges ?? null).toBeNull()
+    warn.mockClear()
+    graph.view.set({ x: 100, y: 150, zoom: 1, pitch: 0.6 })
+    dom.flushFrames()
+    expect(warn).not.toHaveBeenCalledWith('graph: edge bridges are not drawn while tilted')
   })
 })

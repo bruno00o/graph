@@ -5,6 +5,7 @@ import { createGraphHost, type GraphInstance } from '../host/mount-graph'
 import { nodes } from '../marks'
 import { shapes } from '../shapes'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { stackedLayers } from '../tilt'
 import type { GraphDefinition, ShapeGeometry } from '../types'
 import { createShapeEditor, type ShapeEditorOptions } from './editor'
 import { applyShapeEdits, type ShapeEdit } from './edits'
@@ -25,7 +26,7 @@ vi.mock('../webgl/renderer', () => ({
   createSharedRenderer: () => fakeRenderer(),
 }))
 
-function definition(): GraphDefinition {
+function definition(tilt: boolean | null = null): GraphDefinition {
   return defineGraph({
     marks: [
       shapes(zones, { name: 'zones' }),
@@ -37,15 +38,16 @@ function definition(): GraphDefinition {
       nodes([{ id: 'n', x: 300, y: 250 }], { x: 'x', y: 'y' }),
     ],
     interaction: { select: 'multiple', keyboard: true },
+    tilt: tilt === null ? null : tilt ? stackedLayers() : false,
   }) as GraphDefinition
 }
 
-function mount(): GraphInstance {
+function mount(tilt: boolean | null = null): GraphInstance {
   const container = document.createElement('div')
   document.body.append(container)
   const graph = createGraphHost(
     container,
-    { definition: definition(), ariaLabel: 'graph', initialView: { x: 0, y: 0, zoom: 1 } },
+    { definition: definition(tilt), ariaLabel: 'graph', initialView: { x: 0, y: 0, zoom: 1 } },
     fakeRenderer,
   )
   dom.flushFrames()
@@ -304,6 +306,59 @@ describe('text in shapes', () => {
     })
     editor.cancel()
     expect(drafted(graph, 'note')).toBe(false)
+    graph.destroy()
+  })
+
+  it('proposes typed text on tilt, hides the input and resumes the same editor', () => {
+    const graph = mount(true)
+    const editor = createShapeEditor(graph)
+    const view = mountShapeEditor(editor)
+    const batches: ShapeEdit[][] = []
+    editor.on('edit', ({ edits }) => batches.push([...edits]))
+    editor.editText('note')
+    editor.setText('changed')
+    dom.flushFrames()
+    expect(view.input.style.display).toBe('')
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    graph.view.set({ x: 0, y: 0, zoom: 1, yaw: 0.2, pitch: 0.3 })
+    dom.flushFrames()
+    expect(warn).toHaveBeenCalledWith(
+      'graph: the editor is paused while the view is tilted; it resumes on a flat view',
+    )
+    expect(last(batches)).toMatchObject({ type: 'change', key: 'note', text: 'changed' })
+    expect(editor.store.state.text).toBeNull()
+    expect(editor.store.state.pending).toEqual(['note'])
+    expect(view.input.style.display).toBe('none')
+    expect(view.element.isConnected).toBe(true)
+    expect(drafted(graph, 'note')).toBe(false)
+    const count = batches.length
+    editor.setText('ignored')
+    editor.endText()
+    editor.undo()
+    editor.remove(['note'])
+    expect(batches).toHaveLength(count)
+    expect(editor.store.state.canRedo).toBe(false)
+    graph.view.set({ x: 0, y: 0, zoom: 1 })
+    dom.flushFrames()
+    expect(view.element.isConnected).toBe(true)
+    editor.undo()
+    expect(batches).toHaveLength(count + 1)
+    expect(last(batches)).toMatchObject({ type: 'change', key: 'note', text: 'hello' })
+    graph.destroy()
+  })
+
+  it('resumes when the final text handler restores a flat view', () => {
+    const graph = mount(true)
+    const editor = createShapeEditor(graph)
+    editor.on('edit', () => graph.view.set({ x: 0, y: 0, zoom: 1 }))
+    editor.editText('note')
+    editor.setText('changed')
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    graph.view.set({ x: 0, y: 0, zoom: 1, yaw: 0.2, pitch: 0.3 })
+    dom.flushFrames()
+    expect(graph.view.get().pitch ?? 0).toBe(0)
+    editor.setTool('rectangle')
+    expect(editor.store.state.tool).toBe('rectangle')
     graph.destroy()
   })
 })

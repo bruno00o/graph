@@ -7,6 +7,7 @@ import type { LayerFilter } from '../core/mark-layers'
 import type { Positions } from '../core/positions'
 import type { Scene, SceneDirty } from '../core/scene'
 import type { StateBuffers } from '../core/state-buffers'
+import type { TiltFrame as CoreTiltFrame, TiltLayout } from '../core/tilt-engine'
 import type { TimeFilter } from '../core/time-range'
 import type { ResolvedTheme } from '../dom/theme'
 import type { View } from '../types'
@@ -49,6 +50,8 @@ export interface LensFrame {
   readonly view: View
 }
 
+export type TiltFrame = CoreTiltFrame
+
 export interface RenderFrame {
   readonly view: View
   readonly width: number
@@ -61,6 +64,7 @@ export interface RenderFrame {
   readonly window?: TimeFilter | null
   readonly layers?: LayerFilter | null
   readonly lens?: LensFrame | null
+  readonly tilt?: TiltFrame | null
 }
 
 export type LabelMode = 'visible' | 'all' | 'none'
@@ -71,6 +75,7 @@ export interface LabelArea {
   readonly height: number
   readonly mode: LabelMode
   readonly globe?: GlobeCamera | null
+  readonly tilt?: TiltLayout | null
 }
 
 export interface RendererStats {
@@ -101,9 +106,10 @@ export interface Renderer {
   reloadFonts?(families: ReadonlySet<string> | null): boolean
   stats?(): RendererStats
   limits?(): RendererLimits
+  edgeDensityCap?(zoom: number, filter: TimeFilter | null): number
   ready?(): Promise<void>
   holding?(): boolean
   busy?(): boolean
   suspend?(): RendererContext | null
-  destroy(): void
+  destroy(lose?: boolean): void
 }

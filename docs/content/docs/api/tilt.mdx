@@ -1,0 +1,32 @@
+---
+title: tilt
+description: A stacked-layer engine for tilted graph views, loaded from its own entry point.
+---
+
+```ts
+import { stackedLayers } from '@bruno00o/graph/tilt'
+
+const tilt = stackedLayers({ gap: 120, heights: { routes: 240 }, planes: true })
+defineGraph({ marks, tilt })
+```
+
+`stackedLayers` returns a frozen engine for the `tilt` option of [`defineGraph`](/docs/api/define-graph#tilt). Its entry point holds the layer heights, the plane drawing, the tilted passes, picking and label selection: a graph without this engine does not load them. Import it from the same copy of the package as the graph. `defineGraph` refuses `true`, a raw options object or an engine from another copy with a `TypeError`. See [Tilted view](/docs/view#tilted-view-experimental).
+
+## Options
+
+<api-table path="tilt/index.ts" name="TiltOptions" />
+
+<api-table path="tilt/index.ts" name="TiltPlanesOptions" />
+
+The gap and every computed height must stay finite when rounded to float32. A height that names a layer no mark declares throws a `TypeError`; an invalid gap or height throws a `RangeError`. `planes` takes a boolean or an options object, anything else throws a `TypeError`.
+
+## Planes
+
+At nonzero `pitch`, `planes` draws one translucent quadrilateral per distinct layer height. Its default colors come from these CSS variables, which `theme.css` defines in light and dark themes:
+
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| `--graph-plane-fill` | `#6e8d8b1a` | `#5d7b7b1f` | Fill of each plane |
+| `--graph-plane-stroke` | `#6e8d8b` | `#5d7b7b` | Outline of each plane |
+
+`planes: false` draws none. `planes: { fill, stroke }` replaces either color.

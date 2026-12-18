@@ -4,6 +4,7 @@ import type { Hierarchy } from '../core/hierarchy'
 import { edgesBetween, forEachNodeInside } from '../core/lasso'
 import type { Positions } from '../core/positions'
 import type { Scene } from '../core/scene'
+import type { TiltLayout } from '../core/tilt-engine'
 import { edgePush, panBy, wheelFactor, wheelPixels, zoomAround } from '../core/view'
 import type { Sight } from '../core/visibility'
 import { listenPinch, type PinchGesture } from '../dom/gestures'
@@ -54,6 +55,7 @@ interface FoldedDrag {
 interface NodeDrag {
   readonly target: GraphTarget & { readonly kind: 'node' }
   readonly index: number
+  readonly height: number
   indices: readonly number[]
   keys: readonly Key[]
   reported: readonly number[]
@@ -71,6 +73,7 @@ interface Gesture {
   readonly target: GraphTarget | null
   drag: NodeDrag | null
   readonly lasso: Point[] | null
+  readonly lassoScreen: boolean
   readonly lens: Point | null
   last: Point
   event: PointerEvent
@@ -111,6 +114,8 @@ export interface PointerSource {
   readonly motion: PositionMotion
   readonly views: ViewControl
   readonly camera: HostCamera
+  readonly tilt?: () => TiltLayout | null
+  readonly gesture: () => PointerTool | null
   readonly lens: LensControl
   readonly focus: FocusControl
   readonly selection: SelectionControl
@@ -251,6 +256,10 @@ export class PointerInput {
     return this.#tool
   }
 
+  #activeTool(): PointerTool | null {
+    return this.#tool ?? this.#source.gesture()
+  }
+
   setTool(tool: PointerTool | null): void {
     const held = this.#toolGesture
     if (held) {
@@ -277,8 +286,8 @@ export class PointerInput {
   }
 
   redrawLasso(): void {
-    const lasso = this.#gesture?.lasso
-    if (lasso) this.#drawLasso(lasso)
+    const gesture = this.#gesture
+    if (gesture?.lasso) this.#drawLasso(gesture.lasso, gesture.lassoScreen)
   }
 
   #local(event: MouseEvent): Point {
@@ -326,7 +335,7 @@ export class PointerInput {
     source.surface().hover(source.state().hovered !== null || this.#toolCursor !== null)
   }
 
-  #drawLasso(points: readonly Point[] | null): void {
+  #drawLasso(points: readonly Point[] | null, screenSpace = false): void {
     if (!points) {
       this.#lassoLayer?.remove()
       this.#lassoLayer = null
@@ -346,26 +355,43 @@ export class PointerInput {
     }
     const camera = this.#source.camera
     const path = points.map((point) => {
-      const screen = camera.screenAt(point)
+      const screen = screenSpace ? point : camera.screenAt(point)
       return `${screen.x} ${screen.y}`
     })
     layer.firstElementChild?.setAttribute('d', `M${path.join('L')}Z`)
   }
 
-  #selectInside(polygon: readonly Point[]): void {
+  #selectInside(polygon: readonly Point[], screenSpace = false): void {
     const source = this.#source
     const { scene, positions, registry, camera, selection, picker } = source
     const sight = source.sight()
     const edges = source.definition().interaction.lassoEdges
     const inside: Key[] = []
     const within = edges ? new Uint8Array(scene.nodes.capacity) : null
-    forEachNodeInside(polygon, scene.nodes, positions, sight, (index) => {
-      if (!camera.facing(index)) return
-      if (within) within[index] = 1
-      const key = scene.nodes.keys[index]
-      if (key === undefined || scene.nodes.shape[index] === containerShape) return
-      if (!registry.has('selected', 'nodes', key)) inside.push(key)
-    })
+    const view = source.state().view
+    const project = screenSpace
+      ? (index: number): Point =>
+          camera.screenAt(
+            { x: positions.x(index), y: positions.y(index) },
+            view,
+            camera.nodeHeight(index),
+          )
+      : undefined
+    forEachNodeInside(
+      polygon,
+      scene.nodes,
+      positions,
+      sight,
+      (index) => {
+        if (screenSpace && scene.nodes.shape[index] === containerShape) return
+        if (!camera.facing(index)) return
+        if (within) within[index] = 1
+        const key = scene.nodes.keys[index]
+        if (key === undefined || scene.nodes.shape[index] === containerShape) return
+        if (!registry.has('selected', 'nodes', key)) inside.push(key)
+      },
+      project,
+    )
     const lines: Key[] = []
     if (within) {
       const taken = new Set<Key>()
@@ -377,11 +403,12 @@ export class PointerInput {
         })
       })
     }
-    const shapes = registry.shaped
-      ? picker
-          .shapesInside(polygon, sight)
-          .filter((key) => !registry.has('selected', 'shapes', key))
-      : []
+    const shapes =
+      !screenSpace && registry.shaped
+        ? picker
+            .shapesInside(polygon, sight)
+            .filter((key) => !registry.has('selected', 'shapes', key))
+        : []
     if (inside.length === 0 && lines.length === 0 && shapes.length === 0) return
     const current = selection.base()
     selection.ask({
@@ -433,7 +460,8 @@ export class PointerInput {
       : [hit.key]
     const shown = lens.shown
     const inLens = shown !== null && shown.follow === null && lensContains(shown, point)
-    const world = camera.worldAt(point)
+    const height = camera.nodeHeight(pressed)
+    const world = camera.worldAt(point, camera.viewAt(point), height)
     const indices: number[] = []
     const folded: FoldedDrag[] = []
     const taken = new Set<number>()
@@ -476,6 +504,7 @@ export class PointerInput {
     const drag: NodeDrag = {
       target: { ...hit, kind: 'node' },
       index: pressed,
+      height,
       indices,
       keys: [],
       reported: [],
@@ -519,7 +548,11 @@ export class PointerInput {
       target: drag.target,
       keys: drag.keys,
       point,
-      world: this.#source.camera.worldAt(point, this.#source.camera.dragView(drag.inLens)),
+      world: this.#source.camera.worldAt(
+        point,
+        this.#source.camera.dragView(drag.inLens),
+        drag.height,
+      ),
       originalEvent: event,
     }
   }
@@ -549,13 +582,16 @@ export class PointerInput {
     const point = this.#local(event)
     source.lens.track(point)
     const hit = source.picker.pick(point)
-    if (this.#tool && this.#takeTool(this.#tool, event, point, hit)) return
+    const tool = this.#activeTool()
+    if (tool && this.#takeTool(tool, event, point, hit)) return
     const drag = hit ? this.#startDrag(hit, point) : null
     const { lasso, select, lassoModifier } = source.definition().interaction
     const solid = hit !== null && hit.kind !== 'shape'
     const loose = !solid || (drag === null && (lassoModifier === null || this.#pinned(hit)))
     const keyed = lassoModifier === null || event.shiftKey
     const lassoing = loose && keyed && lasso && select === 'multiple'
+    const screenSpace =
+      source.definition().tilt?.pointer?.(source.tilt?.() ?? null)?.lassoScreen ?? false
     const shown = source.lens.shown
     const moveLens = !solid && !lassoing && shown?.follow === null && lensContains(shown, point)
     this.#gesture = {
@@ -566,7 +602,14 @@ export class PointerInput {
       event,
       target: hit,
       drag,
-      lasso: lassoing ? [source.camera.worldAt(point, source.state().view)] : null,
+      lasso: lassoing
+        ? [
+            screenSpace
+              ? { x: point.x, y: point.y }
+              : source.camera.worldAt(point, source.state().view),
+          ]
+        : null,
+      lassoScreen: screenSpace,
       lens: moveLens && shown ? shown.at : null,
       moved: false,
       stopped: false,
@@ -586,7 +629,7 @@ export class PointerInput {
     const shown = source.lens.shown
     if (shown && lensContains(shown, point)) return false
     if (!tool.down({ event, point, hit })) return false
-    if (source.destroyed() || this.#tool !== tool) return true
+    if (source.destroyed() || this.#activeTool() !== tool) return true
     this.#toolGesture = {
       id: event.pointerId,
       touch: event.pointerType === 'touch',
@@ -609,7 +652,7 @@ export class PointerInput {
       held.moved = true
     }
     this.#queueMove(event, point, undefined)
-    const tool = this.#tool
+    const tool = this.#activeTool()
     if (!tool) return
     const pointer: ToolPointer = { event, point, hit: held.hit }
     tool.move(pointer)
@@ -624,7 +667,7 @@ export class PointerInput {
     const canvas = this.#canvas
     if (canvas.hasPointerCapture?.(event.pointerId)) canvas.releasePointerCapture(event.pointerId)
     const point = this.#local(event)
-    const click = this.#tool?.up({ event, point, hit: held.hit }, cancelled) ?? false
+    const click = this.#activeTool()?.up({ event, point, hit: held.hit }, cancelled) ?? false
     if (source.destroyed()) return
     if (click && !cancelled && !held.moved) {
       source.emitter.emit('click', this.#pointerEvent(event, held.hit))
@@ -645,14 +688,14 @@ export class PointerInput {
     this.#toolGesture = null
     this.#toolCursor = null
     source.surface().claim(false)
-    this.#tool?.up({ event, point: held.last, hit: held.hit }, true)
+    this.#activeTool()?.up({ event, point: held.last, hit: held.hit }, true)
     if (source.destroyed()) return
     source.views.animation = null
     this.#startPinch(held.id, held.last, event)
   }
 
   #hoverTool(event: PointerEvent, point: Point, hit: GraphTarget | null): void {
-    const tool = this.#tool
+    const tool = this.#activeTool()
     if (tool) this.#setToolCursor(tool.cursor({ event, point, hit }))
   }
 
@@ -722,6 +765,7 @@ export class PointerInput {
         target: null,
         drag: null,
         lasso: null,
+        lassoScreen: false,
         lens: null,
         moved: true,
         stopped: false,
@@ -740,7 +784,7 @@ export class PointerInput {
       spread.settle(performance.now())
       this.#source.follow.start(drag.indices)
     }
-    const world = camera.worldAtOrNull(point, camera.dragView(drag.inLens))
+    const world = camera.worldAtOrNull(point, camera.dragView(drag.inLens), drag.height)
     if (!world) return
     drag.indices.forEach((index, i) => {
       const x = world.x + (drag.offsets[i * 2] ?? 0)
@@ -783,17 +827,19 @@ export class PointerInput {
   #extendLasso(current: Gesture, lasso: Point[], point: Point): void {
     const camera = this.#source.camera
     const end = lasso[lasso.length - 1]
-    const last = end ? camera.screenAt(end) : current.start
+    const last = end ? (current.lassoScreen ? end : camera.screenAt(end)) : current.start
     if (current.moved && Math.hypot(point.x - last.x, point.y - last.y) >= lassoStep) {
-      lasso.push(camera.worldAt(point))
-      this.#drawLasso(lasso)
+      lasso.push(current.lassoScreen ? { x: point.x, y: point.y } : camera.worldAt(point))
+      this.#drawLasso(lasso, current.lassoScreen)
     }
   }
 
   #autoPanVelocity(): Point | null {
     const current = this.#gesture
     const { autoPan, pan } = this.#source.definition().interaction
-    if (!current || !autoPan || !pan) return null
+    if (!current || !autoPan || !pan || (current.lasso !== null && current.lassoScreen)) {
+      return null
+    }
     if (!current.drag?.started && !(current.lasso && current.moved)) return null
     const { width, height } = this.#source.views.viewport()
     const x = edgePush(current.last.x, width, autoPanZone)
@@ -878,7 +924,7 @@ export class PointerInput {
       const hit = source.picker.pick(point, true)
       this.hover(hit, event)
       if (source.destroyed()) return
-      if (this.#tool) this.#hoverTool(event, point, hit)
+      if (this.#activeTool()) this.#hoverTool(event, point, hit)
       this.#queueMove(event, point, hit)
       return
     }
@@ -992,7 +1038,7 @@ export class PointerInput {
     if (source.destroyed()) return
     if (ended.lasso) {
       this.#drawLasso(null)
-      if (!cancelled && ended.moved) this.#selectInside(ended.lasso)
+      if (!cancelled && ended.moved) this.#selectInside(ended.lasso, ended.lassoScreen)
       if (source.destroyed()) return
     }
     if (!cancelled && !ended.moved) {
@@ -1006,7 +1052,7 @@ export class PointerInput {
       const hit = source.picker.pick(point)
       this.hover(hit, event)
       if (source.destroyed()) return
-      if (this.#tool) this.#hoverTool(event, point, hit)
+      if (this.#activeTool()) this.#hoverTool(event, point, hit)
     } else this.#toolCursor = null
     this.updateCursor()
   }
@@ -1029,7 +1075,7 @@ export class PointerInput {
 
   readonly onDoubleClick = (event: MouseEvent): void => {
     const source = this.#source
-    if (this.#tool?.doubleClick?.()) return
+    if (this.#activeTool()?.doubleClick?.()) return
     const hit = source.picker.pick(this.#local(event))
     source.emitter.emit('doubleclick', this.#pointerEvent(event, hit))
     if (source.destroyed() || event.defaultPrevented) return

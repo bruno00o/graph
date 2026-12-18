@@ -178,6 +178,7 @@ import type {
   UseTimelineOptions,
 } from './react'
 import type { OrthogonalRoutingOptions } from './routing'
+import type { TiltOptions, TiltPlanesOptions } from './tilt'
 import type {
   TimelineEvent,
   TimelineLabels,
@@ -363,6 +364,8 @@ interface Inputs {
   StateStyle: StateStyle
   SupportStateOptions: SupportStateOptions<'muted'>
   SupportWalkOptions: SupportWalkOptions
+  TiltOptions: TiltOptions
+  TiltPlanesOptions: TiltPlanesOptions
   SvgExportOptions: SvgExportOptions
   TimelineEvent: TimelineEvent
   TimelineLabels: TimelineLabels
