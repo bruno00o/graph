@@ -371,15 +371,30 @@ describe('defineGraph', () => {
     expect(layout.engine).toBe(engine)
     expect(layout.gap).toBe(120)
     expect([...layout.layerHeights]).toEqual([240])
-    expect(layout.planes).toEqual({ fill: 'red', stroke: 'var(--graph-plane-stroke, #6e8d8b)' })
+    expect(layout.planes).toEqual([
+      {
+        height: 240,
+        name: 'a',
+        hidden: false,
+        fill: 'red',
+        stroke: 'var(--graph-plane-stroke, #6e8d8b)',
+        label: null,
+      },
+    ])
     const automatic = engineOf(defineGraph({ marks: [layered], tilt: stackedLayers() }))
     const automaticLayout = automatic.layout(layers, { minX: 0, minY: 0, maxX: 600, maxY: 300 })
     expect(automaticLayout.gap).toBe(100)
     expect([...automaticLayout.layerHeights]).toEqual([100])
-    expect(automaticLayout.planes).toEqual({
-      fill: 'var(--graph-plane-fill, #6e8d8b1a)',
-      stroke: 'var(--graph-plane-stroke, #6e8d8b)',
-    })
+    expect(automaticLayout.planes).toEqual([
+      {
+        height: 100,
+        name: 'a',
+        hidden: false,
+        fill: 'var(--graph-plane-fill, #6e8d8b1a)',
+        stroke: 'var(--graph-plane-stroke, #6e8d8b)',
+        label: null,
+      },
+    ])
     const noPlanes = engineOf(
       defineGraph({ marks: [layered], tilt: stackedLayers({ planes: false }) }),
     )
@@ -387,10 +402,67 @@ describe('defineGraph', () => {
     const withPlanes = engineOf(
       defineGraph({ marks: [layered], tilt: stackedLayers({ planes: true }) }),
     )
-    expect(withPlanes.layout(layers, null).planes).toEqual({
-      fill: 'var(--graph-plane-fill, #6e8d8b1a)',
-      stroke: 'var(--graph-plane-stroke, #6e8d8b)',
-    })
+    expect(withPlanes.layout(layers, null).planes).toEqual([
+      {
+        height: 32,
+        name: 'a',
+        hidden: false,
+        fill: 'var(--graph-plane-fill, #6e8d8b1a)',
+        stroke: 'var(--graph-plane-stroke, #6e8d8b)',
+        label: null,
+      },
+    ])
+    const named = engineOf(
+      defineGraph({
+        marks: [layered],
+        tilt: stackedLayers({
+          planes: { fill: { a: 'red' }, stroke: { a: 'blue' }, label: { a: 'Floor' } },
+        }),
+      }),
+    )
+    expect(named.layout(layers, null).planes).toEqual([
+      { height: 32, name: 'a', hidden: false, fill: 'red', stroke: 'blue', label: 'Floor' },
+    ])
+    const namedAll = engineOf(
+      defineGraph({
+        marks: [layered],
+        tilt: stackedLayers({ planes: { fill: 'red', stroke: 'blue', label: 'Floor' } }),
+      }),
+    )
+    expect(namedAll.layout(layers, null).planes).toEqual([
+      { height: 32, name: 'a', hidden: false, fill: 'red', stroke: 'blue', label: 'Floor' },
+    ])
+    const second = nodes(items, { layer: 'b' })
+    const twoLayers = new MarkLayers()
+    twoLayers.setMarks([layered, second])
+    const partial = engineOf(
+      defineGraph({
+        marks: [layered, second],
+        tilt: stackedLayers({ planes: { fill: { b: 'red' }, label: { b: 'Floor' } } }),
+      }),
+    )
+    expect(partial.layout(twoLayers, null).planes).toEqual([
+      {
+        height: 32,
+        name: 'a',
+        hidden: false,
+        fill: 'var(--graph-plane-fill, #6e8d8b1a)',
+        stroke: 'var(--graph-plane-stroke, #6e8d8b)',
+        label: null,
+      },
+      {
+        height: 64,
+        name: 'b',
+        hidden: false,
+        fill: 'red',
+        stroke: 'var(--graph-plane-stroke, #6e8d8b)',
+        label: 'Floor',
+      },
+    ])
+    layers.filter(new Set(['a']))
+    expect(named.layout(layers, null).planes?.[0]?.hidden).toBe(true)
+    layers.filter(new Set())
+    expect(named.layout(layers, null).planes?.[0]?.hidden).toBe(false)
   })
 
   it('rejects a tilt that does not come from stackedLayers', () => {
@@ -434,6 +506,24 @@ describe('defineGraph', () => {
       'defineGraph: tilt.planes must be true, false or an options object',
     )
     expect(() => stackedLayers({ planes: null as unknown as true })).toThrow(TypeError)
+    expect(() =>
+      defineGraph({
+        marks: [nodes(items, { layer: 'a' })],
+        tilt: stackedLayers({ planes: { fill: { missing: 'red' } } }),
+      }),
+    ).toThrow('defineGraph: tilt.planes.fill refers to an undeclared layer: missing')
+    expect(() =>
+      defineGraph({
+        marks: [nodes(items, { layer: 'a' })],
+        tilt: stackedLayers({ planes: { label: { missing: 'Floor' } } }),
+      }),
+    ).toThrow('defineGraph: tilt.planes.label refers to an undeclared layer: missing')
+    expect(() => stackedLayers({ planes: { fill: 4 as unknown as string } })).toThrow(
+      'defineGraph: tilt.planes.fill must be a string or an object mapping a layer name to a string',
+    )
+    expect(() => stackedLayers({ planes: { stroke: { a: 4 as unknown as string } } })).toThrow(
+      'defineGraph: tilt.planes.stroke.a must be a string',
+    )
   })
 
   it('resolves the pixel ratio', () => {

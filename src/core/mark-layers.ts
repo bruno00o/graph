@@ -32,7 +32,12 @@ export class MarkLayers {
   edgeRanks: Uint16Array | null = null
   #filter: LayerFilter | null = null
   #hidden: string | null = ''
+  #hiddenNames: readonly string[] = []
   #serial = 0
+
+  hiddenNames(): readonly string[] {
+    return this.#hiddenNames
+  }
 
   get layered(): boolean {
     return this.names.length > 0
@@ -95,15 +100,18 @@ export class MarkLayers {
       this.shapeLayers = Int32Array.from(shapeLayers)
       this.#filter = null
       this.#hidden = null
+      this.#hiddenNames = []
     }
     this.edgeRanks = ranks
     return ranked
   }
 
   filter(hidden: ReadonlySet<string>): LayerFilter | null {
-    const key = this.names.filter((name) => hidden.has(name)).join('\u0000')
+    const names = this.names.filter((name) => hidden.has(name))
+    const key = names.join('\u0000')
     if (key === this.#hidden) return this.#filter
     this.#hidden = key
+    this.#hiddenNames = Object.freeze(names)
     if (key === '') {
       this.#filter = null
       return null

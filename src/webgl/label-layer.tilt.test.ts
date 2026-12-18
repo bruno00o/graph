@@ -6,7 +6,7 @@ import { HullLabel, type HullShape } from '../core/hull-layer'
 import { Positions } from '../core/positions'
 import { createScene } from '../core/scene'
 import type { ShapeLabelFrame } from '../core/shape-engine'
-import { type TiltEngine, type TiltLayout, tiltEngineOf } from '../core/tilt-engine'
+import { type TiltEngine, type TiltLayout, type TiltPlane, tiltEngineOf } from '../core/tilt-engine'
 import { viewProjection } from '../core/view'
 import { defineGraph } from '../define-graph'
 import { nodes } from '../marks'
@@ -450,5 +450,103 @@ describe('tilt intermediate node masking', () => {
     const tilted = selectCrossing(100, pitched, tiltOf([0, 80, 160]))
     expect(owners(tilted.layer.edgeMain)).toEqual([0])
     expect(tilted.run.refused).toEqual([])
+  })
+})
+
+describe('tilt plane labels', () => {
+  function tiltedPlanes(
+    planes: readonly TiltPlane[],
+    bounds = { minX: -100, minY: -50, maxX: 100, maxY: 50 },
+  ): TiltLayout {
+    return { ...tiltOf([0]), bounds, planes }
+  }
+
+  const floor: TiltPlane = {
+    height: 80,
+    name: 'a',
+    hidden: false,
+    fill: 'red',
+    stroke: 'blue',
+    label: 'Floor',
+  }
+
+  it('emits a plane label with its corner anchor at the plane height', () => {
+    const nodes = columns([{ size: 10, label: null }])
+    const positions = new Positions()
+    positions.set(0, 0, 0)
+    const layer = new LabelLayer()
+    layer.select(frameOf(nodes, positions, { view: pitched, tilt: tiltedPlanes([floor]) }), atlas)
+    expect(layer.planeLabels).toBe(1)
+    expect(owners(layer.planeMain)).toEqual([0])
+    expect(Array.from(layer.planeAnchors.subarray(0, 6))).toEqual([-100, -50, 80, 1, 1, 0])
+  })
+
+  it('emits one label per named plane and none for the others', () => {
+    const nodes = columns([{ size: 10, label: null }])
+    const positions = new Positions()
+    positions.set(0, 0, 0)
+    const layer = new LabelLayer()
+    layer.select(
+      frameOf(nodes, positions, {
+        view: pitched,
+        tilt: tiltedPlanes([
+          floor,
+          { ...floor, height: 160, name: 'b', label: null },
+          { ...floor, height: 240, name: 'c', label: 'Roof' },
+        ]),
+      }),
+      atlas,
+    )
+    expect(layer.planeLabels).toBe(2)
+    expect(owners(layer.planeMain)).toEqual([0, 2])
+    expect(Array.from(layer.planeAnchors.subarray(0, 12))).toEqual([
+      -100, -50, 80, 1, 1, 0, -100, -50, 240, 1, 1, 0,
+    ])
+  })
+
+  it('emits no plane label on a flat view, without pitch or for a hidden layer', () => {
+    const nodes = columns([{ size: 10, label: null }])
+    const positions = new Positions()
+    positions.set(0, 0, 0)
+    const flatLayer = new LabelLayer()
+    flatLayer.select(frameOf(nodes, positions, { view: flat, tilt: tiltedPlanes([floor]) }), atlas)
+    expect(flatLayer.planeLabels).toBe(0)
+    expect(flatLayer.planeMain.count).toBe(0)
+    const yawOnly: View = { ...flat, yaw: Math.PI / 4 }
+    const yawLayer = new LabelLayer()
+    yawLayer.select(
+      frameOf(nodes, positions, { view: yawOnly, tilt: tiltedPlanes([floor]) }),
+      atlas,
+    )
+    expect(yawLayer.planeLabels).toBe(0)
+    const hiddenLayer = new LabelLayer()
+    hiddenLayer.select(
+      frameOf(nodes, positions, {
+        view: pitched,
+        tilt: tiltedPlanes([{ ...floor, hidden: true }]),
+      }),
+      atlas,
+    )
+    expect(hiddenLayer.planeLabels).toBe(0)
+    expect(hiddenLayer.planeMain.count).toBe(0)
+  })
+
+  it('claims the corner cells before the node labels', () => {
+    const nodes = columns([{ size: 10, label: 'n', slot: 0, placement: 1 }])
+    const positions = new Positions()
+    positions.set(0, -100, -50)
+    const run = capture()
+    const layer = new LabelLayer()
+    layer.select(
+      frameOf(nodes, positions, {
+        view: pitched,
+        tilt: { ...tiltedPlanes([floor]), nodeHeights: new Float32Array([80]) },
+        sink: run.sink,
+      }),
+      atlas,
+    )
+    expect(layer.planeLabels).toBe(1)
+    expect(run.placed).toEqual([])
+    expect(run.refused).toEqual([['node', 0, 'overlap']])
   })
 })

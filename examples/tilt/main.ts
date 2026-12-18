@@ -1,6 +1,6 @@
 import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
 import { stackedLayers } from '@bruno00o/graph/tilt'
-import { createPage } from '../shared/page'
+import { button, createPage } from '../shared/page'
 
 interface Item {
   readonly id: string
@@ -46,9 +46,9 @@ const links: Link[] = [
 ]
 
 const layers = [
-  ['lower', 'a'],
-  ['middle', 'b'],
-  ['upper', 'c'],
+  ['lower', 'a', 'Lower'],
+  ['middle', 'b', 'Middle'],
+  ['upper', 'c', 'Upper'],
 ] as const
 
 const params = new URLSearchParams(location.search)
@@ -76,7 +76,23 @@ const definition = defineGraph({
       ),
     ),
   ],
-  tilt: params.has('notilt') ? null : stackedLayers({ gap: 110, planes: true }),
+  tilt: params.has('notilt')
+    ? null
+    : stackedLayers({
+        gap: 110,
+        planes: {
+          fill: Object.fromEntries(
+            layers.map(([layer], at) => [
+              layer,
+              `color-mix(in srgb, var(--graph-cat-${at + 1}) 10%, transparent)`,
+            ]),
+          ),
+          stroke: Object.fromEntries(
+            layers.map(([layer], at) => [layer, `var(--graph-cat-${at + 1})`]),
+          ),
+          label: Object.fromEntries(layers.map(([layer, , name]) => [layer, name])),
+        },
+      }),
 })
 
 const { header, main } = createPage('Stacked layers')
@@ -92,5 +108,21 @@ const graph = mountGraph(main, {
   initialView: { x: 0, y: 20, zoom: 1.15, ...(flat ? {} : { yaw: 0.55, pitch: maxPitch }) },
 })
 graph.view.fit({ duration: 0 })
+
+const controls = document.createElement('span')
+header.append(controls)
+controls.append(
+  button('Stacked', () => {
+    const view = graph.view.get()
+    graph.view.set({ ...view, yaw: 0.55, pitch: maxPitch }, { duration: 400 })
+  }),
+  button('Flat', () => {
+    const view = graph.view.get()
+    graph.view.set({ x: view.x, y: view.y, zoom: view.zoom }, { duration: 400 })
+  }),
+)
+for (const [layer, , name] of layers) {
+  controls.append(button(name, () => graph.layers.toggle(layer)))
+}
 
 Object.assign(window, { graph })
