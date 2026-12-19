@@ -44,7 +44,7 @@ The default lasso also uses Shift. To keep the two gestures unambiguous, `define
 The remaining surfaces never draw a misleading tilted geometry silently, and each logs a development warning when it applies:
 
 - Groups and containers, hulls and shapes are hidden, and their labels are hidden too. The background grid is also hidden.
-- Routed and bundled edges straighten. Waypoint edges keep their bends, laid on their layer plane; their labels still sit on the chord. Edge bridges are omitted and, on stencil-capable devices, the edge-density cap is not applied; each of the two logs a warning only when the graph uses it.
+- Routed, bundled and waypoint edges straighten. Edge bridges are omitted and, on stencil-capable devices, the edge-density cap is not applied; each of the two logs a warning only when the graph uses it.
 - The lens is disabled. The minimap keeps its flat raster but hides its view rectangle, and preserves the angles when panning.
 - An existing editor pauses: it cancels the current gesture, proposes the text being typed, hides handles and previews, and ignores its tools and keys. It resumes on a flat view with its history and subscriptions intact. Creating an editor while tilted is refused with an error.
 - Exports stay flat: every export reads the stacked layers flattened to the ground plane. Agent snapshots and queries keep the tilted view and project nodes at their own heights.
@@ -100,7 +100,7 @@ The keys of `heights` are the layer names the marks declare through their `layer
 
 ### MEDIUM An invalid gap, height, `maxPitch` or `planes`
 
-`gap` must be a positive finite number (a negative or `NaN` gap throws a `RangeError`), `gap` and every height must stay finite when rounded to float32, `maxPitch` must be at least 0 and below `PI/2`, and `planes` must be a boolean or an options object. The messages name the option: `tilt.gap must be a positive number`, `tilt.maxPitch must be at least 0 and below PI/2`, `tilt.planes must be true, false or an options object`. A malformed `fill`, `stroke` or `label` names its field: `tilt.planes.fill must be a string or an object mapping a layer name to a string`, `tilt.planes.fill.a must be a string`; a layer name no mark declares throws like `heights`.
+`gap` must be a positive finite number (a negative or `NaN` gap throws a `RangeError`), `gap` and every height must stay finite when rounded to float32, `maxPitch` must be at least 0 and below `PI/2`, and `planes` must be a boolean or an options object. The messages name the option: `tilt.gap must be a positive number`, `tilt.maxPitch must be at least 0 and below PI/2`, `tilt.planes must be true, false or an options object`.
 
 ### MEDIUM Expecting the flat surfaces to follow the tilt
 

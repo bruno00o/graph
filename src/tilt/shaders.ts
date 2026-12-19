@@ -1,4 +1,3 @@
-import { fixedFlag } from '../webgl/bundle-glsl'
 import { hullGlyph, planeGlyph } from '../webgl/glyph-attributes'
 import {
   badgeFragment,
@@ -14,7 +13,7 @@ import {
   nodeVertex,
 } from '../webgl/shaders'
 
-type ShaderKind = 'node' | 'edge' | 'curve' | 'label' | 'badge' | 'waypoint' | 'common'
+type ShaderKind = 'node' | 'edge' | 'curve' | 'label' | 'badge' | 'common'
 
 const kinds = new Map<string, ShaderKind>([
   [header, 'common'],
@@ -29,8 +28,6 @@ const kinds = new Map<string, ShaderKind>([
   [badgeVertex, 'badge'],
   [badgeFragment, 'common'],
 ])
-
-const waypointAnchor = '  vec2 here = toScreen(world);'
 
 const tiltFunctions = `float tiltHeight(uint slot) {
   if (slot >= 128u) return 0.0;
@@ -89,7 +86,7 @@ function must(source: string, before: string, after: string): string {
 }
 
 export function tiltShader(source: string): string {
-  const kind = kinds.get(source) ?? (source.includes(waypointAnchor) ? 'waypoint' : undefined)
+  const kind = kinds.get(source)
   if (!kind) return source
   let out = source
   out = out.replace(
@@ -107,17 +104,10 @@ export function tiltShader(source: string): string {
     'int edgeRouteOf(vec2 a, vec2 d, vec3 p, vec3 q, bool geodesic) {\n',
     'int edgeRouteOf(vec2 a, vec2 d, vec3 p, vec3 q, bool geodesic) {\n  if (tiltOn()) return 0;\n',
   )
-  if (kind === 'edge' || kind === 'curve') {
-    out = out.replace(
-      'return bundleMix < 0.0 ? uvec4(0u) : texelFetch(edgePath, texel(edge), 0);',
-      `uvec4 path = texelFetch(edgePath, texel(edge), 0);\n  return bundleMix < 0.0 || (tiltOn() && (path.x & ${fixedFlag}u) == 0u) ? uvec4(0u) : path;`,
-    )
-  } else if (kind !== 'waypoint') {
-    out = out.replace(
-      'return bundleMix < 0.0 ? uvec4(0u) : texelFetch(edgePath, texel(edge), 0);',
-      'return bundleMix < 0.0 || tiltOn() ? uvec4(0u) : texelFetch(edgePath, texel(edge), 0);',
-    )
-  }
+  out = out.replace(
+    'return bundleMix < 0.0 ? uvec4(0u) : texelFetch(edgePath, texel(edge), 0);',
+    'return bundleMix < 0.0 || tiltOn() ? uvec4(0u) : texelFetch(edgePath, texel(edge), 0);',
+  )
   if (kind === 'node') {
     out = must(
       out,
@@ -180,59 +170,6 @@ ${edgeHeights}  bool globe`,
       out,
       'vec4 targetOutline = nodeOutline(e, texelFetch(nodeStyle, e, 0), scaleAt(d0));',
       'vec4 targetOutline = nodeOutline(e, targetStyle, scaleAt(d0));',
-    )
-  }
-  if (kind === 'waypoint') {
-    out = must(
-      out,
-      '  vec2 d = texelFetch(nodePosition, e, 0).xy;\n  vec2 wraps',
-      `  vec2 d = texelFetch(nodePosition, e, 0).xy;\n${edgeHeights}  vec2 wraps`,
-    )
-    out = must(
-      out,
-      waypointAnchor,
-      `  float edgeH = max(sourceHeight, targetHeight);
-  vec2 here = toScreenZ(world, k <= 0 ? sourceHeight : k >= count - 1 ? targetHeight : edgeH);`,
-    )
-    out = must(
-      out,
-      'vec2 back = k > 0 ? toScreen(fixedPoint(path, k - 1, a, d, wraps) + copy) : here;',
-      'vec2 back = k > 0 ? toScreenZ(fixedPoint(path, k - 1, a, d, wraps) + copy, k <= 1 ? sourceHeight : k - 1 >= count - 1 ? targetHeight : edgeH) : here;',
-    )
-    out = must(
-      out,
-      'vec2 ahead = k < count - 1 ? toScreen(fixedPoint(path, k + 1, a, d, wraps) + copy) : here;',
-      'vec2 ahead = k < count - 1 ? toScreenZ(fixedPoint(path, k + 1, a, d, wraps) + copy, k + 1 >= count - 1 ? targetHeight : edgeH) : here;',
-    )
-    out = must(
-      out,
-      'vec2 start0 = toScreen(a + copy);',
-      'vec2 start0 = toScreenZ(a + copy, sourceHeight);',
-    )
-    out = must(
-      out,
-      'vec2 firstScreen = toScreen(first);',
-      'vec2 firstScreen = toScreenZ(first, edgeH);',
-    )
-    out = must(
-      out,
-      'vec2 lastScreen = toScreen(last);',
-      'vec2 lastScreen = toScreenZ(last, edgeH);',
-    )
-    out = must(
-      out,
-      'vec2 tipScreen = toScreen(tip);',
-      'vec2 tipScreen = toScreenZ(tip, targetHeight);',
-    )
-    out = must(
-      out,
-      'vec4 sourceOutline = nodeOutline(s, texelFetch(nodeStyle, s, 0), scaleAt(a));',
-      'vec4 sourceOutline = nodeOutline(s, sourceStyle, scaleAt(a));',
-    )
-    out = must(
-      out,
-      'vec4 targetOutline = nodeOutline(e, texelFetch(nodeStyle, e, 0), scaleAt(d));',
-      'vec4 targetOutline = nodeOutline(e, targetStyle, scaleAt(d));',
     )
   }
   if (kind === 'label') {

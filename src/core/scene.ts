@@ -74,6 +74,7 @@ import { shapeKinds } from './shape-engine'
 import { ShapeStore } from './shape-store'
 import { sizeRuleOf, sizeSlots } from './size-scale'
 import { spreadGap } from './spread'
+import { carriersOf } from './support'
 import { leastWidth } from './width-scale'
 import { readMaxZoom, readMinZoom } from './zoom-range'
 
@@ -1487,7 +1488,9 @@ export function createScene(
     else edges.time.clear(index)
     edges.setFlow(index, mark.flow ? flowSpeed(mark.flow(datum)) : 0)
     const loop = record.sourceIndex === record.targetIndex
-    const fixed = writeWaypoints(index, mark, datum, loop)
+    const followed = loop || !mark.follow ? null : carriersOf(mark.follow(datum))
+    const fixed = writeWaypoints(index, mark, datum, loop) || followed !== null
+    if (followed !== null && edges.waypoints === null) edges.useWaypoints()
     const geodesic = !fixed && mark.geodesic?.(datum) === true
     edges.geodesic[index] = geodesic ? 1 : 0
     const free = !loop && !geodesic && !fixed && record.straight !== true

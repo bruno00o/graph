@@ -367,7 +367,7 @@ describe('defineGraph', () => {
     expect(Object.isFrozen(stackedLayers())).toBe(true)
     const layers = new MarkLayers()
     layers.setMarks(definition.marks)
-    const layout = engine.layout(layers, { bounds: { minX: 0, minY: 0, maxX: 600, maxY: 300 } })
+    const layout = engine.layout(layers, { minX: 0, minY: 0, maxX: 600, maxY: 300 })
     expect(layout.engine).toBe(engine)
     expect(layout.gap).toBe(120)
     expect([...layout.layerHeights]).toEqual([240])
@@ -382,9 +382,7 @@ describe('defineGraph', () => {
       },
     ])
     const automatic = engineOf(defineGraph({ marks: [layered], tilt: stackedLayers() }))
-    const automaticLayout = automatic.layout(layers, {
-      bounds: { minX: 0, minY: 0, maxX: 600, maxY: 300 },
-    })
+    const automaticLayout = automatic.layout(layers, { minX: 0, minY: 0, maxX: 600, maxY: 300 })
     expect(automaticLayout.gap).toBe(100)
     expect([...automaticLayout.layerHeights]).toEqual([100])
     expect(automaticLayout.planes).toEqual([
@@ -400,11 +398,11 @@ describe('defineGraph', () => {
     const noPlanes = engineOf(
       defineGraph({ marks: [layered], tilt: stackedLayers({ planes: false }) }),
     )
-    expect(noPlanes.layout(layers, { bounds: null }).planes).toBeNull()
+    expect(noPlanes.layout(layers, null).planes).toBeNull()
     const withPlanes = engineOf(
       defineGraph({ marks: [layered], tilt: stackedLayers({ planes: true }) }),
     )
-    expect(withPlanes.layout(layers, { bounds: null }).planes).toEqual([
+    expect(withPlanes.layout(layers, null).planes).toEqual([
       {
         height: 32,
         name: 'a',
@@ -422,7 +420,7 @@ describe('defineGraph', () => {
         }),
       }),
     )
-    expect(named.layout(layers, { bounds: null }).planes).toEqual([
+    expect(named.layout(layers, null).planes).toEqual([
       { height: 32, name: 'a', hidden: false, fill: 'red', stroke: 'blue', label: 'Floor' },
     ])
     const namedAll = engineOf(
@@ -431,7 +429,7 @@ describe('defineGraph', () => {
         tilt: stackedLayers({ planes: { fill: 'red', stroke: 'blue', label: 'Floor' } }),
       }),
     )
-    expect(namedAll.layout(layers, { bounds: null }).planes).toEqual([
+    expect(namedAll.layout(layers, null).planes).toEqual([
       { height: 32, name: 'a', hidden: false, fill: 'red', stroke: 'blue', label: 'Floor' },
     ])
     const second = nodes(items, { layer: 'b' })
@@ -443,7 +441,7 @@ describe('defineGraph', () => {
         tilt: stackedLayers({ planes: { fill: { b: 'red' }, label: { b: 'Floor' } } }),
       }),
     )
-    expect(partial.layout(twoLayers, { bounds: null }).planes).toEqual([
+    expect(partial.layout(twoLayers, null).planes).toEqual([
       {
         height: 32,
         name: 'a',
@@ -462,9 +460,9 @@ describe('defineGraph', () => {
       },
     ])
     layers.filter(new Set(['a']))
-    expect(named.layout(layers, { bounds: null }).planes?.[0]?.hidden).toBe(true)
+    expect(named.layout(layers, null).planes?.[0]?.hidden).toBe(true)
     layers.filter(new Set())
-    expect(named.layout(layers, { bounds: null }).planes?.[0]?.hidden).toBe(false)
+    expect(named.layout(layers, null).planes?.[0]?.hidden).toBe(false)
   })
 
   it('rejects a tilt that does not come from stackedLayers', () => {
@@ -651,5 +649,54 @@ describe('defineGraph', () => {
         support: { carriers: 'selected' as unknown as 'carrier' },
       }),
     ).toThrow(TypeError)
+  })
+})
+
+describe('follow option', () => {
+  const followed = [
+    { id: 'f', from: 'a', to: 'b', over: ['e1'], via: [[100, 100] as [number, number]] },
+  ]
+  const carried = [{ id: 'e1', from: 'a', to: 'b', via: [[100, 100] as [number, number]] }]
+
+  it('refuses follow combined with merge on the same edge mark', () => {
+    expect(() =>
+      defineGraph({
+        marks: [edges(followed, { source: 'from', target: 'to', follow: 'over', merge: true })],
+      }),
+    ).toThrow(TypeError)
+    expect(() =>
+      defineGraph({
+        marks: [
+          edges(followed, {
+            source: 'from',
+            target: 'to',
+            follow: 'over',
+            merge: { by: 'id' },
+          }),
+        ],
+      }),
+    ).toThrow(TypeError)
+  })
+
+  it('refuses follow combined with waypoints on the same edge mark', () => {
+    expect(() =>
+      defineGraph({
+        marks: [
+          edges(followed, { source: 'from', target: 'to', follow: 'over', waypoints: 'via' }),
+        ],
+      }),
+    ).toThrow(TypeError)
+  })
+
+  it('accepts follow alone or beside other marks', () => {
+    expect(() =>
+      defineGraph({
+        marks: [
+          edges(carried, { source: 'from', target: 'to', waypoints: 'via' }),
+          edges(followed, { source: 'from', target: 'to', follow: 'over' }),
+          nodes(items, { size: 8 }),
+        ],
+      }),
+    ).not.toThrow()
   })
 })

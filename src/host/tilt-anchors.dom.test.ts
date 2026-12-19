@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MarkLayers } from '../core/mark-layers'
-import { registerTiltEngine, type TiltLayoutBounds, tiltEngineOf } from '../core/tilt-engine'
-import { toScreen, viewProjection } from '../core/view'
+import { registerTiltEngine, tiltEngineOf } from '../core/tilt-engine'
+import { type Bounds, toScreen, viewProjection } from '../core/view'
 import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
@@ -175,9 +175,9 @@ describe('anchors under tilt', () => {
         const engine = factory.create(marks)
         return Object.freeze({
           ...engine,
-          layout(layers: MarkLayers, input: TiltLayoutBounds) {
+          layout(layers: MarkLayers, bounds: Bounds | null) {
             calls++
-            return engine.layout(layers, input)
+            return engine.layout(layers, bounds)
           },
         })
       },

@@ -3,14 +3,14 @@
   "baseline": "651f9b710b92a59b04c2b3fd7b84c1be53f8a920",
   "items": {
     "skill:skills/core/SKILL.md": {
-      "fingerprint": "6e7c0b64026090227771ed437a1cf02b8670c97bc79f7b61969cd09452be85a6",
+      "fingerprint": "16c5bfb899f333b97dd9b76058a72c9b3bdb41d643e7b62c050930b962a0f5b6",
       "snapshot": {
         "docs/content/docs/(guide)/browser-support.mdx": "dda9c7292fcefb72f4bb9445b9133d5afff660d329522438453f1574e730d5fb",
         "docs/content/docs/(guide)/data.mdx": "161848cdc1f5d694c0e2124c29c9feed224b88cd9aae6a8e9ff1840d26f0ac09",
         "docs/content/docs/(guide)/installation.mdx": "9ff2cb595edac9d578a2b3c36913e19bf541edb6503987d630afdc647b897d16",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
         "docs/content/docs/(guide)/quick-start.mdx": "d237e0b32f690a3f42e8e28f171d4ffc290e1692286222354f70665cd8884c67",
-        "docs/content/docs/(guide)/states.mdx": "9b971e4f06c5e54a48c54b078e6601cbba6aa78c663d34d4a0d90b7276a0aeec",
+        "docs/content/docs/(guide)/states.mdx": "e46d99c3d2cfef1f930f6defb5e3bce91b96ba8da62d9d2003f284dd32b9e83a",
         "docs/content/docs/(guide)/typescript.mdx": "bb5c06e61c1b93743107e2f95cc8ad346cbccdc35893ba0104341e9968601967",
         "docs/content/docs/(guide)/vanilla.mdx": "dabaa2aa2557ed477e71c19db6fc6e421b030bc6f0284ec8290f123cbf1e6e48",
         "docs/content/docs/api/define-graph.mdx": "9aa95671b792fa967856461053da8ff776f420086fbb6a2b23eefc54da508f3d",
@@ -31,17 +31,17 @@
         "src/host/data-reads.ts": "95591b8b9ebd42614683045453cf320ec871aa833e937809723add52d8583b0b",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
-        "src/host/graph-core.ts": "3646b6122dfad8d178734c911edf5b31f1ccc0638e1d2e1771882a9ff6db48f5",
+        "src/host/graph-core.ts": "13a4a1ebfab978bb7e74f5eef0bbfdde18a81eb5cc55150affe3c46132cf6e55",
         "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
         "src/host/render-host.ts": "ace818056167b36b66041782a5268321bcef150a4f2c83117915b1945c249ebf",
         "src/index.ts": "28373976b310c307fc637b60c3868b2bdbd2c0539acccf08fea7403631bc2769",
         "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945",
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "skills/core/SKILL.md"
       ]
@@ -69,10 +69,10 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "99241e547af3edaa782374188b0f71c54d126f7e6cf60991cce1e6c7dc32b806",
+      "fingerprint": "19c9ee97990630e9579afc8a8192072ba6e47a49d3e82b00cc44563f541731c2",
       "snapshot": {
-        "_artifacts/domain_map.yaml": "5b09d061986146904a1b7e4ae891480312755a614c4d4eb5b2facc396f38c22e",
-        "_artifacts/skill_spec.md": "51ccb37ce0217294d96353079b63a7d1fac7e3536db03b9029bbc8306d9b301d",
+        "_artifacts/domain_map.yaml": "b81d74a606943005ea7edc641a05e0261c924da0d33d328ead576757f87faef3",
+        "_artifacts/skill_spec.md": "317f65187e0ea8c3608dc42382dcf762c51922708275c6095620572edd9e7ffc",
         "_artifacts/skill_tree.yaml": "0f50cde7aff4fcbd4f4e53a127024cfd395fb1648ca141388cae9267654544d2",
         "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
         "docs/content/docs/(guide)/analysis.mdx": "43806fae9759edda6ac67efb7235e6609260d9f61012479d7a230fc9f8e882a4",
@@ -106,7 +106,7 @@
         "docs/content/docs/(guide)/scales.mdx": "953c8fa7e73d4a25a57abefe823325aa8c21c9252b5655b6360d953487d19bb6",
         "docs/content/docs/(guide)/server-side-extracts.mdx": "7606262b5c05d96c4d7f187906d30701be0202501966e181811603dd2e2c999e",
         "docs/content/docs/(guide)/shapes.mdx": "54adb1d1319dd8c484854e50826c9fe3eed47e43be071b12d19073f7aab8d8e6",
-        "docs/content/docs/(guide)/states.mdx": "9b971e4f06c5e54a48c54b078e6601cbba6aa78c663d34d4a0d90b7276a0aeec",
+        "docs/content/docs/(guide)/states.mdx": "e46d99c3d2cfef1f930f6defb5e3bce91b96ba8da62d9d2003f284dd32b9e83a",
         "docs/content/docs/(guide)/tanstack-db.mdx": "b3ceff9ac7b5d72cf24dc46711b3da08c48e9e9c2d6c64e40dd4a52c53b9e938",
         "docs/content/docs/(guide)/tanstack-query.mdx": "6a1ad350d197965ebd20063e7f985c3346d525ee41142d957feab2909d475ba7",
         "docs/content/docs/(guide)/theming.mdx": "2728008ab69642327d8886e6f6812783ce12093ab99db265242cd9fbd1a80b40",
@@ -114,7 +114,7 @@
         "docs/content/docs/(guide)/transformations.mdx": "a4f2088314b1b841858515f0b12d568b06efa17c92aee6039a35d370c58205cc",
         "docs/content/docs/(guide)/typescript.mdx": "bb5c06e61c1b93743107e2f95cc8ad346cbccdc35893ba0104341e9968601967",
         "docs/content/docs/(guide)/vanilla.mdx": "dabaa2aa2557ed477e71c19db6fc6e421b030bc6f0284ec8290f123cbf1e6e48",
-        "docs/content/docs/(guide)/view.mdx": "35b044cac9658fed5f05b88920a602687b3bc749797095d2bca9a38ba76fc336",
+        "docs/content/docs/(guide)/view.mdx": "e29daa2b4295c5fd319a2a253304f78fcbfebecb88e24ced7f36a5e89dcb6202",
         "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
         "docs/content/docs/api/agent-vite.mdx": "64d6d8be4e368f5c9e665da4dce3016bec4b1a6e69c934869d7515be92c1ea48",
         "docs/content/docs/api/agent.mdx": "e2c5a3be01ee25e3e95cba869d26ba1313be46fa745b5ffb405f486c00647480",
@@ -159,7 +159,7 @@
         "docs/content/docs/api/subset.mdx": "c853303f9c7a06eafc06b68f40dd9d0a2f6b094a16f4d46d59526d786b825365",
         "docs/content/docs/api/support.mdx": "4289ed748764c7ac8ab7a04b7b577def3f58bcf1c13b6e9980d5f6e3c8f7c79e",
         "docs/content/docs/api/theme-tokens.mdx": "08d5697b13bf523987647ebde18b8e548f2839671063d02a411bd802a55deb36",
-        "docs/content/docs/api/tilt.mdx": "599702cf83dda1020ec6ca7e53468513883975e0ea6d406fc25a16a433dbcc9b",
+        "docs/content/docs/api/tilt.mdx": "9ca9bd4f2d6d3eda551aafdb9392e996413d60e4228fa75caac09fd05fc0f9b7",
         "docs/content/docs/api/timeline.mdx": "9c6481a7005fe7c91fd50104295afcb4c8e6e21ffa0c0f5c29e43c77b213c98b",
         "docs/content/docs/api/use-hover-preview.mdx": "6c8a214c9d0fc4e9ed364340d0fb08d589df6a2af52c69e15452ace78430183e",
         "docs/content/docs/api/ways.mdx": "6595764c437c42484f922f45b0c401168c28d063f11a67f053322c5717647c36",
@@ -183,7 +183,7 @@
         "skills/groups/references/windowed-aggregates.md": "cc0e1e3bf323a9c450022b043beeecc4aa282749df1546446ff5a379dc1d938d",
         "skills/headless/SKILL.md": "736c4c0189f4785c60f7f0f174ec1a1d2c19e10819117450685fbfb248438010",
         "skills/headless/references/extracts-at-scale.md": "11c1a5c935446398409aadac74305c7ccacf44ce8b729c11d20cde8b29547092",
-        "skills/interaction/SKILL.md": "e746b8d672a909471efc74cf1d54555ec10cdf9acfe724838d4528005fa4586b",
+        "skills/interaction/SKILL.md": "063b27102e88863de6470e420c81812b666fd1413bf87d1dd1c06322e3f75ae1",
         "skills/interaction/references/elastic-drag.md": "0b44c9207c5b6b347fa858aa705ee565d6c4430261731b9671157b699d3748d3",
         "skills/interaction/references/keyboard.md": "367ccea7d97e481e34abe4f1de60286c385e56a048c33e53c2b5b815e128a29a",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
@@ -202,7 +202,7 @@
         "skills/shapes/SKILL.md": "c2d0ad9c97515ea267f184ab36854a20bd18f8430a88073176f643828bfd75ed",
         "skills/shapes/references/labels-and-pins.md": "c0e4ae66bda4895ea9ea52ad732a7b3f73d97f269bfeae33e2bac809ab83bb69",
         "skills/shapes/references/maps.md": "bcf6f4641b271d6987b8b61f77acb1c02092dcf3a55b9f26edc7a69dd210a739",
-        "skills/styling/SKILL.md": "205f5e9d9f4f33d21f384ef6bb135fc0154c34c0a36f04efddec0898886ded40",
+        "skills/styling/SKILL.md": "e598847f7fdd7b7d198ae116211ed1d59a149db9dc5fa307ddc3f576c5cb3892",
         "skills/styling/references/partly-in-a-state.md": "05a0891372211d5865522a393590bd177702294c8af881cf629e2c35bf939b57",
         "skills/styling/references/restyle-a-few-elements.md": "6a4905bcda4255e986fa0d1c489a9d35a8ed8b082b993d463ce08d8079f23c58",
         "skills/styling/references/state-badges-and-size-scale.md": "49386266e15c88498608724fbcfdfed93105b6163e4df795fd9acefddb7e2d6e",
@@ -216,8 +216,8 @@
         "skills/tools/references/hulls.md": "be59e08cbce460403bf959cd29136a311b4636b88fa1e087315fc30f5704d79b",
         "skills/tools/references/legend-entries.md": "4324ca593103825c306c5aa655f931078cda0c46034845ccca01da9125b5fc8c",
         "skills/tools/references/previews.md": "c05b3fdf2af3ef2bf8d7909b3d35cdcd79d18fa4bb7a6c25e38d8f3c784bb319",
-        "skills/view/SKILL.md": "958e2ffb0f531d0fb3ffc00146a609a97711d3a3efbee3d170bfc152e00e95d9",
-        "skills/view/references/tilt.md": "04a17de522ff632c3f5e5ad00164dbfea99c73151c878e4b7288ed7af32a4b91",
+        "skills/view/SKILL.md": "34a75e78db59524ddeb0061c16558e2a7af5038fefce2e7642d8812834441317",
+        "skills/view/references/tilt.md": "b411c629f24d31a773bdf65cd920530d9a8fd0abfb20955b8563009fe8c57d4c",
         "skills/view/references/zoom-clusters.md": "46e06513d043808b6c0fed2043b75c6d018294088c728ccedd9f92d14a432296",
         "src/agent/act.ts": "ade8054a4e2cddd54b9d9d7c7693467288e6b5ae4837fffe7cdfef8a994ba451",
         "src/agent/agent.ts": "679656ad864884ff43b26d3f448dc203200b10066f9834cf3cef70d5090a34cf",
@@ -253,7 +253,7 @@
         "src/core/size-scale.ts": "22002efb8453a809507c66c2c8866f63e1980657ba00f81b8a5072a1a3aca677",
         "src/core/source-table.ts": "3bc90f8855746a955ada1736dfe74de42da79f6b63867bd510ef376e836f405d",
         "src/core/state-names.ts": "9227429acd1fff687819552f5046459b6af200358232158f87ee9ddf3709ca21",
-        "src/core/tilt-engine.ts": "e33876f325bd32e854420410bdee88da5b67ac2ff1a17f3adcc6e84f75a9e625",
+        "src/core/tilt-engine.ts": "daac11270d763ad44035a6082160a2897ae9842186609ec9e73d66effc23406c",
         "src/core/time-range.ts": "5f5585432c2ee6ada4efe50823419b31a0b6fa8d4e4d372d3d1e725e4ea1c864",
         "src/core/width-scale.ts": "50c4c93ce11bc11bc724beb23b6a95ff362c9d5eaa912c8cb1a54686b072deb9",
         "src/core/zoom-range.ts": "d4e664d0658c21479c316c256718be6f954448cfb4011967fe412e8d054a6f79",
@@ -302,7 +302,7 @@
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
         "src/host/folding.ts": "7ed32732fc207a3813be2f0905e50e63c8a99dd7f18fd30f2e18d9a4b21c3304",
-        "src/host/graph-core.ts": "3646b6122dfad8d178734c911edf5b31f1ccc0638e1d2e1771882a9ff6db48f5",
+        "src/host/graph-core.ts": "13a4a1ebfab978bb7e74f5eef0bbfdde18a81eb5cc55150affe3c46132cf6e55",
         "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
         "src/host/keyboard-input.ts": "a8fe9d8028121e239c792043eee78280ec6292175007998b85ec3310aa50dda1",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
@@ -311,7 +311,7 @@
         "src/host/lens.ts": "45dd963850a9921e3c00476ec1d247881ec5e949a7639db7295f824e8633921e",
         "src/host/picking.ts": "1dee1df469f9c890593616f3cc19515081e36c9a975608433f044258614a86e7",
         "src/host/placement.ts": "a1cf5ac92e5392085feb20cefda934752dc989b77812a8a2cde817494dc638a8",
-        "src/host/pointer-input.ts": "d28da80cebb4d93eed2c7710a9d7f01bcea8a3e61384cc8f82fe8e70cfddda49",
+        "src/host/pointer-input.ts": "4253cb65cc02ff0a9050a7542cf4362ed661d02464d1c970837e3e94bc7f2abc",
         "src/host/position-event.ts": "4d1595dac089312fbce0a1997e909049a17da55b3c4865932c3bfef661bd1f80",
         "src/host/render-host.ts": "ace818056167b36b66041782a5268321bcef150a4f2c83117915b1945c249ebf",
         "src/host/room.ts": "c2517058a75a98a2de8bcf944d65f22517305f47e92cb02f64df866114858a4a",
@@ -358,20 +358,20 @@
         "src/support.ts": "447f57be80e2a3915d79cbda6bed07c747ced73d2d754528bbc7a4c97aba3a83",
         "src/theme/theme.css": "921e6aeaa87c3f9c28de22d013a0eb05e3532d926dd95708cbaba9a34a6e89d7",
         "src/theme/tokens.ts": "6201ae723f26f7642cf5beefc1dca4784ab59721e11acb00a7538ecc15baeec4",
-        "src/tilt/gesture.ts": "065d232c2c99967cc561b724b0acbb1ff7faf8411b8ccac042fed85b37451470",
-        "src/tilt/index.ts": "71c030e3b4251aafa88be14d63e9764a65366a23d98d78785609d15ceeeb2b4e",
-        "src/tilt/options.ts": "20330519400411108c96dde979fcbc6e1c6ea20dec6a7a6ec83874b2cc215b92",
+        "src/tilt/gesture.ts": "10410baf4289b8bd324e991c8cb7d2da08aff23a428347cf92751b15c43d8deb",
+        "src/tilt/index.ts": "3fac59f32f8e92c4587f170690de639863b82156d864f9897d96621a90d9b269",
+        "src/tilt/options.ts": "b2ca05d66f0de41969442fed583fdcdbc4a83b55a61ab13ffc060a67a5b4f8be",
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "23befbf7169c34e676f7bc589bd1f1126a11bf30babcc23330f319ec3a48bf9a",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945",
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "updated",
-      "reason": "domain_map and skill_spec aligned for view, interaction and styling.",
+      "reason": "domain_map, skill_spec and skill_tree aligned for the view skill and its tilt reference.",
       "evidence": [
         "_artifacts/domain_map.yaml"
       ]
@@ -420,7 +420,7 @@
       ]
     },
     "skill:skills/edges/SKILL.md": {
-      "fingerprint": "48f75fdad0ed41f520d70afa098a1c28095c000b224b7e7695d7fb94e66a69f2",
+      "fingerprint": "eb83c16078c7affa0719176f406d7e638c0468d62efebededaa1d5fd6bd3fedc",
       "snapshot": {
         "docs/content/docs/(guide)/bundling.mdx": "2e7ce5553a531b1f791438feb857d2a29b765ce34c965dfac7e305de5b22c8a8",
         "docs/content/docs/(guide)/labels.mdx": "aab4ca7eb5e86a40ac64614e2455fa219745bb5edeea3571ae2e57a386d4caee",
@@ -435,12 +435,12 @@
         "src/core/width-scale.ts": "50c4c93ce11bc11bc724beb23b6a95ff362c9d5eaa912c8cb1a54686b072deb9",
         "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
         "src/routing/index.ts": "e6f8da80b2b57a5ae39d9db8bf8985ce992c4c590908908b51fa8607a32ca958",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945",
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "skills/edges/SKILL.md"
       ]
@@ -490,7 +490,7 @@
       ]
     },
     "skill:skills/groups/SKILL.md": {
-      "fingerprint": "cf5cd5cdec05b93196694389defc1040165d858e2df47ea256f918b7d8614d70",
+      "fingerprint": "1253752bb596bc8a7b104551e525f91a4a9c7e6eb523cadf212478cf441380da",
       "snapshot": {
         "docs/content/docs/(guide)/groups.mdx": "b375fcb8e297b37af0514a74f6d743035334aba87a3b8151f724f2275031d8de",
         "docs/content/docs/(guide)/transformations.mdx": "a4f2088314b1b841858515f0b12d568b06efa17c92aee6039a35d370c58205cc",
@@ -509,23 +509,23 @@
         "src/host/picking.ts": "1dee1df469f9c890593616f3cc19515081e36c9a975608433f044258614a86e7",
         "src/host/room.ts": "c2517058a75a98a2de8bcf944d65f22517305f47e92cb02f64df866114858a4a",
         "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "skills/groups/SKILL.md"
       ]
     },
     "skill:skills/interaction/SKILL.md": {
-      "fingerprint": "4fe5edca1617514b6469306d68f836b7e0546913729ca8424f91a8f1e0ccb2df",
+      "fingerprint": "f48647bb07ff1ee36dec934599c5b4ccc7041af7d8f19215eeff0fbdfd2f1979",
       "snapshot": {
         "docs/content/docs/(guide)/interaction.mdx": "7e7f8bdee52a48686490160cfa7a6c3e055b9f88d73b95758ab9a1158bcdc92b",
-        "docs/content/docs/(guide)/states.mdx": "9b971e4f06c5e54a48c54b078e6601cbba6aa78c663d34d4a0d90b7276a0aeec",
+        "docs/content/docs/(guide)/states.mdx": "e46d99c3d2cfef1f930f6defb5e3bce91b96ba8da62d9d2003f284dd32b9e83a",
         "docs/content/docs/api/define-graph.mdx": "9aa95671b792fa967856461053da8ff776f420086fbb6a2b23eefc54da508f3d",
         "docs/content/docs/api/events.mdx": "3c24885ad9da3b9ff56a164e0b5dbb71c6cdff458352e3adafba0180e9e4bcd1",
-        "skills/interaction/SKILL.md": "e746b8d672a909471efc74cf1d54555ec10cdf9acfe724838d4528005fa4586b",
+        "skills/interaction/SKILL.md": "063b27102e88863de6470e420c81812b666fd1413bf87d1dd1c06322e3f75ae1",
         "skills/interaction/references/elastic-drag.md": "0b44c9207c5b6b347fa858aa705ee565d6c4430261731b9671157b699d3748d3",
         "skills/interaction/references/keyboard.md": "367ccea7d97e481e34abe4f1de60286c385e56a048c33e53c2b5b815e128a29a",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
@@ -538,21 +538,21 @@
         "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
         "src/host/keyboard-input.ts": "a8fe9d8028121e239c792043eee78280ec6292175007998b85ec3310aa50dda1",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
-        "src/host/pointer-input.ts": "d28da80cebb4d93eed2c7710a9d7f01bcea8a3e61384cc8f82fe8e70cfddda49",
+        "src/host/pointer-input.ts": "4253cb65cc02ff0a9050a7542cf4362ed661d02464d1c970837e3e94bc7f2abc",
         "src/host/selection-control.ts": "a4758724ac15b068f070e95b166994a888e5af21726a6163cf3b0f809de07a66",
         "src/host/wheel-glide.ts": "d1fe92a37e3703e3f134f775f56c1f7cd6afcca705acbc1db236c674015ff87a",
         "src/layouts/force/follow.ts": "3952fde1d1a2546477efc5b48f72c2c8749ab8e6d94d2c36c8a902ee4feca485",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "updated",
-      "reason": "Two-finger session tilts and turns with the tilt engine.",
+      "reason": "Lasso on Shift conflicts with the tilt gesture; tilt keys follow keyboard: false.",
       "evidence": [
-        "src/tilt/touch.ts"
+        "src/tilt/interaction.ts"
       ]
     },
     "skill:skills/layouts/SKILL.md": {
-      "fingerprint": "ae09e1b155b49e81792b4a943f6732ad3499de5ebdd50e91d20f1b874cb311f6",
+      "fingerprint": "23ad314fe051b8ff47f8b06c0083d2deac5ba2bb3574abc3e9c8fbbfbb5967f7",
       "snapshot": {
         "docs/content/docs/(guide)/layout.mdx": "ef579db2e63eac2a46f66a97d77467ea72b1820fa3d6fbc8f373bd68eee2648d",
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
@@ -580,17 +580,17 @@
         "src/layouts/radial.ts": "bb91ec925dc66d29f7395e2f4e39d22ef368b6edecd3a209db4b4b117843a650",
         "src/layouts/rings.ts": "bdbfe2712da2b2a1d5bb00141bd1aea01d92c1214e4a51c7c326c691d7318010",
         "src/layouts/scopes.ts": "b7b88240750acf3a07cd5e39ea06c64164cf7fa4c6122e60c6921daf800572ef",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "skills/layouts/SKILL.md"
       ]
     },
     "skill:skills/map/SKILL.md": {
-      "fingerprint": "c0a9b1e7c788777f5ffa39356b33034d5ec754dd0a42f8527053611db4ae96ba",
+      "fingerprint": "26b3877d135858dd8b2ba9a4c3c895f087497d8d1c739fcde53eda573de1c2f3",
       "snapshot": {
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
@@ -609,35 +609,35 @@
         "src/map/react.tsx": "e8f8e65a7a551a1e0849bb46228f1892ffd852d54671a0bcb0ddec3ec911b2f3",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945",
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
-      "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "updated",
+      "reason": "A tilted view refuses the map surface with a RangeError.",
       "evidence": [
-        "skills/map/SKILL.md"
+        "src/map/index.ts"
       ]
     },
     "skill:skills/multilayer/SKILL.md": {
-      "fingerprint": "cfa813a712298bc630304f81486c2815c764cf02ce0f9983bb9a3ea6736f9d35",
+      "fingerprint": "2d4d69f3b9006f747ff4fc49897b0f263aa9b074f2120e0c1710b83052a44dee",
       "snapshot": {
         "docs/content/docs/(guide)/multilayer.mdx": "5d2b375c32c23813b510704e49675482ae450937219c8aaa5c1405b2de387c01",
         "docs/content/docs/api/support.mdx": "4289ed748764c7ac8ab7a04b7b577def3f58bcf1c13b6e9980d5f6e3c8f7c79e",
         "skills/multilayer/SKILL.md": "8a725a111f5c6dc066f73894012a303330b0236805b333c47beeeb4da5377752",
         "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
         "src/support.ts": "447f57be80e2a3915d79cbda6bed07c747ced73d2d754528bbc7a4c97aba3a83",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "skills/multilayer/SKILL.md"
       ]
     },
     "skill:skills/paths/SKILL.md": {
-      "fingerprint": "63e12d74c4dda5c69ef1481c5f042077ee8f1644c55283292e811517ea09a747",
+      "fingerprint": "d6f6b689b07d164c05d2145c41d2adaed20c882ea92bc59ae2bff93e4a3ba7db",
       "snapshot": {
         "docs/content/docs/(guide)/analysis.mdx": "43806fae9759edda6ac67efb7235e6609260d9f61012479d7a230fc9f8e882a4",
         "docs/content/docs/(guide)/paths.mdx": "79762b1900e766831d6f3945c9c0c53d9155a91f59458ef9cd43099284fd2790",
@@ -648,29 +648,29 @@
         "skills/paths/references/analysis.md": "dacb61475469855dca4883dd83964807af52a1ceaf4d58039a993f2e2b0f15e3",
         "src/analysis/index.ts": "8915b4d517b85dae440469da5cfdc6b07484a832cea6d7568e0a3876ec3bcfbd",
         "src/paths.ts": "3752269ca343c394695cf0b355230b212653f3c9882a8b87754832b1a489c9d0",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945",
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "skills/paths/SKILL.md"
       ]
     },
     "skill:skills/styling/SKILL.md": {
-      "fingerprint": "46653aca92c7448d1b87517c23611e3322d3fd44d448e7d65db0e14ed646f74a",
+      "fingerprint": "2765e18c3eb369f9a62fb97bf6fd6b706d24e38d645cb7f6f1f28c77c476dabe",
       "snapshot": {
         "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
         "docs/content/docs/(guide)/labels.mdx": "aab4ca7eb5e86a40ac64614e2455fa219745bb5edeea3571ae2e57a386d4caee",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
         "docs/content/docs/(guide)/marks.mdx": "55778a8e3a802d181df54396ab4af0537353cb57c414f56189aee260539f03fe",
         "docs/content/docs/(guide)/scales.mdx": "953c8fa7e73d4a25a57abefe823325aa8c21c9252b5655b6360d953487d19bb6",
-        "docs/content/docs/(guide)/states.mdx": "9b971e4f06c5e54a48c54b078e6601cbba6aa78c663d34d4a0d90b7276a0aeec",
+        "docs/content/docs/(guide)/states.mdx": "e46d99c3d2cfef1f930f6defb5e3bce91b96ba8da62d9d2003f284dd32b9e83a",
         "docs/content/docs/(guide)/theming.mdx": "2728008ab69642327d8886e6f6812783ce12093ab99db265242cd9fbd1a80b40",
         "docs/content/docs/api/nodes.mdx": "b732e89e8bdd6609e2f928ab172bb5bf1fa69be476d7d688d526c7e8d000f012",
         "docs/content/docs/api/theme-tokens.mdx": "08d5697b13bf523987647ebde18b8e548f2839671063d02a411bd802a55deb36",
-        "skills/styling/SKILL.md": "205f5e9d9f4f33d21f384ef6bb135fc0154c34c0a36f04efddec0898886ded40",
+        "skills/styling/SKILL.md": "e598847f7fdd7b7d198ae116211ed1d59a149db9dc5fa307ddc3f576c5cb3892",
         "skills/styling/references/partly-in-a-state.md": "05a0891372211d5865522a393590bd177702294c8af881cf629e2c35bf939b57",
         "skills/styling/references/restyle-a-few-elements.md": "6a4905bcda4255e986fa0d1c489a9d35a8ed8b082b993d463ce08d8079f23c58",
         "skills/styling/references/state-badges-and-size-scale.md": "49386266e15c88498608724fbcfdfed93105b6163e4df795fd9acefddb7e2d6e",
@@ -681,13 +681,13 @@
         "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
         "src/theme/theme.css": "921e6aeaa87c3f9c28de22d013a0eb05e3532d926dd95708cbaba9a34a6e89d7",
         "src/theme/tokens.ts": "6201ae723f26f7642cf5beefc1dca4784ab59721e11acb00a7538ecc15baeec4",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
-      "outcome": "updated",
-      "reason": "fill: null and stroke: null in a state look keep the color of the mark.",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "outcome": "no-change",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
-        "src/host/state-styles.ts"
+        "skills/styling/SKILL.md"
       ]
     },
     "skill:skills/tanstack-db/SKILL.md": {
@@ -729,7 +729,7 @@
       ]
     },
     "skill:skills/time/SKILL.md": {
-      "fingerprint": "98a59ef203c323b98716c065d2b2808c348e1dc53b0994f2d1686874cdb130ac",
+      "fingerprint": "dfa5db1dee910950cf5ff31b88d44f952ab44e0a360d7f2f75d1565238ee71fb",
       "snapshot": {
         "docs/content/docs/(guide)/time.mdx": "d34ad9ae4e89692910dcdb2422340c3d1b1e1be4f3a2dddfd4e009801fbd87d5",
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
@@ -748,11 +748,11 @@
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "23befbf7169c34e676f7bc589bd1f1126a11bf30babcc23330f319ec3a48bf9a",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "skills/time/SKILL.md"
       ]
@@ -798,36 +798,36 @@
       ]
     },
     "skill:skills/view/SKILL.md": {
-      "fingerprint": "ecbc1435a19b95fa8c9858501d96408dd58916a1be118fc08408ea0169067549",
+      "fingerprint": "b216e6837754f804292c8157d52de3a3a0a779afec8d5e4c508643d0a5a07ab9",
       "snapshot": {
-        "docs/content/docs/(guide)/view.mdx": "35b044cac9658fed5f05b88920a602687b3bc749797095d2bca9a38ba76fc336",
+        "docs/content/docs/(guide)/view.mdx": "e29daa2b4295c5fd319a2a253304f78fcbfebecb88e24ced7f36a5e89dcb6202",
         "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
         "docs/content/docs/api/define-graph.mdx": "9aa95671b792fa967856461053da8ff776f420086fbb6a2b23eefc54da508f3d",
         "docs/content/docs/api/graph-instance.mdx": "c6dda75812e485129ab88f7c610fe1141223cb58ce22f3f3b12ed7dc79d17efc",
-        "docs/content/docs/api/tilt.mdx": "599702cf83dda1020ec6ca7e53468513883975e0ea6d406fc25a16a433dbcc9b",
+        "docs/content/docs/api/tilt.mdx": "9ca9bd4f2d6d3eda551aafdb9392e996413d60e4228fa75caac09fd05fc0f9b7",
         "docs/content/docs/api/zoom-clusters.mdx": "f263c9291cda853e7d3c0bd1499b12a3b72f62d608a5864c8b48eba943d648f7",
-        "skills/view/SKILL.md": "958e2ffb0f531d0fb3ffc00146a609a97711d3a3efbee3d170bfc152e00e95d9",
-        "skills/view/references/tilt.md": "04a17de522ff632c3f5e5ad00164dbfea99c73151c878e4b7288ed7af32a4b91",
+        "skills/view/SKILL.md": "34a75e78db59524ddeb0061c16558e2a7af5038fefce2e7642d8812834441317",
+        "skills/view/references/tilt.md": "b411c629f24d31a773bdf65cd920530d9a8fd0abfb20955b8563009fe8c57d4c",
         "skills/view/references/zoom-clusters.md": "46e06513d043808b6c0fed2043b75c6d018294088c728ccedd9f92d14a432296",
         "src/clusters/follow.ts": "68a9582ca00a7eb6c73328a4b15f173cdec11d6e592f2de4067974e76108195a",
         "src/clusters/index.ts": "60ecfcbf184828b6c99aae09d1344c5078ccd1ed31bdcbef10fd583db6c5d7f1",
-        "src/core/tilt-engine.ts": "e33876f325bd32e854420410bdee88da5b67ac2ff1a17f3adcc6e84f75a9e625",
+        "src/core/tilt-engine.ts": "daac11270d763ad44035a6082160a2897ae9842186609ec9e73d66effc23406c",
         "src/core/zoom-range.ts": "d4e664d0658c21479c316c256718be6f954448cfb4011967fe412e8d054a6f79",
         "src/define-graph.ts": "a49f9f66c0b381779b0b7b0b37547e8fccc69eb3b96b964a9c679fed3aae0cbf",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
         "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
         "src/host/view-control.ts": "22115edebda4e03764c0dac94e949fbee90bbe218c6f3f20a595acdc88578d3d",
-        "src/tilt/gesture.ts": "065d232c2c99967cc561b724b0acbb1ff7faf8411b8ccac042fed85b37451470",
-        "src/tilt/index.ts": "71c030e3b4251aafa88be14d63e9764a65366a23d98d78785609d15ceeeb2b4e",
-        "src/tilt/options.ts": "20330519400411108c96dde979fcbc6e1c6ea20dec6a7a6ec83874b2cc215b92",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/tilt/gesture.ts": "10410baf4289b8bd324e991c8cb7d2da08aff23a428347cf92751b15c43d8deb",
+        "src/tilt/index.ts": "3fac59f32f8e92c4587f170690de639863b82156d864f9897d96621a90d9b269",
+        "src/tilt/options.ts": "b2ca05d66f0de41969442fed583fdcdbc4a83b55a61ab13ffc060a67a5b4f8be",
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "updated",
-      "reason": "Two-finger tilt, colored and named planes, waypoint bends kept while tilted, planes errors in references/tilt.md.",
+      "reason": "Tilt into stacked layers section and references/tilt.md: stackedLayers, yaw and pitch, gesture, keys, lasso conflict, what is hidden, straightened or paused.",
       "evidence": [
-        "src/tilt/touch.ts"
+        "src/tilt/engine.ts"
       ]
     },
     "source:docs/content/docs/api/index.mdx": {
@@ -1122,15 +1122,15 @@
       ]
     },
     "source:src/webgl/bundle-pass.ts": {
-      "fingerprint": "6df2e1e88bf0d24b4bd2c1db71a074ee0eec3592fd2584107a16bb4aab4032c7",
+      "fingerprint": "3b5a3e271d15048b7fa471c1067994c9a4add2b5b3542e37102f0383edcd6827",
       "snapshot": {
-        "src/webgl/bundle-pass.ts": "ac0dbd0d19d59c52fac89b7d10b6d20ea2b543ec0d324003ba16e5f32838879e"
+        "src/webgl/bundle-pass.ts": "a8a2713723ca2076992fdb971b684f5d8c387482c9589fb26295e4bf5364bedf"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "ce4e77ddc158139baeb6c0e7b00a5a7b21d5c407",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Rendering internals of PRs 170, 172 or 174 (shape layer, strips, texture units, shape label program); no public API, nothing a skill teaches.",
       "evidence": [
-        "src/webgl/bundle-pass.ts"
+        "Diff of src/webgl/bundle-pass.ts since 0.25.0 read in PRs 170, 172 and 174"
       ]
     },
     "source:src/webgl/bundle-shaders.ts": {
@@ -1159,13 +1159,13 @@
       ]
     },
     "source:src/webgl/renderer.ts": {
-      "fingerprint": "f226e85d61047d210afb086e09f29b9bcd6b6e04cbd4e1d4838990ff076b51e7",
+      "fingerprint": "4ac686b083a3d9ef89bd0a4afd64e03cac0b6bdae30491e5176537e3f2293330",
       "snapshot": {
-        "src/webgl/renderer.ts": "fbb82eca3ff1ecf9f8d970d2d1bf39152786d210f28450d87606b16471837192"
+        "src/webgl/renderer.ts": "428891817d010eba88b55fc25ba4f0d1f5703419ff5dc01287b09f590ffeef35"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/webgl/renderer.ts"
       ]
@@ -1195,7 +1195,7 @@
       ]
     },
     "skill:skills/shapes/SKILL.md": {
-      "fingerprint": "202a3d1a2abb7bf37d5769910463a9bf48967c16683ec1440d0e3596cfb66cd7",
+      "fingerprint": "c17dbf8e210bce4d033dfaba876a8e6d691f5456db5939b722d1ccc52d0fc0aa",
       "snapshot": {
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/shapes.mdx": "54adb1d1319dd8c484854e50826c9fe3eed47e43be071b12d19073f7aab8d8e6",
@@ -1214,11 +1214,11 @@
         "src/shapes/read.ts": "81c55d633f91fd51580d34fa505ccf1a0df7790b9a3346bfcc35815a5f48c713",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "7929afc197df3af59616e30df60567ab043b7d6a21ab674896716a28df9892cf"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "skills/shapes/SKILL.md"
       ]
@@ -1249,15 +1249,16 @@
       ]
     },
     "source:src/core/mark-layers.ts": {
-      "fingerprint": "95717445dba26a220b4684c5f4ffdc849fe74913db546291a27ec09455d955d8",
+      "fingerprint": "731fe806201d082c1f83f65f91944c826effd1d0f6a2e396e0e76dc096224c66",
       "snapshot": {
-        "src/core/mark-layers.ts": "4a492df0eee3ea6c033a9b4386f1fa4014940c1165fb37d95967696b638f219d"
+        "src/core/mark-layers.ts": "e1553de6a67d7d1c896eccbf67d26543aa891153d49d740a87d6e337bb4c03ca"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "43c3fd509657ff33e3efceced62cf563340e453a",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Implementation or docs of PR 163 (halves warning, guide blocks), 165 (shapes drawn), 166 (shapes selected and styled) or 168 (gliding fit, default geometry field); the public behavior is stated in shapes, core, interaction, view, styling, export, multilayer, time, tools and map.",
       "evidence": [
-        "src/core/mark-layers.ts"
+        "git diff 0.24.0..43c3fd5 -- src/core/mark-layers.ts: internal to PR 163, 165, 166 or 168",
+        "intent validate skills in pnpm verify passes on main at 43c3fd5 plus the shapes skill fix of this PR: 19 skill files, every fence typechecked"
       ]
     },
     "source:src/core/support.ts": {
@@ -1371,13 +1372,13 @@
       ]
     },
     "source:src/host/framing.ts": {
-      "fingerprint": "13966db7aad577e69d8aabc2b7e4655c4063241a4c6fcd6df7e3a74980ead308",
+      "fingerprint": "2f4c676949dc1b3be6941af07b00e92cca225e956ec2dca31699c379c317c856",
       "snapshot": {
-        "src/host/framing.ts": "4e070b8cfb254f4bfd1d2ebd393e012dc637acc563b88c346e15db1c4da596b3"
+        "src/host/framing.ts": "3ed3767096413f7a756103b1f551f97e72b0bc2b5fab8ee9d8f8b7893baf4a8e"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/host/framing.ts"
       ]
@@ -1419,13 +1420,13 @@
       ]
     },
     "source:src/host/state-styles.ts": {
-      "fingerprint": "226730a97bedbc5332a0426357a2e3ecd294de8de9a2ccdf68fec1ba06db7162",
+      "fingerprint": "ae6efb05362de1c2383f65c202231a0277ebb82c74a7663d65eb91a0f8a2a840",
       "snapshot": {
-        "src/host/state-styles.ts": "8dc8edba79aeabefee593b912b727dddd083516a4485c8f952c5800ba1aa46bf"
+        "src/host/state-styles.ts": "bedfc58c22b4bb7a64d5e7995d70201a4b1564c18950b2883eef1cff5778a970"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "edecaba2939f8c7b75c23032e289b06a4e2433e2",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Internal change for open merges and partial looks (state bits, merge control, exposure, lifecycle) whose user-facing behaviour is covered by the skills above.",
       "evidence": [
         "src/host/state-styles.ts"
       ]
@@ -1611,25 +1612,25 @@
       ]
     },
     "source:src/webgl/glyph-attributes.ts": {
-      "fingerprint": "727aef0d5f940098999908528937dc2f3f11039847a8183b246691ad06f4eb0f",
+      "fingerprint": "9779aec4905843b84464579c8a888252d5de607fe193eadf5b5e3cb55168f58a",
       "snapshot": {
-        "src/webgl/glyph-attributes.ts": "e89255abacfad0a96c7f08256e0ae0821fdff671622777d19446d41dd89add7f"
+        "src/webgl/glyph-attributes.ts": "2d36df07c354d70e60fb81af780bf3db5ba900b31f242deea28af7871bc95133"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "891bae93812502bb4a884590c3afce26dcdf3b24",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Glyph anchor and fit attributes for hull labels (PR 212); no public behavior beyond the tools skill.",
       "evidence": [
-        "src/webgl/glyph-attributes.ts"
+        "Diff of src/webgl/glyph-attributes.ts since 0.28.0 read in PRs 202 to 217"
       ]
     },
     "source:src/webgl/label-layer.ts": {
-      "fingerprint": "3587d01b5ae9f0f0830893617c6d3160fe3800fea611a80aa0ecf507c0464ab1",
+      "fingerprint": "3d35d16cbb546da3b7f5a8a61767727266ab783bf23476a1f9c11341dbc2afa3",
       "snapshot": {
-        "src/webgl/label-layer.ts": "be5907a83792dedf15a8b44a189e177cf4ea835fceddd72ff0b271ceb226102e"
+        "src/webgl/label-layer.ts": "bb75d8034c2ed44f0ceebe7d766a4ac9444d893a08bdb65a16fc8d0c9eedcc13"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/webgl/label-layer.ts"
       ]
@@ -1770,15 +1771,15 @@
       ]
     },
     "source:src/host/pointer-tool.ts": {
-      "fingerprint": "038bb5370f3a8792ebb8cdb25cb69bfd6e079810edddac32b89846c6110d8d86",
+      "fingerprint": "a33f1d53cf39993fcdd0be767ae9909b87e8fe7473f24d4c09dfb0542c28b429",
       "snapshot": {
-        "src/host/pointer-tool.ts": "fb951ac86537600238fe2b5e7dcfa04b99f7559137780a0d9ba47a18e8d8780e"
+        "src/host/pointer-tool.ts": "175f62f47952ab6e9e4aadc388545a054032b21eaf8c182a1c2deb4ed0b3ef7a"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "d7c8d144b0e311aa1dfd74fafc4a2edb8c15767c",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Host internals of PRs 180 to 185 (pointer tool port, drafts, shifts, anchors on the globe); the behavior is in the editor, interaction and map skills.",
       "evidence": [
-        "src/host/pointer-tool.ts"
+        "Diff of src/host/pointer-tool.ts since 0.26.1 read in PRs 178 to 186"
       ]
     },
     "source:src/minimap/painter.ts": {
@@ -2370,7 +2371,7 @@
       ]
     },
     "skill:skills/headless/SKILL.md": {
-      "fingerprint": "f23f4d7af17cd31dfc3dce5ce4e0ecdccc0d60ebafdf49d0d9f966bd2d948597",
+      "fingerprint": "4ae10aaf6b425c504dd4ae42f6964ead45ecf907d787cd5e6e0213f13160f19d",
       "snapshot": {
         "docs/content/docs/(guide)/server-side-extracts.mdx": "7606262b5c05d96c4d7f187906d30701be0202501966e181811603dd2e2c999e",
         "docs/content/docs/api/create-graph.mdx": "e8a8eb49fb518ab00463b18819f53ec5009c4d6817dc30ba8828518554211367",
@@ -2387,12 +2388,12 @@
         "src/headless/page.ts": "0608f96be02bc0a4b14006905d89b834f56671a343575adc2f3523ba33084d46",
         "src/headless/read-font.ts": "4ffffdb7317d1cc8708e7504df459a9b3235c30d3cfafc8c742b834f7c3c0cd0",
         "src/headless/text-estimate.ts": "5d4fc7b8aa1915c40b0f9b51c3d750d512a12b94ac5ead099c07a7f3bbe660cb",
-        "src/host/graph-core.ts": "3646b6122dfad8d178734c911edf5b31f1ccc0638e1d2e1771882a9ff6db48f5",
+        "src/host/graph-core.ts": "13a4a1ebfab978bb7e74f5eef0bbfdde18a81eb5cc55150affe3c46132cf6e55",
         "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "skills/headless/SKILL.md"
       ]
@@ -3406,13 +3407,13 @@
       ]
     },
     "source:src/tilt/engine.ts": {
-      "fingerprint": "1528999b7fbd0db4866bc6ecd42c8dd3d63eecf54feb6fabf226a762347788b2",
+      "fingerprint": "942a2c358a968e40f5a5afef1614ef005c5fb23440eebb5e27229f772042e65a",
       "snapshot": {
-        "src/tilt/engine.ts": "f178580eb39bcbbc757e1336b930b69fecd625c75254d60df056f22e0e921f4a"
+        "src/tilt/engine.ts": "8f902ce7a61741d3b3d065a7db8e77115e561524676175b35ace8031f36b712c"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/tilt/engine.ts"
       ]
@@ -3454,37 +3455,37 @@
       ]
     },
     "source:src/tilt/layer.ts": {
-      "fingerprint": "e1fcfb3f1cfdedcee01d0b4952da407cb8eba1161d9ff1d91bdaa498dc3b4058",
+      "fingerprint": "3c9b9b23e8ce9615712f8bd7d5de988f95a03c04465a1ddd35732ca53c3680d2",
       "snapshot": {
-        "src/tilt/layer.ts": "be2a151c7c932e541e88dadcf2e1f211f5d6854b7071a1c2a14377ca221ebd9b"
+        "src/tilt/layer.ts": "34d80244be28d8010fa7a82c9d80b7ee033f73a2524ffa88ac649afae2a692ce"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/tilt/layer.ts"
       ]
     },
     "source:src/tilt/layout.ts": {
-      "fingerprint": "b17dadcf81707dcc34fb8a313f08313aa7c4feb8e556c600f2c925727d28e237",
+      "fingerprint": "645e2e1e837ab8af5c765eff82cbc37ad1ae46bf916afc3af115dbf554d85750",
       "snapshot": {
-        "src/tilt/layout.ts": "7873b15b017f30c5383397aa0d109dee8e57b34d151d6e6f0281ad77066973cc"
+        "src/tilt/layout.ts": "dfa7e8f4b6b85787e84abd3f9304e47838c71418d347b3007d2454394a7b896a"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/tilt/layout.ts"
       ]
     },
     "source:src/tilt/picking.ts": {
-      "fingerprint": "7465098780a0b41ac0f4304b12372954229c20eafba612247eb33c6cf97e0eb7",
+      "fingerprint": "0395669f992f5aa5abb1dd25768ed23b8dc6808122e0498d6279cae65707b3cb",
       "snapshot": {
-        "src/tilt/picking.ts": "a4de2cc8ff1bca9da770d4dd59d65b307bccf5d1b763de708d7acd4a6e8107a5"
+        "src/tilt/picking.ts": "cfd713069e09ed6d351c5f828935751a9836ece6ebd5d534a153dc1909fb26ff"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/tilt/picking.ts"
       ]
@@ -3502,13 +3503,13 @@
       ]
     },
     "source:src/tilt/shaders.ts": {
-      "fingerprint": "99bfa496b96dd2a2a12b6a097d26554e3a116c42eaa1fe876cb5e2a1a444d505",
+      "fingerprint": "81d5f582b260f6ee1b84146802e7d9ea98b5047543485026afeebe584212534c",
       "snapshot": {
-        "src/tilt/shaders.ts": "f5980dbf7259873f19897373d12e5a97bd3e2f4c2cd980f4322fa6b118a330f9"
+        "src/tilt/shaders.ts": "89fe67c75c7cb5b7892ae7d821a58bfb67d899680cb318fae2b61025200ed9b8"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/tilt/shaders.ts"
       ]
@@ -3535,18 +3536,6 @@
       "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
       "evidence": [
         "src/tilt/view.ts"
-      ]
-    },
-    "source:src/tilt/touch.ts": {
-      "fingerprint": "b54779a244fa1ae980ff086ba046c4a384a067eda5d7ff0b36bcc339ec7b2db3",
-      "snapshot": {
-        "src/tilt/touch.ts": "3bf0c27406d8a25754c7c7ab0d5e3228fdd8352d433b15791630467b95556d52"
-      },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
-      "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
-      "evidence": [
-        "src/tilt/touch.ts"
       ]
     }
   }

@@ -22,7 +22,6 @@ import {
   webgl2Minimums,
 } from '../testing/shader-budget'
 import { planeFragment, planeVertex } from '../tilt/plane-shaders'
-import { tiltShader } from '../tilt/shaders'
 import { arcVertex } from './arc-shaders'
 import { gridFragment, gridVertex, hullFragment, hullVertex } from './backdrop-shaders'
 import { bundleVertexOf } from './bundle-shaders'
@@ -80,7 +79,6 @@ const programs: readonly Program[] = [
   ['lens', lensVertex, lensFragment],
   ['grid', gridVertex, gridFragment],
   ['plane', planeVertex, planeFragment],
-  ['waypoint tilted', tiltShader(waypointVertex), tiltShader(clippedEdgeFragment)],
   ['hull', hullVertex, hullFragment],
   ['shape fill', shapeFillVertex, shapeFillFragment],
   ['shape stroke', shapeStrokeVertex, shapeStrokeFragment],

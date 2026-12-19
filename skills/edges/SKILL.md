@@ -4,7 +4,8 @@ description: >
   Use when shaping how @bruno00o/graph draws edges beyond source and target:
   arrows, dashes, widths that shrink when zooming out and colors, edge labels,
   moving dashes (flows), a different look and label at each end of an edge,
-  edges through waypoints or along GeoJSON lines, parallel edges and loops,
+  edges through waypoints or along GeoJSON lines, edges drawn along the trace
+  of their carriers (follow), parallel edges and loops,
   bundling the edges of a dense graph, orthogonal routing around nodes, and
   bridges over crossings. Also for finding why edges stay straight, ignore
   bundling or routing, or lose their labels.
@@ -22,6 +23,7 @@ sources:
   - src/marks.ts
   - src/core/width-scale.ts
   - src/waypoints.ts
+  - src/host/follow.ts
   - src/bundling/index.ts
   - src/bundling/density.ts
   - src/routing/index.ts
@@ -186,6 +188,21 @@ const byLine = edges(roads, {
 - `lineWaypoints(geometry, { keepEnds })` reads a GeoJSON `LineString` or `MultiLineString` and drops the first and last positions unless `keepEnds` is `true`, since they usually sit on the end nodes.
 - `null`, `undefined` or an empty list draw a plain edge. Points that are not finite, or equal to the previous one, are skipped. At most 8,190 points per edge; beyond, they are thinned with a warning in development.
 - An edge with waypoints is never bundled, routed, bridged or bent beside parallel edges; loops ignore it, and it wins over `geodesic`. Width, color, dashes, flows, arrows, `ends`, labels (halfway along the path), picking and exports follow the path.
+
+### Follow
+
+`follow` draws an edge along the trace of other edges, in order from source to target: the channel gives a key or a list of keys of the edges to chain, each taken through its own `waypoints` when it has some. Corners are rounded with a small default radius and the ends trim to the node outlines.
+
+```ts
+type Line = { id: string; from: string; to: string; over: string[] }
+const lines: Line[] = []
+
+const traced = edges(lines, { source: 'from', target: 'to', follow: 'over' })
+```
+
+- A key that names no edge is reported in `issues` as `missing-carrier` and skipped until that edge arrives; an empty list draws a plain edge. `supportedBy` reads the same key lists for states and walks (multilayer skill), where `follow` draws the trace.
+- A followed edge is never bundled, routed, bridged or bent beside parallel edges; loops ignore it. The chain is recomputed as the carriers move, and picking, hovering, exports and `view.fit` with `edges` follow it.
+- `follow` cannot be combined with `waypoints` or `merge` on the same mark: `defineGraph` throws a `TypeError`.
 
 ### Parallel edges and loops
 

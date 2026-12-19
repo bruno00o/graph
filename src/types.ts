@@ -951,6 +951,16 @@ export interface EdgeOptions<T, N extends MarkName = MarkName, L extends MarkLay
    */
   readonly supportedBy?: Channel<T, Key | readonly Key[]> | undefined
   /**
+   * Keys of the edges whose trace this edge draws along, in order from its source to its target,
+   * such as the segments a line runs along: a key or a list of keys. The drawn line chains the
+   * geometry of the listed edges, each taken through its own `waypoints` when it has some,
+   * rounded at the corners and trimmed to the node outlines at both ends. Such an edge is never
+   * bundled, routed, bridged or bent beside parallel edges, and loops ignore it. A key that
+   * names no edge is reported in `issues` as `missing-carrier` and skipped until it arrives.
+   * Cannot be combined with `waypoints` or `merge` on the same mark.
+   */
+  readonly follow?: Channel<T, Key | readonly Key[]> | undefined
+  /**
    * Merges the parallel edges of this mark between two visible nodes into one aggregated edge,
    * styled by `aggregate`: `true`, or options that split the merge by a value, merge both
    * directions or set the fewest edges merged. A new definition that only changes it redraws the
@@ -1155,6 +1165,7 @@ export type AggregateEdgeOptions<T> = Omit<
   | 'source'
   | 'target'
   | 'supportedBy'
+  | 'follow'
   | 'merge'
   | 'aggregate'
   | 'aggregateMembers'

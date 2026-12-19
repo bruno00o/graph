@@ -7,7 +7,6 @@ import type { PositionReader, Positions } from '../core/positions'
 import type { Projection } from '../core/projection'
 import { isDrawn } from '../core/shape-engine'
 import type { ShapeStore } from '../core/shape-store'
-import type { TiltWaypointBox } from '../core/tilt-engine'
 import type { Bounds } from '../core/view'
 import type { Key } from '../types'
 import type { ContainerBoxes } from './containers'
@@ -117,36 +116,6 @@ export function withWaypoints(
     }
   }
   return maxX < minX ? box : { minX, minY, maxX, maxY }
-}
-
-export function waypointBoxes(
-  nodes: NodeColumns,
-  edges: EdgeColumns,
-  paths: EdgePaths,
-  reader: PositionReader,
-): TiltWaypointBox[] | null {
-  const fixed = paths.fixed
-  if (!fixed || fixed.edges === 0) return null
-  const boxes: TiltWaypointBox[] = []
-  const area = new Float64Array(4)
-  const last = Math.min(edges.capacity, fixed.capacity)
-  for (let index = 0; index < last; index++) {
-    if (edges.alive[index] !== 1 || (fixed.count[index] ?? 0) === 0) continue
-    const source = edges.source[index] ?? 0
-    const target = edges.target[index] ?? 0
-    if (!paths.fixedBounds(index, reader.x(source), reader.x(target), area)) continue
-    boxes.push({
-      source: nodes.slot[source] ?? -1,
-      target: nodes.slot[target] ?? -1,
-      bounds: {
-        minX: area[0] ?? 0,
-        minY: area[1] ?? 0,
-        maxX: area[2] ?? 0,
-        maxY: area[3] ?? 0,
-      },
-    })
-  }
-  return boxes.length > 0 ? boxes : null
 }
 
 export function withShapes(

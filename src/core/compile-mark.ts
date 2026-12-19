@@ -107,6 +107,7 @@ export interface CompiledEdgeMark {
   readonly bridge: Read | null
   readonly geodesic: Read | null
   readonly waypoints: Read | null
+  readonly follow: Read | null
   readonly ends: CompiledEnds | null
 }
 
@@ -313,6 +314,7 @@ export function compileEdgeMark(mark: EdgeMark<unknown>): CompiledEdgeMark {
     bridge: style(options.bridge),
     geodesic: style(options.geodesic),
     waypoints: channel(options.waypoints),
+    follow: channel(options.follow),
     ends: compileEnds(options.ends),
   }
   edgeCache.set(mark, compiled)

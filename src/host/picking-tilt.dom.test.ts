@@ -247,61 +247,6 @@ describe('hidden surfaces under tilt', () => {
   })
 })
 
-describe('waypoint edges under tilt', () => {
-  interface ViaLink {
-    readonly id: string
-    readonly from: string
-    readonly to: string
-    readonly via: readonly (readonly [number, number])[]
-  }
-
-  function viaDefinition(links: ViaLink[], raised: Item[] = []) {
-    return defineGraph({
-      marks: [
-        edges<ViaLink>(links, { source: 'from', target: 'to', waypoints: (link) => link.via }),
-        nodes<Item>(
-          [
-            { id: 'a', x: 0, y: 0 },
-            { id: 'b', x: 200, y: 0 },
-          ],
-          { x: 'x', y: 'y' },
-        ),
-        nodes<Item>(raised, { x: 'x', y: 'y', layer: 'high' }),
-      ],
-      tilt: stackedLayers({ heights: { high: height }, maxPitch: pitch }),
-    })
-  }
-
-  it('picks a waypoint edge along its bends when tilted and leaves the chord free', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const graph = mount(
-      viaDefinition([{ id: 'ab', from: 'a', to: 'b', via: [[100, 120]] }]),
-      tilted,
-    )
-    expect(warn).not.toHaveBeenCalledWith('graph: waypoint edges straighten while tilted')
-    expect(graph.pick(screen(tilted, { x: 100, y: 120 }, 0))?.key).toBe('ab')
-    expect(graph.pick(screen(tilted, { x: 100, y: 0 }, 0))).toBeNull()
-  })
-
-  it('picks an inter-plane waypoint edge with its bends on the higher plane', () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const graph = mount(
-      viaDefinition(
-        [{ id: 'ad', from: 'a', to: 'd', via: [[100, 60]] }],
-        [{ id: 'd', x: 200, y: 0 }],
-      ),
-      tilted,
-    )
-    expect(graph.pick(screen(tilted, { x: 100, y: 60 }, height))?.key).toBe('ad')
-    expect(graph.pick(screen(tilted, { x: 100, y: 60 }, 0))).toBeNull()
-    const chord = midpoint(
-      screen(tilted, { x: 0, y: 0 }, 0),
-      screen(tilted, { x: 200, y: 0 }, height),
-    )
-    expect(graph.pick(chord)).toBeNull()
-  })
-})
-
 describe('edge density warnings under tilt', () => {
   it('warns when the density cap would apply', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})

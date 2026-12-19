@@ -25,7 +25,7 @@ const engine: TiltEngine = (() => {
 })()
 
 function layoutOf(options: TiltOptions, layers: MarkLayers, bounds: Bounds | null): TiltLayout {
-  return resolveTiltLayout(engine, resolveTiltOptions(options, null), layers, { bounds })
+  return resolveTiltLayout(engine, resolveTiltOptions(options, null), layers, bounds)
 }
 
 describe('tilt', () => {
@@ -65,53 +65,6 @@ describe('tilt', () => {
     expect([...passes.planes]).toEqual([100])
     expect(passes.heights).toEqual([0, 100])
     expect(passes.heights.filter((height) => passes.planes.has(height))).toEqual([100])
-  })
-
-  it('extends each plane box with the waypoints of its pass height only', () => {
-    const layers = new MarkLayers()
-    layers.setMarks([nodes(places, { layer: 'low' }), nodes(places, { layer: 'high' })])
-    const bounds = { minX: 0, minY: 0, maxX: 600, maxY: 300 }
-    const layout = resolveTiltLayout(
-      engine,
-      resolveTiltOptions({ gap: 100, heights: { low: 0, high: 100 } }, null),
-      layers,
-      {
-        bounds,
-        waypoints: [
-          { source: 0, target: 0, bounds: { minX: 100, minY: 400, maxX: 200, maxY: 500 } },
-          { source: 0, target: 1, bounds: { minX: 300, minY: -200, maxX: 400, maxY: -100 } },
-        ],
-      },
-    )
-    expect([...layout.layerHeights]).toEqual([0, 100])
-    expect(layout.planeBounds?.get(0)).toEqual({
-      minX: -12.5,
-      minY: -12.5,
-      maxX: 612.5,
-      maxY: 512.5,
-    })
-    expect(layout.planeBounds?.get(100)).toEqual({
-      minX: -12.5,
-      minY: -212.5,
-      maxX: 612.5,
-      maxY: 312.5,
-    })
-    expect(layout.bounds).toEqual({ minX: -12.5, minY: -212.5, maxX: 612.5, maxY: 512.5 })
-  })
-
-  it('keeps plane boxes equal to the node bounds without waypoints', () => {
-    const layers = new MarkLayers()
-    layers.setMarks([nodes(places, { layer: 'low' }), nodes(places, { layer: 'high' })])
-    const bounds = { minX: 0, minY: 0, maxX: 600, maxY: 300 }
-    const layout = resolveTiltLayout(
-      engine,
-      resolveTiltOptions({ gap: 100, heights: { low: 0, high: 100 } }, null),
-      layers,
-      { bounds },
-    )
-    expect(layout.bounds).toEqual({ minX: -12.5, minY: -12.5, maxX: 612.5, maxY: 312.5 })
-    expect(layout.planeBounds?.get(0)).toEqual(layout.bounds)
-    expect(layout.planeBounds?.get(100)).toEqual(layout.bounds)
   })
 
   it('refuses a computed height that overflows float32', () => {
@@ -205,9 +158,9 @@ describe('tilt', () => {
     const layers = new MarkLayers()
     layers.setMarks([nodes(places, { layer: 'a' })])
     const bounds = { minX: 0, minY: 0, maxX: 600, maxY: 300 }
-    const first = local.layout(layers, { bounds })
-    expect(local.layout(layers, { bounds: { ...bounds } })).toBe(first)
-    expect(local.layout(layers, { bounds: { ...bounds, maxX: 700 } })).not.toBe(first)
+    const first = local.layout(layers, bounds)
+    expect(local.layout(layers, { ...bounds })).toBe(first)
+    expect(local.layout(layers, { ...bounds, maxX: 700 })).not.toBe(first)
     let calls = 0
     const color = (): readonly number[] => {
       calls++

@@ -1,6 +1,7 @@
 import { createStore } from '@tanstack/store'
 import { cancelTurn, chaining, defer, type Turn, turns } from '../core/chain'
 import { compileEdgeMark } from '../core/compile-mark'
+import { type FollowContext, type FollowHost, followState } from '../core/follow'
 import type { GlobeCamera } from '../core/globe'
 import { createGraphModel, type GraphChanges, type GraphModel } from '../core/graph-model'
 import type { Hierarchy } from '../core/hierarchy'
@@ -26,7 +27,7 @@ import type { HideFilter } from '../core/state-buffers'
 import { StateBuffers } from '../core/state-buffers'
 import { freeStateNames, partialStateNames } from '../core/state-names'
 import { SupportIndex } from '../core/support'
-import type { TiltGestureCenter, TiltLayout, TiltLayoutBounds } from '../core/tilt-engine'
+import type { TiltGestureCenter, TiltLayout } from '../core/tilt-engine'
 import { readWindow } from '../core/time-range'
 import { type Bounds, tiltActive, zoomAround } from '../core/view'
 import {
@@ -56,13 +57,13 @@ import { exposeGraph } from './exposure'
 import type { FlowWatch } from './flows'
 import type { FocusControl } from './focus-control'
 import { FoldControl } from './folding'
+import { loadFollow } from './follow-slot'
 import { FrameScheduler } from './frame-scheduler'
 import {
   boundsAfter,
   fitIndices,
   movedReader,
   nodeBounds,
-  waypointBoxes,
   withShapes,
   withWaypoints,
 } from './framing'
@@ -548,6 +549,30 @@ export function createGraphCore<
     syncContainers()
     return containerBoxes.boxes
   }
+  let traces: FollowHost | null = null
+  let followDeclared = false
+  const followContext: FollowContext = {
+    edges: scene.edges,
+    nodes: scene.nodes,
+    positions,
+    zoom: () => store.get().view.zoom,
+    boxes: routeBoxes,
+  }
+  function followHost(): FollowHost | null {
+    if (traces || !followDeclared) return traces
+    const create = followState.create
+    if (!create) return null
+    traces = create(model, followContext, definition.marks)
+    reads.refreshIssues()
+    return traces
+  }
+  function setFollowMarks(marks: readonly Mark[]): void {
+    followDeclared = marks.some(
+      (mark) => mark.type === 'edges' && (mark as EdgeMark<unknown>).options.follow !== undefined,
+    )
+    traces?.setMarks(marks)
+    if (followDeclared && !traces) loadFollow(() => request())
+  }
   const bridges = new BridgeHost({
     edges: scene.edges,
     nodes: scene.nodes,
@@ -592,15 +617,7 @@ export function createGraphCore<
           layout,
           keys === null,
           (representatives) => fitIndices(keys, model, projection, scene.edges, representatives),
-          (indices, reader, includeContainers) =>
-            withWaypoints(
-              bounds(indices, reader, includeContainers),
-              keys,
-              projection,
-              scene.edges,
-              bundles.paths,
-              reader,
-            ),
+          (indices, reader, includeContainers) => bounds(indices, reader, includeContainers),
           motion.settled(),
         )
       }
@@ -659,8 +676,8 @@ export function createGraphCore<
     work,
     sceneVersion: () => sceneVersion,
     dragging: () => pointer.dragging(),
-    boundsAfter: (indices, to, keys) => {
-      const box = withShapes(
+    boundsAfter: (indices, to, keys) =>
+      withShapes(
         boundsAfter(
           scene.nodes,
           hierarchy,
@@ -673,11 +690,7 @@ export function createGraphCore<
         scene.shapes,
         (key) => model.shape(key)?.index ?? -1,
         scene.shapes.pinCount > 0 ? movedReader(motion.settled(), indices, to) : motion.settled(),
-      )
-      return currentTiltLayout()
-        ? withWaypoints(box, keys, projection, scene.edges, bundles.paths, motion.settled())
-        : box
-    },
+      ),
     prepare: flushPending,
     containers: () => syncContainers(),
     waiting: () => data.holds(),
@@ -762,7 +775,16 @@ export function createGraphCore<
     dragging: () => pointer.hasDrag(),
     moving: () => layouts.session !== null || motion.active || spread.writing || follow.active,
   })
-  const reads = new DataReads({ model, projection, hierarchy, support, scene, buffers, emitter })
+  const reads = new DataReads({
+    model,
+    projection,
+    hierarchy,
+    support,
+    scene,
+    buffers,
+    emitter,
+    traces: () => traces,
+  })
   scene.shapes.wake = () => {
     if (destroyed) return
     reads.refreshIssues()
@@ -954,37 +976,6 @@ export function createGraphCore<
     for (const [, message] of entries) console.warn(message)
   }
 
-  let tiltBoundsMemo: {
-    sceneVersion: number
-    positionsVersion: number
-    pathsVersion: number
-    input: TiltLayoutBounds
-  } | null = null
-
-  function tiltLayoutBounds(): TiltLayoutBounds {
-    const pathsVersion = bundles.paths.version
-    const memo = tiltBoundsMemo
-    if (
-      memo &&
-      memo.sceneVersion === sceneVersion &&
-      memo.positionsVersion === positions.version &&
-      memo.pathsVersion === pathsVersion
-    ) {
-      return memo.input
-    }
-    const input: TiltLayoutBounds = {
-      bounds: bounds(null, positions, false),
-      waypoints: waypointBoxes(scene.nodes, scene.edges, bundles.paths, positions),
-    }
-    tiltBoundsMemo = {
-      sceneVersion,
-      positionsVersion: positions.version,
-      pathsVersion,
-      input,
-    }
-    return input
-  }
-
   function currentTiltLayout(force = false, view = store.get().view): TiltLayout | null {
     const engine = definition.tilt
     if (engine === null) return null
@@ -995,7 +986,7 @@ export function createGraphCore<
       positions.version,
       scene.markLayers,
       surface.tilt && (force || tiltActive(view)),
-      tiltLayoutBounds,
+      () => bounds(null, positions, false),
       view.pitch ?? 0,
     )
   }
@@ -1073,6 +1064,7 @@ export function createGraphCore<
     const born = projection.grouping ? folds.foldNew(changes) : null
     if (destroyed) return
     const supported = support.apply(changes)
+    traces?.apply(changes)
     const projected = projection.apply(changes)
     const flushed = clock()
     scene.apply(projection.view, projected.scene)
@@ -1171,6 +1163,7 @@ export function createGraphCore<
         projected.scene.nodes.removed.length > 0 ||
         projected.scene.nodes.updated.length > 0,
     )
+    traces?.changed(projected.scene)
     bridges.changed()
     sceneVersion++
     layers.arrange()
@@ -1271,6 +1264,7 @@ export function createGraphCore<
     if (lens.wanted?.follow === 'focus') lens.update()
     if (destroyed) return
     const easing = bundles.frame(now)
+    followHost()?.frame()
     bridges.frame()
     if (bundles.routes || bridges.enabled) {
       const detail = detailStep(scene.nodes, scene.edges, sight())
@@ -1390,6 +1384,7 @@ export function createGraphCore<
       views.animation !== null ||
       motion.active ||
       follow.settling ||
+      followState.busy ||
       countLater !== undefined ||
       spread.pending ||
       bundles.busy ||
@@ -1428,6 +1423,7 @@ export function createGraphCore<
     model.setMarks(definition.marks)
     projection.setMarks(definition.marks)
     support.setMarks(definition.marks)
+    setFollowMarks(definition.marks)
     scene.setDefinition(definition)
     restyle(looks.define(definition.looks))
     decorations.setDefinition(definition)
@@ -1566,6 +1562,7 @@ export function createGraphCore<
   model.setMarks(definition.marks)
   projection.setMarks(definition.marks)
   support.setMarks(definition.marks)
+  setFollowMarks(definition.marks)
   scene.setDefinition(definition)
   decorations.setDefinition(definition)
   bundles.setBundling(definition.bundling, definition.routing)

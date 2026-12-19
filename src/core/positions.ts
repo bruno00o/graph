@@ -21,6 +21,8 @@ interface NodeRef {
 
 const blockShift = 10
 
+const movedLimit = 2048
+
 export interface PositionMoves {
   readonly indices: readonly number[]
   readonly to: readonly number[]
@@ -101,6 +103,7 @@ export class Positions implements PositionReader {
   restored: Uint8Array = new Uint8Array(0)
   source: Float64Array = new Float64Array(0)
   blocks: Float64Array = new Float64Array(0)
+  moved: number[] | null = null
   originX = 0
   originY = 0
   followed = 0
@@ -139,11 +142,25 @@ export class Positions implements PositionReader {
 
   set(index: number, x: number, y: number): void {
     this.reserve(index)
+    const fresh = this.moved === null || this.placed[index] !== 1 || !this.holds(index, x, y)
     this.xy[index * 2] = x - this.originX
     this.xy[index * 2 + 1] = y - this.originY
     this.placed[index] = 1
     this.version++
     this.blocks[index >>> blockShift] = this.version
+    if (!fresh || this.moved === null) return
+    this.moved.push(index)
+    if (this.moved.length >= movedLimit) this.moved = null
+  }
+
+  trackMoves(): void {
+    if (this.moved === null) this.moved = []
+  }
+
+  takeMoved(): number[] | null {
+    const moved = this.moved
+    this.moved = []
+    return moved
   }
 
   holds(index: number, x: number, y: number): boolean {
@@ -171,6 +188,7 @@ export class Positions implements PositionReader {
     this.originY = y
     this.version++
     this.blocks.fill(this.version)
+    this.moved = null
   }
 
   changedSince(version: number, visit: (first: number, last: number) => void): void {
@@ -261,6 +279,7 @@ export class Positions implements PositionReader {
       this.capacity === 0
         ? new Float64Array(0)
         : new Float64Array(((this.capacity - 1) >>> blockShift) + 1).fill(this.version)
+    this.moved = null
     return stale
   }
 
