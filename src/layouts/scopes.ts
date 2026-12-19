@@ -1,4 +1,4 @@
-import { cancelTurn, chaining, defer, type Turn } from '../core/chain'
+import { cancelTurn, defer, type Turn } from '../core/chain'
 import { groupGap, separateGroups } from '../core/group-separation'
 import { type GroupTree, groupTree } from '../core/group-tree'
 import {
@@ -446,7 +446,7 @@ class Composite implements LayoutRun {
           this.#later = defer(() => {
             this.#later = undefined
             this.#pump()
-          }, chaining(this.#structure.graph.work))
+          })
           break
         }
         if (this.#head < this.#queue.length) {

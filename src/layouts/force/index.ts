@@ -1,4 +1,4 @@
-import { chaining, defer } from '../../core/chain'
+import { defer } from '../../core/chain'
 import { withFinitePositions } from '../../core/finite-positions'
 import { dev } from '../../dev'
 import type { Layout, LayoutGraph, LayoutListener, LayoutRun, LayoutWork } from '../../types'
@@ -35,8 +35,7 @@ function inline(
   work?: LayoutWork,
 ): LayoutRun {
   const budget = work?.slice ?? inlineBudget
-  const chained = chaining(work)
-  const schedule = (task: () => void) => defer(task, chained)
+  const schedule = (task: () => void) => defer(task)
   const stage = { slice: budget, schedule, load: loadUntangle, dense }
   return untangling(graph, settings, listener, stage, (inner) =>
     prefersMultilevel(graph, settings)
@@ -62,7 +61,7 @@ function pooled(given: LayoutGraph, settings: ForceSettings, listener: LayoutLis
   if (prefersGpu(graph, settings)) return null
   if (given.work?.workers === false) {
     threadPool ??= new ForcePool(() => null, 1)
-    return threadPool.run(graph, settings, listener, given.work.slice, chaining(given.work))
+    return threadPool.run(graph, settings, listener, given.work.slice)
   }
   const cores = globalThis.navigator?.hardwareConcurrency ?? 2
   pool ??= new ForcePool(spawn, Math.min(4, cores - 1))

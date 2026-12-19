@@ -1,5 +1,3 @@
-import type { LayoutWork } from '../types'
-
 declare const process: { readonly versions?: { readonly node?: string | undefined } | undefined }
 
 class Link {
@@ -13,8 +11,17 @@ class Link {
 export type Turn = ReturnType<typeof setTimeout> | Link
 
 const links: Link[] = []
+const shortestFrame = 4
+const frameLate = 2
+const frameGap = 4
+const timerEvery = 50
 let channel: MessageChannel | undefined
 let arrived = 0
+let watching = false
+let lastFrame = 0
+let lastTimer = 0
+let previousFrame = 0
+let frameStep = 1000 / 60
 
 function inNode(): boolean {
   try {
@@ -28,10 +35,6 @@ export function canChain(): boolean {
   return !inNode() && typeof MessageChannel === 'function'
 }
 
-export function chaining(work: LayoutWork | undefined): boolean {
-  return work?.workers === false && canChain()
-}
-
 function arrive(): void {
   const link = links.shift()
   const task = link?.task
@@ -41,12 +44,52 @@ function arrive(): void {
   task()
 }
 
-function throttled(): boolean {
-  return typeof document === 'undefined' || document.hidden
+function painting(): boolean {
+  return (
+    typeof document !== 'undefined' &&
+    !document.hidden &&
+    typeof requestAnimationFrame === 'function'
+  )
 }
 
-export function defer(task: () => void, chained: boolean): Turn {
-  if (!chained || !throttled()) return setTimeout(task, 0)
+function watch(time: number): void {
+  if (previousFrame > 0)
+    frameStep = Math.min(frameStep, Math.max(shortestFrame, time - previousFrame))
+  previousFrame = time
+  lastFrame = performance.now()
+  if (links.length > 0) requestAnimationFrame(watch)
+  else {
+    watching = false
+    previousFrame = 0
+  }
+}
+
+function pause(): number {
+  if (!painting()) return -1
+  const now = performance.now()
+  if (!watching) {
+    watching = true
+    lastFrame = now
+    lastTimer = now
+    requestAnimationFrame(watch)
+    return -1
+  }
+  if (now - lastFrame > frameLate * frameStep) {
+    lastFrame = now
+    lastTimer = now
+    return frameGap
+  }
+  if (now - lastTimer > timerEvery) {
+    lastTimer = now
+    return 0
+  }
+  return -1
+}
+
+export function defer(task: () => void, chained = true): Turn {
+  if (!chained || !canChain()) return setTimeout(task, 0)
+  const delay = pause()
+  if (delay >= 0) return setTimeout(task, delay)
   const link = new Link(task)
   links.push(link)
   if (channel === undefined) {

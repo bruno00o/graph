@@ -14,7 +14,6 @@ interface Job {
   readonly listener: LayoutListener
   readonly cost: number
   readonly budget: number | undefined
-  readonly chained: boolean
   readonly pins: Map<number, readonly [number, number]>
   holder: Holder | null
   slice: Slice | null
@@ -56,7 +55,6 @@ export class ForcePool {
     settings: ForceSettings,
     listener: LayoutListener,
     budget?: number,
-    chained = false,
   ): LayoutRun {
     const job: Job = {
       id: this.#next++,
@@ -65,7 +63,6 @@ export class ForcePool {
       listener,
       cost: costOf(graph, settings),
       budget,
-      chained,
       pins: new Map(),
       holder: null,
       slice: null,
@@ -254,7 +251,6 @@ export class ForcePool {
         },
       },
       job.budget,
-      job.chained,
     )
   }
 

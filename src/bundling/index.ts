@@ -1,4 +1,4 @@
-import { cancelTurn, chaining, defer, type Turn } from '../core/chain'
+import { cancelTurn, defer, type Turn } from '../core/chain'
 import type { BundleGraph, BundleListener, BundleRun, EdgeBundling, LayoutWork } from '../types'
 import { DensityBundler, type DensitySettings, densityDefaults } from './density'
 import type { FromWorker, ToWorker } from './protocol'
@@ -64,7 +64,6 @@ function inline(
   work?: LayoutWork,
 ): BundleRun {
   const budget = work?.slice ?? inlineBudget
-  const chained = chaining(work)
   const bundler = new DensityBundler(xy, ends, settings)
   let stopped = false
   let timer: Turn | undefined
@@ -74,9 +73,9 @@ function inline(
     do bundler.step()
     while (!bundler.done && performance.now() < until)
     if (bundler.done) listener.end(bundler.paths())
-    else timer = defer(loop, chained)
+    else timer = defer(loop)
   }
-  timer = defer(loop, chained)
+  timer = defer(loop)
   return {
     stop() {
       stopped = true

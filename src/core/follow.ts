@@ -15,7 +15,6 @@ export interface FollowContext {
   readonly request: () => void
   readonly quiet: number
   readonly slice: number
-  readonly chained: boolean
   readonly view: () => View
   readonly viewport: () => { readonly width: number; readonly height: number }
 }

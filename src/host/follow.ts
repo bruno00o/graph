@@ -340,7 +340,7 @@ class ChainFollow implements FollowHost {
 
   #schedule(): void {
     if (this.#turn !== undefined || !this.#active) return
-    this.#turn = defer(this.#pump, this.#context.chained)
+    this.#turn = defer(this.#pump)
   }
 
   readonly #pump = (): void => {
