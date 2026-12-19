@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.8.0](https://github.com/bruno00o/graph/compare/1.7.0...1.8.0) (2026-12-19)
+
+
+### Features
+
+* spread followed edges that share only part of their carriers ([#403](https://github.com/bruno00o/graph/issues/403)) ([5df1730](https://github.com/bruno00o/graph/commit/5df17301a3e58953162dfb0468104096ffe674d4))
+
+
+### Bug Fixes
+
+* keep hovering responsive while followed edges lay out ([#407](https://github.com/bruno00o/graph/issues/407)) ([02f4422](https://github.com/bruno00o/graph/commit/02f44227082560e927a1d75077d1d553ec84dbd5))
+* wait for followed edges before settling ([#408](https://github.com/bruno00o/graph/issues/408)) ([39a1875](https://github.com/bruno00o/graph/commit/39a187552b270950def4aefaf616bb94e951df00))
+
+
+### Performance Improvements
+
+* chain sliced work by message in visible pages ([#406](https://github.com/bruno00o/graph/issues/406)) ([d3a9425](https://github.com/bruno00o/graph/commit/d3a9425be574cdf381f955c820686aa7b213e405))
+* lay out followed lanes faster and in slices ([#405](https://github.com/bruno00o/graph/issues/405)) ([8247503](https://github.com/bruno00o/graph/commit/82475032892075af36bfcc648378c9e07e2cba4d))
+
 ## [1.7.0](https://github.com/bruno00o/graph/compare/1.6.0...1.7.0) (2026-12-19)
 
 
