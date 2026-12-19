@@ -562,6 +562,10 @@ export function createGraphCore<
     busy: () => layouts.session !== null || motion.active || pointer.hasDrag() || follow.active,
     request: () => request(),
     quiet,
+    slice: work.slice,
+    chained,
+    view: () => store.get().view,
+    viewport: () => views.viewport(),
   }
   function followHost(): FollowHost | null {
     if (traces || !followDeclared) return traces

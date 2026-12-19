@@ -52,6 +52,8 @@ export class FollowChain {
   #arcTo: Int32Array = new Int32Array(64)
   #onArc: Int32Array = new Int32Array(64)
   #along: Float64Array = new Float64Array(64)
+  #lengths: Float64Array = new Float64Array(64)
+  #ml: Float64Array = new Float64Array(64)
   #mx: Float64Array = new Float64Array(64)
   #my: Float64Array = new Float64Array(64)
   #ms: Float64Array = new Float64Array(64)
@@ -196,21 +198,36 @@ export class FollowChain {
     const count = this.count
     this.laneCount = 0
     if (count < 2) return
-    if (count > this.#along.length) this.#along = grown(this.#along, count)
+    const sections = this.#sections
+    let varied = false
+    for (let k = 1; k < n - 1 && !varied; k++) {
+      const before = sections[k - 1] ?? 0
+      const after = sections[k] ?? 0
+      if (before !== after && (d[before] ?? 0) !== (d[after] ?? 0)) varied = true
+    }
+    if (!varied) {
+      this.#offsetMerged(this.xs, this.ys, this.#along, null, count, d, 0)
+      return
+    }
+    if (count > this.#along.length) {
+      this.#along = grown(this.#along, count)
+      this.#lengths = grown(this.#lengths, count)
+    }
     const along = this.#along
+    const lengths = this.#lengths
     along[0] = 0
     for (let k = 1; k < count; k++) {
-      along[k] =
-        (along[k - 1] ?? 0) +
-        Math.hypot(
-          (this.xs[k] ?? 0) - (this.xs[k - 1] ?? 0),
-          (this.ys[k] ?? 0) - (this.ys[k - 1] ?? 0),
-        )
+      const length = Math.hypot(
+        (this.xs[k] ?? 0) - (this.xs[k - 1] ?? 0),
+        (this.ys[k] ?? 0) - (this.ys[k - 1] ?? 0),
+      )
+      lengths[k - 1] = length
+      along[k] = (along[k - 1] ?? 0) + length
     }
     const total = along[count - 1] ?? 0
     let junctions = 0
     for (let k = 1; k < n - 1; k++) {
-      if ((this.#sections[k - 1] ?? 0) === (this.#sections[k] ?? 0)) continue
+      if ((sections[k - 1] ?? 0) === (sections[k] ?? 0)) continue
       if (junctions + 1 > this.#centers.length) {
         this.#centers = grown(this.#centers, junctions + 1)
         this.#arcs = grown(this.#arcs, junctions + 1)
@@ -221,8 +238,8 @@ export class FollowChain {
       const to = this.#arcTo[k] ?? 0
       this.#centers[junctions] = ((along[from] ?? 0) + (along[to] ?? 0)) / 2
       this.#arcs[junctions] = (along[to] ?? 0) - (along[from] ?? 0)
-      this.#before[junctions] = d[this.#sections[k - 1] ?? 0] ?? 0
-      this.#after[junctions] = d[this.#sections[k] ?? 0] ?? 0
+      this.#before[junctions] = d[sections[k - 1] ?? 0] ?? 0
+      this.#after[junctions] = d[sections[k] ?? 0] ?? 0
       junctions++
     }
     this.#window = grown(this.#window, junctions * 2)
@@ -252,7 +269,7 @@ export class FollowChain {
       }
     }
     this.#merge(count, along, samples)
-    this.#offsetMerged(d, junctions)
+    this.#offsetMerged(this.#mx, this.#my, this.#ms, this.#ml, this.#merged, d, junctions)
   }
 
   laneInner(shift = 0): readonly [number, number][] {
@@ -294,9 +311,12 @@ export class FollowChain {
     this.#mx = grown(this.#mx, room)
     this.#my = grown(this.#my, room)
     this.#ms = grown(this.#ms, room)
+    this.#ml = grown(this.#ml, room)
     const mx = this.#mx
     const my = this.#my
     const ms = this.#ms
+    const ml = this.#ml
+    const lengths = this.#lengths
     const xs = this.xs
     const ys = this.ys
     let w = 0
@@ -309,6 +329,7 @@ export class FollowChain {
       const s0 = along[k - 1] ?? 0
       const s1 = along[k] ?? 0
       while (next < samples && (this.#samples[next] ?? 0) <= s0 + tiny) next++
+      let split = false
       if (this.#onArc[k - 1] !== 1 && s1 - s0 > tiny) {
         while (next < samples && (this.#samples[next] ?? 0) < s1 - tiny) {
           const s = this.#samples[next++] ?? 0
@@ -316,22 +337,29 @@ export class FollowChain {
           mx[w] = (xs[k - 1] ?? 0) + ((xs[k] ?? 0) - (xs[k - 1] ?? 0)) * t
           my[w] = (ys[k - 1] ?? 0) + ((ys[k] ?? 0) - (ys[k - 1] ?? 0)) * t
           ms[w] = s
+          ml[w - 1] = Number.NaN
+          split = true
           w++
         }
       }
       mx[w] = xs[k] ?? 0
       my[w] = ys[k] ?? 0
       ms[w] = s1
+      ml[w - 1] = split ? Number.NaN : (lengths[k - 1] ?? Number.NaN)
       w++
     }
     this.#merged = w
   }
 
-  #offsetMerged(d: Float64Array, junctions: number): void {
-    const xs = this.#mx
-    const ys = this.#my
-    const along = this.#ms
-    const count = this.#merged
+  #offsetMerged(
+    xs: Float64Array,
+    ys: Float64Array,
+    along: Float64Array,
+    lengths: Float64Array | null,
+    count: number,
+    d: Float64Array,
+    junctions: number,
+  ): void {
     this.lane = grown(this.lane, count * 4)
     const window = this.#window
     this.#kept = 0
@@ -373,7 +401,8 @@ export class FollowChain {
       } else {
         bx = (xs[k + 1] ?? 0) - x
         by = (ys[k + 1] ?? 0) - y
-        lb = Math.hypot(bx, by)
+        const known = lengths ? (lengths[k] as number) : Number.NaN
+        lb = Number.isNaN(known) ? Math.hypot(bx, by) : known
       }
       let ax = k > 0 ? previousX : bx
       let ay = k > 0 ? previousY : by

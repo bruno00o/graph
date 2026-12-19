@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
-import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { type FakeDom, fakeRenderer, installDom, settleFrames } from '../testing/dom'
 import { createGraphHost, type GraphInstance } from './mount-graph'
 import type { RenderInput } from './renderer'
 
@@ -82,7 +82,7 @@ async function mount(links: readonly Link[]): Promise<GraphInstance> {
     dom.flushFrames()
     expect(counts.shape).toBeGreaterThan(0)
   })
-  dom.flushFrames()
+  await settleFrames(graph, dom.flushFrames)
   return graph
 }
 
@@ -120,7 +120,7 @@ describe('incremental follow recompute', () => {
     expect(counts.shape).toBe(2)
     counts.shape = 0
     graph.positions.set([['b', { x: 400, y: 100 }]])
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(counts.shape).toBe(1)
     expect(pointNear(2, 200, 50, 1)).toBe(true)
     expect(pointNear(3, 200, 300, 1)).toBe(true)
@@ -138,7 +138,7 @@ describe('incremental follow recompute', () => {
     expect(counts.shape).toBe(3)
     counts.shape = 0
     graph.positions.set([['b', { x: 400, y: 100 }]])
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(counts.shape).toBe(2)
     expect(pointNear(2, 200, 50, 1)).toBe(true)
     expect(pointNear(3, 200, 50, 1)).toBe(true)
@@ -166,25 +166,25 @@ describe('incremental follow recompute', () => {
         ],
       })
     graph.update({ definition: define(items, followed) })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     counts.shape = 0
     const moved = items.map((item) => (item.id === 'b' ? { ...item, y: 100 } : item))
     graph.update({ definition: define(moved, followed) })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(counts.shape).toBe(1)
     expect(pointNear(2, 200, 50, 1)).toBe(true)
     expect(pointNear(3, 200, 300, 1)).toBe(true)
     counts.shape = 0
     const touched = moved.map((item) => (item.id === 'c' ? { ...item } : item))
     graph.update({ definition: define(touched, followed) })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(counts.shape).toBe(1)
     expect(pointNear(3, 200, 300, 1)).toBe(true)
     counts.shape = 0
     graph.update({
       definition: define(touched, [followed[0] as Link, { ...(followed[1] as Link) }]),
     })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(counts.shape).toBe(1)
     expect(pointNear(2, 200, 50, 1)).toBe(true)
     expect(pointNear(3, 200, 300, 1)).toBe(true)
@@ -218,7 +218,7 @@ describe('incremental follow recompute', () => {
         ],
       }),
     })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     dom.flushFrames()
     expect(counts.shape).toBe(1)
     expect(sent.length).toBeGreaterThan(0)

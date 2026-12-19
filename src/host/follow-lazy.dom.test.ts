@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { followState } from '../core/follow'
 import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
-import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { type FakeDom, fakeRenderer, installDom, settleFrames } from '../testing/dom'
 import { createGraphHost, type GraphInstance } from './mount-graph'
 import type { RenderInput } from './renderer'
 
@@ -127,6 +127,8 @@ describe('the follow pass loads on demand', () => {
       dom.flushFrames()
       expect(settled).toBe(true)
     })
+    await settleFrames(first, dom.flushFrames)
+    await settleFrames(second, dom.flushFrames)
     expect(fixedCount(mine)).toBe(2)
     expect(fixedCount(other)).toBe(1)
     first.destroy()

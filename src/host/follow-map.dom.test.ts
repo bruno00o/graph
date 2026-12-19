@@ -4,7 +4,7 @@ import { geoToWorld } from '../core/geo'
 import { defineGraph } from '../define-graph'
 import { mountMapGraph } from '../map'
 import { edges, nodes } from '../marks'
-import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { type FakeDom, fakeRenderer, installDom, settleFrames } from '../testing/dom'
 import { fakeMap, globeInput } from '../testing/map'
 import type { Point, WaypointInput } from '../types'
 import type { RenderInput } from './renderer'
@@ -80,7 +80,7 @@ async function mount(places: readonly Place[], links: readonly Link[], projectio
     draw()
     expect(followState.create).not.toBeNull()
   })
-  draw()
+  await settleFrames(graph, draw)
   return { graph, draw, fake }
 }
 
@@ -222,12 +222,12 @@ describe('followed edges on a map', () => {
     fake.camera.lng = 100
     fake.camera.lat = 10
     fake.camera.zoom = 12
-    draw()
+    await settleFrames(graph, draw)
     expectSame(pathOf(2), before)
     fake.camera.lng = 6
     fake.camera.lat = 45
     fake.camera.zoom = 18
-    draw()
+    await settleFrames(graph, draw)
     expectSame(pathOf(2), before)
     const b = graph.positions.get('b') as Point
     expect(b.x).toBeCloseTo(geoToWorld({ longitude: 6, latitude: 45 }).x, 6)
@@ -245,7 +245,7 @@ describe('followed edges on a map', () => {
     )
     const before = pathOf(2)
     graph.positions.set([['b', { ...geoToWorld({ longitude: 6, latitude: 40 }) }]])
-    draw()
+    await settleFrames(graph, draw)
     const after = pathOf(2)
     expect(after).not.toEqual(before)
     const b = geoToWorld({ longitude: 6, latitude: 40 })

@@ -1,4 +1,5 @@
 import { isKey, toAccessor } from '../core/accessor'
+import { cancelTurn, defer, type Turn } from '../core/chain'
 import type { EdgeColumns } from '../core/columns'
 import { wrapShift } from '../core/edge-waypoints'
 import type { FollowContext, FollowHost } from '../core/follow'
@@ -63,6 +64,14 @@ class ChainFollow implements FollowHost {
   #widths: Float64Array = new Float64Array(16)
   #d: Float64Array = new Float64Array(16)
   #timer: ReturnType<typeof setTimeout> | undefined = undefined
+  #turn: Turn | undefined = undefined
+  #inserting: Key[] = []
+  #insertAt = 0
+  readonly #waiting = new Set<Key>()
+  #lineQueue: Key[] = []
+  #lineAt = 0
+  #shownEnd = 0
+  #queued = false
 
   constructor(model: GraphModel, context: FollowContext) {
     this.#model = model
@@ -85,12 +94,33 @@ class ChainFollow implements FollowHost {
   }
 
   get pending(): boolean {
-    return this.#packs.stale && this.#packs.size > 0
+    return (
+      (this.#packs.stale && this.#packs.size > 0) ||
+      this.#ordering ||
+      this.#waiting.size > 0 ||
+      this.#full ||
+      this.#zoomed() ||
+      (this.#lists.size > 0 && this.#context.positions.version !== this.#positionsVersion)
+    )
+  }
+
+  #zoomed(): boolean {
+    if (!this.#packs.anyWide) return false
+    const zoom = this.#context.zoom()
+    const reference = this.#laneZoom
+    return zoom > reference * laneZoomStep || zoom * laneZoomStep < reference
+  }
+
+  get #ordering(): boolean {
+    return this.#relink.size > 0 || this.#insertAt < this.#inserting.length || this.#packs.busy
   }
 
   destroy(): void {
     clearTimeout(this.#timer)
     this.#timer = undefined
+    cancelTurn(this.#turn)
+    this.#turn = undefined
+    this.#active = false
   }
 
   get active(): boolean {
@@ -240,35 +270,25 @@ class ChainFollow implements FollowHost {
   frame(): void {
     if (!this.#active) return
     if (this.#lists.size === 0) {
+      this.#relane(Number.POSITIVE_INFINITY)
+      this.#packs.settle()
       this.#forgetSeeds()
       this.#packs.placed.clear()
       this.#packs.widened.clear()
+      this.#full = false
+      this.#dropQueue()
       return
     }
     const { positions } = this.#context
     const moved = positions.takeMoved()
     const shifted = positions.version !== this.#positionsVersion
     this.#positionsVersion = positions.version
-    if (shifted && this.#packs.size > 0) this.#packs.stale = true
-    this.#ordered()
-    if (this.#packs.stale) this.#rest()
-    if (this.#full || (shifted && moved === null)) {
-      this.#full = false
-      this.#forgetSeeds()
-      this.#recomputeAll()
-      return
+    if (shifted) {
+      if (this.#packs.size > 0) this.#packs.stale = true
+      if (moved === null) this.#full = true
+      else for (const index of moved) this.#seedNodes.push(index)
     }
-    if (shifted && moved) for (const index of moved) this.#seedNodes.push(index)
-    this.#rezoom()
-    if (
-      this.#seedNodes.length === 0 &&
-      this.#seedEdges.size === 0 &&
-      this.#packs.placed.size === 0 &&
-      this.#packs.widened.size === 0
-    ) {
-      return
-    }
-    this.#recomputeDirty()
+    this.#work(performance.now() + this.#context.slice, false)
   }
 
   collectIssues(into: AnyIssue[]): void {
@@ -277,19 +297,207 @@ class ChainFollow implements FollowHost {
     }
   }
 
-  #rezoom(): void {
-    const zoom = this.#context.zoom()
-    const reference = this.#laneZoom
-    if (!(zoom > reference * laneZoomStep || zoom * laneZoomStep < reference)) return
+  #work(deadline: number, outside: boolean): void {
+    if (!this.#active) return
+    if (!this.#orderLanes(deadline)) {
+      this.#schedule()
+      return
+    }
+    const store = this.#context.edges.waypoints
+    if (!store) {
+      this.#full = false
+      this.#forgetSeeds()
+      this.#dropQueue()
+      return
+    }
+    const version = store.version
+    if (this.#full) {
+      this.#full = false
+      this.#forgetSeeds()
+      this.#queueAll()
+    } else {
+      this.#rezoom()
+      if (
+        this.#seedNodes.length > 0 ||
+        this.#seedEdges.size > 0 ||
+        this.#packs.placed.size > 0 ||
+        this.#packs.widened.size > 0
+      ) {
+        this.#recomputeDirty(store)
+      }
+    }
+    const shown = this.#lineAt >= this.#shownEnd
+    const done = this.#drain(store, deadline)
+    if (!done) this.#schedule()
+    if (
+      outside &&
+      store.version !== version &&
+      (done || (!shown && this.#lineAt >= this.#shownEnd))
+    ) {
+      this.#context.request()
+    }
+  }
+
+  #schedule(): void {
+    if (this.#turn !== undefined || !this.#active) return
+    this.#turn = defer(this.#pump, this.#context.chained)
+  }
+
+  readonly #pump = (): void => {
+    this.#turn = undefined
+    this.#work(performance.now() + this.#context.slice, true)
+  }
+
+  #orderLanes(deadline: number): boolean {
     this.#ordered()
+    if (this.#packs.aiming && !this.#packs.settle(deadline)) return false
+    if (!this.#relane(deadline)) return false
+    if (this.#packs.stale) this.#rest()
+    return this.#packs.settle(deadline)
+  }
+
+  #rezoom(): void {
+    if (!this.#zoomed()) return
+    const zoom = this.#context.zoom()
     const wide = [...this.#packs.wide()]
-    if (wide.length === 0) return
     this.#laneZoom = zoom
     const up = this.#upward()
-    for (const carrier of wide) {
+    const cap = Math.max(8, this.#lists.size >> 3)
+    const found = new Set<Key>()
+    const stack: Key[] = []
+    const reach = (carrier: Key): void => {
       const followers = up.get(carrier)
-      if (followers) for (const key of followers) this.#seedEdges.add(key)
+      if (!followers) return
+      for (const key of followers) {
+        if (found.has(key) || !this.#lists.has(key)) continue
+        found.add(key)
+        stack.push(key)
+      }
     }
+    for (const carrier of wide) reach(carrier)
+    while (stack.length > 0 && found.size <= cap) reach(stack.pop() as Key)
+    if (found.size > cap) {
+      this.#queueAll()
+      return
+    }
+    for (const key of found) this.#waiting.add(key)
+    if (found.size > 0) this.#queued = true
+  }
+
+  #queueAll(): void {
+    this.#laneZoom = this.#context.zoom()
+    this.#packs.placed.clear()
+    this.#packs.widened.clear()
+    for (const key of this.#lists.keys()) this.#waiting.add(key)
+    this.#queued = true
+  }
+
+  #dropQueue(): void {
+    this.#waiting.clear()
+    this.#lineQueue = []
+    this.#lineAt = 0
+    this.#shownEnd = 0
+    this.#queued = false
+  }
+
+  #drain(store: Store, deadline: number): boolean {
+    const waiting = this.#waiting
+    if (waiting.size === 0) return true
+    if (this.#queued) this.#line()
+    const zoom = this.#context.zoom()
+    const boxes = this.#context.boxes()
+    const queue = this.#lineQueue
+    let first = true
+    while (this.#lineAt < queue.length) {
+      if (!first && performance.now() >= deadline) return false
+      const key = queue[this.#lineAt++] as Key
+      if (!waiting.delete(key)) continue
+      first = false
+      this.#recomputeOne(key, store, zoom, boxes)
+    }
+    this.#dropQueue()
+    return true
+  }
+
+  #line(): void {
+    this.#queued = false
+    const waiting = this.#waiting
+    const order = this.#ordered()
+    let keys: Key[]
+    if (waiting.size * 8 < order.length) {
+      const depths = this.#depths
+      keys = [...waiting].sort((a, b) => (depths.get(a) ?? 0) - (depths.get(b) ?? 0))
+    } else {
+      keys = []
+      for (const key of order) if (waiting.has(key)) keys.push(key)
+    }
+    const area = this.#area()
+    if (!area) {
+      this.#lineQueue = keys
+      this.#lineAt = 0
+      this.#shownEnd = 0
+      return
+    }
+    const shown = new Set<Key>()
+    for (let at = keys.length - 1; at >= 0; at--) {
+      const key = keys[at] as Key
+      if (!shown.has(key) && !this.#seen(key, area)) continue
+      shown.add(key)
+      for (const carrier of this.#lists.get(key) ?? []) {
+        if (isKey(carrier) && waiting.has(carrier)) shown.add(carrier)
+      }
+    }
+    const queue: Key[] = []
+    for (const key of keys) if (shown.has(key)) queue.push(key)
+    this.#shownEnd = queue.length
+    for (const key of keys) if (!shown.has(key)) queue.push(key)
+    this.#lineQueue = queue
+    this.#lineAt = 0
+  }
+
+  #area(): readonly [number, number, number, number] | null {
+    const view = this.#context.view()
+    const { width, height } = this.#context.viewport()
+    const zoom = view.zoom
+    if (!(zoom > 0) || !(width > 0) || !(height > 0)) return null
+    const half = Math.max(width, height) / zoom
+    if (!Number.isFinite(half + view.x + view.y)) return null
+    return [view.x - half, view.y - half, view.x + half, view.y + half]
+  }
+
+  #seen(key: Key, area: readonly [number, number, number, number]): boolean {
+    const record = this.#model.edge(key)
+    const store = this.#context.edges.waypoints
+    if (!record || !store) return false
+    const index = record.index
+    if ((store.count[index] ?? 0) > 0) {
+      const bounds = store.bounds
+      return !(
+        (bounds[index * 4] ?? 0) > area[2] ||
+        (bounds[index * 4 + 2] ?? 0) < area[0] ||
+        (bounds[index * 4 + 1] ?? 0) > area[3] ||
+        (bounds[index * 4 + 3] ?? 0) < area[1]
+      )
+    }
+    const { positions } = this.#context
+    let minX = Math.min(positions.x(record.sourceIndex), positions.x(record.targetIndex))
+    let maxX = Math.max(positions.x(record.sourceIndex), positions.x(record.targetIndex))
+    let minY = Math.min(positions.y(record.sourceIndex), positions.y(record.targetIndex))
+    let maxY = Math.max(positions.y(record.sourceIndex), positions.y(record.targetIndex))
+    const steps = this.#packs.line(key)?.steps
+    if (steps) {
+      for (let at = 0; at < steps.length; at += 4) {
+        const node = steps[at] as number
+        if (node < 0) continue
+        const x = positions.x(node)
+        const y = positions.y(node)
+        if (x < minX) minX = x
+        if (x > maxX) maxX = x
+        if (y < minY) minY = y
+        if (y > maxY) maxY = y
+      }
+    }
+    return !(minX > area[2] || maxX < area[0] || minY > area[3] || maxY < area[1])
   }
 
   #rest(): void {
@@ -303,7 +511,7 @@ class ChainFollow implements FollowHost {
     }
     clearTimeout(this.#timer)
     this.#timer = undefined
-    this.#packs.reorder()
+    if (!this.#packs.aiming) this.#packs.reorder()
   }
 
   #wait(): void {
@@ -472,29 +680,41 @@ class ChainFollow implements FollowHost {
       this.#depths = depths
       this.#orderVersion = this.#version
     }
-    if (this.#relink.size > 0) this.#relane()
     return this.#order
   }
 
-  #relane(): void {
+  #relane(deadline: number): boolean {
     const packs = this.#packs
-    for (const key of this.#relink) packs.remove(key)
-    for (const key of this.#relink) {
-      const gap = this.#gaps.get(key)
-      const keys = this.#lists.get(key)
-      const record = this.#model.edge(key)
-      if (gap === undefined || !keys || !record) continue
-      packs.insert(
-        key,
-        keys,
-        gap,
-        this.#ranks.get(key) ?? 0,
-        this.#arrival(key),
-        record.sourceIndex,
-      )
+    let first = true
+    for (;;) {
+      if (this.#insertAt >= this.#inserting.length) {
+        if (this.#relink.size === 0) return true
+        this.#inserting = [...this.#relink]
+        this.#insertAt = 0
+        this.#relink.clear()
+        for (const key of this.#inserting) packs.remove(key)
+      }
+      const inserting = this.#inserting
+      while (this.#insertAt < inserting.length) {
+        if (!first && performance.now() >= deadline) return false
+        first = false
+        const key = inserting[this.#insertAt++] as Key
+        const gap = this.#gaps.get(key)
+        const keys = this.#lists.get(key)
+        const record = this.#model.edge(key)
+        if (gap === undefined || !keys || !record) continue
+        packs.insert(
+          key,
+          keys,
+          gap,
+          this.#ranks.get(key) ?? 0,
+          this.#arrival(key),
+          record.sourceIndex,
+        )
+      }
+      this.#inserting = []
+      this.#insertAt = 0
     }
-    this.#relink.clear()
-    packs.settle()
   }
 
   #takeLanes(): void {
@@ -523,26 +743,7 @@ class ChainFollow implements FollowHost {
     if (this.#dirty.size > cap) this.#overflow = true
   }
 
-  #recomputeAll(): void {
-    const { edges } = this.#context
-    const store = edges.waypoints
-    if (!store) return
-    const zoom = this.#context.zoom()
-    const boxes = this.#context.boxes()
-    this.#laneZoom = zoom
-    const order = this.#ordered()
-    this.#packs.placed.clear()
-    this.#packs.widened.clear()
-    for (const key of order) this.#recomputeOne(key, store, zoom, boxes)
-  }
-
-  #recomputeDirty(): void {
-    const store = this.#context.edges.waypoints
-    if (!store) {
-      this.#forgetSeeds()
-      return
-    }
-    this.#ordered()
+  #recomputeDirty(store: Store): void {
     this.#takeLanes()
     const up = this.#upward()
     const cap = Math.max(8, this.#lists.size >> 3)
@@ -572,7 +773,7 @@ class ChainFollow implements FollowHost {
       if (followers) for (const follower of followers) this.#mark(follower, cap)
     }
     if (this.#overflow) {
-      this.#recomputeAll()
+      this.#queueAll()
       return
     }
     const depths = this.#depths
@@ -590,7 +791,7 @@ class ChainFollow implements FollowHost {
     const chain = this.#chain
     const line = this.#packs.line(key)
     let wrapping = this.#context.wrap()
-    if (!wrapping) {
+    if (!wrapping && store.geoEdges > 0) {
       for (const carrier of keys) {
         const carried = isKey(carrier) ? this.#model.edge(carrier) : undefined
         if (carried && store.geo[carried.index] === 1) {
@@ -609,14 +810,18 @@ class ChainFollow implements FollowHost {
       this.#widths = new Float64Array(Math.max(keys.length, this.#widths.length * 2))
     }
     const widths = this.#widths
+    const steps = line?.steps
+    const packs = this.#packs.size > 0 ? this.#packs : null
     for (let at = 0; at < keys.length; at++) {
       widths[at] = 0
       const carrier = keys[at]
       if (!isKey(carrier)) continue
-      const carried = this.#model.edge(carrier)
+      const stored = steps ? (steps[at * 4 + 2] as number) : -1
+      let carried = stored >= 0 ? this.#model.edgeAt(stored) : undefined
+      if (carried?.key !== carrier) carried = this.#model.edge(carrier)
       if (!carried) continue
       found = true
-      const width = this.#packs.width(carrier)
+      const width = line ? (line.packs[at]?.width ?? 0) : packs ? packs.width(carrier) : 0
       widths[at] = width
       if (width > 0) wide = true
       const source = carried.sourceIndex

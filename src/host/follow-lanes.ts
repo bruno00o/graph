@@ -4,7 +4,7 @@ import type { EdgeRecord } from '../core/graph-model'
 import type { Key } from '../types'
 
 const walkLimit = 64
-const stride = 6
+const stride = 4
 const firstLimit = 8
 const turn = Math.PI * 2
 
@@ -12,7 +12,9 @@ export interface LaneLine {
   readonly key: Key
   readonly carriers: readonly Key[]
   readonly dirs: Int8Array
-  readonly steps: Float64Array
+  readonly steps: Int32Array
+  readonly angles: Float64Array
+  readonly packs: (Pack | undefined)[]
   readonly gap: number
   readonly rank: number
   readonly arrival: number
@@ -23,8 +25,13 @@ export interface LaneLine {
 interface Entry {
   readonly line: LaneLine
   readonly at: number
-  readonly steps: Float64Array
   readonly key: number
+  lead: number
+}
+
+interface Around {
+  readonly carriers: Key[]
+  readonly pairs: number[][]
 }
 
 interface Pack {
@@ -33,6 +40,7 @@ interface Pack {
   width: number
   from: number
   to: number
+  resort: boolean
 }
 
 export interface LaneSource {
@@ -71,16 +79,15 @@ function keyOrder(a: Key, b: Key): number {
   return a < b ? -1 : 1
 }
 
-function next(steps: Float64Array, at: number, node: number): number {
+function next(steps: Int32Array, at: number, node: number): number {
   const base = at * stride
-  if (at < 0 || base >= steps.length || steps[base + 5] === 0) return -1
+  if (at < 0 || base >= steps.length || steps[base + 3] === 0) return -1
   if (steps[base] !== node && steps[base + 1] !== node) return -1
-  return steps[base + 4] ?? -1
+  return steps[base + 2] as number
 }
 
-function angleAt(steps: Float64Array, at: number, node: number): number {
-  const base = at * stride
-  return steps[base + (steps[base] === node ? 2 : 3)] ?? 0
+function angleAt(line: LaneLine, at: number, node: number): number {
+  return line.angles[at * 2 + (line.steps[at * stride] === node ? 0 : 1)] as number
 }
 
 function relative(from: number, to: number): number {
@@ -88,14 +95,25 @@ function relative(from: number, to: number): number {
   return value <= 0 ? value + turn : value
 }
 
+function pairAngle(pairs: number[], node: number): number | undefined {
+  for (let k = 0; k < pairs.length; k += 2) if (pairs[k] === node) return pairs[k + 1]
+  return undefined
+}
+
 export class LanePacks {
   readonly #source: LaneSource
   readonly #packs = new Map<Key, Pack>()
   readonly #lines = new Map<Key, LaneLine>()
-  readonly #angles = new Map<number, Map<Key, number>>()
+  readonly #angles = new Map<Key, number[]>()
+  readonly #around = new Map<number, Around>()
   readonly #touched = new Set<Key>()
   readonly placed: Set<Key> = new Set()
   readonly widened: Set<Key> = new Set()
+  #spread: Float64Array = new Float64Array(16)
+  #aiming: LaneLine[] = []
+  #aimAt = 0
+  readonly #forgotten = new Set<Key>()
+  #wideCount = 0
   stale: boolean = false
 
   constructor(source: LaneSource) {
@@ -106,12 +124,24 @@ export class LanePacks {
     return this.#packs.size
   }
 
+  get busy(): boolean {
+    return this.#touched.size > 0 || this.#aimAt < this.#aiming.length
+  }
+
+  get aiming(): boolean {
+    return this.#aimAt < this.#aiming.length
+  }
+
   width(carrier: Key): number {
     return this.#packs.get(carrier)?.width ?? 0
   }
 
   line(key: Key): LaneLine | undefined {
     return this.#lines.get(key)
+  }
+
+  get anyWide(): boolean {
+    return this.#wideCount > 0
   }
 
   *wide(): Generator<Key> {
@@ -124,6 +154,12 @@ export class LanePacks {
     this.#packs.clear()
     this.#lines.clear()
     this.#angles.clear()
+    this.#around.clear()
+    this.#touched.clear()
+    this.#aiming = []
+    this.#aimAt = 0
+    this.#forgotten.clear()
+    this.#wideCount = 0
   }
 
   remove(key: Key): void {
@@ -131,16 +167,14 @@ export class LanePacks {
     if (!line) return
     this.#lines.delete(key)
     this.placed.add(key)
-    line.dirs.forEach((dir, at) => {
-      if (dir === 0) return
-      const carrier = line.carriers[at] as Key
+    const { dirs, carriers } = line
+    for (let at = 0; at < dirs.length; at++) {
+      if (dirs[at] === 0) continue
+      const carrier = carriers[at] as Key
       const pack = this.#packs.get(carrier)
-      if (!pack) return
-      const index = pack.entries.findIndex((entry) => entry.line === line && entry.at === at)
-      if (index < 0) return
-      pack.entries.splice(index, 1)
-      this.#touched.add(carrier)
-    })
+      if (!pack) continue
+      if (drop(pack.entries, line, at) || drop(pack.arriving, line, at)) this.#touched.add(carrier)
+    }
   }
 
   insert(
@@ -151,36 +185,45 @@ export class LanePacks {
     arrival: number,
     start: number,
   ): void {
-    const steps = new Float64Array(carriers.length * stride).fill(-1)
+    const length = carriers.length
+    const steps = new Int32Array(length * stride).fill(-1)
     const dirs = this.#walk(carriers, start, steps)
     const line: LaneLine = {
       key,
       carriers,
       dirs,
       steps,
+      angles: new Float64Array(length * 2).fill(-1),
+      packs: new Array<Pack | undefined>(length),
       gap,
       rank,
       arrival,
       sense: 0,
-      places: new Float64Array(carriers.length),
+      places: new Float64Array(length),
     }
     this.#lines.set(key, line)
     this.placed.add(key)
     this.#aim(line)
-    dirs.forEach((dir, at) => {
-      if (dir === 0) return
+    const packs = line.packs
+    for (let at = 0; at < length; at++) {
+      const dir = dirs[at] as number
+      if (dir === 0) {
+        if (steps[at * stride + 2] !== -1) packs[at] = this.#packs.get(carriers[at] as Key)
+        continue
+      }
       const carrier = carriers[at] as Key
       let pack = this.#packs.get(carrier)
       if (!pack) {
-        pack = { entries: [], arriving: [], width: 0, from: -1, to: -1 }
+        pack = { entries: [], arriving: [], width: 0, from: -1, to: -1, resort: false }
         this.#packs.set(carrier, pack)
       }
-      const forward = dir > 0
-      pack.from = steps[at * stride + (forward ? 0 : 1)] ?? -1
-      pack.to = steps[at * stride + (forward ? 1 : 0)] ?? -1
-      pack.arriving.push({ line, at, steps, key: rank * dir })
-      this.#touched.add(carrier)
-    })
+      packs[at] = pack
+      const base = at * stride
+      pack.from = steps[base + (dir > 0 ? 0 : 1)] as number
+      pack.to = steps[base + (dir > 0 ? 1 : 0)] as number
+      if (pack.arriving.length === 0) this.#touched.add(carrier)
+      pack.arriving.push({ line, at, key: rank * dir, lead: 0 })
+    }
   }
 
   sameWalk(line: LaneLine, start: number): boolean {
@@ -190,30 +233,73 @@ export class LanePacks {
   }
 
   forgetAngles(carrier: Key): void {
-    for (const table of this.#angles.values()) table.delete(carrier)
+    if (this.aiming) this.#forgotten.add(carrier)
+    const pairs = this.#angles.get(carrier)
+    if (!pairs) return
+    this.#angles.delete(carrier)
+    for (let k = 0; k < pairs.length; k += 2) this.#unlist(pairs[k] as number, carrier)
   }
 
-  settle(): void {
+  #unlist(node: number, carrier: Key): void {
+    const around = this.#around.get(node)
+    if (!around) return
+    const at = around.carriers.indexOf(carrier)
+    if (at >= 0) {
+      around.carriers.splice(at, 1)
+      around.pairs.splice(at, 1)
+    }
+    if (around.carriers.length === 0) this.#around.delete(node)
+  }
+
+  settle(deadline: number = Number.POSITIVE_INFINITY): boolean {
+    let first = true
+    const aiming = this.#aiming
+    while (this.#aimAt < aiming.length) {
+      if (!first && performance.now() >= deadline) return false
+      first = false
+      const line = aiming[this.#aimAt++] as LaneLine
+      if (this.#lines.get(line.key) === line) this.#aim(line)
+    }
+    if (aiming.length > 0) {
+      this.#aiming = []
+      this.#aimAt = 0
+      for (const carrier of this.#forgotten) this.forgetAngles(carrier)
+      this.#forgotten.clear()
+    }
     for (const carrier of this.#touched) {
+      if (!first && performance.now() >= deadline) return false
+      first = false
+      this.#touched.delete(carrier)
       const pack = this.#packs.get(carrier)
-      if (pack && pack.arriving.length > 0) this.#admit(pack)
+      if (pack?.resort) {
+        pack.resort = false
+        const { entries, arriving } = pack
+        for (const entry of arriving) entries.push(entry)
+        arriving.length = 0
+        this.#lead(pack, entries)
+        entries.sort((a, b) => this.#order(pack, a, b))
+      } else if (pack && pack.arriving.length > 0) {
+        this.#admit(pack)
+      }
       this.#repack(carrier)
     }
-    this.#touched.clear()
+    return true
   }
 
   #admit(pack: Pack): void {
     const { entries, arriving } = pack
+    this.#lead(pack, entries)
+    this.#lead(pack, arriving)
     if (arriving.length * 8 >= entries.length) {
       for (const entry of arriving) entries.push(entry)
-      entries.sort((a, b) => this.#compare(pack, a, b))
+      entries.sort((a, b) => this.#order(pack, a, b))
     } else {
       for (const entry of arriving) {
         let low = 0
         let high = entries.length
         while (low < high) {
           const middle = (low + high) >> 1
-          if (this.#compare(pack, entry, entries[middle] as Entry) > 0) low = middle + 1
+          if (this.#order(pack, entry, entries[middle] as Entry) > 0) low = middle + 1
           else high = middle
         }
         entries.splice(low, 0, entry)
@@ -227,73 +313,80 @@ export class LanePacks {
     const resort = new Set<Key>()
     const aimed = new Set<LaneLine>()
     const fresh: (number | null)[] = []
-    for (const [node, table] of this.#angles) {
+    for (const [node, around] of this.#around) {
+      const { carriers, pairs: lists } = around
       fresh.length = 0
       let moved = false
-      for (const [carrier, angle] of table) {
-        const next = this.#angle(node, carrier)
+      for (let index = 0; index < carriers.length; index++) {
+        const next = this.#angle(node, carriers[index] as Key)
         fresh.push(next)
-        if (next !== angle) moved = true
+        if (next !== pairAngle(lists[index] as number[], node)) moved = true
       }
       if (!moved) continue
-      const before = this.#cyclic(table)
-      let index = 0
+      const before = this.#cyclic(node, carriers)
       let lost = false
-      for (const carrier of [...table.keys()]) {
-        const next = fresh[index++] ?? null
-        if (next === null) {
-          table.delete(carrier)
-          lost = true
-        } else {
-          table.set(carrier, next)
-        }
-      }
-      if (table.size === 0) {
-        this.#angles.delete(node)
-        continue
-      }
-      const cyclic = lost || this.#cyclic(table) !== before
-      for (const carrier of table.keys()) {
-        const pack = this.#packs.get(carrier)
-        if (!pack) continue
-        for (const { line } of pack.entries) {
-          aimed.add(line)
-          if (!cyclic) continue
-          line.dirs.forEach((dir, at) => {
-            if (dir !== 0) resort.add(line.carriers[at] as Key)
-          })
-        }
-      }
-    }
-    for (const line of aimed) this.#aim(line)
-    for (const carrier of resort) {
-      const pack = this.#packs.get(carrier)
-      if (!pack || pack.entries.length < 2) continue
-      const sorted = [...pack.entries].sort((a, b) => this.#compare(pack, a, b))
-      let same = true
-      for (let k = 0; k < sorted.length; k++) {
-        if (sorted[k] !== pack.entries[k]) {
-          same = false
+      let kept = 0
+      for (let index = 0; index < carriers.length; index++) {
+        const carrier = carriers[index] as Key
+        const pairs = lists[index] as number[]
+        const value = fresh[index] ?? null
+        for (let k = 0; k < pairs.length; k += 2) {
+          if (pairs[k] !== node) continue
+          if (value === null) pairs.splice(k, 2)
+          else pairs[k + 1] = value
           break
         }
+        if (value === null) {
+          lost = true
+          if (pairs.length === 0) this.#angles.delete(carrier)
+        } else {
+          lists[kept] = pairs
+          carriers[kept++] = carrier
+        }
       }
-      if (same) continue
-      pack.entries.splice(0, pack.entries.length, ...sorted)
+      carriers.length = kept
+      lists.length = kept
+      if (kept === 0) {
+        this.#around.delete(node)
+        continue
+      }
+      const cyclic = lost || this.#cyclic(node, carriers) !== before
+      for (const carrier of carriers) {
+        const pack = this.#packs.get(carrier)
+        if (!pack) continue
+        for (const list of [pack.entries, pack.arriving]) {
+          for (const { line } of list) {
+            aimed.add(line)
+            if (!cyclic) continue
+            const { dirs } = line
+            for (let at = 0; at < dirs.length; at++) {
+              if (dirs[at] !== 0) resort.add(line.carriers[at] as Key)
+            }
+          }
+        }
+      }
+    }
+    this.#aiming = [...aimed]
+    this.#aimAt = 0
+    for (const carrier of resort) {
+      const pack = this.#packs.get(carrier)
+      if (!pack || pack.entries.length + pack.arriving.length < 2) continue
+      pack.resort = true
       this.#touched.add(carrier)
     }
-    this.settle()
   }
 
-  #cyclic(table: Map<Key, number>): string {
-    const keys = [...table.keys()].sort((a, b) => {
-      const da = table.get(a) ?? 0
-      const db = table.get(b) ?? 0
+  #cyclic(node: number, carriers: readonly Key[]): string {
+    const angleOf = (key: Key): number => pairAngle(this.#angles.get(key) ?? [], node) ?? 0
+    const keys = [...carriers].sort((a, b) => {
+      const da = angleOf(a)
+      const db = angleOf(b)
       return da === db ? keyOrder(a, b) : da - db
     })
     let text = ''
     let previous = Number.NaN
     for (const key of keys) {
-      const angle = table.get(key) ?? 0
+      const angle = angleOf(key)
       text += `${angle === previous ? '=' : '<'}${spell(key)}`
       previous = angle
     }
@@ -304,20 +397,27 @@ export class LanePacks {
     const pack = this.#packs.get(carrier)
     if (!pack) return
     const entries = pack.entries
-    if (entries.length === 0) {
-      if (pack.width > 0) this.widened.add(carrier)
+    const count = entries.length
+    if (count === 0) {
+      if (pack.width > 0) {
+        this.widened.add(carrier)
+        this.#wideCount--
+      }
       this.#packs.delete(carrier)
       return
     }
+    if (this.#spread.length < count) {
+      this.#spread = new Float64Array(Math.max(count, this.#spread.length * 2))
+    }
+    const positions = this.#spread
     let position = 0
-    const positions: number[] = []
-    for (let index = 0; index < entries.length; index++) {
+    for (let index = 0; index < count; index++) {
       const entry = entries[index] as Entry
       if (index > 0) position += ((entries[index - 1] as Entry).line.gap + entry.line.gap) / 2
-      positions.push(position)
+      positions[index] = position
     }
     const middle = position / 2
-    for (let index = 0; index < entries.length; index++) {
+    for (let index = 0; index < count; index++) {
       const { line, at } = entries[index] as Entry
       const place = (positions[index] as number) - middle
       if (line.places[at] !== place) {
@@ -325,14 +425,16 @@ export class LanePacks {
         this.placed.add(line.key)
       }
     }
-    const width = (positions[entries.length - 1] as number) - (positions[0] as number)
+    const width = (positions[count - 1] as number) - (positions[0] as number)
     if (width !== pack.width) {
+      if (pack.width > 0) this.#wideCount--
+      if (width > 0) this.#wideCount++
       pack.width = width
       this.widened.add(carrier)
     }
   }
 
-  #walk(carriers: readonly Key[], start: number, steps: Float64Array | null): Int8Array {
+  #walk(carriers: readonly Key[], start: number, steps: Int32Array | null): Int8Array {
     const source = this.#source
     const dirs = new Int8Array(carriers.length)
     const seen = new Set<Key>()
@@ -346,32 +448,53 @@ export class LanePacks {
       const to = record.targetIndex
       let reverse = to === end && from !== end
       if (from !== end && to !== end) {
-        const x = this.#endX(end)
+        const x = source.x(end)
         const y = source.y(end)
         const toSource = (this.#near(x, source.x(from)) - x) ** 2 + (source.y(from) - y) ** 2
         const toTarget = (this.#near(x, source.x(to)) - x) ** 2 + (source.y(to) - y) ** 2
         reverse = toTarget < toSource
       }
       end = reverse ? from : to
+      const repeated = seen.has(carrier)
       if (steps) {
-        steps[at * stride] = reverse ? to : from
-        steps[at * stride + 1] = end
-        steps[at * stride + 4] = record.index
-        steps[at * stride + 5] = seen.has(carrier) ? 0 : reverse ? -1 : 1
+        const base = at * stride
+        steps[base] = reverse ? to : from
+        steps[base + 1] = end
+        steps[base + 2] = record.index
+        steps[base + 3] = repeated ? 0 : reverse ? -1 : 1
       }
-      if (seen.has(carrier)) continue
+      if (repeated) continue
       seen.add(carrier)
       dirs[at] = reverse ? -1 : 1
     }
     return dirs
   }
 
-  #endX(node: number): number {
-    return this.#source.x(node)
-  }
-
   #near(x: number, other: number): number {
     return this.#source.wrap() ? other - wrapShift(x, other) : other
+  }
+
+  #lead(pack: Pack, entries: readonly Entry[]): void {
+    const node = pack.to
+    for (const entry of entries) {
+      if (node < 0) {
+        entry.lead = 0
+        continue
+      }
+      const line = entry.line
+      const steps = line.steps
+      const along = entry.at + (steps[entry.at * stride + 3] as number)
+      entry.lead =
+        next(steps, along, node) < 0
+          ? -1
+          : relative(angleAt(line, entry.at, node), angleAt(line, along, node))
+    }
+  }
+
+  #order(pack: Pack, a: Entry, b: Entry): number {
+    if (a.key !== b.key) return a.key > b.key ? 1 : -1
+    if (a.lead !== b.lead) return a.lead > b.lead ? 1 : -1
+    return this.#compare(pack, a, b)
   }
 
   #compare(pack: Pack, a: Entry, b: Entry): number {
@@ -389,10 +512,12 @@ export class LanePacks {
   }
 
   #fork(pack: Pack, a: Entry, b: Entry, sense: number): number {
-    const sa = a.steps
-    const sb = b.steps
-    const stepA = (sa[a.at * stride + 5] ?? 0) * sense
-    const stepB = (sb[b.at * stride + 5] ?? 0) * sense
+    const la = a.line
+    const lb = b.line
+    const sa = la.steps
+    const sb = lb.steps
+    const stepA = (sa[a.at * stride + 3] as number) * sense
+    const stepB = (sb[b.at * stride + 3] as number) * sense
     let node = sense > 0 ? pack.to : pack.from
     if (node < 0) return 0
     let qa = a.at
@@ -404,19 +529,19 @@ export class LanePacks {
       const xb = next(sb, nb, node)
       if (xa < 0 && xb < 0) return 0
       if (xa >= 0 && xa === xb) {
-        const entry = sa[na * stride] ?? -1
-        node = entry === node ? (sa[na * stride + 1] ?? -1) : entry
+        const entry = sa[na * stride] as number
+        node = entry === node ? (sa[na * stride + 1] as number) : entry
         if (node < 0) return 0
         qa = na
         qb = nb
         continue
       }
-      const from = angleAt(sa, qa, node)
-      const ra = xa < 0 ? -1 : relative(from, angleAt(sa, na, node))
-      const rb = xb < 0 ? -1 : relative(from, angleAt(sb, nb, node))
+      const from = angleAt(la, qa, node)
+      const ra = xa < 0 ? -1 : relative(from, angleAt(la, na, node))
+      const rb = xb < 0 ? -1 : relative(from, angleAt(lb, nb, node))
       if (ra === rb) {
         const order =
-          xa < 0 || xb < 0 ? 0 : keyOrder(a.line.carriers[na] as Key, b.line.carriers[nb] as Key)
+          xa < 0 || xb < 0 ? 0 : keyOrder(la.carriers[na] as Key, lb.carriers[nb] as Key)
         return order * sense
       }
       return (ra > rb ? 1 : -1) * sense
@@ -425,28 +550,38 @@ export class LanePacks {
   }
 
   #aim(line: LaneLine): void {
-    const { carriers, steps } = line
+    const { carriers, steps, angles } = line
     for (let at = 0; at < carriers.length; at++) {
       const carrier = carriers[at]
       if (!isKey(carrier)) continue
-      const base = at * stride
-      const entry = steps[base] ?? -1
-      const exit = steps[base + 1] ?? -1
-      steps[base + 2] = entry < 0 ? 0 : this.#tableAngle(entry, carrier)
-      steps[base + 3] = exit < 0 ? 0 : this.#tableAngle(exit, carrier)
+      const entry = steps[at * stride] as number
+      const exit = steps[at * stride + 1] as number
+      if (entry < 0 && exit < 0) {
+        angles[at * 2] = 0
+        angles[at * 2 + 1] = 0
+        continue
+      }
+      let pairs = this.#angles.get(carrier)
+      if (!pairs) {
+        pairs = []
+        this.#angles.set(carrier, pairs)
+      }
+      angles[at * 2] = entry < 0 ? 0 : this.#cached(pairs, entry, carrier)
+      angles[at * 2 + 1] = exit < 0 ? 0 : this.#cached(pairs, exit, carrier)
     }
   }
 
-  #tableAngle(node: number, carrier: Key): number {
-    let table = this.#angles.get(node)
-    if (!table) {
-      table = new Map()
-      this.#angles.set(node, table)
-    }
-    let angle = table.get(carrier)
-    if (angle === undefined) {
-      angle = this.#angle(node, carrier) ?? 0
-      table.set(carrier, angle)
+  #cached(pairs: number[], node: number, carrier: Key): number {
+    const known = pairAngle(pairs, node)
+    if (known !== undefined) return known
+    const angle = this.#angle(node, carrier) ?? 0
+    pairs.push(node, angle)
+    const around = this.#around.get(node)
+    if (around) {
+      around.carriers.push(carrier)
+      around.pairs.push(pairs)
+    } else {
+      this.#around.set(node, { carriers: [carrier], pairs: [pairs] })
     }
     return angle
   }
@@ -486,4 +621,14 @@ export class LanePacks {
     }
     return [source.x(other), source.y(other)]
   }
+}
+
+function drop(list: Entry[], line: LaneLine, at: number): boolean {
+  for (let index = 0; index < list.length; index++) {
+    const entry = list[index] as Entry
+    if (entry.line !== line || entry.at !== at) continue
+    list.splice(index, 1)
+    return true
+  }
+  return false
 }
