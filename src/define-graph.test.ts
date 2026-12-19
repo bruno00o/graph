@@ -690,6 +690,14 @@ describe('follow option', () => {
     ).toThrow(TypeError)
   })
 
+  it('refuses followLane without follow on the same edge mark', () => {
+    expect(() =>
+      defineGraph({
+        marks: [edges(links, { source: 'from', target: 'to', followLane: { gap: 8 } })],
+      }),
+    ).toThrow(TypeError)
+  })
+
   it('accepts follow alone or beside other marks', () => {
     expect(() =>
       defineGraph({

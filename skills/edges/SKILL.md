@@ -203,6 +203,7 @@ const traced = edges(lines, { source: 'from', target: 'to', follow: 'over' })
 - A key that names no edge is reported in `issues` as `missing-carrier` and skipped until that edge arrives; an empty list draws a plain edge. `supportedBy` reads the same key lists for states and walks (multilayer skill), where `follow` draws the trace.
 - A followed edge is never bundled, routed, bridged or bent beside parallel edges; loops ignore it. The chain is recomputed as the carriers move, and picking, hovering, exports and `view.fit` with `edges` follow it.
 - `follow` cannot be combined with `waypoints` or `merge` on the same mark: `defineGraph` throws a `TypeError`.
+- `followLane: { gap, rank }` spreads followed edges that share carriers (the same list, or the same list reversed) into parallel lanes: `gap` in screen pixels (8 by default, the average of two neighbours' gaps), `rank` is an order key, not an offset: lanes are packed and centered on the carriers, higher rank to the left of travel, so ranks 5 and 9 sit one gap apart. No rank means 0; ties keep arrival order (mark order, then data order). Opposite directions get separate lanes; a followed edge from a mark without `followLane` draws on the carriers and takes no lane. Mitre limited to 4× the gap then bevel; lanes are laid out again only when the zoom changes by a factor of 1.25, so the screen gap drifts within that factor. Requires `follow` on the same mark.
 
 ### Parallel edges and loops
 

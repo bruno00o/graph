@@ -18,6 +18,7 @@ interface Link {
   readonly to: string
   readonly over?: readonly string[]
   readonly via?: readonly (readonly [number, number])[]
+  readonly rank?: number
 }
 
 const items: Item[] = [
@@ -35,7 +36,11 @@ const chain: Link[] = [
 let dom: FakeDom
 let input: RenderInput | null = null
 
-async function mount(links: readonly Link[], carried = false): Promise<GraphInstance> {
+async function mount(
+  links: readonly Link[],
+  carried = false,
+  lane = false,
+): Promise<GraphInstance> {
   const container = document.createElement('div')
   document.body.append(container)
   const graph = createGraphHost(
@@ -59,7 +64,13 @@ async function mount(links: readonly Link[], carried = false): Promise<GraphInst
               nodes<Item>(items, { x: 'x', y: 'y', size: 6 }),
             ]
           : [
-              edges<Link>(links, { source: 'from', target: 'to', follow: 'over', width: 2 }),
+              edges<Link>(links, {
+                source: 'from',
+                target: 'to',
+                follow: 'over',
+                followLane: lane ? { gap: 8, rank: 'rank' } : undefined,
+                width: 2,
+              }),
               nodes<Item>(items, { x: 'x', y: 'y', size: 6 }),
             ],
       }),
@@ -105,6 +116,17 @@ function pathOf(index: number): [number, number][] {
     points.push([fixed?.points[(first + k) * 2] ?? 0, fixed?.points[(first + k) * 2 + 1] ?? 0])
   }
   return points
+}
+
+function yAt(index: number, x: number): number {
+  const points: [number, number][] = [[0, 0], ...pathOf(index)]
+  for (let k = 1; k < points.length; k++) {
+    const a = points[k - 1] as [number, number]
+    const b = points[k] as [number, number]
+    if (a[0] === b[0] || x < Math.min(a[0], b[0]) || x > Math.max(a[0], b[0])) continue
+    return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0])
+  }
+  return Number.NaN
 }
 
 function backtracks(index: number): number {
@@ -191,6 +213,39 @@ describe('followed edges in the host', () => {
     graph.view.fit({ edges: ['e2'], padding: 0, duration: 0 })
     dom.flushFrames()
     expect(graph.view.toWorld({ x: 0, y: 600 }).y).toBeLessThan(880)
+  })
+
+  it('spreads followed edges that share carriers into parallel lanes', async () => {
+    const graph = await mount(
+      [
+        { id: 'e1', from: 'a', to: 'b' },
+        { id: 'e2', from: 'b', to: 'c' },
+        { id: 'f1', from: 'a', to: 'c', over: ['e1', 'e2'], rank: 0 },
+        { id: 'f2', from: 'a', to: 'c', over: ['e1', 'e2'], rank: 2 },
+      ],
+      false,
+      true,
+    )
+    expect(input?.bundles?.isFixed(2)).toBe(true)
+    expect(input?.bundles?.isFixed(3)).toBe(true)
+    expect(yAt(2, 193.5)).toBeCloseTo(-1, 3)
+    expect(yAt(3, 193.5)).toBeCloseTo(1, 3)
+    expect(graph.pick(screenOf(graph, 193.5, 1))?.key).toBe('f2')
+  })
+
+  it('centers unranked lanes in arrival order', async () => {
+    await mount(
+      [
+        { id: 'e1', from: 'a', to: 'b' },
+        { id: 'e2', from: 'b', to: 'c' },
+        { id: 'f1', from: 'a', to: 'c', over: ['e1', 'e2'] },
+        { id: 'f2', from: 'a', to: 'c', over: ['e1', 'e2'] },
+      ],
+      false,
+      true,
+    )
+    expect(yAt(2, 193.5)).toBeCloseTo(-1, 3)
+    expect(yAt(3, 193.5)).toBeCloseTo(1, 3)
   })
 
   it('sends no fixed paths without a follow list', async () => {
