@@ -155,6 +155,7 @@ export type {
   EdgesBetweenGroups,
   FieldOf,
   FitPadding,
+  FollowLaneOptions,
   FreeState,
   GeoPoint,
   GraphData,
