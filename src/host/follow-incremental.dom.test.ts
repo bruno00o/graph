@@ -5,17 +5,17 @@ import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
 import { createGraphHost, type GraphInstance } from './mount-graph'
 import type { RenderInput } from './renderer'
 
-const counts = vi.hoisted(() => ({ shapeRoute: 0 }))
+const counts = vi.hoisted(() => ({ shape: 0 }))
 
-vi.mock('../core/route-shape', async (importOriginal) => {
-  const module = await importOriginal<typeof import('../core/route-shape')>()
-  return {
-    ...module,
-    shapeRoute: (...args: Parameters<typeof module.shapeRoute>) => {
-      counts.shapeRoute++
-      return module.shapeRoute(...args)
-    },
+vi.mock('./follow-chain', async (importOriginal) => {
+  const module = await importOriginal<typeof import('./follow-chain')>()
+  class CountedChain extends module.FollowChain {
+    override shape(...args: Parameters<InstanceType<typeof module.FollowChain>['shape']>): void {
+      counts.shape++
+      super.shape(...args)
+    }
   }
+  return { ...module, FollowChain: CountedChain }
 })
 
 interface Item {
@@ -80,7 +80,7 @@ async function mount(links: readonly Link[]): Promise<GraphInstance> {
   )
   await vi.waitFor(() => {
     dom.flushFrames()
-    expect(counts.shapeRoute).toBeGreaterThan(0)
+    expect(counts.shape).toBeGreaterThan(0)
   })
   dom.flushFrames()
   return graph
@@ -102,7 +102,7 @@ beforeEach(() => {
   dom = installDom()
   input = null
   watch = null
-  counts.shapeRoute = 0
+  counts.shape = 0
 })
 
 afterEach(() => {
@@ -117,11 +117,11 @@ describe('incremental follow recompute', () => {
       { id: 'f1', from: 'a', to: 'b', over: ['e1'] },
       { id: 'f2', from: 'c', to: 'd', over: ['e2'] },
     ])
-    expect(counts.shapeRoute).toBe(2)
-    counts.shapeRoute = 0
+    expect(counts.shape).toBe(2)
+    counts.shape = 0
     graph.positions.set([['b', { x: 400, y: 100 }]])
     dom.flushFrames()
-    expect(counts.shapeRoute).toBe(1)
+    expect(counts.shape).toBe(1)
     expect(pointNear(2, 200, 50, 1)).toBe(true)
     expect(pointNear(3, 200, 300, 1)).toBe(true)
     graph.destroy()
@@ -135,11 +135,11 @@ describe('incremental follow recompute', () => {
       { id: 'g', from: 'a', to: 'b', over: ['f1'] },
       { id: 'f2', from: 'c', to: 'd', over: ['e2'] },
     ])
-    expect(counts.shapeRoute).toBe(3)
-    counts.shapeRoute = 0
+    expect(counts.shape).toBe(3)
+    counts.shape = 0
     graph.positions.set([['b', { x: 400, y: 100 }]])
     dom.flushFrames()
-    expect(counts.shapeRoute).toBe(2)
+    expect(counts.shape).toBe(2)
     expect(pointNear(2, 200, 50, 1)).toBe(true)
     expect(pointNear(3, 200, 50, 1)).toBe(true)
     expect(pointNear(4, 200, 300, 1)).toBe(true)
@@ -167,25 +167,25 @@ describe('incremental follow recompute', () => {
       })
     graph.update({ definition: define(items, followed) })
     dom.flushFrames()
-    counts.shapeRoute = 0
+    counts.shape = 0
     const moved = items.map((item) => (item.id === 'b' ? { ...item, y: 100 } : item))
     graph.update({ definition: define(moved, followed) })
     dom.flushFrames()
-    expect(counts.shapeRoute).toBe(1)
+    expect(counts.shape).toBe(1)
     expect(pointNear(2, 200, 50, 1)).toBe(true)
     expect(pointNear(3, 200, 300, 1)).toBe(true)
-    counts.shapeRoute = 0
+    counts.shape = 0
     const touched = moved.map((item) => (item.id === 'c' ? { ...item } : item))
     graph.update({ definition: define(touched, followed) })
     dom.flushFrames()
-    expect(counts.shapeRoute).toBe(1)
+    expect(counts.shape).toBe(1)
     expect(pointNear(3, 200, 300, 1)).toBe(true)
-    counts.shapeRoute = 0
+    counts.shape = 0
     graph.update({
       definition: define(touched, [followed[0] as Link, { ...(followed[1] as Link) }]),
     })
     dom.flushFrames()
-    expect(counts.shapeRoute).toBe(1)
+    expect(counts.shape).toBe(1)
     expect(pointNear(2, 200, 50, 1)).toBe(true)
     expect(pointNear(3, 200, 300, 1)).toBe(true)
     graph.destroy()
@@ -202,7 +202,7 @@ describe('incremental follow recompute', () => {
     watch = (next) => {
       sent.push(next.bundles?.fixed?.count[1] ?? 0)
     }
-    counts.shapeRoute = 0
+    counts.shape = 0
     graph.update({
       definition: defineGraph({
         transitions: { positions: 0 },
@@ -220,7 +220,7 @@ describe('incremental follow recompute', () => {
     })
     dom.flushFrames()
     dom.flushFrames()
-    expect(counts.shapeRoute).toBe(1)
+    expect(counts.shape).toBe(1)
     expect(sent.length).toBeGreaterThan(0)
     expect(sent.every((count) => count > 0)).toBe(true)
     graph.destroy()
