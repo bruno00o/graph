@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.0](https://github.com/bruno00o/graph/compare/1.5.0...1.6.0) (2026-12-18)
+
+
+### Features
+
+* color and name each tilted plane ([60b79ba](https://github.com/bruno00o/graph/commit/60b79ba756ad5163b27ced7692863f4b4766cbed))
+* draw edge waypoints on tilted layers ([49cfb54](https://github.com/bruno00o/graph/commit/49cfb54341e48dc134460598eac413b925705e4e))
+* keep an element's color when hovered ([e037a9e](https://github.com/bruno00o/graph/commit/e037a9e8a5136befc2cf971ef9a797844f4181eb))
+* tilt and turn the view with two fingers ([e92664a](https://github.com/bruno00o/graph/commit/e92664a59fbbc992d772d40e4fedd905b5ceff8a))
+
 ## [1.5.0](https://github.com/bruno00o/graph/compare/1.4.0...1.5.0) (2026-12-18)
 
 

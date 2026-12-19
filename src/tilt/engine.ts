@@ -4,6 +4,7 @@ import type {
   TiltEngineFactory,
   TiltFrame,
   TiltLayout,
+  TiltLayoutBounds,
   TiltWarningState,
 } from '../core/tilt-engine'
 import type { Bounds } from '../core/view'
@@ -25,7 +26,6 @@ function warnings(state: TiltWarningState): readonly (readonly [string, string])
   if (state.shapes) entries.push(['shapes', 'graph: shapes are hidden while tilted'])
   if (state.bundling) entries.push(['bundling', 'graph: bundled edges straighten while tilted'])
   if (state.routing) entries.push(['routing', 'graph: routed edges straighten while tilted'])
-  if (state.waypoints) entries.push(['waypoints', 'graph: waypoint edges straighten while tilted'])
   if (state.bridges) entries.push(['bridges', 'graph: edge bridges are not drawn while tilted'])
   if (state.density) {
     entries.push(['density', 'graph: the edge density cap is not applied while tilted'])
@@ -37,7 +37,7 @@ interface LayoutCache {
   readonly names: readonly string[]
   readonly nodeLayers: Int32Array
   readonly hidden: string
-  readonly bounds: Bounds | null
+  readonly input: TiltLayoutBounds
   readonly scale: number
   readonly layout: TiltLayout
 }
@@ -51,6 +51,7 @@ interface HostLayoutCache {
   readonly hidden: string
   readonly active: boolean
   readonly pitch: number
+  readonly input: TiltLayoutBounds | null
   readonly layout: TiltLayout | null
 }
 
@@ -66,6 +67,22 @@ function sameBounds(a: Bounds | null, b: Bounds | null): boolean {
   return a.minX === b.minX && a.minY === b.minY && a.maxX === b.maxX && a.maxY === b.maxY
 }
 
+function sameInput(a: TiltLayoutBounds, b: TiltLayoutBounds): boolean {
+  if (!sameBounds(a.bounds, b.bounds)) return false
+  const aw = a.waypoints ?? null
+  const bw = b.waypoints ?? null
+  if (aw === bw) return true
+  if (!aw || !bw || aw.length !== bw.length) return false
+  for (let at = 0; at < aw.length; at++) {
+    const x = aw[at]
+    const y = bw[at]
+    if (!x || !y) return false
+    if (x.source !== y.source || x.target !== y.target) return false
+    if (!sameBounds(x.bounds, y.bounds)) return false
+  }
+  return true
+}
+
 const warned = new WeakMap<object, Set<string>>()
 
 function createEngine(options: ResolvedTiltOptions): TiltEngine {
@@ -73,7 +90,7 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
   let frameCache: FrameCache | null = null
   const hostCaches = new WeakMap<object, HostLayoutCache>()
   const engine: TiltEngine = {
-    layout(layers, bounds, scale = 1) {
+    layout(layers, input, scale = 1) {
       const hidden = layers.hiddenNames().join('\u0000')
       const cached = layoutCache
       if (
@@ -81,16 +98,16 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
         cached.nodeLayers === layers.nodeLayers &&
         cached.hidden === hidden &&
         cached.scale === scale &&
-        sameBounds(cached.bounds, bounds)
+        sameInput(cached.input, input)
       ) {
         return cached.layout
       }
-      const layout = resolveTiltLayout(engine, options, layers, bounds, scale)
+      const layout = resolveTiltLayout(engine, options, layers, input, scale)
       layoutCache = {
         names: layers.names,
         nodeLayers: layers.nodeLayers,
         hidden,
-        bounds,
+        input,
         scale,
         layout,
       }
@@ -143,6 +160,7 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
     hostLayout(cache, surface, sceneVersion, positionsVersion, layers, active, bounds, pitch = 0) {
       const hidden = layers.hiddenNames().join('\u0000')
       const cached = hostCaches.get(cache)
+      const input = active ? bounds() : null
       if (
         cached?.surface === surface &&
         cached.sceneVersion === sceneVersion &&
@@ -151,12 +169,13 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
         cached.nodeLayers === layers.nodeLayers &&
         cached.hidden === hidden &&
         cached.active === active &&
-        cached.pitch === pitch
+        cached.pitch === pitch &&
+        (input === null || (cached.input !== null && sameInput(cached.input, input)))
       ) {
         return cached.layout
       }
       const scale = options.maxPitch > 0 ? Math.min(1, Math.max(0, pitch) / options.maxPitch) : 0
-      const layout = active ? this.layout(layers, bounds(), scale) : null
+      const layout = input === null ? null : this.layout(layers, input, scale)
       hostCaches.set(cache, {
         surface,
         sceneVersion,
@@ -166,6 +185,7 @@ function createEngine(options: ResolvedTiltOptions): TiltEngine {
         hidden,
         active,
         pitch,
+        input,
         layout,
       })
       return layout

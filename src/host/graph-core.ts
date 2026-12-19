@@ -27,7 +27,7 @@ import type { HideFilter } from '../core/state-buffers'
 import { StateBuffers } from '../core/state-buffers'
 import { freeStateNames, partialStateNames } from '../core/state-names'
 import { SupportIndex } from '../core/support'
-import type { TiltGestureCenter, TiltLayout } from '../core/tilt-engine'
+import type { TiltGestureCenter, TiltLayout, TiltLayoutBounds } from '../core/tilt-engine'
 import { readWindow } from '../core/time-range'
 import { type Bounds, tiltActive, zoomAround } from '../core/view'
 import {
@@ -64,6 +64,7 @@ import {
   fitIndices,
   movedReader,
   nodeBounds,
+  waypointBoxes,
   withShapes,
   withWaypoints,
 } from './framing'
@@ -617,7 +618,15 @@ export function createGraphCore<
           layout,
           keys === null,
           (representatives) => fitIndices(keys, model, projection, scene.edges, representatives),
-          (indices, reader, includeContainers) => bounds(indices, reader, includeContainers),
+          (indices, reader, includeContainers) =>
+            withWaypoints(
+              bounds(indices, reader, includeContainers),
+              keys,
+              projection,
+              scene.edges,
+              bundles.paths,
+              reader,
+            ),
           motion.settled(),
         )
       }
@@ -676,8 +685,8 @@ export function createGraphCore<
     work,
     sceneVersion: () => sceneVersion,
     dragging: () => pointer.dragging(),
-    boundsAfter: (indices, to, keys) =>
-      withShapes(
+    boundsAfter: (indices, to, keys) => {
+      const box = withShapes(
         boundsAfter(
           scene.nodes,
           hierarchy,
@@ -690,7 +699,11 @@ export function createGraphCore<
         scene.shapes,
         (key) => model.shape(key)?.index ?? -1,
         scene.shapes.pinCount > 0 ? movedReader(motion.settled(), indices, to) : motion.settled(),
-      ),
+      )
+      return currentTiltLayout()
+        ? withWaypoints(box, keys, projection, scene.edges, bundles.paths, motion.settled())
+        : box
+    },
     prepare: flushPending,
     containers: () => syncContainers(),
     waiting: () => data.holds(),
@@ -976,6 +989,37 @@ export function createGraphCore<
     for (const [, message] of entries) console.warn(message)
   }
 
+  let tiltBoundsMemo: {
+    sceneVersion: number
+    positionsVersion: number
+    pathsVersion: number
+    input: TiltLayoutBounds
+  } | null = null
+
+  function tiltLayoutBounds(): TiltLayoutBounds {
+    const pathsVersion = bundles.paths.version
+    const memo = tiltBoundsMemo
+    if (
+      memo &&
+      memo.sceneVersion === sceneVersion &&
+      memo.positionsVersion === positions.version &&
+      memo.pathsVersion === pathsVersion
+    ) {
+      return memo.input
+    }
+    const input: TiltLayoutBounds = {
+      bounds: bounds(null, positions, false),
+      waypoints: waypointBoxes(scene.nodes, scene.edges, bundles.paths, positions),
+    }
+    tiltBoundsMemo = {
+      sceneVersion,
+      positionsVersion: positions.version,
+      pathsVersion,
+      input,
+    }
+    return input
+  }
+
   function currentTiltLayout(force = false, view = store.get().view): TiltLayout | null {
     const engine = definition.tilt
     if (engine === null) return null
@@ -986,7 +1030,7 @@ export function createGraphCore<
       positions.version,
       scene.markLayers,
       surface.tilt && (force || tiltActive(view)),
-      () => bounds(null, positions, false),
+      tiltLayoutBounds,
       view.pitch ?? 0,
     )
   }
