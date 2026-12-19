@@ -3,9 +3,10 @@ import type { EdgeColumns } from '../core/columns'
 import type { FollowContext, FollowHost } from '../core/follow'
 import type { GraphChanges, GraphModel } from '../core/graph-model'
 import type { AnyIssue } from '../core/issues'
-import { nodeOutline, type Outline, type RouteShape, shapeRoute } from '../core/route-shape'
+import { nodeOutline, type Outline } from '../core/route-shape'
 import { carriersOf } from '../core/support'
 import type { EdgeMark, Key, Mark } from '../types'
+import { FollowChain } from './follow-chain'
 
 export const followCornerRadius = 16
 
@@ -64,7 +65,7 @@ class ChainFollow implements FollowHost {
   readonly #missing = new Map<Key, Set<Key>>()
   readonly #start = emptyOutline()
   readonly #end = emptyOutline()
-  readonly #shape: RouteShape = { xs: [], ys: [], curved: [], count: 0, room: 0 }
+  readonly #chain = new FollowChain()
   readonly #dirty = new Set<Key>()
   readonly #queue: Key[] = []
   readonly #seedEdges = new Set<Key>()
@@ -517,7 +518,9 @@ class ChainFollow implements FollowHost {
     const record = this.#model.edge(key)
     const keys = this.#lists.get(key)
     if (!record || !keys) return
-    const points: number[] = [positions.x(record.sourceIndex), positions.y(record.sourceIndex)]
+    const chain = this.#chain
+    chain.begin()
+    chain.push(positions.x(record.sourceIndex), positions.y(record.sourceIndex))
     let end = record.sourceIndex
     let found = false
     for (const carrier of keys) {
@@ -529,28 +532,28 @@ class ChainFollow implements FollowHost {
       const target = carried.targetIndex
       let reverse = target === end && source !== end
       if (source !== end && target !== end) {
-        const x = points[points.length - 2] ?? 0
-        const y = points[points.length - 1] ?? 0
+        const x = chain.lastX
+        const y = chain.lastY
         const toSource = (positions.x(source) - x) ** 2 + (positions.y(source) - y) ** 2
         const toTarget = (positions.x(target) - x) ** 2 + (positions.y(target) - y) ** 2
         reverse = toTarget < toSource
       }
       const from = reverse ? target : source
       const to = reverse ? source : target
-      if (from !== end) points.push(positions.x(from), positions.y(from))
+      if (from !== end) chain.push(positions.x(from), positions.y(from))
       const inner = store.count[carried.index] ?? 0
       const first = store.start[carried.index] ?? 0
       for (let step = 0; step < inner; step++) {
         const k = first + (reverse ? inner - 1 - step : step)
-        points.push(store.points[k * 2] ?? 0, store.points[k * 2 + 1] ?? 0)
+        chain.push(store.points[k * 2] ?? 0, store.points[k * 2 + 1] ?? 0)
       }
-      points.push(positions.x(to), positions.y(to))
+      chain.push(positions.x(to), positions.y(to))
       end = to
     }
     if (end !== record.targetIndex) {
-      points.push(positions.x(record.targetIndex), positions.y(record.targetIndex))
+      chain.push(positions.x(record.targetIndex), positions.y(record.targetIndex))
     }
-    if (!found || points.length < 4) {
+    if (!found || chain.pushed < 2) {
       store.clear(record.index)
       return
     }
@@ -572,41 +575,34 @@ class ChainFollow implements FollowHost {
       zoom,
       this.#end,
     )
-    shapeRoute(
-      points,
-      0,
-      points.length / 2,
-      followCornerRadius,
-      this.#start,
-      this.#end,
-      this.#shape,
-    )
-    const count = this.#shape.count
-    const inner: number[][] = []
+    chain.shape(followCornerRadius, this.#start, this.#end)
     const offset = this.#offsets.get(key) ?? 0
     const scale = this.#laneZoom > 0 ? this.#laneZoom : zoom > 0 ? zoom : 1
     const gap = offset / scale
     if (gap === 0) {
-      for (let k = 1; k < count - 1; k++) {
-        inner.push([this.#shape.xs[k] ?? 0, this.#shape.ys[k] ?? 0])
-      }
-    } else {
-      this.#offset(count, gap, inner)
+      if (this.#same(store, record.index, chain)) return
+      store.set(record.index, chain.inner())
+      return
     }
-    if (this.#same(store, record.index, inner)) return
+    const inner: number[][] = []
+    this.#offset(chain, gap, inner)
+    if (this.#sameList(store, record.index, inner)) return
     store.set(record.index, inner)
   }
 
-  #offset(count: number, d: number, into: number[][]): void {
-    const xs = this.#shape.xs
-    const ys = this.#shape.ys
-    for (let k = 1; k < count - 1; k++) {
+  #offset(chain: FollowChain, d: number, into: number[][]): void {
+    const xs = chain.xs
+    const ys = chain.ys
+    const count = chain.count
+    for (let k = 0; k < count; k++) {
       const x = xs[k] ?? 0
       const y = ys[k] ?? 0
-      let ax = x - (xs[k - 1] ?? 0)
-      let ay = y - (ys[k - 1] ?? 0)
-      let bx = (xs[k + 1] ?? 0) - x
-      let by = (ys[k + 1] ?? 0) - y
+      const before = k > 0 ? k - 1 : k
+      const after = k < count - 1 ? k + 1 : k
+      let ax = k > 0 ? x - (xs[before] ?? 0) : (xs[after] ?? 0) - x
+      let ay = k > 0 ? y - (ys[before] ?? 0) : (ys[after] ?? 0) - y
+      let bx = k < count - 1 ? (xs[after] ?? 0) - x : ax
+      let by = k < count - 1 ? (ys[after] ?? 0) - y : ay
       const la = Math.hypot(ax, ay)
       const lb = Math.hypot(bx, by)
       if (la < 1e-9 || lb < 1e-9) {
@@ -641,8 +637,8 @@ class ChainFollow implements FollowHost {
     }
   }
 
-  #same(store: Store, index: number, inner: number[][]): boolean {
-    if ((store.count[index] ?? 0) !== inner.length) return false
+  #sameList(store: Store, index: number, inner: number[][]): boolean {
+    if (inner.length === 0 || (store.count[index] ?? 0) !== inner.length) return false
     const first = store.start[index] ?? 0
     for (let k = 0; k < inner.length; k++) {
       const point = inner[k]
@@ -650,7 +646,18 @@ class ChainFollow implements FollowHost {
       if (store.points[(first + k) * 2] !== point[0]) return false
       if (store.points[(first + k) * 2 + 1] !== point[1]) return false
     }
-    return inner.length > 0
+    return true
+  }
+
+  #same(store: Store, index: number, chain: FollowChain): boolean {
+    const length = chain.count - 2
+    if (length <= 0 || (store.count[index] ?? 0) !== length) return false
+    const first = store.start[index] ?? 0
+    for (let k = 0; k < length; k++) {
+      if (store.points[(first + k) * 2] !== chain.xs[k + 1]) return false
+      if (store.points[(first + k) * 2 + 1] !== chain.ys[k + 1]) return false
+    }
+    return true
   }
 }
 

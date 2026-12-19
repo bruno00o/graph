@@ -94,7 +94,13 @@ export interface RouteShape {
   room: number
 }
 
-function attach(xs: number[], ys: number[], outline: Outline, at: number, toward: number): void {
+export function attach(
+  xs: { [index: number]: number },
+  ys: { [index: number]: number },
+  outline: Outline,
+  at: number,
+  toward: number,
+): void {
   const x = xs[at] ?? 0
   const y = ys[at] ?? 0
   const dx = (xs[toward] ?? 0) - x

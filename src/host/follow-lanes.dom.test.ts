@@ -115,24 +115,50 @@ function toSegment(px: number, py: number, a: [number, number], b: [number, numb
   return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy)
 }
 
-function screenGaps(graph: GraphInstance, from: number, to: number): number[] {
-  const toScreen = (point: [number, number]): [number, number] => {
+function screenPath(graph: GraphInstance, index: number): [number, number][] {
+  return pathOf(index).map((point) => {
     const { x, y } = graph.view.toScreen({ x: point[0], y: point[1] })
     return [x, y]
+  })
+}
+
+function sampled(points: readonly [number, number][]): [number, number][] {
+  const out: [number, number][] = []
+  for (let k = 1; k < points.length; k++) {
+    const a = points[k - 1] as [number, number]
+    const b = points[k] as [number, number]
+    const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])))
+    for (let step = 0; step <= steps; step++) {
+      const t = step / steps
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])
+    }
   }
-  const base = [toScreen([0, 0]), ...pathOf(from).map(toScreen), toScreen([400, 300])]
-  return pathOf(to)
-    .map(toScreen)
-    .map(([px, py]) => {
-      let best = Number.POSITIVE_INFINITY
-      for (let k = 1; k < base.length; k++) {
-        best = Math.min(
-          best,
-          toSegment(px, py, base[k - 1] as [number, number], base[k] as [number, number]),
-        )
-      }
-      return best
-    })
+  return out
+}
+
+function screenGaps(graph: GraphInstance, from: number, to: number): number[] {
+  const base = screenPath(graph, from)
+  return sampled(screenPath(graph, to)).map(([px, py]) => {
+    let best = Number.POSITIVE_INFINITY
+    for (let k = 1; k < base.length; k++) {
+      best = Math.min(
+        best,
+        toSegment(px, py, base[k - 1] as [number, number], base[k] as [number, number]),
+      )
+    }
+    return best
+  })
+}
+
+function yAt(index: number, x: number, start: [number, number] = [0, 0]): number {
+  const points = [start, ...pathOf(index)]
+  for (let k = 1; k < points.length; k++) {
+    const a = points[k - 1] as [number, number]
+    const b = points[k] as [number, number]
+    if (a[0] === b[0] || x < Math.min(a[0], b[0]) || x > Math.max(a[0], b[0])) continue
+    return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0])
+  }
+  return Number.NaN
 }
 
 function expectGap(graph: GraphInstance, from: number, to: number, pixels: number): void {
@@ -157,10 +183,7 @@ describe('lanes of followed edges', () => {
     const f2: Link = { id: 'f2', from: 'a', to: 'c', over: ['e1', 'e2'] }
     const graph = await mount([e1, e2, f1, f2])
     expectGap(graph, 2, 3, 8)
-    const sides = [2, 3].map((index) => {
-      const probe = pathOf(index).find(([x, y]) => x > 100 && x < 300 && Math.abs(y) > 0.001)
-      return Math.sign(probe?.[1] ?? 0)
-    })
+    const sides = [2, 3].map((index) => Math.sign(yAt(index, 200)))
     expect(sides[0]).not.toBe(0)
     expect(sides[0]).toBe(-(sides[1] ?? 0))
     graph.destroy()
@@ -175,7 +198,7 @@ describe('lanes of followed edges', () => {
     }))
     const graph = await mount([e1, e2, ...links])
     expectGap(graph, 2, 3, 8)
-    expectGap(graph, 3, 4, 8)
+    expectGap(graph, 4, 3, 8)
     expectGap(graph, 2, 4, 16)
     graph.destroy()
   })
@@ -191,14 +214,8 @@ describe('lanes of followed edges', () => {
       true,
     )
     expectGap(graph, 2, 3, 8)
-    const offsets = [2, 3].map((index) => {
-      const ys = pathOf(index)
-        .filter(([x]) => x > 100 && x < 300)
-        .map(([, y]) => y)
-      return ys.length > 0 ? ys.reduce((sum, y) => sum + y, 0) / ys.length : 0
-    })
-    expect(offsets[0]).toBeCloseTo(-1, 3)
-    expect(offsets[1]).toBeCloseTo(1, 3)
+    expect(yAt(2, 200)).toBeCloseTo(-1, 3)
+    expect(yAt(3, 200)).toBeCloseTo(1, 3)
     graph.destroy()
   })
 
@@ -212,9 +229,8 @@ describe('lanes of followed edges', () => {
       ],
       true,
     )
-    const probe = (index: number) => pathOf(index).find(([x]) => x > 100 && x < 300)?.[1] ?? 0
-    expect(probe(2)).toBeCloseTo(1, 3)
-    expect(probe(3)).toBeCloseTo(-1, 3)
+    expect(yAt(2, 200)).toBeCloseTo(1, 3)
+    expect(yAt(3, 200)).toBeCloseTo(-1, 3)
     graph.destroy()
   })
 
@@ -226,9 +242,25 @@ describe('lanes of followed edges', () => {
       { id: 'f2', from: 'c', to: 'a', over: ['e2', 'e1'] },
     ])
     expectGap(graph, 2, 3, 8)
-    const probe = (index: number) => pathOf(index).find(([x]) => x > 100 && x < 300)?.[1] ?? 0
-    expect(probe(2)).toBeCloseTo(-1, 3)
-    expect(probe(3)).toBeCloseTo(1, 3)
+    expect(yAt(2, 200)).toBeCloseTo(-1, 3)
+    expect(yAt(3, 200, [400, 300])).toBeCloseTo(1, 3)
+    graph.destroy()
+  })
+
+  it('keeps a lane parallel to its carrier along the whole first segment', async () => {
+    const graph = await mount([
+      e1,
+      e2,
+      { id: 'f1', from: 'a', to: 'c', over: ['e1', 'e2'] },
+      { id: 'f2', from: 'a', to: 'c', over: ['e1', 'e2'] },
+    ])
+    for (const index of [2, 3]) {
+      let parallel = 0
+      for (let x = 0; x < 384; x++) {
+        if (Math.abs(Math.abs(yAt(index, x)) - 1) < 0.05) parallel++
+      }
+      expect(parallel).toBeGreaterThanOrEqual(0.9 * 384)
+    }
     graph.destroy()
   })
 
@@ -245,9 +277,7 @@ describe('lanes of followed edges', () => {
       { links: [{ id: 'p', from: 'a', to: 'c', over: ['e1', 'e2'] }], lane: null },
     )
     expectGap(graph, 2, 3, 8)
-    const middle = pathOf(4).filter(([x]) => x > 100 && x < 300)
-    expect(middle.length).toBeGreaterThan(0)
-    for (const [, y] of middle) expect(y).toBeCloseTo(0, 6)
+    for (const x of [50, 150, 250, 350]) expect(yAt(4, x)).toBeCloseTo(0, 6)
     graph.destroy()
   })
 
