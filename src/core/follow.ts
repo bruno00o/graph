@@ -10,6 +10,7 @@ export interface FollowContext {
   readonly positions: Positions
   readonly zoom: () => number
   readonly boxes: () => Float32Array | null
+  readonly wrap: () => boolean
 }
 
 export interface FollowHost {

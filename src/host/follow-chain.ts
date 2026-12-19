@@ -1,3 +1,4 @@
+import { wrapShift } from '../core/edge-waypoints'
 import { attach, type Outline } from '../core/route-shape'
 
 const arcSteps = 8
@@ -15,6 +16,7 @@ export class FollowChain {
   ys: Float64Array = new Float64Array(64)
   count = 0
   pushed = 0
+  wrapping = false
   #px: Float64Array = new Float64Array(64)
   #py: Float64Array = new Float64Array(64)
   #points = 0
@@ -34,9 +36,10 @@ export class FollowChain {
     return this.#py[this.#points - 1] ?? 0
   }
 
-  push(x: number, y: number): void {
+  push(input: number, y: number): void {
     this.pushed++
     const n = this.#points
+    const x = this.wrapping && n > 0 ? input - wrapShift(this.#px[n - 1] ?? 0, input) : input
     if (n > 0 && Math.abs((this.#px[n - 1] ?? 0) - x) < tiny) {
       if (Math.abs((this.#py[n - 1] ?? 0) - y) < tiny) return
     }
@@ -111,7 +114,7 @@ export class FollowChain {
     this.#out(lastX, lastY)
   }
 
-  inner(): readonly [number, number][] {
+  inner(shift = 0): readonly [number, number][] {
     const list = this.#list
     const pool = this.#pool
     list.length = 0
@@ -121,7 +124,7 @@ export class FollowChain {
         point = [0, 0]
         pool.push(point)
       }
-      point[0] = this.xs[k] ?? 0
+      point[0] = (this.xs[k] ?? 0) - shift
       point[1] = this.ys[k] ?? 0
       list.push(point)
     }

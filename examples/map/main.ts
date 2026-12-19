@@ -14,6 +14,7 @@ import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { messages } from '../shared/messages'
 import { button, choice, createPage, download, status, themeToggle } from '../shared/page'
+import { createFollow } from './follow'
 import {
   createPlaces,
   createStacks,
@@ -34,7 +35,8 @@ const style = params.get('style') ?? 'https://demotiles.maplibre.org/style.json'
 const projection = params.get('projection') === 'mercator' ? 'mercator' : 'globe'
 const boxes = params.get('shape') === 'box'
 const stack = params.has('stack')
-const winding = params.has('waypoints')
+const following = params.has('follow')
+const winding = params.has('waypoints') || following
 const zones = params.has('shapes') ? createZones(Number(params.get('shapes') || 0)) : []
 const crowded = zones.length > 100
 const pinned = params.has('pinned')
@@ -45,10 +47,11 @@ const spreading = params.has('spread')
 const sizing = params.get('sizescale')
 const sizeScale =
   sizing === null ? undefined : { zoom: 2 ** 3, growth: Number(sizing) || 1.3, min: 0.4, max: 3 }
-const generated = stack ? createStacks() : createPlaces(count, edgeCount)
+const trails = createFollow()
+const generated = following ? trails : stack ? createStacks() : createPlaces(count, edgeCount)
 const places = generated.places
-const routes = winding ? withCrossing(generated.routes) : generated.routes
-const small = stack || count <= placeCount
+const routes = winding && !following ? withCrossing(generated.routes) : generated.routes
+const small = stack || following || count <= placeCount
 const placeOf = new Map(places.map((place) => [place.id, place]))
 const located = places.map((place, index) => {
   if (index > 0 && ((index * 7919) % 100) / 100 < unplaced) return null
@@ -121,6 +124,19 @@ function definitionOf(mode: FarMode) {
         dash: (route) => (route.far ? 'dashed' : 'solid'),
         arrow: (route) => (small && route.far ? 'target' : 'none'),
       }),
+      ...(following
+        ? [
+            edges(trails.followed, {
+              name: 'followed',
+              source: 'from',
+              target: 'to',
+              follow: 'over',
+              width: 3,
+              stroke: 'var(--graph-accent)',
+              arrow: 'target',
+            }),
+          ]
+        : []),
       nodes<Place>(places, {
         longitude: (place) => spotOf.get(place.id)?.longitude ?? Number.NaN,
         latitude: (place) => spotOf.get(place.id)?.latitude ?? Number.NaN,
@@ -147,7 +163,7 @@ function definitionOf(mode: FarMode) {
         : []),
     ],
     states: { muted: { opacity: 0.2, label: false }, active: { flow: true } },
-    hulls: [hull({ state: 'selected', color: 'var(--graph-accent)', padding: 12 })],
+    hulls: [hull({ state: 'selected', stroke: 'var(--graph-accent)', padding: 12 })],
     interaction: { lasso: true },
     spread: spreading,
   })

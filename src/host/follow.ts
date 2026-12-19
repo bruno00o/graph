@@ -1,6 +1,8 @@
 import { isKey, toAccessor } from '../core/accessor'
 import type { EdgeColumns } from '../core/columns'
+import { wrapShift } from '../core/edge-waypoints'
 import type { FollowContext, FollowHost } from '../core/follow'
+import { worldSize } from '../core/geo'
 import type { GraphChanges, GraphModel } from '../core/graph-model'
 import type { AnyIssue } from '../core/issues'
 import { nodeOutline, type Outline } from '../core/route-shape'
@@ -375,6 +377,17 @@ class ChainFollow implements FollowHost {
     const keys = this.#lists.get(key)
     if (!record || !keys) return
     const chain = this.#chain
+    let wrapping = this.#context.wrap()
+    if (!wrapping) {
+      for (const carrier of keys) {
+        const carried = isKey(carrier) ? this.#model.edge(carrier) : undefined
+        if (carried && store.geo[carried.index] === 1) {
+          wrapping = true
+          break
+        }
+      }
+    }
+    chain.wrapping = wrapping
     chain.begin()
     chain.push(positions.x(record.sourceIndex), positions.y(record.sourceIndex))
     let end = record.sourceIndex
@@ -390,8 +403,12 @@ class ChainFollow implements FollowHost {
       if (source !== end && target !== end) {
         const x = chain.lastX
         const y = chain.lastY
-        const toSource = (positions.x(source) - x) ** 2 + (positions.y(source) - y) ** 2
-        const toTarget = (positions.x(target) - x) ** 2 + (positions.y(target) - y) ** 2
+        const sx = positions.x(source)
+        const tx = positions.x(target)
+        const toSource =
+          (sx - (wrapping ? wrapShift(x, sx) : 0) - x) ** 2 + (positions.y(source) - y) ** 2
+        const toTarget =
+          (tx - (wrapping ? wrapShift(x, tx) : 0) - x) ** 2 + (positions.y(target) - y) ** 2
         reverse = toTarget < toSource
       }
       const from = reverse ? target : source
@@ -432,16 +449,19 @@ class ChainFollow implements FollowHost {
       this.#end,
     )
     chain.shape(followCornerRadius, this.#start, this.#end)
-    if (this.#same(store, record.index, chain)) return
-    store.set(record.index, chain.inner())
+    const shift =
+      wrapping && chain.count > 2 ? worldSize * Math.floor((chain.xs[1] ?? 0) / worldSize) : 0
+    if (this.#same(store, record.index, chain, shift, wrapping)) return
+    store.set(record.index, chain.inner(shift), wrapping)
   }
 
-  #same(store: Store, index: number, chain: FollowChain): boolean {
+  #same(store: Store, index: number, chain: FollowChain, shift: number, geo: boolean): boolean {
+    if ((store.geo[index] === 1) !== geo && (store.count[index] ?? 0) > 0) return false
     const length = chain.count - 2
     if (length <= 0 || (store.count[index] ?? 0) !== length) return false
     const first = store.start[index] ?? 0
     for (let k = 0; k < length; k++) {
-      if (store.points[(first + k) * 2] !== chain.xs[k + 1]) return false
+      if (store.points[(first + k) * 2] !== (chain.xs[k + 1] ?? 0) - shift) return false
       if (store.points[(first + k) * 2 + 1] !== chain.ys[k + 1]) return false
     }
     return true
