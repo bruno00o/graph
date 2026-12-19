@@ -16,7 +16,7 @@ export interface FollowHost {
   readonly issueVersion: number
   setMarks(marks: readonly Mark[]): void
   apply(changes: GraphChanges): void
-  changed(): void
+  changed(scene: GraphChanges): void
   frame(): void
   collectIssues(into: AnyIssue[]): void
 }

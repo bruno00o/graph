@@ -1,5 +1,5 @@
 import { type MarkLayers, maxLayerSlots } from '../core/mark-layers'
-import type { TiltEngine, TiltLayout, TiltLayoutBounds, TiltPlane } from '../core/tilt-engine'
+import type { TiltEngine, TiltLayout, TiltPlane } from '../core/tilt-engine'
 import type { Bounds } from '../core/view'
 import type { ResolvedTiltOptions } from './options'
 import { planeColor } from './tokens'
@@ -10,27 +10,13 @@ export function automaticTiltGap(bounds: Bounds | null): number {
   return Number.isFinite(span) ? Math.max(32, Math.min(240, span / 6)) : 32
 }
 
-function union(a: Bounds, b: Bounds): Bounds
-function union(a: Bounds | null, b: Bounds | null): Bounds | null
-function union(a: Bounds | null, b: Bounds | null): Bounds | null {
-  if (!a) return b
-  if (!b) return a
-  return {
-    minX: Math.min(a.minX, b.minX),
-    minY: Math.min(a.minY, b.minY),
-    maxX: Math.max(a.maxX, b.maxX),
-    maxY: Math.max(a.maxY, b.maxY),
-  }
-}
-
 export function resolveTiltLayout(
   engine: TiltEngine,
   options: ResolvedTiltOptions,
   layers: MarkLayers,
-  input: TiltLayoutBounds,
+  bounds: Bounds | null,
   scale = 1,
 ): TiltLayout {
-  const bounds = input.bounds
   const maximumGap = options.gap ?? automaticTiltGap(bounds)
   const gap = maximumGap * scale
   const layerHeights = new Float32Array(layers.names.length)
@@ -49,31 +35,15 @@ export function resolveTiltLayout(
     const layer = layers.nodeLayers[slot] ?? -1
     nodeHeights[slot] = layer >= 0 ? (layerHeights[layer] ?? 0) : 0
   }
-  const heightOf = (slot: number): number =>
-    slot >= 0 && slot < maxLayerSlots ? (nodeHeights[slot] ?? 0) : 0
-  const byHeight = new Map<number, Bounds>()
-  let waypoints: Bounds | null = null
-  for (const box of input.waypoints ?? []) {
-    const height = Math.max(heightOf(box.source), heightOf(box.target))
-    const existing = byHeight.get(height)
-    byHeight.set(height, existing ? union(existing, box.bounds) : box.bounds)
-    waypoints = union(waypoints, box.bounds)
-  }
   const margin = Math.max(8, maximumGap / 8)
-  const grow = (box: Bounds | null): Bounds | null =>
-    box
-      ? {
-          minX: box.minX - margin,
-          minY: box.minY - margin,
-          maxX: box.maxX + margin,
-          maxY: box.maxY + margin,
-        }
-      : null
-  const planeBounds = new Map<number, Bounds>()
-  for (const height of layerHeights) {
-    const box = grow(union(bounds, byHeight.get(height) ?? null))
-    if (box) planeBounds.set(height, box)
-  }
+  const planeBounds = bounds
+    ? {
+        minX: bounds.minX - margin,
+        minY: bounds.minY - margin,
+        maxX: bounds.maxX + margin,
+        maxY: bounds.maxY + margin,
+      }
+    : null
   const given = options.planes
   const hidden = new Set(layers.hiddenNames())
   const planes: TiltPlane[] | null = given === null ? null : []
@@ -106,15 +76,7 @@ export function resolveTiltLayout(
       })
     }
   }
-  return {
-    engine,
-    gap,
-    bounds: grow(union(bounds, waypoints)),
-    planeBounds,
-    layerHeights,
-    nodeHeights,
-    planes,
-  }
+  return { engine, gap, bounds: planeBounds, layerHeights, nodeHeights, planes }
 }
 
 export function tiltPasses(layout: TiltLayout): {

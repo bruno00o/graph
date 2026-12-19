@@ -96,6 +96,55 @@ function maxYOf(index: number): number {
   return maxY
 }
 
+function pathOf(index: number): [number, number][] {
+  const fixed = input?.bundles?.fixed
+  const count = fixed?.count[index] ?? 0
+  const first = fixed?.start[index] ?? 0
+  const points: [number, number][] = []
+  for (let k = 0; k < count; k++) {
+    points.push([fixed?.points[(first + k) * 2] ?? 0, fixed?.points[(first + k) * 2 + 1] ?? 0])
+  }
+  return points
+}
+
+function backtracks(index: number): number {
+  const points = pathOf(index)
+  let count = 0
+  for (let k = 1; k < points.length; k++) {
+    const [x0, y0] = points[k - 1] as [number, number]
+    const [x1, y1] = points[k] as [number, number]
+    if (x1 < x0 - 1e-6 || y1 < y0 - 1e-6) count++
+  }
+  return count
+}
+
+function nearest(index: number, x: number, y: number): number {
+  let best = -1
+  let distance = Number.POSITIVE_INFINITY
+  pathOf(index).forEach(([px, py], at) => {
+    const d = Math.hypot(px - x, py - y)
+    if (d < distance) {
+      distance = d
+      best = at
+    }
+  })
+  return distance < 20 ? best : -1
+}
+
+function plainDefinition(links: readonly Link[], follow: boolean) {
+  return defineGraph({
+    marks: [
+      edges<Link>(
+        links,
+        follow
+          ? { source: 'from', target: 'to', follow: 'over', width: 2 }
+          : { source: 'from', target: 'to', width: 2 },
+      ),
+      nodes<Item>(items, { x: 'x', y: 'y', size: 6 }),
+    ],
+  })
+}
+
 beforeEach(() => {
   dom = installDom()
   input = null
@@ -233,6 +282,139 @@ describe('followed edges in the host', () => {
       { type: 'missing-carrier', kind: 'edges', key: 'f', carrier: 'later' },
     ])
     expect(maxYAll()).toBeLessThan(880)
+    graph.destroy()
+  })
+
+  it('walks a carrier listed against the chain from its far end', async () => {
+    await mount([
+      { id: 'e1', from: 'a', to: 'b' },
+      { id: 'e2', from: 'c', to: 'b' },
+      { id: 'f', from: 'a', to: 'c', over: ['e1', 'e2'] },
+    ])
+    expect(pathOf(2).length).toBeGreaterThan(2)
+    expect(backtracks(2)).toBe(0)
+    expect(maxYOf(2)).toBeGreaterThan(10)
+    expect(maxYOf(2)).toBeLessThan(30)
+  })
+
+  it('walks a first carrier that ends at the source of the followed edge', async () => {
+    await mount([
+      { id: 'e1', from: 'b', to: 'a' },
+      { id: 'e2', from: 'b', to: 'c' },
+      { id: 'f', from: 'a', to: 'c', over: ['e1', 'e2'] },
+    ])
+    expect(pathOf(2).length).toBeGreaterThan(2)
+    expect(backtracks(2)).toBe(0)
+    expect(maxYOf(2)).toBeGreaterThan(10)
+    expect(maxYOf(2)).toBeLessThan(30)
+  })
+
+  it('enters a carrier that misses the chain by its nearest end', async () => {
+    await mount([
+      { id: 'e1', from: 'a', to: 'b' },
+      { id: 'e2', from: 'c', to: 'b' },
+      { id: 'f', from: 'a', to: 'c', over: ['e2'] },
+    ])
+    expect(backtracks(2)).toBe(0)
+    expect(maxYOf(2)).toBeLessThan(30)
+  })
+
+  it('walks the waypoints of a reversed carrier in reverse', async () => {
+    await mount(
+      [
+        {
+          id: 'e1',
+          from: 'b',
+          to: 'a',
+          via: [
+            [300, 900],
+            [100, 500],
+          ],
+        },
+        { id: 'e2', from: 'a', to: 'b' },
+        { id: 'f', from: 'a', to: 'b', over: ['e1'] },
+      ],
+      true,
+    )
+    const low = nearest(2, 100, 500)
+    const high = nearest(2, 300, 900)
+    expect(low).toBeGreaterThanOrEqual(0)
+    expect(high).toBeGreaterThan(low)
+  })
+
+  it('stops following once an update drops follow from the mark', async () => {
+    const graph = await mount(chain)
+    expect(input?.bundles?.isFixed(2)).toBe(true)
+    graph.update({ definition: plainDefinition(chain, false) })
+    dom.flushFrames()
+    expect(input?.bundles?.isFixed(2)).toBe(false)
+    expect(input?.bundles?.fixed?.count[2] ?? 0).toBe(0)
+    graph.update({ definition: plainDefinition(chain, true) })
+    dom.flushFrames()
+    expect(input?.bundles?.isFixed(2)).toBe(true)
+    expect(maxYOf(2)).toBeGreaterThan(10)
+    graph.destroy()
+  })
+
+  it('stops following an edge that moves to a mark without follow', async () => {
+    const links: Link[] = [
+      { id: 'e1', from: 'a', to: 'b' },
+      { id: 'e2', from: 'b', to: 'c' },
+    ]
+    const followed: Link = { id: 'f', from: 'a', to: 'c', over: ['e1', 'e2'] }
+    const define = (moved: boolean) =>
+      defineGraph({
+        marks: [
+          edges<Link>(moved ? [...links, followed] : links, { source: 'from', target: 'to' }),
+          edges<Link>(moved ? [] : [followed], {
+            source: 'from',
+            target: 'to',
+            follow: 'over',
+            width: 2,
+          }),
+          nodes<Item>(items, { x: 'x', y: 'y', size: 6 }),
+        ],
+      })
+    const container = document.createElement('div')
+    document.body.append(container)
+    const graph = createGraphHost(
+      container,
+      { definition: define(false), ariaLabel: 'graphe', initialView: { x: 200, y: 150, zoom: 4 } },
+      () => ({
+        ...fakeRenderer(),
+        sync: (next) => {
+          input = next
+        },
+      }),
+    )
+    await vi.waitFor(() => {
+      dom.flushFrames()
+      expect(followState.create).not.toBeNull()
+      expect(maxYOf(2)).toBeGreaterThan(10)
+    })
+    graph.update({ definition: define(true) })
+    dom.flushFrames()
+    dom.flushFrames()
+    const index = graph.count().edges - 1
+    expect(index).toBe(2)
+    expect(input?.bundles?.isFixed(2)).toBe(false)
+    expect(input?.bundles?.fixed?.count[2] ?? 0).toBe(0)
+    graph.destroy()
+  })
+
+  it('starts following when an update adds follow to a graph that never had it', async () => {
+    const warm = await mount(chain)
+    warm.destroy()
+    const graph = await mount([
+      { id: 'e1', from: 'a', to: 'b' },
+      { id: 'e2', from: 'b', to: 'c' },
+      { id: 'f', from: 'a', to: 'c' },
+    ])
+    expect(input?.bundles?.any).toBe(false)
+    graph.update({ definition: plainDefinition(chain, true) })
+    dom.flushFrames()
+    expect(input?.bundles?.isFixed(2)).toBe(true)
+    expect(maxYOf(2)).toBeGreaterThan(10)
     graph.destroy()
   })
 })

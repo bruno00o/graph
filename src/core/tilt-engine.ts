@@ -21,21 +21,9 @@ export interface TiltLayout {
   readonly engine: TiltEngine
   readonly gap: number
   readonly bounds: Bounds | null
-  readonly planeBounds?: ReadonlyMap<number, Bounds> | null
   readonly layerHeights: Float32Array
   readonly nodeHeights: Float32Array
   readonly planes: readonly TiltPlane[] | null
-}
-
-export interface TiltWaypointBox {
-  readonly source: number
-  readonly target: number
-  readonly bounds: Bounds
-}
-
-export interface TiltLayoutBounds {
-  readonly bounds: Bounds | null
-  readonly waypoints?: readonly TiltWaypointBox[] | null
 }
 
 export interface TiltPick {
@@ -196,7 +184,7 @@ export interface TiltGestureContext {
 }
 
 export interface TiltEngine {
-  layout(layers: MarkLayers, input: TiltLayoutBounds, scale?: number): TiltLayout
+  layout(layers: MarkLayers, bounds: Bounds | null, scale?: number): TiltLayout
   frame(layout: TiltLayout, palette: number, color: (css: string) => readonly number[]): TiltFrame
   labelMask(): TiltLabelMask
   pick(
@@ -223,7 +211,7 @@ export interface TiltEngine {
     positionsVersion: number,
     layers: MarkLayers,
     active: boolean,
-    bounds: () => TiltLayoutBounds,
+    bounds: () => Bounds | null,
     pitch?: number,
   ): TiltLayout | null
   measure(

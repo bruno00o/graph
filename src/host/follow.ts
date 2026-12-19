@@ -28,6 +28,8 @@ class ChainFollow implements FollowHost {
   readonly #shape: RouteShape = { xs: [], ys: [], curved: [], count: 0, room: 0 }
   readonly #dirty = new Set<Key>()
   readonly #queue: Key[] = []
+  readonly #seedEdges = new Set<Key>()
+  readonly #seedNodes: number[] = []
   #followers: Map<Key, Key[]> | null = null
   #incident: Map<number, Key[]> | null = null
   #depths = new Map<Key, number>()
@@ -36,8 +38,8 @@ class ChainFollow implements FollowHost {
   #overflow = false
   #issueVersion = 0
   #version = 0
-  #seen = -1
   #positionsVersion = -1
+  #applied: GraphChanges | null = null
   #order: Key[] = []
   #orderVersion = -1
 
@@ -64,6 +66,8 @@ class ChainFollow implements FollowHost {
 
   apply(changes: GraphChanges): void {
     if (!this.#active) return
+    this.#applied = changes
+    this.#seed(changes)
     const model = this.#model
     const edges = changes.edges
     if (edges.added.length > 0 || edges.updated.length > 0 || edges.removed.length > 0) {
@@ -95,7 +99,10 @@ class ChainFollow implements FollowHost {
           lastMark = record.mark
           read = this.#reader(lastMark)
         }
-        if (!read) continue
+        if (!read) {
+          if (this.#unlink(key)) changed = true
+          continue
+        }
         const keys = carriersOf(read(record.datum))
         const before = this.#lists.get(key) ?? null
         if (keys === before) continue
@@ -112,9 +119,10 @@ class ChainFollow implements FollowHost {
     if (changed) this.#version++
   }
 
-  changed(): void {
+  changed(scene: GraphChanges): void {
     if (!this.#active) return
-    this.#full = true
+    if (scene !== this.#applied) this.#seed(scene)
+    this.#applied = null
     this.frame()
   }
 
@@ -140,33 +148,47 @@ class ChainFollow implements FollowHost {
     }
     this.#version++
     this.#orderVersion = -1
+    this.#full = true
   }
 
   frame(): void {
-    if (!this.#active || this.#lists.size === 0) return
+    if (!this.#active) return
+    if (this.#lists.size === 0) {
+      this.#forgetSeeds()
+      return
+    }
     const { positions } = this.#context
     const moved = positions.takeMoved()
-    if (this.#version !== this.#seen || this.#full) {
-      this.#seen = this.#version
-      this.#full = false
-      this.#positionsVersion = positions.version
-      this.#recomputeAll()
-      return
-    }
-    if (positions.version === this.#positionsVersion) return
+    const shifted = positions.version !== this.#positionsVersion
     this.#positionsVersion = positions.version
-    if (moved === null) {
+    if (this.#full || (shifted && moved === null)) {
+      this.#full = false
+      this.#forgetSeeds()
       this.#recomputeAll()
       return
     }
-    if (moved.length === 0) return
-    this.#recomputeMoved(moved)
+    if (shifted && moved) for (const index of moved) this.#seedNodes.push(index)
+    if (this.#seedNodes.length === 0 && this.#seedEdges.size === 0) return
+    this.#recomputeDirty()
   }
 
   collectIssues(into: AnyIssue[]): void {
     for (const [carrier, keys] of this.#missing) {
       for (const key of keys) into.push({ type: 'missing-carrier', kind: 'edges', key, carrier })
     }
+  }
+
+  #seed(changes: GraphChanges): void {
+    const edges = changes.edges
+    for (const refs of [edges.added, edges.updated, edges.removed]) {
+      for (const { key } of refs) this.#seedEdges.add(key)
+    }
+    for (const { index } of changes.nodes.updated) this.#seedNodes.push(index)
+  }
+
+  #forgetSeeds(): void {
+    this.#seedEdges.clear()
+    this.#seedNodes.length = 0
   }
 
   #reader(mark: EdgeMark<unknown>): Read | null {
@@ -301,37 +323,42 @@ class ChainFollow implements FollowHost {
     for (const key of this.#ordered()) this.#recomputeOne(key, store, zoom, boxes)
   }
 
-  #recomputeMoved(moved: readonly number[]): void {
-    const { edges } = this.#context
-    const store = edges.waypoints
-    if (!store) return
+  #recomputeDirty(): void {
+    const store = this.#context.edges.waypoints
+    if (!store) {
+      this.#forgetSeeds()
+      return
+    }
     const up = this.#upward()
-    const incident = this.#nodes()
     const cap = Math.max(8, this.#lists.size >> 3)
     this.#dirty.clear()
     this.#queue.length = 0
     this.#overflow = false
-    for (const index of moved) {
-      const keys = incident.get(index)
-      if (!keys) continue
-      for (const key of keys) {
-        this.#mark(key, cap)
-        const followers = up.get(key)
-        if (followers) for (const follower of followers) this.#mark(follower, cap)
-        if (this.#overflow) {
-          this.#recomputeAll()
-          return
-        }
-      }
-    }
-    while (this.#queue.length > 0) {
-      const key = this.#queue.pop() as Key
+    const touch = (key: Key): void => {
+      this.#mark(key, cap)
       const followers = up.get(key)
       if (followers) for (const follower of followers) this.#mark(follower, cap)
-      if (this.#overflow) {
-        this.#recomputeAll()
-        return
+    }
+    for (const key of this.#seedEdges) {
+      touch(key)
+      if (this.#overflow) break
+    }
+    if (!this.#overflow && this.#seedNodes.length > 0) {
+      const incident = this.#nodes()
+      for (const index of this.#seedNodes) {
+        const keys = incident.get(index)
+        if (keys) for (const key of keys) touch(key)
+        if (this.#overflow) break
       }
+    }
+    this.#forgetSeeds()
+    while (!this.#overflow && this.#queue.length > 0) {
+      const followers = up.get(this.#queue.pop() as Key)
+      if (followers) for (const follower of followers) this.#mark(follower, cap)
+    }
+    if (this.#overflow) {
+      this.#recomputeAll()
+      return
     }
     this.#ordered()
     const depths = this.#depths
@@ -346,20 +373,40 @@ class ChainFollow implements FollowHost {
     const record = this.#model.edge(key)
     const keys = this.#lists.get(key)
     if (!record || !keys) return
-    const points: number[] = []
+    const points: number[] = [positions.x(record.sourceIndex), positions.y(record.sourceIndex)]
+    let end = record.sourceIndex
+    let found = false
     for (const carrier of keys) {
       if (!isKey(carrier)) continue
       const carried = this.#model.edge(carrier)
       if (!carried) continue
-      points.push(positions.x(carried.sourceIndex), positions.y(carried.sourceIndex))
+      found = true
+      const source = carried.sourceIndex
+      const target = carried.targetIndex
+      let reverse = target === end && source !== end
+      if (source !== end && target !== end) {
+        const x = points[points.length - 2] ?? 0
+        const y = points[points.length - 1] ?? 0
+        const toSource = (positions.x(source) - x) ** 2 + (positions.y(source) - y) ** 2
+        const toTarget = (positions.x(target) - x) ** 2 + (positions.y(target) - y) ** 2
+        reverse = toTarget < toSource
+      }
+      const from = reverse ? target : source
+      const to = reverse ? source : target
+      if (from !== end) points.push(positions.x(from), positions.y(from))
       const inner = store.count[carried.index] ?? 0
       const first = store.start[carried.index] ?? 0
-      for (let k = 0; k < inner; k++) {
-        points.push(store.points[(first + k) * 2] ?? 0, store.points[(first + k) * 2 + 1] ?? 0)
+      for (let step = 0; step < inner; step++) {
+        const k = first + (reverse ? inner - 1 - step : step)
+        points.push(store.points[k * 2] ?? 0, store.points[k * 2 + 1] ?? 0)
       }
-      points.push(positions.x(carried.targetIndex), positions.y(carried.targetIndex))
+      points.push(positions.x(to), positions.y(to))
+      end = to
     }
-    if (points.length < 4) {
+    if (end !== record.targetIndex) {
+      points.push(positions.x(record.targetIndex), positions.y(record.targetIndex))
+    }
+    if (!found || points.length < 4) {
       store.clear(record.index)
       return
     }

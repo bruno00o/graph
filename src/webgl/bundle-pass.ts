@@ -67,9 +67,6 @@ export interface BundlePass {
   halve(edges: readonly number[]): void
   bind(): void
   draw(run: Draw, bridged: boolean, flat?: boolean): void
-  drawFixed(run: Draw, flat: boolean): void
-  overlayFixed(run: Draw, flat: boolean): void
-  halvesFixed(run: Draw, flat: boolean): void
   overlay(count: number, run: Draw, bridged: boolean, flat?: boolean): void
   halves(count: number, run: Draw, bridged: boolean, flat?: boolean): void
   destroy(): void
@@ -91,7 +88,6 @@ export function createBundlePass(
   gl: WebGL2RenderingContext,
   blocks: Readonly<Record<string, number>>,
   prepare: (program: WebGLProgram, sources?: readonly [string, string]) => void,
-  shader: (source: string) => string,
   overlayIndices: WebGLBuffer,
   halfIndices: WebGLBuffer,
   maxRows: number = Number.POSITIVE_INFINITY,
@@ -204,10 +200,8 @@ export function createBundlePass(
 
   function waypoints(): Program {
     if (fixedProgram) return fixedProgram
-    const vertex = shader(waypointVertex)
-    const fragment = shader(clippedEdgeFragment)
-    const created = createProgram(gl, vertex, fragment, blocks)
-    prepare(created, [vertex, fragment])
+    const created = createProgram(gl, waypointVertex, clippedEdgeFragment, blocks)
+    prepare(created, [waypointVertex, clippedEdgeFragment])
     const { overlay: corners } = buffers()
     const own = lists()
     const vaos = own.strips.map((strip) =>
@@ -362,7 +356,12 @@ export function createBundlePass(
     return own
   }
 
-  function drawFixedList(name: ListName, run: Draw, flat: boolean): void {
+  function drawList(name: ListName, count: number, run: Draw, bridged: boolean, flat: boolean) {
+    if (mix < 0 || !shared || count === 0) return
+    if (shared.strips.some((strip) => strip.count > 0) || !fixedOn) {
+      const pass = program(bridged)
+      run(pass.program, pass[name], count, maxPathPoints * 2)
+    }
     if (!fixedOn) return
     const own = buildList(name)
     if (own.count === 0) return
@@ -371,15 +370,6 @@ export function createBundlePass(
     for (let piece = 0; piece < pieces; piece++) {
       run(pass.program, pass[name], own.count, (waypointWindow + 1) * 2, piece)
     }
-  }
-
-  function drawList(name: ListName, count: number, run: Draw, bridged: boolean, flat: boolean) {
-    if (mix < 0 || !shared || count === 0) return
-    if (shared.strips.some((strip) => strip.count > 0) || !fixedOn) {
-      const pass = program(bridged)
-      run(pass.program, pass[name], count, maxPathPoints * 2)
-    }
-    drawFixedList(name, run, flat)
   }
 
   function drawFixed(run: Draw, flat: boolean): void {
@@ -556,12 +546,6 @@ export function createBundlePass(
       }
       drawFixed(run, flat)
     },
-
-    drawFixed,
-
-    overlayFixed: (run: Draw, flat: boolean) => drawFixedList('overlay', run, flat),
-
-    halvesFixed: (run: Draw, flat: boolean) => drawFixedList('halves', run, flat),
 
     overlay(count, run, bridged, flat = true) {
       drawList('overlay', count, run, bridged, flat)

@@ -40,6 +40,7 @@ const items: Item[] = [
 
 let dom: FakeDom
 let input: RenderInput | null = null
+let watch: ((next: RenderInput) => void) | null = null
 
 async function mount(links: readonly Link[]): Promise<GraphInstance> {
   const container = document.createElement('div')
@@ -73,6 +74,7 @@ async function mount(links: readonly Link[]): Promise<GraphInstance> {
       ...fakeRenderer(),
       sync: (next) => {
         input = next
+        watch?.(next)
       },
     }),
   )
@@ -99,6 +101,7 @@ function pointNear(index: number, x: number, y: number, tolerance: number): bool
 beforeEach(() => {
   dom = installDom()
   input = null
+  watch = null
   counts.shapeRoute = 0
 })
 
@@ -143,41 +146,83 @@ describe('incremental follow recompute', () => {
     graph.destroy()
   })
 
-  it('recomputes everything when a data flush forces it', async () => {
-    const graph = await mount([
+  it('recomputes only the chains a data flush touches', async () => {
+    const carriers: Link[] = [
       { id: 'e1', from: 'a', to: 'b' },
       { id: 'e2', from: 'c', to: 'd' },
+    ]
+    const followed: Link[] = [
       { id: 'f1', from: 'a', to: 'b', over: ['e1'] },
       { id: 'f2', from: 'c', to: 'd', over: ['e2'] },
+    ]
+    const graph = await mount([...carriers, ...followed])
+    const define = (nodeItems: readonly Item[], links: readonly Link[]) =>
+      defineGraph({
+        transitions: { positions: 0 },
+        marks: [
+          edges<Link>(carriers, { source: 'from', target: 'to' }),
+          edges<Link>(links, { source: 'from', target: 'to', follow: 'over', width: 2 }),
+          nodes<Item>(nodeItems, { x: 'x', y: 'y', size: 6 }),
+        ],
+      })
+    graph.update({ definition: define(items, followed) })
+    dom.flushFrames()
+    counts.shapeRoute = 0
+    const moved = items.map((item) => (item.id === 'b' ? { ...item, y: 100 } : item))
+    graph.update({ definition: define(moved, followed) })
+    dom.flushFrames()
+    expect(counts.shapeRoute).toBe(1)
+    expect(pointNear(2, 200, 50, 1)).toBe(true)
+    expect(pointNear(3, 200, 300, 1)).toBe(true)
+    counts.shapeRoute = 0
+    const touched = moved.map((item) => (item.id === 'c' ? { ...item } : item))
+    graph.update({ definition: define(touched, followed) })
+    dom.flushFrames()
+    expect(counts.shapeRoute).toBe(1)
+    expect(pointNear(3, 200, 300, 1)).toBe(true)
+    counts.shapeRoute = 0
+    graph.update({
+      definition: define(touched, [followed[0] as Link, { ...(followed[1] as Link) }]),
+    })
+    dom.flushFrames()
+    expect(counts.shapeRoute).toBe(1)
+    expect(pointNear(2, 200, 50, 1)).toBe(true)
+    expect(pointNear(3, 200, 300, 1)).toBe(true)
+    graph.destroy()
+  })
+
+  it('redraws the chain in the same flush the scene erases it', async () => {
+    const graph = await mount([
+      { id: 'e1', from: 'a', to: 'b' },
+      { id: 'f1', from: 'a', to: 'b', over: ['e1'] },
     ])
+    const sent: number[] = []
+    const fixed = () => input?.bundles?.fixed?.count[1] ?? 0
+    expect(fixed()).toBeGreaterThan(0)
+    watch = (next) => {
+      sent.push(next.bundles?.fixed?.count[1] ?? 0)
+    }
     counts.shapeRoute = 0
     graph.update({
       definition: defineGraph({
         transitions: { positions: 0 },
         marks: [
-          edges<Link>(
-            [
-              { id: 'e1', from: 'a', to: 'b' },
-              { id: 'e2', from: 'c', to: 'd' },
-            ],
-            { source: 'from', target: 'to' },
-          ),
-          edges<Link>(
-            [
-              { id: 'f1', from: 'a', to: 'b', over: ['e1'] },
-              { id: 'f2', from: 'c', to: 'd', over: ['e2'] },
-            ],
-            { source: 'from', target: 'to', follow: 'over', width: 2 },
-          ),
-          nodes<Item>(
-            items.map((item) => (item.id === 'b' ? { ...item, y: 100 } : item)),
-            { x: 'x', y: 'y', size: 6 },
-          ),
+          edges<Link>([{ id: 'e1', from: 'a', to: 'b' }], { source: 'from', target: 'to' }),
+          edges<Link>([{ id: 'f1', from: 'a', to: 'b', over: ['e1'] }], {
+            source: 'from',
+            target: 'to',
+            follow: 'over',
+            width: 3,
+          }),
+          nodes<Item>(items, { x: 'x', y: 'y', size: 6 }),
         ],
       }),
     })
     dom.flushFrames()
-    expect(counts.shapeRoute).toBe(2)
+    dom.flushFrames()
+    expect(counts.shapeRoute).toBe(1)
+    expect(sent.length).toBeGreaterThan(0)
+    expect(sent.every((count) => count > 0)).toBe(true)
     graph.destroy()
   })
 })
