@@ -242,6 +242,7 @@ const network = edges(roads, {
 
 - A waypoint is `{ longitude, latitude }`, `{ x, y }` or `[x, y]` in world units. Invalid points are skipped, and no point draws a plain edge.
 - On a flat map a line that crosses the antimeridian takes the short way and is drawn on both sides. On the globe it follows the surface and is cut behind the horizon; the first and last segments, from the nodes to the line, stay straight on screen.
+- `follow` (edges skill) draws an edge along the trace of other edges, such as the segments of a line: on a flat map the chain takes the short way across the antimeridian and is drawn on both sides, and it draws on the globe.
 - Corners are sharp: give the line more points for a smoother curve. A waypoint edge is never bundled, routed, bridged or bent beside parallel edges.
 
 ### Use the map in React

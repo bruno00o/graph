@@ -699,6 +699,20 @@ skills:
         source: docs/content/docs/(guide)/marks.mdx, src/core/width-scale.ts
         priority: MEDIUM
         status: active
+      - mistake: Combining follow with waypoints or merge, or followLane alone
+        mechanism: follow and waypoints both fix the path and a merged edge has none, so defineGraph throws a TypeError at run time for either pair, and for followLane without follow on the same mark; the compiler does not see it.
+        wrong_pattern: |
+          edges(lines, { source: 'from', target: 'to', follow: 'over', waypoints: 'via' })
+        correct_pattern: |
+          edges(lines, { source: 'from', target: 'to', follow: 'over' })
+        source: docs/content/docs/(guide)/marks.mdx, src/define-graph.ts
+        priority: HIGH
+        status: active
+      - mistake: Expecting lanes between lines that share only part of their carriers
+        mechanism: followLane groups edges whose whole carrier list is the same or reversed, so lines that share one segment and then part overlap on it.
+        source: docs/content/docs/(guide)/marks.mdx, src/host/follow.ts
+        priority: MEDIUM
+        status: active
   - name: groups
     slug: groups
     domain: structure

@@ -203,7 +203,8 @@ const traced = edges(lines, { source: 'from', target: 'to', follow: 'over' })
 - A key that names no edge is reported in `issues` as `missing-carrier` and skipped until that edge arrives; an empty list draws a plain edge. `supportedBy` reads the same key lists for states and walks (multilayer skill), where `follow` draws the trace.
 - A followed edge is never bundled, routed, bridged or bent beside parallel edges; loops ignore it. The chain is recomputed as the carriers move, and picking, hovering, exports and `view.fit` with `edges` follow it.
 - `follow` cannot be combined with `waypoints` or `merge` on the same mark: `defineGraph` throws a `TypeError`.
-- `followLane: { gap, rank }` spreads followed edges that share carriers (the same list, or the same list reversed) into parallel lanes: `gap` in screen pixels (8 by default, the average of two neighbours' gaps), `rank` is an order key, not an offset: lanes are packed and centered on the carriers, higher rank to the left of travel, so ranks 5 and 9 sit one gap apart. No rank means 0; ties keep arrival order (mark order, then data order). Opposite directions get separate lanes; a followed edge from a mark without `followLane` draws on the carriers and takes no lane. Mitre limited to 4× the gap then bevel; lanes are laid out again only when the zoom changes by a factor of 1.25, so the screen gap drifts within that factor. Requires `follow` on the same mark.
+- A chain of any length keeps every carrier. On a map it takes the short way across the antimeridian like waypoints, and it draws on the globe; in a tilted view (view skill) it keeps its bends on its layer plane and straightens nothing.
+- `followLane: { gap, rank }` spreads followed edges that share carriers (the same whole list, or the same list reversed; two lines that share only part of their carriers overlap on the common part) into parallel lanes: `gap` in screen pixels (8 by default, the average of two neighbours' gaps), `rank` is an order key, not an offset: lanes are packed and centered on the carriers, higher rank to the left of travel, so ranks 5 and 9 sit one gap apart. No rank means 0; ties keep arrival order (mark order, then data order). Opposite directions get separate lanes; a followed edge from a mark without `followLane` draws on the carriers and takes no lane. Mitre limited to 4× the gap then bevel; lanes are laid out again only when the zoom changes by a factor of 1.25, so the screen gap drifts within that factor. Requires `follow` on the same mark.
 
 ### Parallel edges and loops
 
@@ -429,9 +430,27 @@ const links: Link[] = []
 edges(links, { source: 'from', target: 'to', widthScale: 'narrow' })
 ```
 
+### HIGH Combining `follow` with `waypoints` or `merge`, or `followLane` alone
+
+`follow` and `waypoints` both fix the path, and a merged edge has no path of its own: one mark cannot have both, and `followLane` needs `follow` on its mark. `defineGraph` throws a `TypeError` at run time, which the compiler does not see. Draw the followed lines with their own mark.
+
+```ts
+import { edges } from '@bruno00o/graph'
+
+type Line = { id: string; from: string; to: string; over: string[]; via: [number, number][] }
+const lines: Line[] = []
+
+const wrong = edges(lines, { source: 'from', target: 'to', follow: 'over', waypoints: 'via' })
+const right = edges(lines, { source: 'from', target: 'to', follow: 'over' })
+```
+
+### MEDIUM Expecting lanes between lines that share only part of their carriers
+
+`followLane` groups edges whose whole list of carriers is the same, or the same reversed. Two lines that run along one segment and then part keep the same offset on that segment and overlap there. Give such lines their own offset in `waypoints`, or draw the shared segment once.
+
 ### MEDIUM Writing bridges for a map or for bundled paths
 
-`bridges` apply to straight edges and routes only. In map mode, with bundling, on parallel curves, on waypoints and on great circles they do nothing.
+`bridges` apply to straight edges and routes only. In map mode, with bundling, on parallel curves, on waypoints, on followed edges and on great circles they do nothing.
 
 ## Completion
 
