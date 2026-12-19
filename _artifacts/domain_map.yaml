@@ -1178,6 +1178,15 @@ skills:
         source: src/tilt/options.ts, docs/content/docs/api/tilt.mdx
         priority: MEDIUM
         status: active
+      - mistake: Passing a malformed planes fill, stroke or label to stackedLayers
+        mechanism: The per-layer maps must map a declared layer name to a string, so a non-object, a non-string value or a name no mark declares throws a TypeError that names the field.
+        wrong_pattern: |
+          stackedLayers({ planes: { fill: { routes: 3 } } })
+        correct_pattern: |
+          stackedLayers({ planes: { fill: { ground: 'red' } } })
+        source: src/tilt/options.ts, docs/content/docs/api/tilt.mdx
+        priority: MEDIUM
+        status: active
   - name: interaction
     slug: interaction
     domain: navigation-and-input
@@ -1207,6 +1216,7 @@ skills:
       - elastic drag and LayoutFollower
       - halo of a state
       - openMerges double-click
+      - two-finger session that inclines and turns a tilted view
     tasks:
       - Configure selection, drag, lasso, wheel and touch
       - Control the selection from application state
@@ -2208,6 +2218,7 @@ skills:
       - legend entries for colors set by fill or states
       - looks, states and refresh for a few elements, overlays kept out of scales
       - partial look of a merged edge partly in a state
+      - null fill or stroke keeping the element's own color in a state look
     tasks:
       - Map data values to colors, sizes and widths with scales
       - Style node labels

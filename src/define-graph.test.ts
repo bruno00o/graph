@@ -367,7 +367,7 @@ describe('defineGraph', () => {
     expect(Object.isFrozen(stackedLayers())).toBe(true)
     const layers = new MarkLayers()
     layers.setMarks(definition.marks)
-    const layout = engine.layout(layers, { minX: 0, minY: 0, maxX: 600, maxY: 300 })
+    const layout = engine.layout(layers, { bounds: { minX: 0, minY: 0, maxX: 600, maxY: 300 } })
     expect(layout.engine).toBe(engine)
     expect(layout.gap).toBe(120)
     expect([...layout.layerHeights]).toEqual([240])
@@ -382,7 +382,9 @@ describe('defineGraph', () => {
       },
     ])
     const automatic = engineOf(defineGraph({ marks: [layered], tilt: stackedLayers() }))
-    const automaticLayout = automatic.layout(layers, { minX: 0, minY: 0, maxX: 600, maxY: 300 })
+    const automaticLayout = automatic.layout(layers, {
+      bounds: { minX: 0, minY: 0, maxX: 600, maxY: 300 },
+    })
     expect(automaticLayout.gap).toBe(100)
     expect([...automaticLayout.layerHeights]).toEqual([100])
     expect(automaticLayout.planes).toEqual([
@@ -398,11 +400,11 @@ describe('defineGraph', () => {
     const noPlanes = engineOf(
       defineGraph({ marks: [layered], tilt: stackedLayers({ planes: false }) }),
     )
-    expect(noPlanes.layout(layers, null).planes).toBeNull()
+    expect(noPlanes.layout(layers, { bounds: null }).planes).toBeNull()
     const withPlanes = engineOf(
       defineGraph({ marks: [layered], tilt: stackedLayers({ planes: true }) }),
     )
-    expect(withPlanes.layout(layers, null).planes).toEqual([
+    expect(withPlanes.layout(layers, { bounds: null }).planes).toEqual([
       {
         height: 32,
         name: 'a',
@@ -420,7 +422,7 @@ describe('defineGraph', () => {
         }),
       }),
     )
-    expect(named.layout(layers, null).planes).toEqual([
+    expect(named.layout(layers, { bounds: null }).planes).toEqual([
       { height: 32, name: 'a', hidden: false, fill: 'red', stroke: 'blue', label: 'Floor' },
     ])
     const namedAll = engineOf(
@@ -429,7 +431,7 @@ describe('defineGraph', () => {
         tilt: stackedLayers({ planes: { fill: 'red', stroke: 'blue', label: 'Floor' } }),
       }),
     )
-    expect(namedAll.layout(layers, null).planes).toEqual([
+    expect(namedAll.layout(layers, { bounds: null }).planes).toEqual([
       { height: 32, name: 'a', hidden: false, fill: 'red', stroke: 'blue', label: 'Floor' },
     ])
     const second = nodes(items, { layer: 'b' })
@@ -441,7 +443,7 @@ describe('defineGraph', () => {
         tilt: stackedLayers({ planes: { fill: { b: 'red' }, label: { b: 'Floor' } } }),
       }),
     )
-    expect(partial.layout(twoLayers, null).planes).toEqual([
+    expect(partial.layout(twoLayers, { bounds: null }).planes).toEqual([
       {
         height: 32,
         name: 'a',
@@ -460,9 +462,9 @@ describe('defineGraph', () => {
       },
     ])
     layers.filter(new Set(['a']))
-    expect(named.layout(layers, null).planes?.[0]?.hidden).toBe(true)
+    expect(named.layout(layers, { bounds: null }).planes?.[0]?.hidden).toBe(true)
     layers.filter(new Set())
-    expect(named.layout(layers, null).planes?.[0]?.hidden).toBe(false)
+    expect(named.layout(layers, { bounds: null }).planes?.[0]?.hidden).toBe(false)
   })
 
   it('rejects a tilt that does not come from stackedLayers', () => {

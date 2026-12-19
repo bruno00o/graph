@@ -33,7 +33,7 @@ export function createTiltLayer(
   }
 
   function drawPlane(context: TiltDrawContext, plane: TiltFramePlane): void {
-    const bounds = context.layout.bounds
+    const bounds = context.layout.planeBounds?.get(plane.height) ?? context.layout.bounds
     if (!bounds || (context.view.pitch ?? 0) === 0) return
     const pass = planeProgram()
     gl.useProgram(pass.program)
