@@ -175,15 +175,17 @@ skills:
       Use when shaping how @bruno00o/graph draws edges beyond source and target:
       arrows, dashes, widths that shrink when zooming out and colors, edge
       labels, moving dashes (flows), a different look and label at each end of
-      an edge, edges through waypoints or along GeoJSON lines, parallel edges
-      and loops, bundling the edges of a dense graph, orthogonal routing around
-      nodes, and bridges over crossings. Also for finding why edges stay
-      straight, ignore bundling or routing, or lose their labels.
+      an edge, edges through waypoints or along GeoJSON lines, edges drawn along
+      the trace of their carriers (follow), parallel edges and loops, bundling
+      the edges of a dense graph, orthogonal routing around nodes, and bridges
+      over crossings. Also for finding why edges stay straight, ignore bundling
+      or routing, or lose their labels.
     sources:
       - src/types.ts
       - src/marks.ts
       - src/core/width-scale.ts
       - src/waypoints.ts
+      - src/host/follow.ts
       - src/bundling/index.ts
       - src/bundling/density.ts
       - src/routing/index.ts
@@ -282,10 +284,10 @@ skills:
       nodes, edges and shapes only within a range of zoom (level of detail,
       clusters that give way to members, nodes grouped by screen distance with
       zoomClusters), and tilting the view into stacked layers with stackedLayers
-      and the experimental yaw and pitch. Gesture options such as the wheel belong
-      to the interaction skill; a graph on a MapLibre map does not use this skill's
-      view limits, and the view of a graph that moves between its canvas and a map
-      is covered by the map skill.
+      and the experimental yaw and pitch. Gesture options such as the wheel
+      belong to the interaction skill; a graph on a MapLibre map does not use
+      this skill's view limits, and the view of a graph that moves between its
+      canvas and a map is covered by the map skill.
     sources:
       - src/types.ts
       - src/define-graph.ts
@@ -311,9 +313,9 @@ skills:
     purpose: >
       The camera of a @bruno00o/graph graph: the view as a center and a zoom,
       fit and its options, the first view and automatic framing, view limits,
-      the controlled view, screen and world coordinates, the minZoom and
-      maxZoom ranges of nodes, edges and shapes, groups made by zoom level,
-      and the tilted view of stackedLayers.
+      the controlled view, screen and world coordinates, the minZoom and maxZoom
+      ranges of nodes, edges and shapes, groups made by zoom level, and the
+      tilted view of stackedLayers.
     references:
       - references/zoom-clusters.md
       - references/tilt.md

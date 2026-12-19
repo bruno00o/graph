@@ -258,22 +258,24 @@ Scope decisions:
 | 18  | Computing many small parts without ignoring the rest | MEDIUM   | layout guide, `layout-graph.ts`   |             |
 | 19  | Keeping a node index in a custom layout              | MEDIUM   | layout guide, `layout-slots.ts`   |             |
 
-##### edges (12)
+##### edges (14)
 
-| #   | Mistake                                                         | Priority | Source                        | Cross-skill   |
-| --- | --------------------------------------------------------------- | -------- | ----------------------------- | ------------- |
-| 1   | Setting `bundling` and `routing` together                       | HIGH     | bundling and routing guides   |               |
-| 2   | Importing bundling or routing from the main entry               | HIGH     | bundling and routing APIs     |               |
-| 3   | Expecting waypoints, geodesic edges or loops to bundle or route | HIGH     | bundling and marks guides     | map           |
-| 4   | Passing a constant color to `color`                             | MEDIUM   | marks guide                   | core, styling |
-| 5   | Expecting a state to style one end of an edge                   | MEDIUM   | marks guide                   | interaction   |
-| 6   | Expecting bundles or routes immediately                         | MEDIUM   | bundling and routing guides   |               |
-| 7   | Edge labels that never show                                     | MEDIUM   | labels guide                  | styling       |
-| 8   | Expecting `minWidth` to act without `'shrink'`                  | MEDIUM   | marks guide, `width-scale.ts` |               |
-| 9   | Expecting `minWidth` to widen a thin line                       | MEDIUM   | marks guide, `width-scale.ts` | styling       |
-| 10  | Expecting `widthScale` to do something on a map                 | MEDIUM   | marks guide                   | map           |
-| 11  | Expecting the halo to shrink with the line                      | MEDIUM   | marks guide                   | interaction   |
-| 12  | Looking for `widthScale` on nodes, or giving it a wrong value   | MEDIUM   | marks guide, `width-scale.ts` | styling       |
+| #   | Mistake                                                               | Priority | Source                         | Cross-skill   |
+| --- | --------------------------------------------------------------------- | -------- | ------------------------------ | ------------- |
+| 1   | Setting `bundling` and `routing` together                             | HIGH     | bundling and routing guides    |               |
+| 2   | Importing bundling or routing from the main entry                     | HIGH     | bundling and routing APIs      |               |
+| 3   | Expecting waypoints, geodesic edges or loops to bundle or route       | HIGH     | bundling and marks guides      | map           |
+| 4   | Passing a constant color to `color`                                   | MEDIUM   | marks guide                    | core, styling |
+| 5   | Expecting a state to style one end of an edge                         | MEDIUM   | marks guide                    | interaction   |
+| 6   | Expecting bundles or routes immediately                               | MEDIUM   | bundling and routing guides    |               |
+| 7   | Edge labels that never show                                           | MEDIUM   | labels guide                   | styling       |
+| 8   | Expecting `minWidth` to act without `'shrink'`                        | MEDIUM   | marks guide, `width-scale.ts`  |               |
+| 9   | Expecting `minWidth` to widen a thin line                             | MEDIUM   | marks guide, `width-scale.ts`  | styling       |
+| 10  | Expecting `widthScale` to do something on a map                       | MEDIUM   | marks guide                    | map           |
+| 11  | Expecting the halo to shrink with the line                            | MEDIUM   | marks guide                    | interaction   |
+| 12  | Looking for `widthScale` on nodes, or giving it a wrong value         | MEDIUM   | marks guide, `width-scale.ts`  | styling       |
+| 13  | Combining `follow` with `waypoints` or `merge`, or `followLane` alone | HIGH     | marks guide, `define-graph.ts` |               |
+| 14  | Expecting lanes between lines that share only part of their carriers  | MEDIUM   | marks guide, `follow.ts`       |               |
 
 ##### groups (12)
 
@@ -512,6 +514,10 @@ The tilted view of stacked layers (`stackedLayers` from `@bruno00o/graph/tilt`, 
 ### Aligned for 1.6.0
 
 Two-finger tilt and turn with the tilt engine (PR 388, commit e92664a5), per-layer `fill`, `stroke` and `label` on the tilted planes (PR 389, commit 60b79ba7), `null` `fill` and `stroke` in a state look keeping the element's own color (PR 390, commit e037a9e8) and waypoint bends kept under tilt with the plane boxes and framing including them (PR 392, commit 49cfb543). Sentences changed: `view` (a two-finger session inclines and turns the tilted view too, next to the Shift and drag gesture), `interaction` (the touch bullet: the same two-finger session inclines and turns the view with the tilt engine, and only zooms and pans without it); `view/references/tilt.md` already carried the two-finger session, the per-layer planes and the waypoint bends from the feature commits, and its invalid-`planes` mistake now names the field-level messages. Failure mode added: `view` (one, 21 to 22: a malformed `fill`, `stroke` or `label` passed to `stackedLayers`, the message naming the field). `styling` carries the `null` `fill` and `stroke` sentence from commit e037a9e8 unchanged; `edges` keeps its waypoint wording, which PR 392 leaves true.
+
+### Aligned for 1.7.0
+
+Edges drawn along their carriers (`follow` and `followLane`, PRs 395, 397, 399, 400; the `edges` skill already described both from those PRs). Failure modes added: `edges` (two, 13 and 14: `follow` with `waypoints` or `merge`, or `followLane` alone, with a typed fence that compiles and throws at run time; lanes expected between lines that share only part of their carriers). Sentences changed: `edges` (chains of any length, map and tilt behavior of followed edges, lanes only for the same whole list, bridges do nothing on followed edges), `map` (a followed chain crosses the antimeridian the short way and draws on the globe), `multilayer` (`follow` beside `supportedBy`), `view` and `references/tilt.md` (followed edges keep their bends on their layer plane, checked by a throwaway test: picked on the bend, free on the chord, no warning). No reference added.
 
 ## Coverage and batch history
 
