@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.7.0](https://github.com/bruno00o/graph/compare/1.6.0...1.7.0) (2026-12-19)
+
+
+### Features
+
+* draw edges along their support chain ([#395](https://github.com/bruno00o/graph/issues/395)) ([1eb9549](https://github.com/bruno00o/graph/commit/1eb95490a320f00c90af19b80f99a2eb12090799))
+* spread followed edges into parallel lanes ([#397](https://github.com/bruno00o/graph/issues/397)) ([5ce10af](https://github.com/bruno00o/graph/commit/5ce10af99ed476a7a53afcd5f3ca0c75a75602bd))
+
+
+### Bug Fixes
+
+* draw followed edges on a map ([#400](https://github.com/bruno00o/graph/issues/400)) ([a247304](https://github.com/bruno00o/graph/commit/a24730459482ca6436b4ae3fc072e11bf6b09641))
+* keep long followed edges on their carriers ([#399](https://github.com/bruno00o/graph/issues/399)) ([b64dac5](https://github.com/bruno00o/graph/commit/b64dac5f9612171c080aff464b5195aa9d9b132b))
+
 ## [1.6.0](https://github.com/bruno00o/graph/compare/1.5.0...1.6.0) (2026-12-18)
 
 
