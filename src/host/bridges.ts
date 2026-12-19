@@ -20,7 +20,6 @@ export interface BridgeContext {
   readonly sight: () => Sight
   readonly quiet: number
   readonly slice: number
-  readonly chained: boolean
 }
 
 export class BridgeHost {
@@ -140,7 +139,7 @@ export class BridgeHost {
       if (this.#finder !== finder) return
       const done = finder.step(performance.now() + this.#context.slice, this.set)
       if (!done) {
-        this.#timer = defer(loop, this.#context.chained)
+        this.#timer = defer(loop)
         return
       }
       this.#finder = null

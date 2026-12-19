@@ -1,4 +1,4 @@
-import { cancelTurn, chaining, defer, type Turn } from '../core/chain'
+import { cancelTurn, defer, type Turn } from '../core/chain'
 import type { BundleListener, BundleRun, EdgeRouting, LayoutWork, RouteGraph } from '../types'
 import { OrthogonalRouter, type OrthogonalSettings, type RouteAxis } from './orthogonal'
 import type { FromWorker, ToWorker } from './protocol'
@@ -76,7 +76,6 @@ function edgeLimit(value: number | undefined): number {
 
 function inline(message: ToWorker, listener: BundleListener, work?: LayoutWork): BundleRun {
   const budget = work?.slice ?? inlineBudget
-  const chained = chaining(work)
   const router = new OrthogonalRouter(message, message.settings)
   let stopped = false
   let timer: Turn | undefined
@@ -84,9 +83,9 @@ function inline(message: ToWorker, listener: BundleListener, work?: LayoutWork):
     if (stopped) return
     const paths = router.step(performance.now() + budget)
     if (paths) listener.end(paths)
-    else timer = defer(loop, chained)
+    else timer = defer(loop)
   }
-  timer = defer(loop, chained)
+  timer = defer(loop)
   return {
     stop() {
       stopped = true

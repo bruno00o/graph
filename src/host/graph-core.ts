@@ -1,5 +1,5 @@
 import { createStore } from '@tanstack/store'
-import { cancelTurn, chaining, defer, type Turn, turns } from '../core/chain'
+import { cancelTurn, defer, type Turn, turns } from '../core/chain'
 import { compileEdgeMark } from '../core/compile-mark'
 import { type FollowContext, type FollowHost, followState } from '../core/follow'
 import type { GlobeCamera } from '../core/globe'
@@ -282,7 +282,6 @@ export function createGraphCore<
   page: HostPage,
 ): GraphCore<S, M, L> {
   const { home, colors, textWidths, still, work, quiet, frames } = environment
-  const chained = chaining(work)
   let surface: HostSurface = hostSurfaceOf(options.surface) ?? home
   let given: ResolvedDefinition = options.definition as unknown as ResolvedDefinition<S, M>
   let definition: ResolvedDefinition = surface.adapt(given)
@@ -563,7 +562,6 @@ export function createGraphCore<
     request: () => request(),
     quiet,
     slice: work.slice,
-    chained,
     view: () => store.get().view,
     viewport: () => views.viewport(),
   }
@@ -594,7 +592,6 @@ export function createGraphCore<
     sight: () => sight(),
     quiet,
     slice: work.slice,
-    chained,
   })
   const decorations = createDecorations({
     ...base,
@@ -1456,7 +1453,7 @@ export function createGraphCore<
     syncContainers()
     if (!idle()) {
       const now = turns()
-      const chain = chained && now > checked
+      const chain = now > checked
       settleCheck = defer(checkSettled, chain)
       checked = chain ? now + 1 : now
       return

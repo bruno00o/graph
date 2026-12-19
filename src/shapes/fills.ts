@@ -1,4 +1,4 @@
-import { cancelTurn, chaining, defer, type Turn } from '../core/chain'
+import { cancelTurn, defer, type Turn } from '../core/chain'
 import type { LayoutWork } from '../types'
 import {
   type Filled,
@@ -37,7 +37,6 @@ export class FillPool {
   #workers: Worker[] = []
   #next = 0
   #inline = false
-  readonly #chained: boolean
   #timer: Turn | undefined
   #partial: Filled[] = []
   #destroyed = false
@@ -46,7 +45,6 @@ export class FillPool {
     this.#done = done
     this.#work = work
     this.#inline = work?.workers === false
-    this.#chained = chaining(work ?? undefined)
   }
 
   send(id: number, shapes: readonly FillInput[]): void {
@@ -105,7 +103,7 @@ export class FillPool {
 
   #enqueue(job: FillJob): void {
     this.#queue.push(job)
-    this.#timer ??= defer(this.#step, this.#chained)
+    this.#timer ??= defer(this.#step)
   }
 
   readonly #step = (): void => {
@@ -123,6 +121,6 @@ export class FillPool {
         this.#answer(job.id, filled)
       }
     }
-    if (this.#queue.length > 0) this.#timer = defer(this.#step, this.#chained)
+    if (this.#queue.length > 0) this.#timer = defer(this.#step)
   }
 }
