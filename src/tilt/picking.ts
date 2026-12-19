@@ -7,6 +7,7 @@ import {
   loopReach,
   sampleCubic,
 } from '../core/edge-curve'
+import type { EdgePaths } from '../core/edge-paths'
 import {
   loopShift,
   maxShapeReach,
@@ -47,8 +48,31 @@ function straightened(source: PickSource, index: number): boolean {
   return (source.paths?.count(index) ?? 0) > 1 || source.edges.geodesic[index] === 1
 }
 
+function distanceToPolyline(points: Float64Array, count: number, x: number, y: number): number {
+  let best = Number.POSITIVE_INFINITY
+  for (let k = 0; k + 1 < count; k++) {
+    const ax = points[k * 2] ?? 0
+    const ay = points[k * 2 + 1] ?? 0
+    const dx = (points[k * 2 + 2] ?? 0) - ax
+    const dy = (points[k * 2 + 3] ?? 0) - ay
+    const squared = dx * dx + dy * dy
+    const t = squared > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / squared)) : 0
+    best = Math.min(best, Math.hypot(x - ax - dx * t, y - ay - dy * t))
+  }
+  return best
+}
+
+let polylineScratch: Float64Array = new Float64Array(0)
+
+function scratchLine(paths: EdgePaths): Float64Array {
+  const longest = paths.longest * 2
+  if (polylineScratch.length < longest) polylineScratch = new Float64Array(longest)
+  return polylineScratch
+}
+
 interface EdgeClasses {
   readonly bents: number[]
+  readonly fixed: number[]
   readonly straightened: number[]
 }
 
@@ -63,14 +87,16 @@ const classesCache = new WeakMap<PickIndex, ClassesEntry>()
 function classifyEdges(source: PickSource): EdgeClasses {
   const { edges } = source
   const bents: number[] = []
+  const fixed: number[] = []
   const straight: number[] = []
   for (let index = 0; index < edges.capacity; index++) {
     if (edges.alive[index] !== 1) continue
     if (edges.source[index] === edges.target[index]) continue
-    if ((edges.bend[index] ?? 0) !== 0) bents.push(index)
+    if (source.paths?.isFixed(index)) fixed.push(index)
+    else if ((edges.bend[index] ?? 0) !== 0) bents.push(index)
     else if (straightened(source, index)) straight.push(index)
   }
-  return { bents, straightened: straight }
+  return { bents, fixed, straightened: straight }
 }
 
 function edgeClasses(index: PickIndex, source: PickSource, tilt: TiltPick): EdgeClasses {
@@ -408,8 +434,30 @@ export function pickTilted(
     if (distance < 0) return
     considerEdge(edge, Math.max(zs, zt), distance)
   }
+  const fixed = (edge: number): void => {
+    if (edges.alive[edge] !== 1 || !edgeShown(nodes, edges, edge, sight)) return
+    const s = edges.source[edge] ?? 0
+    const t = edges.target[edge] ?? 0
+    if (s === t) return
+    const paths = source.paths
+    if (!paths) return
+    const zs = heightOf(s)
+    const zt = heightOf(t)
+    const plane = Math.max(zs, zt)
+    const line = scratchLine(paths)
+    const count = paths.polyline(edge, edges, positions, 1, line)
+    for (let k = 0; k < count; k++) {
+      from.x = line[k * 2] ?? 0
+      from.y = line[k * 2 + 1] ?? 0
+      projection.screen(from, pa, k === 0 ? zs : k === count - 1 ? zt : plane)
+      line[k * 2] = pa.x
+      line[k * 2 + 1] = pa.y
+    }
+    considerEdge(edge, plane, distanceToPolyline(line, count, x, y))
+  }
   const classes = edgeClasses(index, source, tilt)
   for (const edge of classes.bents) bent(edge)
+  for (const edge of classes.fixed) fixed(edge)
   for (const edge of classes.straightened) straight(edge)
   const found = best.current
   if (!found) return null

@@ -22,7 +22,7 @@ The gap and every computed height must stay finite when rounded to float32. They
 
 ## Gesture
 
-Shift+drag from empty space tilts and rotates the view. PageUp and PageDown change pitch by 10°, Shift+PageUp and Shift+PageDown rotate by 15°, and Home returns to an exact flat view. A release below 0.03 rad glides to that flat view too, without `yaw` or `pitch`; reduced motion jumps directly. See [Gesture and keyboard](/docs/view#gesture-and-keyboard) for sensitivities, the stack-center pivot, controlled views and touch behavior.
+Shift+drag from empty space tilts and rotates the view. PageUp and PageDown change pitch by 10°, Shift+PageUp and Shift+PageDown rotate by 15°, and Home returns to an exact flat view. A release below 0.03 rad glides to that flat view too, without `yaw` or `pitch`; reduced motion jumps directly. Two fingers on a touch screen tilt and turn the view too. See [Gesture and keyboard](/docs/view#gesture-and-keyboard) for sensitivities, the stack-center pivot, controlled views and touch behavior.
 
 The default Shift lasso conflicts with this gesture. `defineGraph` throws a `TypeError` if `interaction.lasso` is enabled with its default `modifier: 'Shift'`; disable the lasso or use `modifier: null`.
 
