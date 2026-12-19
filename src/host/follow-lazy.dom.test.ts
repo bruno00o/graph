@@ -108,8 +108,10 @@ describe('the follow pass loads on demand', () => {
     expect(fixedCount(mine)).toBe(0)
     expect(fixedCount(other)).toBe(0)
     let settled = false
+    let tracedAtSettle = -1
     void first.settled().then(() => {
       settled = true
+      tracedAtSettle = fixedCount(mine)
     })
     dom.flushFrames()
     await Promise.resolve()
@@ -127,6 +129,7 @@ describe('the follow pass loads on demand', () => {
       dom.flushFrames()
       expect(settled).toBe(true)
     })
+    expect(tracedAtSettle).toBe(2)
     await settleFrames(first, dom.flushFrames)
     await settleFrames(second, dom.flushFrames)
     expect(fixedCount(mine)).toBe(2)

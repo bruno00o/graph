@@ -57,7 +57,7 @@ import { exposeGraph } from './exposure'
 import type { FlowWatch } from './flows'
 import type { FocusControl } from './focus-control'
 import { FoldControl } from './folding'
-import { loadFollow } from './follow-slot'
+import { followFailed, loadFollow } from './follow-slot'
 import { FrameScheduler } from './frame-scheduler'
 import {
   boundsAfter,
@@ -1435,6 +1435,7 @@ export function createGraphCore<
       motion.active ||
       follow.settling ||
       followState.busy ||
+      (followDeclared && !traces && !followFailed()) ||
       traces?.pending === true ||
       countLater !== undefined ||
       spread.pending ||
