@@ -4,6 +4,10 @@ import { dev } from '../dev'
 const waiting: (() => void)[] = []
 let failed = false
 
+export function followFailed(): boolean {
+  return failed
+}
+
 export function loadFollow(request: () => void): void {
   if (followState.create || failed) return
   waiting.push(request)
