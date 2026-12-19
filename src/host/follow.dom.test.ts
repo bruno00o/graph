@@ -229,11 +229,11 @@ describe('followed edges in the host', () => {
     )
     expect(input?.bundles?.isFixed(2)).toBe(true)
     expect(input?.bundles?.isFixed(3)).toBe(true)
-    expect(pointNear(2, 193.5, 0, 0.5)).toBe(true)
-    expect(pointNear(2, 193.5, 4, 0.5)).toBe(false)
-    expect(pointNear(3, 193.5, 4, 0.5)).toBe(true)
-    expect(pointNear(3, 193.5, 0, 0.5)).toBe(false)
-    expect(graph.pick(screenOf(graph, 193.5, 4))?.key).toBe('f2')
+    expect(pointNear(2, 193.5, -1, 0.5)).toBe(true)
+    expect(pointNear(2, 193.5, 1, 0.5)).toBe(false)
+    expect(pointNear(3, 193.5, 1, 0.5)).toBe(true)
+    expect(pointNear(3, 193.5, -1, 0.5)).toBe(false)
+    expect(graph.pick(screenOf(graph, 193.5, 1))?.key).toBe('f2')
   })
 
   it('centers unranked lanes in arrival order', async () => {

@@ -87,7 +87,7 @@ const definition = defineGraph({
       source: 'from',
       target: 'to',
       follow: 'over',
-      followLane: { gap: 10, rank: 'rank' },
+      followLane: { gap: 14, rank: 'rank' },
       color: raw(() => 'var(--graph-cat-5)'),
       width: 3,
       arrow: 'target',

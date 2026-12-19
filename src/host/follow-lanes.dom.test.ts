@@ -34,7 +34,12 @@ let dom: FakeDom
 let input: RenderInput | null = null
 let made: Mark[] = []
 
-function definition(links: readonly Link[], rank = false) {
+interface Second {
+  readonly links: readonly Link[]
+  readonly lane: { gap: number } | null
+}
+
+function definition(links: readonly Link[], rank = false, second: Second | null = null) {
   const marks = [
     edges<Link>(links, {
       source: 'from',
@@ -43,6 +48,17 @@ function definition(links: readonly Link[], rank = false) {
       followLane: rank ? { gap: 8, rank: 'rank' } : { gap: 8 },
       width: 2,
     }),
+    ...(second
+      ? [
+          edges<Link>(second.links, {
+            source: 'from',
+            target: 'to',
+            follow: 'over',
+            ...(second.lane ? { followLane: second.lane } : {}),
+            width: 2,
+          }),
+        ]
+      : []),
     nodes<Item>(items, { x: 'x', y: 'y', size: 6 }),
   ]
   made.push(...marks)
@@ -53,13 +69,14 @@ async function mount(
   links: readonly Link[],
   rank = false,
   view: { x: number; y: number; zoom: number } | undefined = { x: 200, y: 150, zoom: 4 },
+  second: Second | null = null,
 ): Promise<GraphInstance> {
   const container = document.createElement('div')
   document.body.append(container)
   const graph = createGraphHost(
     container,
     {
-      definition: definition(links, rank),
+      definition: definition(links, rank, second),
       ariaLabel: 'graphe',
       ...(view ? { initialView: view } : {}),
     },
@@ -163,7 +180,89 @@ describe('lanes of followed edges', () => {
     graph.destroy()
   })
 
-  it('keeps arrival order for unranked edges of a group with a given rank', async () => {
+  it('orders lanes by rank and packs them around the carriers', async () => {
+    const graph = await mount(
+      [
+        e1,
+        e2,
+        { id: 'f1', from: 'a', to: 'c', over: ['e1', 'e2'], rank: 5 },
+        { id: 'f2', from: 'a', to: 'c', over: ['e1', 'e2'], rank: 9 },
+      ],
+      true,
+    )
+    expectGap(graph, 2, 3, 8)
+    const offsets = [2, 3].map((index) => {
+      const ys = pathOf(index)
+        .filter(([x]) => x > 100 && x < 300)
+        .map(([, y]) => y)
+      return ys.length > 0 ? ys.reduce((sum, y) => sum + y, 0) / ys.length : 0
+    })
+    expect(offsets[0]).toBeCloseTo(-1, 3)
+    expect(offsets[1]).toBeCloseTo(1, 3)
+    graph.destroy()
+  })
+
+  it('puts the higher rank on the other side when the ranks are swapped', async () => {
+    const graph = await mount(
+      [
+        e1,
+        e2,
+        { id: 'f1', from: 'a', to: 'c', over: ['e1', 'e2'], rank: 9 },
+        { id: 'f2', from: 'a', to: 'c', over: ['e1', 'e2'], rank: 5 },
+      ],
+      true,
+    )
+    const probe = (index: number) => pathOf(index).find(([x]) => x > 100 && x < 300)?.[1] ?? 0
+    expect(probe(2)).toBeCloseTo(1, 3)
+    expect(probe(3)).toBeCloseTo(-1, 3)
+    graph.destroy()
+  })
+
+  it('separates two edges that run the same carriers in opposite directions', async () => {
+    const graph = await mount([
+      e1,
+      e2,
+      { id: 'f1', from: 'a', to: 'c', over: ['e1', 'e2'] },
+      { id: 'f2', from: 'c', to: 'a', over: ['e2', 'e1'] },
+    ])
+    expectGap(graph, 2, 3, 8)
+    const probe = (index: number) => pathOf(index).find(([x]) => x > 100 && x < 300)?.[1] ?? 0
+    expect(probe(2)).toBeCloseTo(-1, 3)
+    expect(probe(3)).toBeCloseTo(1, 3)
+    graph.destroy()
+  })
+
+  it('draws a followed edge without a lane on the carriers and out of the count', async () => {
+    const graph = await mount(
+      [
+        e1,
+        e2,
+        { id: 'f1', from: 'a', to: 'c', over: ['e1', 'e2'] },
+        { id: 'f2', from: 'a', to: 'c', over: ['e1', 'e2'] },
+      ],
+      false,
+      undefined,
+      { links: [{ id: 'p', from: 'a', to: 'c', over: ['e1', 'e2'] }], lane: null },
+    )
+    expectGap(graph, 2, 3, 8)
+    const middle = pathOf(4).filter(([x]) => x > 100 && x < 300)
+    expect(middle.length).toBeGreaterThan(0)
+    for (const [, y] of middle) expect(y).toBeCloseTo(0, 6)
+    graph.destroy()
+  })
+
+  it('spaces neighbors of different gaps by the average of their gaps', async () => {
+    const graph = await mount(
+      [e1, e2, { id: 'f1', from: 'a', to: 'c', over: ['e1', 'e2'] }],
+      false,
+      undefined,
+      { links: [{ id: 'f2', from: 'a', to: 'c', over: ['e1', 'e2'] }], lane: { gap: 16 } },
+    )
+    expectGap(graph, 2, 3, 12)
+    graph.destroy()
+  })
+
+  it('puts an unranked edge at rank 0 and keeps arrival order for equal ranks', async () => {
     const graph = await mount(
       [
         e1,
@@ -202,13 +301,13 @@ describe('lanes of followed edges', () => {
       ],
       true,
     )
-    expectGap(graph, 2, 3, 16)
+    expectGap(graph, 2, 3, 8)
     graph.view.set({ x: 200, y: 150, zoom: 16 })
     dom.flushFrames()
-    expectGap(graph, 2, 3, 16)
+    expectGap(graph, 2, 3, 8)
     graph.view.set({ x: 200, y: 150, zoom: 1 })
     dom.flushFrames()
-    expectGap(graph, 2, 3, 16)
+    expectGap(graph, 2, 3, 8)
     graph.destroy()
   })
 
@@ -229,7 +328,7 @@ describe('lanes of followed edges', () => {
     graph.view.set({ x: 200, y: 150, zoom: 5.1 })
     dom.flushFrames()
     expect(pathOf(3)).not.toEqual(before)
-    expectGap(graph, 2, 3, 16)
+    expectGap(graph, 2, 3, 8)
     graph.destroy()
   })
 
@@ -246,7 +345,7 @@ describe('lanes of followed edges', () => {
     )
     graph.view.fit({ duration: 0 })
     dom.flushFrames()
-    expectGap(graph, 2, 3, 16)
+    expectGap(graph, 2, 3, 8)
     graph.destroy()
   })
 

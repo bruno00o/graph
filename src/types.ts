@@ -1020,17 +1020,18 @@ export type AggregateMembers = 'all' | 'window'
 /** Options of the `followLane` option of `edges()`: how followed edges spread into parallel lanes. */
 export interface FollowLaneOptions<T = unknown> {
   /**
-   * Gap between two adjacent lanes, in screen pixels. The lanes are drawn in world units at the
-   * zoom of their last layout, which is redone once the zoom changes by a quarter (a factor of
-   * 1.25), so the gap on screen stays within that factor while zooming.
+   * Gap between two adjacent lanes, in screen pixels; the average of their two gaps when the
+   * marks differ. Followed edges without `followLane` take no lane and draw on the carriers. The
+   * lanes are drawn in world units at the zoom of their last layout, which is redone once the
+   * zoom changes by a quarter (a factor of 1.25), so the gap on screen stays within that factor
+   * while zooming.
    * @default 8
    */
   readonly gap?: number | undefined
   /**
-   * Lane rank of each edge: the offset of its chain along the local normal is `rank` times `gap`,
-   * positive ranks to the left of the direction of travel. Edges that share the same carriers
-   * draw as parallel lanes ordered by rank. When no edge of a group has a rank, the lanes are
-   * centered on the carriers; otherwise unranked edges take their arrival order (mark
+   * Lane order of each edge among the edges that share its carriers, in either direction. The
+   * lanes are packed and centered on the carriers, higher ranks to the left of the direction of
+   * travel. Without a value the rank is 0, and equal ranks keep their arrival order (mark
    * declaration order, then data order).
    */
   readonly rank?: Channel<T, number> | undefined

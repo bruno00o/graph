@@ -13,17 +13,32 @@ const followLaneGap = 8
 const laneMitreLimit = 4
 const laneZoomStep = 1.25
 
-function groupOf(keys: readonly Key[]): string {
-  let group = ''
-  for (const key of keys) {
-    group +=
-      typeof key === 'number'
-        ? `n${key};`
-        : typeof key === 'string'
-          ? `s${key.length}:${key}`
-          : 'x;'
+function spell(key: Key): string {
+  return typeof key === 'number'
+    ? `n${key};`
+    : typeof key === 'string'
+      ? `s${key.length}:${key}`
+      : 'x;'
+}
+
+function groupOf(keys: readonly Key[]): { group: string; reversed: boolean } {
+  let forward = ''
+  let backward = ''
+  for (let k = 0; k < keys.length; k++) {
+    forward += spell(keys[k] as Key)
+    backward += spell(keys[keys.length - 1 - k] as Key)
   }
-  return group
+  return backward < forward
+    ? { group: backward, reversed: true }
+    : { group: forward, reversed: false }
+}
+
+interface Lane {
+  readonly key: Key
+  readonly reversed: boolean
+  readonly left: number
+  readonly arrival: number
+  readonly gap: number
 }
 
 function rankOf(value: unknown): number | null {
@@ -65,7 +80,7 @@ class ChainFollow implements FollowHost {
   #positionsVersion = -1
   #applied: GraphChanges | null = null
   #order: Key[] = []
-  #multipliers = new Map<Key, number>()
+  #offsets = new Map<Key, number>()
   #relaned: Key[] = []
   #laned: Key[] = []
   #laneZoom = Number.NaN
@@ -374,31 +389,52 @@ class ChainFollow implements FollowHost {
     order.sort((a, b) => (depths.get(a) ?? 0) - (depths.get(b) ?? 0))
     this.#order = order
     this.#depths = depths
-    const groups = new Map<string, Key[]>()
+    const groups = new Map<string, Lane[]>()
+    const offsets = new Map<Key, number>()
+    const before = this.#offsets
+    const laned: Key[] = []
+    const settle = (key: Key, offset: number): void => {
+      offsets.set(key, offset)
+      if (offset !== 0) laned.push(key)
+      if (offset !== (before.get(key) ?? 0)) this.#relaned.push(key)
+    }
     for (const key of order) {
       const keys = this.#lists.get(key)
       if (!keys) continue
-      const group = groupOf(keys)
-      const groupKeys = groups.get(group)
-      if (groupKeys) groupKeys.push(key)
-      else groups.set(group, [key])
+      const mark = this.#model.edge(key)?.mark
+      const lane = mark ? this.#lane(mark) : null
+      if (!lane) {
+        settle(key, 0)
+        continue
+      }
+      const { group, reversed } = groupOf(keys)
+      const rank = this.#ranks.get(key) ?? 0
+      const entry: Lane = {
+        key,
+        reversed,
+        left: reversed ? -rank : rank,
+        arrival: this.#arrival(key),
+        gap: lane.gap,
+      }
+      const members = groups.get(group)
+      if (members) members.push(entry)
+      else groups.set(group, [entry])
     }
-    const multipliers = new Map<Key, number>()
-    const before = this.#multipliers
-    const laned: Key[] = []
-    for (const groupKeys of groups.values()) {
-      groupKeys.sort((a, b) => this.#arrival(a) - this.#arrival(b))
-      const centered = groupKeys.length > 1 && !groupKeys.some((key) => this.#ranks.has(key))
-      const shift = centered ? (groupKeys.length - 1) / 2 : 0
-      groupKeys.forEach((key, index) => {
-        const mark = this.#model.edge(key)?.mark
-        const multiplier = mark && this.#lane(mark) ? (this.#ranks.get(key) ?? index - shift) : 0
-        multipliers.set(key, multiplier)
-        if (multiplier !== 0) laned.push(key)
-        if (multiplier !== (before.get(key) ?? 0)) this.#relaned.push(key)
+    for (const members of groups.values()) {
+      members.sort((a, b) => a.left - b.left || a.arrival - b.arrival)
+      const positions: number[] = []
+      let position = 0
+      members.forEach((member, index) => {
+        if (index > 0) position += ((members[index - 1] as Lane).gap + member.gap) / 2
+        positions.push(position)
+      })
+      const middle = position / 2
+      members.forEach((member, index) => {
+        const offset = ((positions[index] as number) - middle) * (member.reversed ? -1 : 1)
+        settle(member.key, offset === 0 ? 0 : offset)
       })
     }
-    this.#multipliers = multipliers
+    this.#offsets = offsets
     this.#laned = laned
     this.#orderVersion = this.#version
     return order
@@ -547,10 +583,9 @@ class ChainFollow implements FollowHost {
     )
     const count = this.#shape.count
     const inner: number[][] = []
-    const lane = this.#lane(record.mark)
-    const multiplier = this.#multipliers.get(key) ?? 0
+    const offset = this.#offsets.get(key) ?? 0
     const scale = this.#laneZoom > 0 ? this.#laneZoom : zoom > 0 ? zoom : 1
-    const gap = lane && multiplier !== 0 ? (lane.gap * multiplier) / scale : 0
+    const gap = offset / scale
     if (gap === 0) {
       for (let k = 1; k < count - 1; k++) {
         inner.push([this.#shape.xs[k] ?? 0, this.#shape.ys[k] ?? 0])
