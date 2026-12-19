@@ -142,7 +142,7 @@ type LineGeometry = LineStringGeometry | MultiLineStringGeometry
 
 `follow` gives, for each edge, a key or a list of keys of the edges whose trace it draws along, in order from its source to its target. A key that names no edge is reported in `issues` as `missing-carrier` and skipped until that edge arrives. See [Follow](/docs/marks#follow) for the rules. It cannot be combined with `waypoints` or `merge` on the same mark.
 
-`followLane` spreads the followed edges that share carriers into parallel lanes, with a `gap` in screen pixels and a `rank` per edge that orders the packed, centered lanes. Opposite directions over the same carriers share the lanes. It requires `follow` on the same mark.
+`followLane` spreads the followed edges into parallel lanes wherever they share a carrier, even when they share only part of their chains, with a `gap` in screen pixels and a `rank` per edge that orders the packed, centered lanes of each carrier. Edges in both directions share the pack of a carrier, each in its own lane. It requires `follow` on the same mark. See the [guide](/docs/marks#follow) for the order of equal ranks and the corners.
 
 <api-table path="index.ts" name="FollowLaneOptions" />
 

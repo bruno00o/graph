@@ -559,6 +559,9 @@ export function createGraphCore<
     zoom: () => store.get().view.zoom,
     boxes: routeBoxes,
     wrap: () => surface.onMap,
+    busy: () => layouts.session !== null || motion.active || pointer.hasDrag() || follow.active,
+    request: () => request(),
+    quiet,
   }
   function followHost(): FollowHost | null {
     if (traces || !followDeclared) return traces
@@ -1430,6 +1433,7 @@ export function createGraphCore<
       motion.active ||
       follow.settling ||
       followState.busy ||
+      traces?.pending === true ||
       countLater !== undefined ||
       spread.pending ||
       bundles.busy ||
@@ -2044,6 +2048,7 @@ export function createGraphCore<
       flows.destroy()
       bundles.destroy()
       bridges.destroy()
+      traces?.destroy()
       page.unlisten()
       emitter.clear()
       model.destroy()
