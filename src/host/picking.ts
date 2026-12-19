@@ -41,6 +41,7 @@ export interface PickerSource {
   sceneVersion(): number
   dragging(): boolean
   moving(): boolean
+  following(): boolean
 }
 
 export class HostPicker {
@@ -87,8 +88,10 @@ export class HostPicker {
 
   #later(): boolean {
     const source = this.#source
-    if (!source.moving()) return false
-    if (this.#scene !== source.sceneVersion() || this.#paths !== source.paths.version) return false
+    const following = source.following()
+    if (!following && !source.moving()) return false
+    if (this.#scene !== source.sceneVersion()) return false
+    if (!following && this.#paths !== source.paths.version) return false
     return performance.now() - this.#at < Math.max(movingPickInterval, this.#cost * pickCostShare)
   }
 
