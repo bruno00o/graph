@@ -708,9 +708,14 @@ skills:
         source: docs/content/docs/(guide)/marks.mdx, src/define-graph.ts
         priority: HIGH
         status: active
-      - mistake: Expecting lanes between lines that share only part of their carriers
-        mechanism: followLane groups edges whose whole carrier list is the same or reversed, so lines that share one segment and then part overlap on it.
-        source: docs/content/docs/(guide)/marks.mdx, src/host/follow.ts
+      - mistake: Reading the trace of a followed edge before settled()
+        mechanism: the chains are computed in slices after the data is applied and a line has no points until a slice reaches it, so waypoints read straight away are empty or the previous trace; settled() waits for the last slice and for the lane order to be sorted again after a move.
+        source: docs/content/docs/(guide)/marks.mdx, src/host/follow-chain.ts
+        priority: MEDIUM
+        status: active
+      - mistake: Treating rank as an offset or expecting a lane without followLane
+        mechanism: rank only orders the lines on each carrier, so ranks 0, 5 and 9 give three lanes one gap apart; a followed edge from a mark without followLane takes no place and draws on the carriers; the order is frozen during a move and sorted again at rest.
+        source: docs/content/docs/(guide)/marks.mdx, src/host/follow-lanes.ts
         priority: MEDIUM
         status: active
   - name: groups

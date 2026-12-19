@@ -204,7 +204,8 @@ const traced = edges(lines, { source: 'from', target: 'to', follow: 'over' })
 - A followed edge is never bundled, routed, bridged or bent beside parallel edges; loops ignore it. The chain is recomputed as the carriers move, and picking, hovering, exports and `view.fit` with `edges` follow it.
 - `follow` cannot be combined with `waypoints` or `merge` on the same mark: `defineGraph` throws a `TypeError`.
 - A chain of any length keeps every carrier. On a map it takes the short way across the antimeridian like waypoints, and it draws on the globe; in a tilted view (view skill) it keeps its bends on its layer plane and straightens nothing.
-- `followLane: { gap, rank }` spreads followed edges that share carriers (the same whole list, or the same list reversed; two lines that share only part of their carriers overlap on the common part) into parallel lanes: `gap` in screen pixels (8 by default, the average of two neighbours' gaps), `rank` is an order key, not an offset: lanes are packed and centered on the carriers, higher rank to the left of travel, so ranks 5 and 9 sit one gap apart. No rank means 0; ties keep arrival order (mark order, then data order). Opposite directions get separate lanes; a followed edge from a mark without `followLane` draws on the carriers and takes no lane. Mitre limited to 4× the gap then bevel; lanes are laid out again only when the zoom changes by a factor of 1.25, so the screen gap drifts within that factor. Requires `follow` on the same mark.
+- `followLane: { gap, rank }` spreads followed edges into parallel lanes wherever they share a carrier, even when they share only part of their chains: each edge holds one place on every carrier it runs along, packed and centered, and its line moves across in the corner or the node where the packs differ. `gap` is in screen pixels (8 by default, the average of two neighbours' gaps). `rank` is an order key, not an offset: higher rank to the left of travel, so ranks 5 and 9 sit one gap apart; no rank means 0. Equal ranks are ordered so that lines leaving the common stretch to the left run on the left, then by arrival order (mark order, then data order). Opposite directions get separate places; a followed edge from a mark without `followLane` draws on the carriers and takes no place. The order is frozen while nodes move (drag, layout, animation) and sorted again at rest; lanes are laid out again only when the zoom changes by a factor of 1.25. Requires `follow` on the same mark.
+- The chains are laid out in slices between frames, the lines in view first; a line keeps its previous trace until a slice reaches it, and `await graph.settled()` waits for the last slice. Read the points of a followed edge only after it.
 
 ### Parallel edges and loops
 
@@ -444,9 +445,13 @@ const wrong = edges(lines, { source: 'from', target: 'to', follow: 'over', waypo
 const right = edges(lines, { source: 'from', target: 'to', follow: 'over' })
 ```
 
-### MEDIUM Expecting lanes between lines that share only part of their carriers
+### MEDIUM Reading the trace of a followed edge before `settled()`
 
-`followLane` groups edges whose whole list of carriers is the same, or the same reversed. Two lines that run along one segment and then part keep the same offset on that segment and overlap there. Give such lines their own offset in `waypoints`, or draw the shared segment once.
+The chains are computed in slices after the data is applied, and a line has no points until a slice reaches it (a line in view first). Await `graph.settled()` before reading the waypoints, exporting or measuring a followed edge; `settled()` also waits for the lane order to be sorted again after a move.
+
+### MEDIUM Treating `rank` as an offset or expecting a lane without `followLane`
+
+`rank` only orders the lines on each carrier: ranks 0, 5 and 9 give three lanes one `gap` apart, not 5 and 9 gaps. A followed edge from a mark without `followLane` takes no place and draws on the carriers, over the lanes of the others. Two lines in opposite directions on one carrier keep separate lanes. Do not look for the order to change during a drag: it is sorted again once the graph rests.
 
 ### MEDIUM Writing bridges for a map or for bundled paths
 
