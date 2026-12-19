@@ -11,15 +11,20 @@ export interface FollowContext {
   readonly zoom: () => number
   readonly boxes: () => Float32Array | null
   readonly wrap: () => boolean
+  readonly busy: () => boolean
+  readonly request: () => void
+  readonly quiet: number
 }
 
 export interface FollowHost {
   readonly issueVersion: number
+  readonly pending: boolean
   setMarks(marks: readonly Mark[]): void
   apply(changes: GraphChanges): void
   changed(scene: GraphChanges): void
   frame(): void
   collectIssues(into: AnyIssue[]): void
+  destroy(): void
 }
 
 export type FollowFactory = (
