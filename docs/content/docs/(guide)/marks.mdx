@@ -73,6 +73,7 @@ Without a color or a size, nodes take the theme color `--graph-node` and a diame
 | `ends` | object | A look and a label for each end. See [Edge ends](#edge-ends) |
 | `waypoints` | channel | Points the edge passes through. See [Waypoints](#waypoints) |
 | `follow` | channel | Keys of the edges whose trace the edge draws along. See [Follow](#follow) |
+| `followLane` | object | Gap and rank that spread followed edges into parallel lanes. See [Follow](#follow) |
 | `scales` | object | `color` and `width` scales of this mark alone. See [Scales](/docs/scales#scales-of-a-mark) |
 | `widthScale`, `minWidth` | constant | Widths that shrink when zooming out. See [Widths and zoom](#widths-and-zoom) |
 
@@ -287,6 +288,7 @@ edges(links, { source: 'from', target: 'to', follow: 'over' })
 - A followed edge is never [bundled](/docs/bundling) or [routed](/docs/routing), never jumps or is jumped over by a [bridge](/docs/routing#bridges), and does not bend apart from [parallel edges](#parallel-edges-and-loops). Loops ignore `follow`, and corners are rounded with a small default radius.
 - `follow` cannot be combined with `waypoints` or `merge` on the same mark: `defineGraph` throws a `TypeError`.
 - The chain is recomputed as the carriers move, so a drag, a layout or an animation keeps the line on its carriers. Picking, hovering, the [export](/docs/export) to PNG and SVG and `view.fit` with `edges` follow the chain too.
+- `followLane` spreads the followed edges that share the same carriers into parallel lanes: `gap` is the spacing in screen pixels (8 by default) and `rank` gives each edge its lane, the offset along the local normal being `rank` × `gap`, positive ranks to the left of the direction of travel. When no edge of a group has a rank, its lanes are centered on the carriers (arrival order, then offsets symmetric around them); in a group where some edge has a rank, unranked edges take their arrival order (mark declaration order, then data order). Lanes are laid out again once the zoom changes by a quarter (a factor of 1.25), so the gap on screen stays within that factor while zooming. Corners keep their rounding, with a mitre limited to four times the gap and a bevel beyond. `followLane` requires `follow` on the same mark.
 
 ## Edge ends
 

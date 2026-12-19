@@ -13,6 +13,7 @@ interface Link {
   readonly to: string
   readonly via?: readonly { x: number; y: number }[]
   readonly over?: readonly string[]
+  readonly rank?: number
   readonly label?: string
 }
 
@@ -45,8 +46,30 @@ const carriers: Link[] = [
 ]
 
 const followed: Link[] = [
-  { id: 'line1', from: 'a', to: 'f', over: ['t1', 't2', 't3'], label: messages.followed('A', 'F') },
-  { id: 'line2', from: 'd', to: 'f', over: ['t4', 't5'], label: messages.followed('D', 'F') },
+  {
+    id: 'line1',
+    from: 'a',
+    to: 'f',
+    over: ['t1', 't2', 't3'],
+    rank: 0,
+    label: messages.followed('A', 'F'),
+  },
+  {
+    id: 'line1b',
+    from: 'a',
+    to: 'f',
+    over: ['t1', 't2', 't3'],
+    rank: 1,
+    label: messages.followed('A', 'F'),
+  },
+  {
+    id: 'line2',
+    from: 'd',
+    to: 'f',
+    over: ['t4', 't5'],
+    rank: 0,
+    label: messages.followed('D', 'F'),
+  },
 ]
 
 const definition = defineGraph({
@@ -64,6 +87,7 @@ const definition = defineGraph({
       source: 'from',
       target: 'to',
       follow: 'over',
+      followLane: { gap: 10, rank: 'rank' },
       color: raw(() => 'var(--graph-cat-5)'),
       width: 3,
       arrow: 'target',

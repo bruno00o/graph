@@ -961,6 +961,11 @@ export interface EdgeOptions<T, N extends MarkName = MarkName, L extends MarkLay
    */
   readonly follow?: Channel<T, Key | readonly Key[]> | undefined
   /**
+   * Spreads the followed edges of this mark into parallel lanes along their chains: a gap in
+   * screen pixels and a lane rank per edge. Requires `follow` on the same mark.
+   */
+  readonly followLane?: FollowLaneOptions<T> | undefined
+  /**
    * Merges the parallel edges of this mark between two visible nodes into one aggregated edge,
    * styled by `aggregate`: `true`, or options that split the merge by a value, merge both
    * directions or set the fewest edges merged. A new definition that only changes it redraws the
@@ -1011,6 +1016,25 @@ export type EdgesBetweenGroups = 'members' | 'groups'
  * time window shows.
  */
 export type AggregateMembers = 'all' | 'window'
+
+/** Options of the `followLane` option of `edges()`: how followed edges spread into parallel lanes. */
+export interface FollowLaneOptions<T = unknown> {
+  /**
+   * Gap between two adjacent lanes, in screen pixels. The lanes are drawn in world units at the
+   * zoom of their last layout, which is redone once the zoom changes by a quarter (a factor of
+   * 1.25), so the gap on screen stays within that factor while zooming.
+   * @default 8
+   */
+  readonly gap?: number | undefined
+  /**
+   * Lane rank of each edge: the offset of its chain along the local normal is `rank` times `gap`,
+   * positive ranks to the left of the direction of travel. Edges that share the same carriers
+   * draw as parallel lanes ordered by rank. When no edge of a group has a rank, the lanes are
+   * centered on the carriers; otherwise unranked edges take their arrival order (mark
+   * declaration order, then data order).
+   */
+  readonly rank?: Channel<T, number> | undefined
+}
 
 /** Options of the `merge` option of `edges()`: which parallel edges draw as one. */
 export interface EdgeMergeOptions<T> {
@@ -1166,6 +1190,7 @@ export type AggregateEdgeOptions<T> = Omit<
   | 'target'
   | 'supportedBy'
   | 'follow'
+  | 'followLane'
   | 'merge'
   | 'aggregate'
   | 'aggregateMembers'

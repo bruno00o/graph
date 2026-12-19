@@ -343,6 +343,9 @@ function checkFollow(marks: readonly Mark[]): void {
   for (const mark of marks) {
     if (mark.type !== 'edges') continue
     const options = (mark as EdgeMark<unknown>).options
+    if (options.followLane !== undefined && options.follow === undefined) {
+      throw new TypeError('defineGraph: followLane requires follow on the same edge mark')
+    }
     if (options.follow === undefined) continue
     if (options.waypoints !== undefined || options.merge) {
       throw new TypeError('defineGraph: an edge mark cannot combine follow with waypoints or merge')

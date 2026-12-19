@@ -9,6 +9,27 @@ import type { EdgeMark, Key, Mark } from '../types'
 
 export const followCornerRadius = 16
 
+const followLaneGap = 8
+const laneMitreLimit = 4
+const laneZoomStep = 1.25
+
+function groupOf(keys: readonly Key[]): string {
+  let group = ''
+  for (const key of keys) {
+    group +=
+      typeof key === 'number'
+        ? `n${key};`
+        : typeof key === 'string'
+          ? `s${key.length}:${key}`
+          : 'x;'
+  }
+  return group
+}
+
+function rankOf(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null
+}
+
 type Read = (datum: unknown) => unknown
 
 type Store = NonNullable<EdgeColumns['waypoints']>
@@ -21,7 +42,10 @@ class ChainFollow implements FollowHost {
   readonly #model: GraphModel
   readonly #context: FollowContext
   readonly #readers = new WeakMap<EdgeMark<unknown>, Read | null>()
+  readonly #lanes = new WeakMap<EdgeMark<unknown>, { gap: number; rank: Read | null } | null>()
+  readonly #markOrder = new Map<EdgeMark<unknown>, number>()
   readonly #lists = new Map<Key, readonly Key[]>()
+  readonly #ranks = new Map<Key, number>()
   readonly #missing = new Map<Key, Set<Key>>()
   readonly #start = emptyOutline()
   readonly #end = emptyOutline()
@@ -41,6 +65,10 @@ class ChainFollow implements FollowHost {
   #positionsVersion = -1
   #applied: GraphChanges | null = null
   #order: Key[] = []
+  #multipliers = new Map<Key, number>()
+  #relaned: Key[] = []
+  #laned: Key[] = []
+  #laneZoom = Number.NaN
   #orderVersion = -1
 
   constructor(model: GraphModel, context: FollowContext) {
@@ -57,6 +85,10 @@ class ChainFollow implements FollowHost {
   }
 
   setMarks(marks: readonly Mark[]): void {
+    this.#markOrder.clear()
+    marks.forEach((mark, index) => {
+      if (mark.type === 'edges') this.#markOrder.set(mark as EdgeMark<unknown>, index)
+    })
     if (this.#active) return
     this.#active = marks.some(
       (mark) => mark.type === 'edges' && (mark as EdgeMark<unknown>).options.follow !== undefined,
@@ -79,6 +111,7 @@ class ChainFollow implements FollowHost {
     for (const { key } of removed) {
       if (model.edge(key)) continue
       if (this.#unlink(key)) changed = true
+      if (this.#ranks.delete(key)) changed = true
       const dependents = up?.get(key)
       if (!dependents || dependents.length === 0) continue
       changed = true
@@ -91,6 +124,7 @@ class ChainFollow implements FollowHost {
     }
     let lastMark: EdgeMark<unknown> | null = null
     let read: Read | null = null
+    let lane: { gap: number; rank: Read | null } | null = null
     for (const refs of [edges.added, edges.updated]) {
       for (const { key, index } of refs) {
         const record = model.edgeAt(index)
@@ -98,16 +132,22 @@ class ChainFollow implements FollowHost {
         if (record.mark !== lastMark) {
           lastMark = record.mark
           read = this.#reader(lastMark)
+          lane = this.#lane(lastMark)
         }
         if (!read) {
           if (this.#unlink(key)) changed = true
+          if (this.#ranks.delete(key)) changed = true
           continue
         }
         const keys = carriersOf(read(record.datum))
+        const rank = lane?.rank ? rankOf(lane.rank(record.datum)) : null
         const before = this.#lists.get(key) ?? null
-        if (keys === before) continue
+        const beforeRank = this.#ranks.get(key) ?? null
+        if (keys === before && rank === beforeRank) continue
         changed = true
         if (before) this.#unlink(key)
+        if (rank === null) this.#ranks.delete(key)
+        else this.#ranks.set(key, rank)
         if (keys === null) continue
         this.#lists.set(key, keys)
         if (this.#followers) this.#link(this.#followers, key, keys)
@@ -130,6 +170,7 @@ class ChainFollow implements FollowHost {
     if (!this.#active) return
     const model = this.#model
     this.#lists.clear()
+    this.#ranks.clear()
     this.#followers = null
     this.#incident = null
     if (this.#missing.size > 0) {
@@ -142,6 +183,10 @@ class ChainFollow implements FollowHost {
       const keys = carriersOf(read(record.datum))
       if (keys === null) continue
       this.#lists.set(record.key, keys)
+      const lane = this.#lane(record.mark)
+      const rank = lane?.rank ? rankOf(lane.rank(record.datum)) : null
+      if (rank === null) this.#ranks.delete(record.key)
+      else this.#ranks.set(record.key, rank)
       for (const carrier of keys) {
         if (isKey(carrier) && !model.edge(carrier)) this.#miss(carrier, record.key)
       }
@@ -168,6 +213,7 @@ class ChainFollow implements FollowHost {
       return
     }
     if (shifted && moved) for (const index of moved) this.#seedNodes.push(index)
+    this.#rezoom()
     if (this.#seedNodes.length === 0 && this.#seedEdges.size === 0) return
     this.#recomputeDirty()
   }
@@ -176,6 +222,16 @@ class ChainFollow implements FollowHost {
     for (const [carrier, keys] of this.#missing) {
       for (const key of keys) into.push({ type: 'missing-carrier', kind: 'edges', key, carrier })
     }
+  }
+
+  #rezoom(): void {
+    const zoom = this.#context.zoom()
+    const reference = this.#laneZoom
+    if (!(zoom > reference * laneZoomStep || zoom * laneZoomStep < reference)) return
+    this.#ordered()
+    if (this.#laned.length === 0) return
+    this.#laneZoom = zoom
+    for (const key of this.#laned) this.#seedEdges.add(key)
   }
 
   #seed(changes: GraphChanges): void {
@@ -199,6 +255,21 @@ class ChainFollow implements FollowHost {
       this.#readers.set(mark, read)
     }
     return read
+  }
+
+  #lane(mark: EdgeMark<unknown>): { gap: number; rank: Read | null } | null {
+    let lane = this.#lanes.get(mark)
+    if (lane === undefined) {
+      const options = mark.options.followLane
+      lane = options
+        ? {
+            gap: options.gap ?? followLaneGap,
+            rank: options.rank === undefined ? null : toAccessor(options.rank),
+          }
+        : null
+      this.#lanes.set(mark, lane)
+    }
+    return lane
   }
 
   #miss(carrier: Key, key: Key): void {
@@ -303,8 +374,40 @@ class ChainFollow implements FollowHost {
     order.sort((a, b) => (depths.get(a) ?? 0) - (depths.get(b) ?? 0))
     this.#order = order
     this.#depths = depths
+    const groups = new Map<string, Key[]>()
+    for (const key of order) {
+      const keys = this.#lists.get(key)
+      if (!keys) continue
+      const group = groupOf(keys)
+      const groupKeys = groups.get(group)
+      if (groupKeys) groupKeys.push(key)
+      else groups.set(group, [key])
+    }
+    const multipliers = new Map<Key, number>()
+    const before = this.#multipliers
+    const laned: Key[] = []
+    for (const groupKeys of groups.values()) {
+      groupKeys.sort((a, b) => this.#arrival(a) - this.#arrival(b))
+      const centered = groupKeys.length > 1 && !groupKeys.some((key) => this.#ranks.has(key))
+      const shift = centered ? (groupKeys.length - 1) / 2 : 0
+      groupKeys.forEach((key, index) => {
+        const mark = this.#model.edge(key)?.mark
+        const multiplier = mark && this.#lane(mark) ? (this.#ranks.get(key) ?? index - shift) : 0
+        multipliers.set(key, multiplier)
+        if (multiplier !== 0) laned.push(key)
+        if (multiplier !== (before.get(key) ?? 0)) this.#relaned.push(key)
+      })
+    }
+    this.#multipliers = multipliers
+    this.#laned = laned
     this.#orderVersion = this.#version
     return order
+  }
+
+  #arrival(key: Key): number {
+    const record = this.#model.edge(key)
+    if (!record) return 0
+    return (this.#markOrder.get(record.mark) ?? 0) * 1e6 + record.order
   }
 
   #mark(key: Key, cap: number): void {
@@ -320,7 +423,10 @@ class ChainFollow implements FollowHost {
     if (!store) return
     const zoom = this.#context.zoom()
     const boxes = this.#context.boxes()
-    for (const key of this.#ordered()) this.#recomputeOne(key, store, zoom, boxes)
+    this.#laneZoom = zoom
+    const order = this.#ordered()
+    this.#relaned.length = 0
+    for (const key of order) this.#recomputeOne(key, store, zoom, boxes)
   }
 
   #recomputeDirty(): void {
@@ -329,6 +435,9 @@ class ChainFollow implements FollowHost {
       this.#forgetSeeds()
       return
     }
+    this.#ordered()
+    for (const key of this.#relaned) this.#seedEdges.add(key)
+    this.#relaned.length = 0
     const up = this.#upward()
     const cap = Math.max(8, this.#lists.size >> 3)
     this.#dirty.clear()
@@ -360,7 +469,6 @@ class ChainFollow implements FollowHost {
       this.#recomputeAll()
       return
     }
-    this.#ordered()
     const depths = this.#depths
     const keys = [...this.#dirty].sort((a, b) => (depths.get(a) ?? 0) - (depths.get(b) ?? 0))
     const zoom = this.#context.zoom()
@@ -439,11 +547,63 @@ class ChainFollow implements FollowHost {
     )
     const count = this.#shape.count
     const inner: number[][] = []
-    for (let k = 1; k < count - 1; k++) {
-      inner.push([this.#shape.xs[k] ?? 0, this.#shape.ys[k] ?? 0])
+    const lane = this.#lane(record.mark)
+    const multiplier = this.#multipliers.get(key) ?? 0
+    const scale = this.#laneZoom > 0 ? this.#laneZoom : zoom > 0 ? zoom : 1
+    const gap = lane && multiplier !== 0 ? (lane.gap * multiplier) / scale : 0
+    if (gap === 0) {
+      for (let k = 1; k < count - 1; k++) {
+        inner.push([this.#shape.xs[k] ?? 0, this.#shape.ys[k] ?? 0])
+      }
+    } else {
+      this.#offset(count, gap, inner)
     }
     if (this.#same(store, record.index, inner)) return
     store.set(record.index, inner)
+  }
+
+  #offset(count: number, d: number, into: number[][]): void {
+    const xs = this.#shape.xs
+    const ys = this.#shape.ys
+    for (let k = 1; k < count - 1; k++) {
+      const x = xs[k] ?? 0
+      const y = ys[k] ?? 0
+      let ax = x - (xs[k - 1] ?? 0)
+      let ay = y - (ys[k - 1] ?? 0)
+      let bx = (xs[k + 1] ?? 0) - x
+      let by = (ys[k + 1] ?? 0) - y
+      const la = Math.hypot(ax, ay)
+      const lb = Math.hypot(bx, by)
+      if (la < 1e-9 || lb < 1e-9) {
+        into.push([x, y])
+        continue
+      }
+      ax /= la
+      ay /= la
+      bx /= lb
+      by /= lb
+      const n1x = -ay
+      const n1y = ax
+      const n2x = -by
+      const n2y = bx
+      let nx = n1x + n2x
+      let ny = n1y + n2y
+      const ln = Math.hypot(nx, ny)
+      if (ln < 1e-9) {
+        into.push([x + n1x * d, y + n1y * d])
+        continue
+      }
+      nx /= ln
+      ny /= ln
+      const dot = nx * n1x + ny * n1y
+      const ratio = dot > 1e-9 ? 1 / dot : laneMitreLimit + 1
+      if (ratio > laneMitreLimit) {
+        into.push([x + n1x * d, y + n1y * d])
+        into.push([x + n2x * d, y + n2y * d])
+      } else {
+        into.push([x + nx * d * ratio, y + ny * d * ratio])
+      }
+    }
   }
 
   #same(store: Store, index: number, inner: number[][]): boolean {
