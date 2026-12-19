@@ -558,6 +558,7 @@ export function createGraphCore<
     positions,
     zoom: () => store.get().view.zoom,
     boxes: routeBoxes,
+    wrap: () => surface.onMap,
   }
   function followHost(): FollowHost | null {
     if (traces || !followDeclared) return traces

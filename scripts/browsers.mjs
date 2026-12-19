@@ -49,6 +49,8 @@ const pngPages = ['headless-png']
 const queryPages = [
   { name: 'map-stack', page: 'map', query: 'stack' },
   { name: 'map-waypoints', page: 'map', query: 'waypoints&projection=mercator' },
+  { name: 'map-follow', page: 'map', query: 'follow&projection=mercator' },
+  { name: 'map-follow-globe', page: 'map', query: 'follow' },
   { name: 'map-shapes', page: 'map', query: 'shapes' },
   { name: 'map-shapes-flat', page: 'map', query: 'shapes&projection=mercator' },
   { name: 'map-pinned', page: 'map', query: 'shapes&pinned' },

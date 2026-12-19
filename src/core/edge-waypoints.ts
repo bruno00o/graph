@@ -64,8 +64,9 @@ export class EdgeWaypoints {
     return this.used - this.garbage
   }
 
-  set(edge: number, input: unknown): void {
+  set(edge: number, input: unknown, geo = false): void {
     const read = input === null || input === undefined ? 0 : this.#parse(input)
+    if (read > 0 && geo) this.#isGeo = true
     if (read === 0) {
       this.clear(edge)
       return
