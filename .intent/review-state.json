@@ -3,10 +3,10 @@
   "baseline": "651f9b710b92a59b04c2b3fd7b84c1be53f8a920",
   "items": {
     "skill:skills/core/SKILL.md": {
-      "fingerprint": "6e7c0b64026090227771ed437a1cf02b8670c97bc79f7b61969cd09452be85a6",
+      "fingerprint": "785420a5f22a9bec5f9104f713bd5f8bbbe32bf898da42d748b39aa9015d4850",
       "snapshot": {
         "docs/content/docs/(guide)/browser-support.mdx": "dda9c7292fcefb72f4bb9445b9133d5afff660d329522438453f1574e730d5fb",
-        "docs/content/docs/(guide)/data.mdx": "161848cdc1f5d694c0e2124c29c9feed224b88cd9aae6a8e9ff1840d26f0ac09",
+        "docs/content/docs/(guide)/data.mdx": "653ad04938d0ee97cee83e9e11b2c2c948902798d82e41230146698652358ac2",
         "docs/content/docs/(guide)/installation.mdx": "9ff2cb595edac9d578a2b3c36913e19bf541edb6503987d630afdc647b897d16",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
         "docs/content/docs/(guide)/quick-start.mdx": "d237e0b32f690a3f42e8e28f171d4ffc290e1692286222354f70665cd8884c67",
@@ -22,26 +22,26 @@
         "skills/core/references/live-data.md": "93ea5f644e8bac16d887a869f5d9b9e9dd7bb04f35dee1d568e027df718cbb3f",
         "skills/core/references/looks.md": "8dac5045b54fba33fe4bc9e24fe69c5bd87bc2bb2e4025fd04d3c934dc09b253",
         "skills/core/references/rendering.md": "cfb6deb2f608c0942e0e82c93f58007ad9adcff8afcaadcf9e6ef11429766526",
-        "src/core/issues.ts": "96cde3472ef876d05d7aa40fe160daa8b1ddd9b66ebbf20cc2865bedc1ef8a9e",
+        "src/core/issues.ts": "4597962cbf99b7e8c651bafc24fcd659bb1641f4d67f76a576776bcf90d34775",
         "src/core/live-source.ts": "c8238bcf8d17ae8be6bbc2a948e19f78be3b936f7f9a1089b6a5ff9d1ecbd856",
         "src/core/looks.ts": "0768ec07ec80bc7d12f79e31a6464c273a6b145e335bd05925f61abccd281efc",
         "src/core/raw.ts": "d04297fb30d75cc597292405bcf74258cb0e62df5eeecd29305829e20b0b1dff",
         "src/core/source-table.ts": "3bc90f8855746a955ada1736dfe74de42da79f6b63867bd510ef376e836f405d",
-        "src/define-graph.ts": "a49f9f66c0b381779b0b7b0b37547e8fccc69eb3b96b964a9c679fed3aae0cbf",
-        "src/host/data-reads.ts": "95591b8b9ebd42614683045453cf320ec871aa833e937809723add52d8583b0b",
+        "src/define-graph.ts": "545dbdd82e809cc569f0c1378d7a19050cfb5e1152a79603fc5dc4920723e6d1",
+        "src/host/data-reads.ts": "eb28d5f7787ec7cae028331f4b4e0eb6585fda59d74284e705b725ff29dab368",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
-        "src/host/graph-core.ts": "3646b6122dfad8d178734c911edf5b31f1ccc0638e1d2e1771882a9ff6db48f5",
+        "src/host/graph-core.ts": "6a3fcc7e12754d08a7039b82b589ee39c8793e1afab3e13e322d4798a4316b79",
         "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
         "src/host/render-host.ts": "ace818056167b36b66041782a5268321bcef150a4f2c83117915b1945c249ebf",
-        "src/index.ts": "28373976b310c307fc637b60c3868b2bdbd2c0539acccf08fea7403631bc2769",
+        "src/index.ts": "f0098bec04862a7b5e144874c966b9e0c695330eaa6b6d78b49a232082ab405c",
         "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945",
+        "src/types.ts": "da897c72bfe9a39e698fc3c2a26eb67cbbaaa749f19e1088d6509b10bb140202",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
         "skills/core/SKILL.md"
       ]
@@ -69,17 +69,17 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "99241e547af3edaa782374188b0f71c54d126f7e6cf60991cce1e6c7dc32b806",
+      "fingerprint": "2a217d426d4e196c1e98082c42491d92d1b52e9990e3a809fd68ac5ab1a299ad",
       "snapshot": {
-        "_artifacts/domain_map.yaml": "5b09d061986146904a1b7e4ae891480312755a614c4d4eb5b2facc396f38c22e",
-        "_artifacts/skill_spec.md": "51ccb37ce0217294d96353079b63a7d1fac7e3536db03b9029bbc8306d9b301d",
-        "_artifacts/skill_tree.yaml": "0f50cde7aff4fcbd4f4e53a127024cfd395fb1648ca141388cae9267654544d2",
+        "_artifacts/domain_map.yaml": "0538d502367cbba3c68fef9945d8170ba34a6b934fd8fecb586acd8a9094f817",
+        "_artifacts/skill_spec.md": "a2fbb546f88f990ae292f184927d71588425004abb514b5b328e6935bf4d6ca9",
+        "_artifacts/skill_tree.yaml": "99e727aedf10111135ef6b7ada9e574c0430474076b46e544490119ed0fbcbc8",
         "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
         "docs/content/docs/(guide)/analysis.mdx": "43806fae9759edda6ac67efb7235e6609260d9f61012479d7a230fc9f8e882a4",
         "docs/content/docs/(guide)/browser-support.mdx": "dda9c7292fcefb72f4bb9445b9133d5afff660d329522438453f1574e730d5fb",
         "docs/content/docs/(guide)/bundling.mdx": "2e7ce5553a531b1f791438feb857d2a29b765ce34c965dfac7e305de5b22c8a8",
         "docs/content/docs/(guide)/cypher.mdx": "28358088adf95d4075fa90b91a9d44e62cc7fe17a057cbf87a4f7c9545871ca8",
-        "docs/content/docs/(guide)/data.mdx": "161848cdc1f5d694c0e2124c29c9feed224b88cd9aae6a8e9ff1840d26f0ac09",
+        "docs/content/docs/(guide)/data.mdx": "653ad04938d0ee97cee83e9e11b2c2c948902798d82e41230146698652358ac2",
         "docs/content/docs/(guide)/devtools.mdx": "a5b5fda977b664a437482af9c59e62691f6a7321bdbdcbf271f0b45888bbe900",
         "docs/content/docs/(guide)/drawing-layers.mdx": "bd972c6ae70efe7a279b9d1af7edccfda418ff5f3dc39d7d38c2327d5b081b11",
         "docs/content/docs/(guide)/editing-shapes.mdx": "838c2e86b6407710b595b77a097b610fa3308e370fd0a7948b52bcdc700596bb",
@@ -94,7 +94,7 @@
         "docs/content/docs/(guide)/lens.mdx": "175c2f78a9f174344d13cdc9b2383b50a40ecf65d00e189995182503676eaf5a",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
-        "docs/content/docs/(guide)/marks.mdx": "55778a8e3a802d181df54396ab4af0537353cb57c414f56189aee260539f03fe",
+        "docs/content/docs/(guide)/marks.mdx": "3df4eebf033f4ecb70865f8cbccb49957e4d29b893aa59ec22d86eced9c9aefb",
         "docs/content/docs/(guide)/minimap-and-legend.mdx": "f98c362b2e69761406e2afe2b8d8085e36056d75414982c5cf450c57cc20f66c",
         "docs/content/docs/(guide)/multilayer.mdx": "5d2b375c32c23813b510704e49675482ae450937219c8aaa5c1405b2de387c01",
         "docs/content/docs/(guide)/paths.mdx": "79762b1900e766831d6f3945c9c0c53d9155a91f59458ef9cd43099284fd2790",
@@ -127,7 +127,7 @@
         "docs/content/docs/api/cypher-graph.mdx": "f78a2096a958c625e497769bb7d6d515bfc19928b63ee80223f9a180c26ae5c6",
         "docs/content/docs/api/define-graph.mdx": "9aa95671b792fa967856461053da8ff776f420086fbb6a2b23eefc54da508f3d",
         "docs/content/docs/api/devtools.mdx": "154824212bf4f7394efc66231f3678d5984db846a40d95b2c8288e401b67746f",
-        "docs/content/docs/api/edges.mdx": "141c9a3dc77965c48f6553f631ced99832a67bb56af4d5972a188e9cebf39877",
+        "docs/content/docs/api/edges.mdx": "28a2c7d656ebeba11412010398d35acf8d4cae1cbe270a10a77932cbebece63f",
         "docs/content/docs/api/editor.mdx": "2e72adfd0f2ee2156b57d8b2af0569226d33708ca389f0c8cf38ed2350799b0f",
         "docs/content/docs/api/events.mdx": "3c24885ad9da3b9ff56a164e0b5dbb71c6cdff458352e3adafba0180e9e4bcd1",
         "docs/content/docs/api/export.mdx": "1332912b0787d211741b7c1baa30ff981f7e204e8d27610fefe3f082ce694090",
@@ -171,7 +171,7 @@
         "skills/core/references/rendering.md": "cfb6deb2f608c0942e0e82c93f58007ad9adcff8afcaadcf9e6ef11429766526",
         "skills/cypher/SKILL.md": "0efc1906d9f86083e9505b268990f293150e2b6c6300302816aee565ce2a6887",
         "skills/cypher/references/large-results.md": "92249a1b0cba5ec7dbae76488f6ac3f649a27f81416a9bbdaae1364b9b8fdcc0",
-        "skills/edges/SKILL.md": "0a0d088631ff5beeba72707850a73905b20f207ce4c643e75418ce7ce577f5fe",
+        "skills/edges/SKILL.md": "4d14950bb682f3ca88fe287a9e5879eeafbcb5b2f66dac5e0f2e65b667a03683",
         "skills/editor/SKILL.md": "22516a25f165df9503c6c88b4a913e8279a289c08e962268938fa1bb155f0b9b",
         "skills/editor/references/persistence.md": "d1da99f00e7dc839d3ef3c0510d62fba5a438634bd9e014a9791e809a86aedd0",
         "skills/editor/references/presence.md": "870cfcffa895be4a1b0c80ce72d3f550516cb5c186ccd59048faabc68bb8fed0",
@@ -193,9 +193,9 @@
         "skills/layouts/references/layer-edges.md": "024549a12c053a3c486b264bb121a680415c8fbb79afd7e98041df69bf66aed2",
         "skills/layouts/references/progress.md": "5b258bcdee55644d9d589b97014c2508eb226eae8fddf730861b49a27ddb06b3",
         "skills/layouts/references/saving-arrangements.md": "04eee97bf1923afa4c3ba42f7049ba331e3b7eec41df24bcd09656e3b9d6e340",
-        "skills/map/SKILL.md": "4ad631e5a22128474b755c0108ba2f83c353b6abfcfa0787fe3e9131c9e9847a",
+        "skills/map/SKILL.md": "927deac149d5738004c497ecbfb53649e48f7699caaa1be3893db5f10d4bb33e",
         "skills/map/references/surfaces.md": "674dd4af13ae21a4e457ed34d1a657176b4874f8984478f70769385103ad830d",
-        "skills/multilayer/SKILL.md": "8a725a111f5c6dc066f73894012a303330b0236805b333c47beeeb4da5377752",
+        "skills/multilayer/SKILL.md": "a939a9bede58e197128ccbaab680560947f6d33bbedd83f94ac20f681b2a5cce",
         "skills/paths/SKILL.md": "ce4deee72489d0eb1f5f5dbe0ff4fb737415e9dd5523e7f7f0b154ab0cd4dd59",
         "skills/paths/references/analysis.md": "dacb61475469855dca4883dd83964807af52a1ceaf4d58039a993f2e2b0f15e3",
         "skills/react/SKILL.md": "f1b9a9bbf9d8a1e4bd88a2b3a29e0a2b08576d32783ebea1e534434522b85e57",
@@ -216,8 +216,8 @@
         "skills/tools/references/hulls.md": "be59e08cbce460403bf959cd29136a311b4636b88fa1e087315fc30f5704d79b",
         "skills/tools/references/legend-entries.md": "4324ca593103825c306c5aa655f931078cda0c46034845ccca01da9125b5fc8c",
         "skills/tools/references/previews.md": "c05b3fdf2af3ef2bf8d7909b3d35cdcd79d18fa4bb7a6c25e38d8f3c784bb319",
-        "skills/view/SKILL.md": "958e2ffb0f531d0fb3ffc00146a609a97711d3a3efbee3d170bfc152e00e95d9",
-        "skills/view/references/tilt.md": "04a17de522ff632c3f5e5ad00164dbfea99c73151c878e4b7288ed7af32a4b91",
+        "skills/view/SKILL.md": "b6bb1911df3b1b6bc4687a02e771d2ecbc6f8a91ca129eb037b46fabad36fb11",
+        "skills/view/references/tilt.md": "1c5721d0c7f6442dbc08c9337ba49191372daf3b8c34d45cb9fbe93181ec629d",
         "skills/view/references/zoom-clusters.md": "46e06513d043808b6c0fed2043b75c6d018294088c728ccedd9f92d14a432296",
         "src/agent/act.ts": "ade8054a4e2cddd54b9d9d7c7693467288e6b5ae4837fffe7cdfef8a994ba451",
         "src/agent/agent.ts": "679656ad864884ff43b26d3f448dc203200b10066f9834cf3cef70d5090a34cf",
@@ -238,7 +238,7 @@
         "src/core/geo.ts": "086260640f45190182b6ff576227d98fcf7e2c267a936283d4f7e3a2960135d0",
         "src/core/hierarchy.ts": "8f32d5b30633fe9a6b042d5ddf81d4fb6716f1119aaba940773c07d9e55b839d",
         "src/core/history.ts": "be05f8fb5ae4f7f681c89697e072f3b0537b9442ed01d937b8db4378273f0812",
-        "src/core/issues.ts": "96cde3472ef876d05d7aa40fe160daa8b1ddd9b66ebbf20cc2865bedc1ef8a9e",
+        "src/core/issues.ts": "4597962cbf99b7e8c651bafc24fcd659bb1641f4d67f76a576776bcf90d34775",
         "src/core/lasso.ts": "30064efdc38e378c728b8795c9fa90ad1e6eb4b30c558e22fb082bf037ab120a",
         "src/core/layout-slots.ts": "fda731a422e2ff5b9798e5212ae907c4c6ca5b4d9d1a5aeb229f49f6362f85ac",
         "src/core/live-source.ts": "c8238bcf8d17ae8be6bbc2a948e19f78be3b936f7f9a1089b6a5ff9d1ecbd856",
@@ -263,7 +263,7 @@
         "src/db/persist-shapes.ts": "957b4139f282a9bcde37ececc75d3feb1e2206fc36b0aaa2b2221c7dfe5cf716",
         "src/db/presence.ts": "92ada31a3dc5e3f9b3b12e81c2a49f21fd7dd1086adee94b04cd207e8cb87d9e",
         "src/db/subset.ts": "23364a86c1db26a77d85371f1b6e101addc5eb0352500ad63208aec4d3d93398",
-        "src/define-graph.ts": "a49f9f66c0b381779b0b7b0b37547e8fccc69eb3b96b964a9c679fed3aae0cbf",
+        "src/define-graph.ts": "545dbdd82e809cc569f0c1378d7a19050cfb5e1152a79603fc5dc4920723e6d1",
         "src/devtools/index.ts": "3d9e3657b1c8b4badaf7e87d7fb1ad7957704a026623287e30d017565a9619cc",
         "src/devtools/react.tsx": "015b341e7b502b5942a8b1c5f5c83fe2c87b46f234dcf332e5367f72e2de4cfa",
         "src/editor/draw.ts": "a22f89beef72156dd3d25dea462a60bb2c3e72a9557067ca2a15e75c1aa3eaeb",
@@ -296,13 +296,14 @@
         "src/history/presence.ts": "a7d46e8c3afa1ede44a1c226919fcfc33c8424e67c90436cc0b8a4e418062207",
         "src/host/anchors.ts": "a7316dccbd620427131ac3a6b0d83387ebe01228a26318578f758eb0e6c44076",
         "src/host/canvas-surface.ts": "e63d7f2a0190ae83956269c42c3d00bd172037a24a42d4bd603207eca74e41b3",
-        "src/host/data-reads.ts": "95591b8b9ebd42614683045453cf320ec871aa833e937809723add52d8583b0b",
+        "src/host/data-reads.ts": "eb28d5f7787ec7cae028331f4b4e0eb6585fda59d74284e705b725ff29dab368",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/drag-follow.ts": "dfea39ab59d67390337edea2b6cf2c77f8bb29f08a08c3f6a3791624f0644ef9",
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
         "src/host/folding.ts": "7ed32732fc207a3813be2f0905e50e63c8a99dd7f18fd30f2e18d9a4b21c3304",
-        "src/host/graph-core.ts": "3646b6122dfad8d178734c911edf5b31f1ccc0638e1d2e1771882a9ff6db48f5",
+        "src/host/follow.ts": "e3812c3068bac43b2e65159fb329f061f217ebd766a028b1b278a9b2efd32cd1",
+        "src/host/graph-core.ts": "6a3fcc7e12754d08a7039b82b589ee39c8793e1afab3e13e322d4798a4316b79",
         "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
         "src/host/keyboard-input.ts": "a8fe9d8028121e239c792043eee78280ec6292175007998b85ec3310aa50dda1",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
@@ -320,7 +321,7 @@
         "src/host/view-control.ts": "22115edebda4e03764c0dac94e949fbee90bbe218c6f3f20a595acdc88578d3d",
         "src/host/wheel-glide.ts": "d1fe92a37e3703e3f134f775f56c1f7cd6afcca705acbc1db236c674015ff87a",
         "src/hulls.ts": "0d083a6b8c4374b8d1a5d1cba2796ed8e00206e9968a489227464bc7000cd2ca",
-        "src/index.ts": "28373976b310c307fc637b60c3868b2bdbd2c0539acccf08fea7403631bc2769",
+        "src/index.ts": "f0098bec04862a7b5e144874c966b9e0c695330eaa6b6d78b49a232082ab405c",
         "src/layouts/chains/index.ts": "788eec6f8bf225845c2e3a3542028e7803a9f99bd49ef9ee4fb005cc760aae80",
         "src/layouts/force/follow.ts": "3952fde1d1a2546477efc5b48f72c2c8749ab8e6d94d2c36c8a902ee4feca485",
         "src/layouts/force/index.ts": "2230cc1884c6a1f676038071bcdce4ffe4e0f03b20f490b76c11979487bc26e3",
@@ -364,14 +365,14 @@
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "23befbf7169c34e676f7bc589bd1f1126a11bf30babcc23330f319ec3a48bf9a",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945",
+        "src/types.ts": "da897c72bfe9a39e698fc3c2a26eb67cbbaaa749f19e1088d6509b10bb140202",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "updated",
-      "reason": "domain_map and skill_spec aligned for view, interaction and styling.",
+      "reason": "domain_map, skill_spec and skill_tree aligned for edges, map, multilayer and view.",
       "evidence": [
         "_artifacts/domain_map.yaml"
       ]
@@ -420,29 +421,30 @@
       ]
     },
     "skill:skills/edges/SKILL.md": {
-      "fingerprint": "48f75fdad0ed41f520d70afa098a1c28095c000b224b7e7695d7fb94e66a69f2",
+      "fingerprint": "d5b2342a956d5eb60f5d17d34a791e6196b9a67a8206b212fbbf309421307520",
       "snapshot": {
         "docs/content/docs/(guide)/bundling.mdx": "2e7ce5553a531b1f791438feb857d2a29b765ce34c965dfac7e305de5b22c8a8",
         "docs/content/docs/(guide)/labels.mdx": "aab4ca7eb5e86a40ac64614e2455fa219745bb5edeea3571ae2e57a386d4caee",
-        "docs/content/docs/(guide)/marks.mdx": "55778a8e3a802d181df54396ab4af0537353cb57c414f56189aee260539f03fe",
+        "docs/content/docs/(guide)/marks.mdx": "3df4eebf033f4ecb70865f8cbccb49957e4d29b893aa59ec22d86eced9c9aefb",
         "docs/content/docs/(guide)/routing.mdx": "fccaa9b9054028a68aa567a0a0de7a9bd7425015dd37b256a770afc23a853c1d",
         "docs/content/docs/api/bundling.mdx": "da6d79979c997144343299a7a5083996fd91f383d8949973c3caf4d3cafcddf7",
-        "docs/content/docs/api/edges.mdx": "141c9a3dc77965c48f6553f631ced99832a67bb56af4d5972a188e9cebf39877",
+        "docs/content/docs/api/edges.mdx": "28a2c7d656ebeba11412010398d35acf8d4cae1cbe270a10a77932cbebece63f",
         "docs/content/docs/api/routing.mdx": "d24ae8bbeaf2cc8e8eef1633f70c1c2a76f51ef0502537b2e3d27a8d7e92582d",
-        "skills/edges/SKILL.md": "0a0d088631ff5beeba72707850a73905b20f207ce4c643e75418ce7ce577f5fe",
+        "skills/edges/SKILL.md": "4d14950bb682f3ca88fe287a9e5879eeafbcb5b2f66dac5e0f2e65b667a03683",
         "src/bundling/density.ts": "607e5b3d0bc8e84719501ee527969d5d9cbd933d59f20895689bd73f6d97ee9a",
         "src/bundling/index.ts": "7c2e3fd87f422daddb5dbeb055946a8a413e1f41b09fda3f4e332ae58a9aea07",
         "src/core/width-scale.ts": "50c4c93ce11bc11bc724beb23b6a95ff362c9d5eaa912c8cb1a54686b072deb9",
+        "src/host/follow.ts": "e3812c3068bac43b2e65159fb329f061f217ebd766a028b1b278a9b2efd32cd1",
         "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
         "src/routing/index.ts": "e6f8da80b2b57a5ae39d9db8bf8985ce992c4c590908908b51fa8607a32ca958",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945",
+        "src/types.ts": "da897c72bfe9a39e698fc3c2a26eb67cbbaaa749f19e1088d6509b10bb140202",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
-      "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
+      "outcome": "updated",
+      "reason": "follow and followLane: chains of any length, lanes ordered by rank, map and tilted behavior, two failure modes.",
       "evidence": [
-        "skills/edges/SKILL.md"
+        "src/host/follow.ts"
       ]
     },
     "skill:skills/export/SKILL.md": {
@@ -490,7 +492,7 @@
       ]
     },
     "skill:skills/groups/SKILL.md": {
-      "fingerprint": "cf5cd5cdec05b93196694389defc1040165d858e2df47ea256f918b7d8614d70",
+      "fingerprint": "1168e5f2728f4287b8663d8770d41c881429837f3820ba625dee35d255b39f97",
       "snapshot": {
         "docs/content/docs/(guide)/groups.mdx": "b375fcb8e297b37af0514a74f6d743035334aba87a3b8151f724f2275031d8de",
         "docs/content/docs/(guide)/transformations.mdx": "a4f2088314b1b841858515f0b12d568b06efa17c92aee6039a35d370c58205cc",
@@ -509,17 +511,17 @@
         "src/host/picking.ts": "1dee1df469f9c890593616f3cc19515081e36c9a975608433f044258614a86e7",
         "src/host/room.ts": "c2517058a75a98a2de8bcf944d65f22517305f47e92cb02f64df866114858a4a",
         "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "da897c72bfe9a39e698fc3c2a26eb67cbbaaa749f19e1088d6509b10bb140202"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
         "skills/groups/SKILL.md"
       ]
     },
     "skill:skills/interaction/SKILL.md": {
-      "fingerprint": "4fe5edca1617514b6469306d68f836b7e0546913729ca8424f91a8f1e0ccb2df",
+      "fingerprint": "f9dc639fe66bab4ac67e1da4685415502d0ec7ddc3572e208296d2d0f7747fbb",
       "snapshot": {
         "docs/content/docs/(guide)/interaction.mdx": "7e7f8bdee52a48686490160cfa7a6c3e055b9f88d73b95758ab9a1158bcdc92b",
         "docs/content/docs/(guide)/states.mdx": "9b971e4f06c5e54a48c54b078e6601cbba6aa78c663d34d4a0d90b7276a0aeec",
@@ -531,7 +533,7 @@
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
         "src/core/lasso.ts": "30064efdc38e378c728b8795c9fa90ad1e6eb4b30c558e22fb082bf037ab120a",
         "src/core/state-names.ts": "9227429acd1fff687819552f5046459b6af200358232158f87ee9ddf3709ca21",
-        "src/define-graph.ts": "a49f9f66c0b381779b0b7b0b37547e8fccc69eb3b96b964a9c679fed3aae0cbf",
+        "src/define-graph.ts": "545dbdd82e809cc569f0c1378d7a19050cfb5e1152a79603fc5dc4920723e6d1",
         "src/host/drag-follow.ts": "dfea39ab59d67390337edea2b6cf2c77f8bb29f08a08c3f6a3791624f0644ef9",
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
@@ -542,17 +544,17 @@
         "src/host/selection-control.ts": "a4758724ac15b068f070e95b166994a888e5af21726a6163cf3b0f809de07a66",
         "src/host/wheel-glide.ts": "d1fe92a37e3703e3f134f775f56c1f7cd6afcca705acbc1db236c674015ff87a",
         "src/layouts/force/follow.ts": "3952fde1d1a2546477efc5b48f72c2c8749ab8e6d94d2c36c8a902ee4feca485",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "da897c72bfe9a39e698fc3c2a26eb67cbbaaa749f19e1088d6509b10bb140202"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
-      "outcome": "updated",
-      "reason": "Two-finger session tilts and turns with the tilt engine.",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
+      "outcome": "no-change",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
-        "src/tilt/touch.ts"
+        "skills/interaction/SKILL.md"
       ]
     },
     "skill:skills/layouts/SKILL.md": {
-      "fingerprint": "ae09e1b155b49e81792b4a943f6732ad3499de5ebdd50e91d20f1b874cb311f6",
+      "fingerprint": "05a26512f01c072ebf652d7bad410aa76ac18fb29c39d2591346c364a4585567",
       "snapshot": {
         "docs/content/docs/(guide)/layout.mdx": "ef579db2e63eac2a46f66a97d77467ea72b1820fa3d6fbc8f373bd68eee2648d",
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
@@ -580,24 +582,24 @@
         "src/layouts/radial.ts": "bb91ec925dc66d29f7395e2f4e39d22ef368b6edecd3a209db4b4b117843a650",
         "src/layouts/rings.ts": "bdbfe2712da2b2a1d5bb00141bd1aea01d92c1214e4a51c7c326c691d7318010",
         "src/layouts/scopes.ts": "b7b88240750acf3a07cd5e39ea06c64164cf7fa4c6122e60c6921daf800572ef",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "da897c72bfe9a39e698fc3c2a26eb67cbbaaa749f19e1088d6509b10bb140202"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
         "skills/layouts/SKILL.md"
       ]
     },
     "skill:skills/map/SKILL.md": {
-      "fingerprint": "c0a9b1e7c788777f5ffa39356b33034d5ec754dd0a42f8527053611db4ae96ba",
+      "fingerprint": "3437bf23120e6fde47aa4e357dbc5369f9a802aa247ccec6b36314e053d2382c",
       "snapshot": {
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
         "docs/content/docs/api/graph-component.mdx": "7e737d0bffa406f7da23818a954593a65bb3d55d90e59791533a7d2bb3f6c534",
         "docs/content/docs/api/map-graph.mdx": "d66fb7d76df8e3bf06d2a5ef2695539720fd5430ae2269a47f663c5a6581a7e3",
         "docs/content/docs/api/map.mdx": "a0b69b9c81db16361dde66d24d4837ea788c3a4a8b00e673b5d9953f580b821c",
-        "skills/map/SKILL.md": "4ad631e5a22128474b755c0108ba2f83c353b6abfcfa0787fe3e9131c9e9847a",
+        "skills/map/SKILL.md": "927deac149d5738004c497ecbfb53649e48f7699caaa1be3893db5f10d4bb33e",
         "skills/map/references/surfaces.md": "674dd4af13ae21a4e457ed34d1a657176b4874f8984478f70769385103ad830d",
         "src/core/geo.ts": "086260640f45190182b6ff576227d98fcf7e2c267a936283d4f7e3a2960135d0",
         "src/host/canvas-surface.ts": "e63d7f2a0190ae83956269c42c3d00bd172037a24a42d4bd603207eca74e41b3",
@@ -609,35 +611,35 @@
         "src/map/react.tsx": "e8f8e65a7a551a1e0849bb46228f1892ffd852d54671a0bcb0ddec3ec911b2f3",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945",
+        "src/types.ts": "da897c72bfe9a39e698fc3c2a26eb67cbbaaa749f19e1088d6509b10bb140202",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
-      "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
+      "outcome": "updated",
+      "reason": "Followed edges take the short way across the antimeridian and draw on the globe.",
       "evidence": [
-        "skills/map/SKILL.md"
+        "src/host/follow.ts"
       ]
     },
     "skill:skills/multilayer/SKILL.md": {
-      "fingerprint": "cfa813a712298bc630304f81486c2815c764cf02ce0f9983bb9a3ea6736f9d35",
+      "fingerprint": "fb76edefc47b2fc46c3bcb010427f9ba6043eb66bb070d588422b0e50b4310c2",
       "snapshot": {
         "docs/content/docs/(guide)/multilayer.mdx": "5d2b375c32c23813b510704e49675482ae450937219c8aaa5c1405b2de387c01",
         "docs/content/docs/api/support.mdx": "4289ed748764c7ac8ab7a04b7b577def3f58bcf1c13b6e9980d5f6e3c8f7c79e",
-        "skills/multilayer/SKILL.md": "8a725a111f5c6dc066f73894012a303330b0236805b333c47beeeb4da5377752",
+        "skills/multilayer/SKILL.md": "a939a9bede58e197128ccbaab680560947f6d33bbedd83f94ac20f681b2a5cce",
         "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
         "src/support.ts": "447f57be80e2a3915d79cbda6bed07c747ced73d2d754528bbc7a4c97aba3a83",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "da897c72bfe9a39e698fc3c2a26eb67cbbaaa749f19e1088d6509b10bb140202"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
-      "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
+      "outcome": "updated",
+      "reason": "follow reads the same carrier lists as supportedBy and draws the trace; both can share a mark.",
       "evidence": [
-        "skills/multilayer/SKILL.md"
+        "src/host/follow.ts"
       ]
     },
     "skill:skills/paths/SKILL.md": {
-      "fingerprint": "63e12d74c4dda5c69ef1481c5f042077ee8f1644c55283292e811517ea09a747",
+      "fingerprint": "46c7c4daa815bee5be7506fc94405eef88db482ba5b96151faff03af0dd1bb1f",
       "snapshot": {
         "docs/content/docs/(guide)/analysis.mdx": "43806fae9759edda6ac67efb7235e6609260d9f61012479d7a230fc9f8e882a4",
         "docs/content/docs/(guide)/paths.mdx": "79762b1900e766831d6f3945c9c0c53d9155a91f59458ef9cd43099284fd2790",
@@ -648,23 +650,23 @@
         "skills/paths/references/analysis.md": "dacb61475469855dca4883dd83964807af52a1ceaf4d58039a993f2e2b0f15e3",
         "src/analysis/index.ts": "8915b4d517b85dae440469da5cfdc6b07484a832cea6d7568e0a3876ec3bcfbd",
         "src/paths.ts": "3752269ca343c394695cf0b355230b212653f3c9882a8b87754832b1a489c9d0",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945",
+        "src/types.ts": "da897c72bfe9a39e698fc3c2a26eb67cbbaaa749f19e1088d6509b10bb140202",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
         "skills/paths/SKILL.md"
       ]
     },
     "skill:skills/styling/SKILL.md": {
-      "fingerprint": "46653aca92c7448d1b87517c23611e3322d3fd44d448e7d65db0e14ed646f74a",
+      "fingerprint": "6cfac8bc15571d0437c23548137b93b3eb6b4e29dc3ff80c9d02dfcde412a001",
       "snapshot": {
         "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
         "docs/content/docs/(guide)/labels.mdx": "aab4ca7eb5e86a40ac64614e2455fa219745bb5edeea3571ae2e57a386d4caee",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
-        "docs/content/docs/(guide)/marks.mdx": "55778a8e3a802d181df54396ab4af0537353cb57c414f56189aee260539f03fe",
+        "docs/content/docs/(guide)/marks.mdx": "3df4eebf033f4ecb70865f8cbccb49957e4d29b893aa59ec22d86eced9c9aefb",
         "docs/content/docs/(guide)/scales.mdx": "953c8fa7e73d4a25a57abefe823325aa8c21c9252b5655b6360d953487d19bb6",
         "docs/content/docs/(guide)/states.mdx": "9b971e4f06c5e54a48c54b078e6601cbba6aa78c663d34d4a0d90b7276a0aeec",
         "docs/content/docs/(guide)/theming.mdx": "2728008ab69642327d8886e6f6812783ce12093ab99db265242cd9fbd1a80b40",
@@ -681,19 +683,19 @@
         "src/marks.ts": "9bac491f11a4b6649468849ce1fbc23eef07486b42125ee9f7f67a8caec7e421",
         "src/theme/theme.css": "921e6aeaa87c3f9c28de22d013a0eb05e3532d926dd95708cbaba9a34a6e89d7",
         "src/theme/tokens.ts": "6201ae723f26f7642cf5beefc1dca4784ab59721e11acb00a7538ecc15baeec4",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "da897c72bfe9a39e698fc3c2a26eb67cbbaaa749f19e1088d6509b10bb140202"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
-      "outcome": "updated",
-      "reason": "fill: null and stroke: null in a state look keep the color of the mark.",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
+      "outcome": "no-change",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
-        "src/host/state-styles.ts"
+        "skills/styling/SKILL.md"
       ]
     },
     "skill:skills/tanstack-db/SKILL.md": {
-      "fingerprint": "8d03d5a1b3f73c89813e7ecdd8004b6f6591f0c339d1e831e9a15f2a5b8c4c12",
+      "fingerprint": "420df4bacbd2d4b1552ec209b855cc7da486652e5a182a210456e8835560e963",
       "snapshot": {
-        "docs/content/docs/(guide)/data.mdx": "161848cdc1f5d694c0e2124c29c9feed224b88cd9aae6a8e9ff1840d26f0ac09",
+        "docs/content/docs/(guide)/data.mdx": "653ad04938d0ee97cee83e9e11b2c2c948902798d82e41230146698652358ac2",
         "docs/content/docs/(guide)/tanstack-db.mdx": "b3ceff9ac7b5d72cf24dc46711b3da08c48e9e9c2d6c64e40dd4a52c53b9e938",
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
         "docs/content/docs/api/persist-positions.mdx": "b8a7ae1b99fc4bdb89ed470e60d3c934b7022e427018343e1767c65b15680cec",
@@ -705,11 +707,11 @@
         "src/db/subset.ts": "23364a86c1db26a77d85371f1b6e101addc5eb0352500ad63208aec4d3d93398",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5"
       },
-      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
-      "outcome": "updated",
-      "reason": "PR 346: before/after journal with historyFrom(collection, { into, before }) in references/journal.md.",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
+      "outcome": "no-change",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
-        "Diff of docs/content/docs/api/history.mdx, skills/tanstack-db/SKILL.md, skills/tanstack-db/references/journal.md since 1.0.0 read"
+        "skills/tanstack-db/SKILL.md"
       ]
     },
     "skill:skills/tanstack-query/SKILL.md": {
@@ -729,7 +731,7 @@
       ]
     },
     "skill:skills/time/SKILL.md": {
-      "fingerprint": "98a59ef203c323b98716c065d2b2808c348e1dc53b0994f2d1686874cdb130ac",
+      "fingerprint": "6c6880d5403967993021ae711aa64b9f77cefd1a68e4dd52913809ed74a29826",
       "snapshot": {
         "docs/content/docs/(guide)/time.mdx": "d34ad9ae4e89692910dcdb2422340c3d1b1e1be4f3a2dddfd4e009801fbd87d5",
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
@@ -748,11 +750,11 @@
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "23befbf7169c34e676f7bc589bd1f1126a11bf30babcc23330f319ec3a48bf9a",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "da897c72bfe9a39e698fc3c2a26eb67cbbaaa749f19e1088d6509b10bb140202"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
         "skills/time/SKILL.md"
       ]
@@ -798,7 +800,7 @@
       ]
     },
     "skill:skills/view/SKILL.md": {
-      "fingerprint": "ecbc1435a19b95fa8c9858501d96408dd58916a1be118fc08408ea0169067549",
+      "fingerprint": "cf7d2906f0396da8a046a2a5ec090886506f1f51a8fc046ccf21d0447f1da075",
       "snapshot": {
         "docs/content/docs/(guide)/view.mdx": "35b044cac9658fed5f05b88920a602687b3bc749797095d2bca9a38ba76fc336",
         "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
@@ -806,14 +808,14 @@
         "docs/content/docs/api/graph-instance.mdx": "c6dda75812e485129ab88f7c610fe1141223cb58ce22f3f3b12ed7dc79d17efc",
         "docs/content/docs/api/tilt.mdx": "599702cf83dda1020ec6ca7e53468513883975e0ea6d406fc25a16a433dbcc9b",
         "docs/content/docs/api/zoom-clusters.mdx": "f263c9291cda853e7d3c0bd1499b12a3b72f62d608a5864c8b48eba943d648f7",
-        "skills/view/SKILL.md": "958e2ffb0f531d0fb3ffc00146a609a97711d3a3efbee3d170bfc152e00e95d9",
-        "skills/view/references/tilt.md": "04a17de522ff632c3f5e5ad00164dbfea99c73151c878e4b7288ed7af32a4b91",
+        "skills/view/SKILL.md": "b6bb1911df3b1b6bc4687a02e771d2ecbc6f8a91ca129eb037b46fabad36fb11",
+        "skills/view/references/tilt.md": "1c5721d0c7f6442dbc08c9337ba49191372daf3b8c34d45cb9fbe93181ec629d",
         "skills/view/references/zoom-clusters.md": "46e06513d043808b6c0fed2043b75c6d018294088c728ccedd9f92d14a432296",
         "src/clusters/follow.ts": "68a9582ca00a7eb6c73328a4b15f173cdec11d6e592f2de4067974e76108195a",
         "src/clusters/index.ts": "60ecfcbf184828b6c99aae09d1344c5078ccd1ed31bdcbef10fd583db6c5d7f1",
         "src/core/tilt-engine.ts": "e33876f325bd32e854420410bdee88da5b67ac2ff1a17f3adcc6e84f75a9e625",
         "src/core/zoom-range.ts": "d4e664d0658c21479c316c256718be6f954448cfb4011967fe412e8d054a6f79",
-        "src/define-graph.ts": "a49f9f66c0b381779b0b7b0b37547e8fccc69eb3b96b964a9c679fed3aae0cbf",
+        "src/define-graph.ts": "545dbdd82e809cc569f0c1378d7a19050cfb5e1152a79603fc5dc4920723e6d1",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/events.ts": "075bdf2fda642730d5d09e75257aa0b5bea8273ef85e0816d1616e1224321de4",
         "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8",
@@ -821,13 +823,13 @@
         "src/tilt/gesture.ts": "065d232c2c99967cc561b724b0acbb1ff7faf8411b8ccac042fed85b37451470",
         "src/tilt/index.ts": "71c030e3b4251aafa88be14d63e9764a65366a23d98d78785609d15ceeeb2b4e",
         "src/tilt/options.ts": "20330519400411108c96dde979fcbc6e1c6ea20dec6a7a6ec83874b2cc215b92",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "da897c72bfe9a39e698fc3c2a26eb67cbbaaa749f19e1088d6509b10bb140202"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "updated",
-      "reason": "Two-finger tilt, colored and named planes, waypoint bends kept while tilted, planes errors in references/tilt.md.",
+      "reason": "Followed edges keep their bends on their layer plane while tilted, in the skill and references/tilt.md.",
       "evidence": [
-        "src/tilt/touch.ts"
+        "src/core/scene.ts"
       ]
     },
     "source:docs/content/docs/api/index.mdx": {
@@ -1014,13 +1016,13 @@
       ]
     },
     "source:src/core/scene.ts": {
-      "fingerprint": "608ac6b3070a2cec2751a7f69847124243971eebb0272e4d94dda07a2f5f72ae",
+      "fingerprint": "d1a2600be059c845e076cf475ad5d4658950b2b8715fbb0496556c10530bbe3a",
       "snapshot": {
-        "src/core/scene.ts": "2df34ab2abdfcf42ccb57ed85feb8f72d899eacf9705d561cff36cb560f52b53"
+        "src/core/scene.ts": "913ae18eeff305ef72a26c3ff64b210d3f250cfb93e9e007b1fd6783d942c58f"
       },
-      "head": "1b35b8af299b40069d56be2b149d392365416015",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "no-change",
-      "reason": "Internal change (looks plumbing, export snapshot, chaining, renderer without a page) whose user-facing behaviour is covered by the skills above.",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
         "src/core/scene.ts"
       ]
@@ -1122,13 +1124,13 @@
       ]
     },
     "source:src/webgl/bundle-pass.ts": {
-      "fingerprint": "6df2e1e88bf0d24b4bd2c1db71a074ee0eec3592fd2584107a16bb4aab4032c7",
+      "fingerprint": "269f504b4f2c8f9311623886b87ac23e947d7f216ccb50de9e4c95a408647dc1",
       "snapshot": {
-        "src/webgl/bundle-pass.ts": "ac0dbd0d19d59c52fac89b7d10b6d20ea2b543ec0d324003ba16e5f32838879e"
+        "src/webgl/bundle-pass.ts": "9c98934bc35f4e27d12ea64cb2f8f8d25898812bdd92bf684480740e2885edc2"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
         "src/webgl/bundle-pass.ts"
       ]
@@ -1195,7 +1197,7 @@
       ]
     },
     "skill:skills/shapes/SKILL.md": {
-      "fingerprint": "202a3d1a2abb7bf37d5769910463a9bf48967c16683ec1440d0e3596cfb66cd7",
+      "fingerprint": "de491903d5a1fb7a2305c86613265c0076668e9709c838bdeb04c7ceb16bd0e0",
       "snapshot": {
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/shapes.mdx": "54adb1d1319dd8c484854e50826c9fe3eed47e43be071b12d19073f7aab8d8e6",
@@ -1214,11 +1216,11 @@
         "src/shapes/read.ts": "81c55d633f91fd51580d34fa505ccf1a0df7790b9a3346bfcc35815a5f48c713",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "04915f3ba8890e759e49fd87837680ae096ee2e27b30099ce7b8ca10cf992945"
+        "src/types.ts": "da897c72bfe9a39e698fc3c2a26eb67cbbaaa749f19e1088d6509b10bb140202"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
         "skills/shapes/SKILL.md"
       ]
@@ -1261,16 +1263,15 @@
       ]
     },
     "source:src/core/support.ts": {
-      "fingerprint": "5dcae40c0210f892b90f0d88c471e9b63114f2f5d27783bf3a256fb457ebfb7a",
+      "fingerprint": "f427655fdcda15bd07a1071e77492198aff1b2cd5f26306c34fb9e245695f7de",
       "snapshot": {
-        "src/core/support.ts": "d8e881ec0517abc1c2565e41a7aad805657fbcdc631405a6cbca02ac58a85ae9"
+        "src/core/support.ts": "b8779fe53b56a7db194f9cc6b5acdbb652f3c45453eea33b414532a6f553f27a"
       },
-      "head": "43c3fd509657ff33e3efceced62cf563340e453a",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "no-change",
-      "reason": "Implementation or docs of PR 163 (halves warning, guide blocks), 165 (shapes drawn), 166 (shapes selected and styled) or 168 (gliding fit, default geometry field); the public behavior is stated in shapes, core, interaction, view, styling, export, multilayer, time, tools and map.",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
-        "git diff 0.24.0..43c3fd5 -- src/core/support.ts: internal to PR 163, 165, 166 or 168",
-        "intent validate skills in pnpm verify passes on main at 43c3fd5 plus the shapes skill fix of this PR: 19 skill files, every fence typechecked"
+        "src/core/support.ts"
       ]
     },
     "source:src/devtools/inspector.ts": {
@@ -1479,15 +1480,15 @@
       ]
     },
     "source:src/core/compile-mark.ts": {
-      "fingerprint": "2aa7fdbf5594f09509343cd520a09ab1d8b2e97a86b752ab8030021f05e9a0a9",
+      "fingerprint": "23dcff20b09fb0dbfe2d2911bb9605b8d7c78a07e4f96120d1b18fb66246cea6",
       "snapshot": {
-        "src/core/compile-mark.ts": "c6521d5839b333c48bd51194a6a555b3ae8481b7258abcb6bf3e6edb682bb298"
+        "src/core/compile-mark.ts": "1714cd3fa2e7825681a25f3d6ead468e4a3c1d93c7eee83c3982d31e32bd6a0e"
       },
-      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "no-change",
-      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
-        "Diff of src/core/compile-mark.ts since 1.0.0 read"
+        "src/core/compile-mark.ts"
       ]
     },
     "source:src/core/label-text.ts": {
@@ -1866,15 +1867,15 @@
       ]
     },
     "source:src/core/positions.ts": {
-      "fingerprint": "1d3b001719efa5f2a9abd44c0e4b866a82059ae4eea78f6e09d4d46a0a241827",
+      "fingerprint": "19d8d751eb7df51adc40697c49891f52809796b3898c0b338438acb91d8e1f36",
       "snapshot": {
-        "src/core/positions.ts": "e6d12ba233d787dc648881c33915d5cf7497d82a444342d272fe1e17e7047226"
+        "src/core/positions.ts": "f4b616dffbf704085828a15f2ed06bcc8bb08d8d3ad8124d2ad292fc8cf0c0a9"
       },
-      "head": "f1f677d61349e84e9e5a9b449c634d61fde65c96",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "no-change",
-      "reason": "Placement around placed nodes and followed count (PR 224); taught by core and map.",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
-        "Diff of src/core/positions.ts since 0.29.0 read in PRs 220 to 228"
+        "src/core/positions.ts"
       ]
     },
     "source:src/host/layout-graph.ts": {
@@ -2370,7 +2371,7 @@
       ]
     },
     "skill:skills/headless/SKILL.md": {
-      "fingerprint": "f23f4d7af17cd31dfc3dce5ce4e0ecdccc0d60ebafdf49d0d9f966bd2d948597",
+      "fingerprint": "71475871654bf250e87b05a4834e69b381e156bdb296af036d28b7c5d2388c51",
       "snapshot": {
         "docs/content/docs/(guide)/server-side-extracts.mdx": "7606262b5c05d96c4d7f187906d30701be0202501966e181811603dd2e2c999e",
         "docs/content/docs/api/create-graph.mdx": "e8a8eb49fb518ab00463b18819f53ec5009c4d6817dc30ba8828518554211367",
@@ -2387,12 +2388,12 @@
         "src/headless/page.ts": "0608f96be02bc0a4b14006905d89b834f56671a343575adc2f3523ba33084d46",
         "src/headless/read-font.ts": "4ffffdb7317d1cc8708e7504df459a9b3235c30d3cfafc8c742b834f7c3c0cd0",
         "src/headless/text-estimate.ts": "5d4fc7b8aa1915c40b0f9b51c3d750d512a12b94ac5ead099c07a7f3bbe660cb",
-        "src/host/graph-core.ts": "3646b6122dfad8d178734c911edf5b31f1ccc0638e1d2e1771882a9ff6db48f5",
+        "src/host/graph-core.ts": "6a3fcc7e12754d08a7039b82b589ee39c8793e1afab3e13e322d4798a4316b79",
         "src/host/graph-instance.ts": "4a1e85350b2ffa06958e66b07b796b35d12a714f3f4b2dbd583f1fc97ab2b4b8"
       },
-      "head": "10cbdfc64cb632008cf6e2d0647985fb467511b1",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "no-change",
-      "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
         "skills/headless/SKILL.md"
       ]
@@ -3262,15 +3263,15 @@
       ]
     },
     "source:src/core/route-shape.ts": {
-      "fingerprint": "d937490a9f5982cffb2b9ed4ca927d854dc8abbdd885b6fbf605ea6fe23a80ab",
+      "fingerprint": "9bb1daf55b86628c74b87a6fa4ef84628bcb3cd7048861198c565b4f4cbed9c3",
       "snapshot": {
-        "src/core/route-shape.ts": "0936f93bb038465c86481e3995f473b6d9fa0ec4d0e1bb49b117c0220cbdd38d"
+        "src/core/route-shape.ts": "ac6ed8a546ca958b237f0ce48f8cc6316e3f793ed5d2a2b2f05c29fbb5213fea"
       },
-      "head": "c75158bad0d838e37e2e74b214a4579a875c32de",
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
       "outcome": "no-change",
-      "reason": "Taught where its skill was updated (core, styling, map, groups, time, tools, export), or internal plumbing of state badges, sizeScale and history.",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
       "evidence": [
-        "Diff of src/core/route-shape.ts since 1.0.0 read"
+        "src/core/route-shape.ts"
       ]
     },
     "source:src/host/containers.ts": {
@@ -3547,6 +3548,54 @@
       "reason": "Shared types and host plumbing for two-finger tilt, plane colors and names, kept hover colors and tilted waypoints; covered by the view, interaction and styling skills.",
       "evidence": [
         "src/tilt/touch.ts"
+      ]
+    },
+    "source:src/core/edge-waypoints.ts": {
+      "fingerprint": "bcb455ff5caf6d0c5911440bc13d32449edaa13b3e92c560ce817a8d1371e233",
+      "snapshot": {
+        "src/core/edge-waypoints.ts": "25e37d2b7e4d04213b5a2a224e07e4cb16d5b1b394f564fd40834bf719cef42f"
+      },
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
+      "outcome": "no-change",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
+      "evidence": [
+        "src/core/edge-waypoints.ts"
+      ]
+    },
+    "source:src/core/follow.ts": {
+      "fingerprint": "3163990c43ba36c613070c602505bfa383329b1140ce5956dd58bb3cf6997c4e",
+      "snapshot": {
+        "src/core/follow.ts": "72ba16805de444096beaaba73963fdb8bbb63418877586fc1484f3a9a456efee"
+      },
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
+      "outcome": "no-change",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
+      "evidence": [
+        "src/core/follow.ts"
+      ]
+    },
+    "source:src/host/follow-chain.ts": {
+      "fingerprint": "d86aa18a9d96fc01131058d6bdf5e1c51e03406a32e59993285dddd67f57ba3f",
+      "snapshot": {
+        "src/host/follow-chain.ts": "942921bdd4d93fe7bc49e9194862bada31b4a96e81c1462e974d9c54ddade9af"
+      },
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
+      "outcome": "no-change",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
+      "evidence": [
+        "src/host/follow-chain.ts"
+      ]
+    },
+    "source:src/host/follow-slot.ts": {
+      "fingerprint": "30693fbc83f78ee74576c994b48d4a051a0a33f778e2c38b020de67fbc4a17f6",
+      "snapshot": {
+        "src/host/follow-slot.ts": "9c257b3ad54cc425bdff530b7915238825b65f56e1054077f73a0cf8323a6d55"
+      },
+      "head": "b36223d0a518f536a2b8f6a6531d522ad12a2b1c",
+      "outcome": "no-change",
+      "reason": "Plumbing for followed edges and their lanes (columns, waypoint store, positions tracking, lazy follow pass); covered by the edges, map, multilayer and view skills.",
+      "evidence": [
+        "src/host/follow-slot.ts"
       ]
     }
   }
