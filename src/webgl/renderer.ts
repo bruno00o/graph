@@ -603,6 +603,7 @@ function createRenderer(
     gl,
     blocks,
     prepare,
+    shader,
     edgeOverlayIndices,
     halfIndices,
     caps.maxTextureSize,
@@ -1978,10 +1979,20 @@ function createRenderer(
         const count = Math.min(edgeCapacity, dataLimit)
         draw(edgeProgram, vertexArrays.edges, count, mark.slot, 0)
         if (curve) draw(curve.program, curve.main, curved.size, mark.slot, 0)
+        bundles.drawFixed(
+          (program, vao, count, vertices, piece = 0) =>
+            drawPiece(program, vao, count, mark.slot, 0, vertices, piece),
+          false,
+        )
         if (halvesUsed && halved.size > 0) {
           edgeHalf = 1
           draw(edgeProgram, vertexArrays.edgeHalves, halved.size, mark.slot, 0)
           if (curve) draw(curve.program, curve.halves, halved.size, mark.slot, 0)
+          bundles.halvesFixed(
+            (program, vao, count, vertices, piece = 0) =>
+              drawPiece(program, vao, count, mark.slot, 0, vertices, piece),
+            false,
+          )
           edgeHalf = 0
         }
       }
@@ -1996,10 +2007,20 @@ function createRenderer(
       const drawOverlays = (): void => {
         draw(edgeProgram, vertexArrays.edgeOverlay, edgeOverlayCount, 0, 1)
         if (curve) draw(curve.program, curve.overlay, edgeOverlayCount, 0, 1)
+        bundles.overlayFixed(
+          (program, vao, count, vertices, piece = 0) =>
+            drawPiece(program, vao, count, 0, 1, vertices, piece),
+          false,
+        )
         if (halvesUsed && halved.size > 0) {
           edgeHalf = 1
           draw(edgeProgram, vertexArrays.edgeOverlay, edgeOverlayCount, 0, 1)
           if (curve) draw(curve.program, curve.overlay, edgeOverlayCount, 0, 1)
+          bundles.overlayFixed(
+            (program, vao, count, vertices, piece = 0) =>
+              drawPiece(program, vao, count, 0, 1, vertices, piece),
+            false,
+          )
           edgeHalf = 0
         }
         draw(nodeProgram, vertexArrays.nodeOverlay, nodeOverlayCount, 0, 1)
