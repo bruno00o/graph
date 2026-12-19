@@ -258,7 +258,7 @@ Scope decisions:
 | 18  | Computing many small parts without ignoring the rest | MEDIUM   | layout guide, `layout-graph.ts`   |             |
 | 19  | Keeping a node index in a custom layout              | MEDIUM   | layout guide, `layout-slots.ts`   |             |
 
-##### edges (14)
+##### edges (15)
 
 | #   | Mistake                                                               | Priority | Source                         | Cross-skill   |
 | --- | --------------------------------------------------------------------- | -------- | ------------------------------ | ------------- |
@@ -275,7 +275,8 @@ Scope decisions:
 | 11  | Expecting the halo to shrink with the line                            | MEDIUM   | marks guide                    | interaction   |
 | 12  | Looking for `widthScale` on nodes, or giving it a wrong value         | MEDIUM   | marks guide, `width-scale.ts`  | styling       |
 | 13  | Combining `follow` with `waypoints` or `merge`, or `followLane` alone | HIGH     | marks guide, `define-graph.ts` |               |
-| 14  | Expecting lanes between lines that share only part of their carriers  | MEDIUM   | marks guide, `follow.ts`       |               |
+| 14  | Reading the trace of a followed edge before `settled()`               | MEDIUM   | marks guide, `follow-chain.ts` |               |
+| 15  | Treating `rank` as an offset or expecting a lane without `followLane` | MEDIUM   | marks guide, `follow-lanes.ts` |               |
 
 ##### groups (12)
 
@@ -518,6 +519,10 @@ Two-finger tilt and turn with the tilt engine (PR 388, commit e92664a5), per-lay
 ### Aligned for 1.7.0
 
 Edges drawn along their carriers (`follow` and `followLane`, PRs 395, 397, 399, 400; the `edges` skill already described both from those PRs). Failure modes added: `edges` (two, 13 and 14: `follow` with `waypoints` or `merge`, or `followLane` alone, with a typed fence that compiles and throws at run time; lanes expected between lines that share only part of their carriers). Sentences changed: `edges` (chains of any length, map and tilt behavior of followed edges, lanes only for the same whole list, bridges do nothing on followed edges), `map` (a followed chain crosses the antimeridian the short way and draws on the globe), `multilayer` (`follow` beside `supportedBy`), `view` and `references/tilt.md` (followed edges keep their bends on their layer plane, checked by a throwaway test: picked on the bend, free on the chord, no warning). No reference added.
+
+### Aligned for 1.8.0
+
+Lanes per section of followed edges (PR 403), chains and lanes computed in slices (PRs 405, 406), `settled()` waiting for the traces (PR 408). Failure modes in `edges`: 14 rewritten (a trace read before `settled()`, replacing lanes expected only for equal carrier lists, now false) and 15 added (`rank` taken as an offset, a lane expected without `followLane`, the order during a drag), checked by a throwaway headless test: three lines on one carrier with ranks 5, 9 and 0 sit one gap apart, two lines sharing only the first carrier get separate lanes, opposite directions get separate lanes, a mark without `followLane` draws at the carrier's center, and the points are empty before `settled()`; the frozen order during a move is covered by `follow-shared.dom.test.ts`. Sentences changed: `edges` (lane rules per carrier, slices), `headless` and `core` (`settled()` waits for followed edges). `map`, `view` and `references/tilt.md` re-read: no sentence became false. No reference added.
 
 ## Coverage and batch history
 
