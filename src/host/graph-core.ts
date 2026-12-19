@@ -792,6 +792,7 @@ export function createGraphCore<
     sceneVersion: () => sceneVersion,
     dragging: () => pointer.hasDrag(),
     moving: () => layouts.session !== null || motion.active || spread.writing || follow.active,
+    following: () => traces?.pending === true,
   })
   const reads = new DataReads({
     model,
