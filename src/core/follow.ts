@@ -1,4 +1,4 @@
-import type { Mark } from '../types'
+import type { Mark, View } from '../types'
 import type { EdgeColumns, NodeColumns } from './columns'
 import type { GraphChanges, GraphModel } from './graph-model'
 import type { AnyIssue } from './issues'
@@ -14,6 +14,10 @@ export interface FollowContext {
   readonly busy: () => boolean
   readonly request: () => void
   readonly quiet: number
+  readonly slice: number
+  readonly chained: boolean
+  readonly view: () => View
+  readonly viewport: () => { readonly width: number; readonly height: number }
 }
 
 export interface FollowHost {

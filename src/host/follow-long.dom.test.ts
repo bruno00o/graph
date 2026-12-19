@@ -3,7 +3,7 @@ import { followState } from '../core/follow'
 import { type Outline, type RouteShape, shapeRoute } from '../core/route-shape'
 import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
-import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { type FakeDom, fakeRenderer, installDom, settleFrames } from '../testing/dom'
 import { followCornerRadius } from './follow'
 import { createGraphHost } from './mount-graph'
 import type { RenderInput } from './renderer'
@@ -69,7 +69,7 @@ async function followed(chain: readonly Point[]): Promise<Point[]> {
     dom.flushFrames()
     expect(followState.create).not.toBeNull()
   })
-  dom.flushFrames()
+  await settleFrames(graph, dom.flushFrames)
   const fixed = input?.bundles?.fixed
   const index = links.length - 1
   const count = fixed?.count[index] ?? 0

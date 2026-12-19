@@ -72,3 +72,24 @@ export function installDom(width = 800, height = 600): FakeDom {
     },
   }
 }
+
+export async function settleFrames(
+  graph: { settled(): Promise<void> },
+  flush: () => void,
+): Promise<void> {
+  for (let round = 0; round < 200; round++) {
+    flush()
+    let done = false
+    const settled = graph.settled().then(
+      () => {
+        done = true
+      },
+      () => {
+        done = true
+      },
+    )
+    await Promise.race([settled, new Promise((resolve) => setTimeout(resolve, 1))])
+    if (done) break
+  }
+  flush()
+}

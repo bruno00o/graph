@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { followState } from '../core/follow'
 import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
-import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { type FakeDom, fakeRenderer, installDom, settleFrames } from '../testing/dom'
 import type { Key } from '../types'
 import { internalsOf } from './internals'
 import { createGraphHost, type GraphInstance } from './mount-graph'
@@ -106,7 +106,7 @@ async function mount(setup: Setup): Promise<GraphInstance> {
     dom.flushFrames()
     expect(followState.create).not.toBeNull()
   })
-  dom.flushFrames()
+  await settleFrames(graph, dom.flushFrames)
   return graph
 }
 
@@ -550,6 +550,7 @@ describe('lanes over random networks', () => {
           graph.update({ definition: definition(setup()) })
           dom.flushFrames()
         }
+        await settleFrames(graph, dom.flushFrames)
         const edited = snapshot(setup())
         graph.destroy()
         dom.restore()
@@ -604,7 +605,7 @@ describe('lanes in motion and on short or nested carriers', () => {
     const during = (sideOn(moving, 'l2', 'e2') ?? 0) - (sideOn(moving, 'l1', 'e2') ?? 0)
     expect(during).toBeGreaterThan(0)
     dom.runFrames(start + 1000)
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     const after = (sideOn(tee, 'l2', 'e2') ?? 0) - (sideOn(tee, 'l1', 'e2') ?? 0)
     expect(after).toBeLessThan(0)
     await graph.settled()
@@ -635,7 +636,7 @@ describe('lanes in motion and on short or nested carriers', () => {
     }
     const graph = await mount(tee)
     graph.positions.set([['d', { x: 420, y: -300 }]])
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     const edited = snapshot(tee)
     graph.destroy()
     dom.restore()

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { followState } from '../core/follow'
 import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
-import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { type FakeDom, fakeRenderer, installDom, settleFrames } from '../testing/dom'
 import type { Key, Mark } from '../types'
 import { createGraphHost, type GraphInstance } from './mount-graph'
 import type { RenderInput } from './renderer'
@@ -91,7 +91,7 @@ async function mount(
     dom.flushFrames()
     expect(followState.create).not.toBeNull()
   })
-  dom.flushFrames()
+  await settleFrames(graph, dom.flushFrames)
   return graph
 }
 
@@ -315,7 +315,7 @@ describe('lanes of followed edges', () => {
     expectGap(graph, 2, 3, 8)
     expectGap(graph, 2, 4, 16)
     graph.update({ definition: definition([e1, e2, f2, f3]) })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(input?.bundles?.isFixed(2)).toBe(false)
     expectGap(graph, 4, 3, 8)
     graph.destroy()
@@ -333,10 +333,10 @@ describe('lanes of followed edges', () => {
     )
     expectGap(graph, 2, 3, 8)
     graph.view.set({ x: 200, y: 150, zoom: 16 })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expectGap(graph, 2, 3, 8)
     graph.view.set({ x: 200, y: 150, zoom: 1 })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expectGap(graph, 2, 3, 8)
     graph.destroy()
   })
@@ -353,10 +353,10 @@ describe('lanes of followed edges', () => {
     )
     const before = pathOf(3)
     graph.view.set({ x: 200, y: 150, zoom: 4.8 })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(pathOf(3)).toEqual(before)
     graph.view.set({ x: 200, y: 150, zoom: 5.1 })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(pathOf(3)).not.toEqual(before)
     expectGap(graph, 2, 3, 8)
     graph.destroy()
@@ -374,7 +374,7 @@ describe('lanes of followed edges', () => {
       undefined,
     )
     graph.view.fit({ duration: 0 })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expectGap(graph, 2, 3, 8)
     graph.destroy()
   })
@@ -409,7 +409,7 @@ describe('lanes of followed edges', () => {
     const graph = await mount(links)
     for (let k = 0; k < 50; k++) {
       graph.update({ definition: definition(links) })
-      dom.flushFrames()
+      await settleFrames(graph, dom.flushFrames)
     }
     spy.mockRestore()
     expect(maps.size).toBeGreaterThan(0)

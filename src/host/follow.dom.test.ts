@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { followState } from '../core/follow'
 import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
-import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { type FakeDom, fakeRenderer, installDom, settleFrames } from '../testing/dom'
 import { createGraphHost, type GraphInstance } from './mount-graph'
 import type { RenderInput } from './renderer'
 
@@ -88,7 +88,7 @@ async function mount(
     dom.flushFrames()
     expect(followState.create).not.toBeNull()
   })
-  dom.flushFrames()
+  await settleFrames(graph, dom.flushFrames)
   return graph
 }
 
@@ -191,7 +191,7 @@ describe('followed edges in the host', () => {
     const graph = await mount(chain)
     expect(maxYOf(2)).toBeLessThan(30)
     graph.positions.set([['b', { x: 400, y: 100 }]])
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(maxYOf(2)).toBeGreaterThan(90)
     expect(graph.pick(screenOf(graph, 396.1, 103.1))?.key).toBe('f')
   })
@@ -208,10 +208,10 @@ describe('followed edges in the host', () => {
     expect(input?.bundles?.isFixed(2)).toBe(true)
     expect(maxYOf(2)).toBeGreaterThan(880)
     graph.view.fit({ edges: ['f'], padding: 0, duration: 0 })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(graph.view.toWorld({ x: 0, y: 600 }).y).toBeGreaterThanOrEqual(880)
     graph.view.fit({ edges: ['e2'], padding: 0, duration: 0 })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(graph.view.toWorld({ x: 0, y: 600 }).y).toBeLessThan(880)
   })
 
@@ -323,7 +323,7 @@ describe('followed edges in the host', () => {
         { id: 'f', from: 'a', to: 'c', over: ['e1', 'later'] },
       ]),
     })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(graph.issues()).toEqual([])
     expect(maxYAll()).toBeGreaterThan(880)
     graph.update({
@@ -332,7 +332,7 @@ describe('followed edges in the host', () => {
         { id: 'f', from: 'a', to: 'c', over: ['e1', 'later'] },
       ]),
     })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(graph.issues()).toEqual([
       { type: 'missing-carrier', kind: 'edges', key: 'f', carrier: 'later' },
     ])
@@ -401,11 +401,11 @@ describe('followed edges in the host', () => {
     const graph = await mount(chain)
     expect(input?.bundles?.isFixed(2)).toBe(true)
     graph.update({ definition: plainDefinition(chain, false) })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(input?.bundles?.isFixed(2)).toBe(false)
     expect(input?.bundles?.fixed?.count[2] ?? 0).toBe(0)
     graph.update({ definition: plainDefinition(chain, true) })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(input?.bundles?.isFixed(2)).toBe(true)
     expect(maxYOf(2)).toBeGreaterThan(10)
     graph.destroy()
@@ -448,7 +448,7 @@ describe('followed edges in the host', () => {
       expect(maxYOf(2)).toBeGreaterThan(10)
     })
     graph.update({ definition: define(true) })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     dom.flushFrames()
     const index = graph.count().edges - 1
     expect(index).toBe(2)
@@ -467,7 +467,7 @@ describe('followed edges in the host', () => {
     ])
     expect(input?.bundles?.any).toBe(false)
     graph.update({ definition: plainDefinition(chain, true) })
-    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
     expect(input?.bundles?.isFixed(2)).toBe(true)
     expect(maxYOf(2)).toBeGreaterThan(10)
     graph.destroy()
