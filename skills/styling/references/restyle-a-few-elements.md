@@ -1,24 +1,22 @@
 # Restyle a few elements
 
-Functions of a mark compare by identity, so a mark rebuilt with new functions restyles every element of the mark: on 100,000 nodes and 200,000 edges, with about twenty functions per mark, 180 to 240 ms per rebuild, whether 1 % of the elements changed or all of them (M4 Pro, Chrome, up to the second frame). To style a few elements for a while (a live measure on some edges, a marker on a group that loads, an overlay the user switches on and off), keep the definition and choose among three tools.
+Functions of a mark compare by identity, so a mark rebuilt with new functions restyles every element: about 0.2 s on 100,000 nodes and 200,000 edges, however few elements changed. For a live measure on some edges, a marker, or an overlay switched on and off, keep the definition and choose among three tools.
 
 | | State | Look | Registry and `graph.refresh` |
 | --- | --- | --- | --- |
 | Holds | Keys | Keys and a look per key | Your own `Map`, read by the functions of the marks |
 | Values | One style for all members | Any plain value per element | Any value, through the channels and scales |
-| Drawn | On the GPU, over the looks | In the columns, over the mark | In the columns, as the mark |
-| Others | `others` styles the rest | No | No |
-| Toggle 1 % / 10 % / 100 % of 100,000 nodes | 7 to 9 / 14 to 30 / 84 to 96 ms | 15 / 21 to 31 / 82 to 101 ms | 16 to 19 / 32 to 35 / 156 to 168 ms |
+| Drawn | Over the looks | Over the mark | As the mark |
+| Styles the rest | With `others` | No | No |
 
-- A state (core skill) suits a look that is the same for every member: a marker, a highlighted subset, `hide`. It carries no value per element, no `size`, `dash`, `arrow`, image or label text.
-- A look (`defineGraph({ looks })` and `graph.looks`, core skill, `references/looks.md`) gives each element its own plain values (`fill`, `stroke`, `size`, `width`, `label`, `badges`...), drawn after the mark and before the states, never through a scale. Where two looks set the same property, the first name declared wins, property by property, and corner by corner for badges.
-- A registry read by the functions of the marks, with `graph.refresh`, is the tool when the value must go through a channel and its scale, such as a color from the color scale.
-
-Order of drawing: mark, then looks, then states. A selected or hovered element shows the selection over its look.
+- The three cost about the same on a few elements (10 to 20 ms for 1 % of 100,000 nodes). When most elements change at once, a state is the cheapest and `refresh` the most expensive.
+- A state carries no value per element, and no `size`, `dash`, `arrow`, image or label text.
+- A look (core skill, `references/looks.md`) never goes through a scale. Where two looks set the same property, the first name declared wins, property by property, and corner by corner for badges.
+- The order is mark, looks, states: a selected element shows the selection over its look.
 
 ## A registry and `refresh`
 
-Write each function once, reading a registry your app owns, and call `graph.refresh` with the keys that changed. Refresh the old keys too, or the elements that leave the overlay keep its look. The graph reads every channel and style of the given elements again at the next frame and leaves the others alone: about 8 ms at 1 % of the nodes and edges, 33 ms at 10 % and 174 ms at 100 %, counting the frame that draws it. Keep the definition unchanged: a new one with new functions brings the full restyle back.
+Write each function once, reading a registry your app owns, and call `graph.refresh` with the keys that changed. Refresh the old keys too, or the elements that leave the overlay keep its look.
 
 ```ts
 import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
@@ -52,21 +50,19 @@ export function setOverlay(next: ReadonlyMap<string, { stroke: string; width: nu
 }
 ```
 
-`graph.refresh` also runs the function looks of the given elements again, and the predicates of legend entries (tools skill).
+`graph.refresh` reads every channel and style of the given elements again at the next frame, runs their function looks again, and the rules of legend entries (tools skill).
 
 ## Keep the overlay out of the scales
 
-A value that goes through a scaled channel (`color`, `size`, `width`) takes part in the extent of its scale. When the overlay moves that extent, every element that uses the scale is written again: the toggle at 1 % costs about 52 ms instead of 8. A value that goes through `color` also takes a category, which shifts the colors of the elements that appear later. Three ways out:
+A value that goes through `color`, `size` or `width` takes part in the extent of its scale. When the overlay moves that extent, every element that uses the scale is written again, several times slower. A value in `color` also takes a category, which shifts the colors that appear later. Three ways out:
 
-- Colors: use the styles, `fill` on nodes and `stroke` on edges, as above. They are drawn as given and never enter a scale.
-- Fix the scale with a `domain`, as above: it needs no extent, so a value outside it is clamped and moves nothing. Give the registry values in the unit of the data.
-- Wrap the channel in `raw()` to give pixels: raw values stay out of the extent. A raw channel replaces the scale for every element of the mark, so write the base values in pixels too.
+- Colors: use the styles, `fill` on nodes and `stroke` on edges, as above.
+- Fix the scale with a `domain`, as above: a value outside it is clamped and moves nothing. Give the registry values in the unit of the data.
+- Wrap the channel in `raw()`. It replaces the scale for every element of the mark, so write the base values in pixels too.
 
-A look never goes through a scale, so it never moves one.
+## Explain such colors in the legend
 
-## Colors set by rules, looks or states in the legend
-
-The legend reads the scales, not the styles: colors from `fill`, `stroke`, `raw()`, looks or states have no category, and a node with a look counts under the color of its mark. Keep the rule in one function, use it in the style, and give it to a legend entry with the same swatch (tools skill, `references/legend-entries.md`).
+The legend reads the scales, not the styles. Keep the rule in one function, use it in the style, and give it to a legend entry with the same swatch (tools skill, `references/legend-entries.md`).
 
 ```ts
 import { defineGraph, mountGraph, nodes } from '@bruno00o/graph'

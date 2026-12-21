@@ -36,9 +36,13 @@ requires:
 
 # Edit shapes with the pointer and the keys
 
-Load the core and shapes skills first (`intent load @bruno00o/graph#core`, then `#shapes`): the editor works on the shapes of `shapes()` marks. It draws new shapes, moves and reshapes them, resizes them by the handles of their box, copies, reorders and removes them, opens a text input on them, and undoes. It never changes your data: each gesture ends with a batch of edits that your code writes to the data, or not. Until the data answers, the editor draws the shape as proposed.
+Load the core and shapes skills first (`intent load @bruno00o/graph#core`, then `#shapes`): the editor works on the shapes of `shapes()` marks. It never changes your data: each gesture ends with a batch of edits that your code writes to the data, or not. Until the data answers, the editor draws the shape as proposed.
 
-`createShapeEditor` and `mountShapeEditor` come from `@bruno00o/graph/editor`, `<ShapeEditor>` and `useShapeEditor` from `@bruno00o/graph/editor/react`, and `persistShapes` and `showPresence` from `@bruno00o/graph/db`. A graph without an editor loads none of its code.
+| Import | From |
+| --- | --- |
+| `createShapeEditor`, `mountShapeEditor`, `applyShapeEdits` | `@bruno00o/graph/editor` |
+| `<ShapeEditor>`, `useShapeEditor` | `@bruno00o/graph/editor/react` |
+| `persistShapes`, `showPresence` | `@bruno00o/graph/db` |
 
 ## Setup
 
@@ -69,11 +73,10 @@ mountShapeEditor(editor)
 editor.on('editlost', ({ edits }) => console.log('not saved', edits.length))
 ```
 
-- `createShapeEditor` takes the pointer and the keys of the graph; `mountShapeEditor` draws the shapes being edited, the handles and the text input in an SVG layer over the graph. Without the layer, a shape being edited disappears: the graph hides it until its data changes.
-- One editor per graph: a second `createShapeEditor` on the same graph throws until the first is destroyed. `editor.destroy()` gives the pointer and the keys back and removes its layer; destroying the graph destroys both.
-- `editor.on(name, handler, { signal })` returns a function that stops the handler, and stops it too when `signal` aborts, as `graph.on` does (`{ signal: graph.signal }` ties it to the graph). Destroying the editor stops every handler.
-- `marks` lists the names of the editable shape marks, every shape mark by default. Shapes of other marks, and shapes whose geometry cannot be read, take the pointer as without the editor.
-- The editor is typed by the graph: `edit.datum` is the item type of the mark, `edit.mark` its name. With several shape marks, `ShapeEdit<M>` is split by mark: narrow on `edit.type`, then on `edit.mark`, and `datum` takes the item type of that mark (below). Without a shape mark in `M`, or for the plain `Mark` type, it is one union over the items of every mark. `applyShapeEdits` stays wide: it takes the edits of every mark, and `mark` keeps those of one at run time.
+- `createShapeEditor` takes the pointer and the keys of the graph; `mountShapeEditor` draws the shapes being edited, the handles and the text input over the graph. Both are needed.
+- One editor per graph. `editor.destroy()` gives the pointer and the keys back and removes its layer; destroying the graph destroys both.
+- `marks` lists the names of the editable shape marks, every shape mark by default.
+- `editor.on(name, handler, { signal })` returns a function that stops the handler, as `graph.on` does.
 
 ## Core Patterns
 
@@ -91,21 +94,25 @@ editor.on('editlost', ({ edits }) => console.log('not saved', edits.length))
 | Escape | Cancels the gesture, else clears the selection |
 | Space held and drag | Moves the view, even from a shape |
 
-- The selection is the selection of the graph (`graph.selection.get().shapes`, `selectionchange`, controlled mode included); a press on a shape replaces the nodes and edges selected. With `interaction: { select: false }` a press moves a shape without selecting it, so no handles show; with `select: 'single'`, Shift does not add.
-- Points show on one selected area or line; a rectangle, a circle and several shapes show the 8 handles of their box. When points are closer than 6 screen pixels on average, or more than 1,000 show, only the nearest point and midpoint get a handle.
-- A press away from editable shapes goes to the graph: nodes drag, the background pans, Shift and drag draws the lasso (any drag with `lasso: { modifier: null }`). A still press on a shape emits `click`; a drag emits neither `click` nor `dragstart`. A second finger cancels the gesture and pinches.
-- A pinned shape (`node`) moves around its node: its edits stay relative to the node, and the node does not move.
-- A shape that is not shown (hidden by its layer, the time window, the zoom range or a state with `hide`) is not edited: it leaves `state.selected` (it stays in the selection of the graph), has no handles or previews, and a gesture or text input on it ends when it hides.
+- The selection is the selection of the graph, controlled mode included; a press on a shape replaces the nodes and edges selected. With `interaction: { select: false }` a press moves a shape without selecting it, so no handles show.
+- Points show on one selected area or line; a rectangle, a circle and several shapes show the 8 handles of their box. Where points are too many or too close, only the nearest one gets a handle.
+- A press away from editable shapes goes to the graph. A still press on a shape emits `click`; a drag emits neither `click` nor `dragstart`.
+- A pinned shape moves around its node: its edits stay relative to the node, which does not move.
 
 ### Write edits back
 
-An edit is `{ type: 'add', key, mark, geometry, datum?, tool?, text? }`, `{ type: 'change', key, mark, datum, geometry?, order?, text? }` (only the fields that change) or `{ type: 'remove', key, mark, datum }`; `datum` is the item before the edit. `onEdit` and the `edit` event receive the same batch, once per gesture.
+An edit is one of these, `datum` being the item before the edit. `onEdit` and the `edit` event receive the same batch, once per gesture.
 
-- `applyShapeEdits(items, edits, fields)` returns a new array: changed items are copies, the others the same objects, new items at the end (a copy of `datum` for a duplicate). An `'add'` whose key is still in `items` replaces that item in place instead of adding a second one (with `create`). It reads keys from `id` and writes `geometry`, `order` and `text`; `fields` renames them, `mark` keeps the edits of one mark, `create` builds new items. `items` is never changed.
-- The new geometry keeps the form of the old one: object points stay objects with their other fields, pairs stay pairs, GeoJSON keeps its type and closing point, degrees stay degrees (longitudes from -180 to 180), points that did not move are the same values, and a GeoJSON `bbox` is dropped.
-- Until the data of a shape changes, the editor hides the shape of the graph and draws the proposal; `editor.store.state.pending` lists these shapes. Any change of the item ends the wait. When nothing changes within `hold` (10,000 ms; `Infinity`, or more than 2,147,483,647 ms, waits for good), the data wins again and `editlost` carries the edits: the write failed, or your code declined it.
-- A mark whose `geometry` is a function is edited, but `applyShapeEdits` writes a field: write the edits yourself.
-- The `geometry` of an edit is a fresh `WritableShapeGeometry`: writable all the way down, never frozen, sharing nothing with your items. It assigns to a `ShapeGeometry` and to the draft of `collection.update` with no cast. Let `onEdit` infer the type of its edits; a parameter annotated `ShapeEdit` has a read-only geometry (`ShapeEdit<Mark, WritableShapeGeometry>` is the writable one).
+| `type` | Fields |
+| --- | --- |
+| `'add'` | `key`, `mark`, `geometry`, `datum?` (the item copied or restored), `tool?`, `text?` |
+| `'change'` | `key`, `mark`, `datum`, and only what changes among `geometry`, `order`, `text` |
+| `'remove'` | `key`, `mark`, `datum` |
+
+- `applyShapeEdits(items, edits, fields)` returns a new array and leaves `items` as it was. It reads keys from `id` and writes `geometry`, `order` and `text`; `fields` renames them, `mark` keeps the edits of one mark, `create` builds new items.
+- The new geometry keeps the form of the old one: object points stay objects, GeoJSON keeps its type, degrees stay degrees.
+- Any change of the item in the data ends the wait of the editor; `editor.store.state.pending` lists the shapes that wait. When nothing changes within `hold` (10,000 ms, `Infinity` for good), the data wins again and `editlost` carries the edits: the write failed, or your code declined it.
+- The `geometry` of an edit is a fresh copy, writable all the way down, that assigns to the draft of `collection.update` with no cast. Let `onEdit` infer the type of its edits: a parameter annotated `ShapeEdit` has a read-only geometry.
 
 With several shape marks, name them and split the edits:
 
@@ -147,7 +154,7 @@ const view = mountShapeEditor(editor, { placeholder: messages.typeHere })
 view.input.setAttribute('aria-label', messages.noteText)
 ```
 
-To read the item of an edit, narrow on `mark` and `datum` follows:
+The edits are typed by the graph: narrow on `mark`, and `datum` takes the item type of that mark.
 
 ```ts
 import { defineGraph, mountGraph, type ShapeGeometry } from '@bruno00o/graph'
@@ -184,37 +191,64 @@ createShapeEditor(graph, {
 | --- | --- |
 | `'rectangle'` | Drag corner to corner, or click both corners; Shift makes a square |
 | `'circle'` | Drag from the center, or click the center then the edge |
-| `'line'` | Click point by point, then Enter or a double click |
-| `'polygon'` | Click point by point, then Enter, a double click or a click on the first point |
+| `'line'` | Click point by point, then Enter or a double-click |
+| `'polygon'` | Click point by point, then Enter, a double-click or a click on the first point |
 | `'freehand'` | Drag: closes into an area when the ends meet, else stays a line |
 | `'text'` | Draw a box like a rectangle, then type |
 
-- Two clicks work wherever a drag does. With a line or a polygon, Shift turns the next segment by `snap.angle` (15 degrees), Backspace, Delete or Cmd or Ctrl and Z take back the last point, and Escape drops the shape.
-- A drawing tool takes every press with the main button, on shapes and nodes too, except with Space held. The double click that ends a shape emits no `doubleclick` and folds no group. Set `'select'` to give the pointer back.
-- The tool stays active after each shape: `state.tool` does not return to `'select'`, so the next press draws another. A toolbar that wants one shape per click calls `editor.setTool('select')` from `onEdit`, on a batch that holds an `'add'`.
-- A finished shape is an `'add'` with `tool`, the key of `newKey` (`crypto.randomUUID()` by default) and the mark of `newMark` (first name of `marks`, else the first shape mark). It is selected at once.
-- `units: 'auto'` (default) draws in degrees on a map (GeoJSON `Polygon` and `LineString`, circles around a place with radii in meters) and in world units elsewhere (`{ x, y, width, height }`, `{ center, radius }`, `rings`, `points`), and follows a graph that moves between a canvas and a map, shape by shape; `'world'` and `'degrees'` force one. Edited shapes keep their own units.
-- `snap: { grid }` snaps drawn and dragged points, resized boxes and moved shapes (by the top left corner of their box) to a spacing in world units, or to the lines of the background grid shown at this zoom with `'background'`, which needs `background: { grid }` in the definition: without one nothing snaps and a development build warns once. A map has no background grid, so give a spacing there. The arrow keys do not snap.
+- With a line or a polygon, Shift turns the next segment by `snap.angle` (15 degrees), Backspace, Delete or Cmd or Ctrl and Z take back the last point, and Escape drops the shape.
+- A drawing tool takes every press with the main button, on shapes and nodes too, except with Space held.
+- The tool stays active after each shape. For one shape per click, call `editor.setTool('select')` from `onEdit` on a batch that holds an `'add'`.
+- A finished shape is an `'add'` with the key of `newKey` (`crypto.randomUUID()` by default) and the mark of `newMark` (the first name of `marks`, else the first shape mark). It is selected at once.
+- `units: 'auto'` (default) draws in degrees on a map and in world units elsewhere; `'world'` and `'degrees'` force one. Edited shapes keep their own units.
+- `snap: { grid }` snaps drawn and dragged points, resized boxes and moved shapes to a spacing in world units, or to the background grid of the definition with `'background'`. The arrow keys do not snap.
 
 ### Copy, reorder, undo
 
-- `editor.duplicate()` (Cmd or Ctrl and D) proposes copies 16 screen pixels lower and to the right, as `'add'` edits whose `datum` is the copied item, and selects them.
-- `editor.raise()` and `editor.lower()` propose `'change'` edits with a new `order`, written by `applyShapeEdits` to `order`: the mark must read it with its `order` option. They propose nothing for a shape already above every other shape of its mark (`raise`) or under them (`lower`): `canRaise` and `canLower` in the store say whether the call would propose something for the selection, to grey the buttons.
+- `editor.duplicate()` (Cmd or Ctrl and D) proposes copies as `'add'` edits whose `datum` is the copied item, and selects them.
+- `editor.raise()` and `editor.lower()` propose `'change'` edits with a new `order`, which the mark must read with its `order` option. `canRaise` and `canLower` in the store grey the buttons.
 - `editor.remove(keys?)` proposes to remove shapes, the selected ones by default.
-- `editor.undo()` and `redo()` (Cmd or Ctrl and Z, Shift and Cmd or Ctrl and Z, Ctrl and Y) propose the edits that take back or make again a whole batch; `canUndo` and `canRedo` in the store drive buttons. The undo is selective: a batch whose shapes changed since, by someone else, by your code or by a declined write, is skipped and forgotten. Undoing a removal proposes an `'add'` with the same key and the removed item in `datum`. `history` keeps 100 batches, 0 for none. Changes that do not come from the editor are not in it.
+- `editor.undo()` and `redo()` (Cmd or Ctrl and Z, with Shift, or Ctrl and Y) propose the edits that take back or make again a whole batch; `canUndo` and `canRedo` drive buttons. A batch whose shapes changed since, by someone else or by your code, is skipped and forgotten. Undoing a removal proposes an `'add'` with the same key and the removed item in `datum`. `history` keeps 100 batches.
 - `editor.cancel()` cancels the gesture, the drawing and the text being typed.
 
 ### Type text into shapes
 
-A shape has text when its mark has a `label`. A double click on it with the select tool, Enter while it is the only selected shape, or `editor.editText(key)` opens a `textarea` over it in the font and size of its label; Enter starts a line, and Escape, Cmd or Ctrl and Enter, a press elsewhere, another tool or the loss of focus close it and propose a `'change'` with `text`: Escape in a text box commits what was typed, unlike Escape elsewhere, which cancels. `editor.cancel()` drops the typing instead. The `'text'` tool proposes an `'add'` with `tool: 'text'` and `text` for the mark of `textMark` (`newMark` by default); a box left empty proposes nothing.
+A shape has text when its mark has a `label`. A double-click on it, Enter while it is the only selected shape, or `editor.editText(key)` opens a `textarea` over it in the font of its label.
 
-- `applyShapeEdits` writes `text` to the `text` field: give the mark `label: { text: 'text' }`, or pass `fields: { text }` with the field the label reads.
-- When the text needs more lines than the box holds, the same edit makes the box taller, top edge in place; a circle never grows. The label options `wrap: true`, `scale: 'world'` (world units, meters for a shape in degrees) and `place: 'always'` turn a label into the text of a box (shapes skill).
-- The library writes no text: `placeholder` of `mountShapeEditor` and the `aria-label` of `view.input` come from your app. `editor.store.state.text` gives the text, its box on screen and its font, to draw an input of your own with `setText` and `endText`.
+- Escape, Cmd or Ctrl and Enter, a press elsewhere, another tool or the loss of focus close it and propose a `'change'` with `text`. Escape commits here, unlike elsewhere: `editor.cancel()` drops the typing.
+- The `'text'` tool proposes an `'add'` with `text` for the mark of `textMark` (`newMark` by default); a box left empty proposes nothing.
+- When the text needs more lines than the box holds, the same edit makes the box taller; a circle never grows. The label options `wrap: true`, `scale: 'world'` and `place: 'always'` make a label the text of a box (shapes skill).
+- The library writes no text: `placeholder` of `mountShapeEditor` and the `aria-label` of `view.input` come from your app. To draw an input of your own, read `editor.store.state.text` and call `setText` and `endText`.
 
-### Toolbar and keys
+### React, with a toolbar
 
-The keys reach the editor only while `graph.element` has the focus. A button keeps the focus after a click, so give it back when a tool is chosen:
+`<ShapeEditor>` and `useShapeEditor` create the editor and its layer for the enclosing `<Graph>` or `<MapGraph>`, or for `graph`, and destroy both on unmount. Render one of them per graph. Inline functions are fine for `onEdit` and `newKey`.
+
+```tsx
+import { defineGraph, type ShapeGeometry } from '@bruno00o/graph'
+import { applyShapeEdits } from '@bruno00o/graph/editor'
+import { ShapeEditor } from '@bruno00o/graph/editor/react'
+import { Graph } from '@bruno00o/graph/react'
+import { shapes } from '@bruno00o/graph/shapes'
+import { useMemo, useState } from 'react'
+
+type Zone = { id: string; geometry: ShapeGeometry }
+
+export function Zones({ initial }: { initial: Zone[] }) {
+  const [zones, setZones] = useState(initial)
+  const definition = useMemo(
+    () => defineGraph({ marks: [shapes(zones, { name: 'zones' })] }),
+    [zones],
+  )
+  return (
+    <Graph definition={definition} ariaLabel="Zones">
+      <ShapeEditor onEdit={(edits) => setZones((current) => applyShapeEdits(current, edits))} />
+    </Graph>
+  )
+}
+```
+
+`useShapeEditor` returns `{ state, editor }`, `editor` being `null` until the first layout effect. The keys reach the editor only while `graph.element` has the focus, and a button keeps the focus after a click, so give it back when a tool is chosen:
 
 ```tsx
 import type { ShapeEdit, ShapeEditorTool } from '@bruno00o/graph/editor'
@@ -254,66 +288,28 @@ export function Toolbar({ onEdit }: { onEdit: (edits: readonly ShapeEdit[]) => v
 }
 ```
 
-The editor gets arrows, Delete, Backspace and Escape while a shape is selected or a gesture runs, Enter and Escape while a shape is drawn, and the undo, redo and duplicate shortcuts; other keys go to the graph. The layer is hidden from assistive technologies.
-
-### React
-
-`<ShapeEditor>` and `useShapeEditor` create the editor and its layer for the enclosing `<Graph>` or `<MapGraph>`, or for `graph`, in a layout effect, and destroy both on unmount (StrictMode leaves one). `useShapeEditor` returns `{ state, editor }`, `editor` being `null` until the first layout effect. `onEdit` and `newKey` are read at each use, so inline functions are fine; the other options go through `update`. The `tool` prop sets the tool when it changes. Render one of them per graph: the toolbar above is the editor, so do not add a `<ShapeEditor>` next to it.
-
-```tsx
-import { defineGraph, type ShapeGeometry } from '@bruno00o/graph'
-import { applyShapeEdits } from '@bruno00o/graph/editor'
-import { ShapeEditor } from '@bruno00o/graph/editor/react'
-import { Graph } from '@bruno00o/graph/react'
-import { shapes } from '@bruno00o/graph/shapes'
-import { useMemo, useState } from 'react'
-
-type Zone = { id: string; geometry: ShapeGeometry }
-
-export function Zones({ initial }: { initial: Zone[] }) {
-  const [zones, setZones] = useState(initial)
-  const definition = useMemo(
-    () => defineGraph({ marks: [shapes(zones, { name: 'zones' })] }),
-    [zones],
-  )
-  return (
-    <Graph definition={definition} ariaLabel="Zones">
-      <ShapeEditor onEdit={(edits) => setZones((current) => applyShapeEdits(current, edits))} />
-    </Graph>
-  )
-}
-```
-
 Inside `<Graph>` without `graph`, the edits are not typed by the marks: pass `graph` (the instance from the `ref`, `null` until mounted) or type arguments to type `datum` and `mark`.
 
 ### Maps and large edits
 
-- A graph that moves onto a map or back (`update({ surface })`, map skill) keeps its editor. A gesture or a drawing in progress is dropped, as with Escape, a text being typed is proposed, and edits waiting for their data stay; the next shape is drawn in the units of the side the graph is on.
-
-- On a map, flat or globe, the editor takes the gesture from the map: the map does not pan while a shape moves or is drawn, and the double click that ends a shape does not zoom. On the globe, a circle or a rectangle in world units, such as a pinned shape, faces the screen as the graph draws it, and so do its preview, its handles and its text input. Shapes in degrees get their edits in degrees, a circle around a place keeps its radii in meters, and a move is a translation on the flat Mercator plane, also on the globe (a shape pushed toward a pole grows on the ground).
-- Past 5,000 points in the shapes being moved, the graph slides its own shapes on the GPU instead of an SVG preview: sliding shapes are not picked until they land. A circle placed in degrees always moves as a preview. Dragging a polygon of 5,000 points costs about 1 ms per frame; reshaping it costs about 5 ms on release.
+- On a map, the editor takes the gesture: the map does not pan while a shape moves or is drawn. Shapes in degrees get their edits in degrees. A move is a translation on the flat Mercator plane, so a shape pushed toward a pole grows on the ground.
+- A graph that moves onto a map or back keeps its editor: a gesture in progress is dropped, a text being typed is proposed, and edits waiting for their data stay (map skill).
+- Large shapes stay smooth to drag, but past 5,000 moved points they are not picked until they land.
 
 ### Save to a collection, show others
 
-With a TanStack DB collection as the source of the shapes, `persistShapes(editor, { collection, create })` writes each edit into it (changed fields only, removed rows, new rows through `create`) and returns `{ stop }`. `live: true` writes during the gesture too. `showPresence(graph, { collection, me, create })` shows the cursors and selections of the other people from a collection of presence rows, with or without an editor. Details: [persistence](references/persistence.md), [presence](references/presence.md).
+- `persistShapes(editor, { collection, create })` writes each edit into the TanStack DB collection the shapes come from: read [references/persistence.md](references/persistence.md), also for writing the edits by hand in `collection.update`.
+- `showPresence(graph, { collection, me, create })` shows the cursors and selections of the other people, with or without an editor: read [references/presence.md](references/presence.md).
 
 ## Common Mistakes
 
 ### HIGH Creating the editor without its layer
 
-`createShapeEditor` alone takes the gestures, and the graph hides the shapes being edited and the ones waiting for their data: they vanish during a drag and come back on the data change. Call `mountShapeEditor(editor)` (the React component and hook do it).
+The graph hides the shapes being edited and the ones waiting for their data, and the layer draws them. Without `mountShapeEditor(editor)`, they vanish during a drag. The React component and hook do it.
 
 ### HIGH Writing the edits without updating the graph
 
-An array source changes only through `graph.update` with a new definition (or a new React state that rebuilds it). Writing the array and stopping there leaves every edit drawn as proposed, then `editlost` after `hold` and the shape jumps back.
-
-Wrong:
-
-```ts no-check
-createShapeEditor(graph, { onEdit: (edits) => { zones = applyShapeEdits(zones, edits) } })
-```
-
-Correct:
+Writing the array and stopping there leaves every edit drawn as proposed, then `editlost` after `hold`, and the shape jumps back. An array source changes only through `graph.update` with a new definition, or a new React state that rebuilds it:
 
 ```ts no-check
 createShapeEditor(graph, {
@@ -326,15 +322,15 @@ createShapeEditor(graph, {
 
 ### HIGH Changing the items in place
 
-The graph reads an item that is the same object as before as unchanged, so assigning `edit.datum.geometry` or pushing into a ring changes nothing on screen and ends in `editlost`. Build new items: `applyShapeEdits` copies the changed ones and returns a new array.
+Assigning `edit.datum.geometry` or pushing into a ring changes nothing on screen and ends in `editlost`: the graph reads an item that is the same object as unchanged. Build new items, as `applyShapeEdits` does.
 
 ### HIGH Two editors on one graph
 
-A second `createShapeEditor`, a `<ShapeEditor>` next to a `useShapeEditor` for the same graph, or an editor created in an effect without `destroy` in its cleanup throws `createShapeEditor: this graph has an editor already, destroy it first`. Keep one editor and pass it, or its state, to the components that need it.
+A second `createShapeEditor`, a `<ShapeEditor>` next to a `useShapeEditor`, or an editor created in an effect without `destroy` in its cleanup throws. Keep one editor and pass it, or its state, to the components that need it.
 
 ### HIGH Listing a mark without a name in `marks`
 
-`marks` matches the `name` of shape marks. An unnamed mark has no name to list, so a typed graph refuses any string, and an untyped one never edits it. Name the mark.
+`marks` matches the `name` of shape marks. Name the mark.
 
 ```ts expect-error=TS2322
 import { defineGraph, mountGraph, type ShapeGeometry } from '@bruno00o/graph'
@@ -353,57 +349,48 @@ createShapeEditor(graph, { marks: ['zones'] })
 
 ### HIGH Applying every edit to one array
 
-Without `mark`, `applyShapeEdits` applies the whole batch: with two shape marks, the notes drawn by the text tool are appended to the zones too and show twice (`duplicate-key` issues). Pass `{ mark: 'zones' }` and `{ mark: 'notes' }`, one call per array.
+Without `mark`, `applyShapeEdits` applies the whole batch: with two shape marks, the notes drawn by the text tool are appended to the zones too. Pass `{ mark: 'zones' }` and `{ mark: 'notes' }`, one call per array.
 
 ### HIGH Saving drawn shapes without `create`
 
-`persistShapes` writes changes and removals to existing rows, but a drawn or copied shape has no row: without `create` it waits, then `editlost`. Give `create: (edit) => row`; only the undo of a removal is inserted without it.
+`persistShapes` writes changes and removals to existing rows, but a drawn or copied shape has no row: without `create` it waits, then `editlost`. Give `create: (edit) => row`.
 
 ### MEDIUM Handling the edits twice
 
-`onEdit` and every `edit` listener get the same batch. Writing it in both, or calling `persistShapes` and also writing in `onEdit`, adds each new shape twice. Write each batch in one place.
+`onEdit` and every `edit` listener get the same batch, and `persistShapes` listens too. Writing it in two places adds each new shape twice.
 
 ### MEDIUM A writer of your own that writes only the geometry
 
-A batch also carries `order` (raise, lower) and `text`. A writer that copies `geometry` and drops the rest loses those edits after `hold`. A mark that reads its geometry through a function needs the same care: `applyShapeEdits` writes the `geometry` field, which that function does not read.
+A batch also carries `order` and `text`: a writer that drops them loses those edits after `hold`. A mark that reads its geometry through a function needs its own writer, since `applyShapeEdits` writes the `geometry` field.
 
 ### MEDIUM `raise` and `lower` on a mark that does not read `order`
 
-They propose a new `order`, written to the `order` field; a mark without `order: 'order'` keeps its drawing order, so the button seems to do nothing.
+They write the `order` field; a mark without `order: 'order'` keeps its drawing order, so the button seems to do nothing.
 
 ### MEDIUM Text on a mark without a matching `label`
 
-`editText` and the double click do nothing on a mark without `label`, and the text tool on such a `textMark` proposes a box whose text never shows. `applyShapeEdits` writes `text`: a label that reads another field never shows the typed text unless `fields: { text: 'title' }` names it.
+`editText` and the double-click do nothing on a mark without `label`, and a box drawn by the text tool never shows its text there. `applyShapeEdits` writes `text`: for a label that reads another field, pass `fields: { text: 'title' }`.
 
 ### MEDIUM Snapping to the background without a background grid
 
-`snap: { grid: 'background' }` follows the background grid of the definition (`background: { grid: 'lines' }`); without one nothing snaps, and a development build only warns once. A map never has one. Add the grid, or give a spacing in world units.
+`snap: { grid: 'background' }` needs `background: { grid: 'lines' }` in the definition. Without one nothing snaps, and a development build warns once. A map never has one: give a spacing in world units.
 
 ### MEDIUM Keys that never reach the editor
 
 Delete, Escape, Enter, the arrows and the shortcuts only reach the editor while `graph.element` has the focus. After a click on a toolbar button, call `graph.element.focus()`.
 
-### MEDIUM Selections of others that never show
-
-`showPresence` shows selections only in the free states `presence1` to `presence8` that the definition declares: with none declared, only cursors show. Declare them with a style by kind ([presence](references/presence.md)).
-
-### MEDIUM Cursors that land in different places or on the wrong surface
-
-Pointers are written in world units of the surface the graph draws on. Two clients see a cursor and a selection at the same place only when their elements have the same positions: data positions, a map, or a deterministic layout. A cursor also shows only to people on the same surface, canvas or map: a row whose `surface` field is missing shows its cursor on every surface, so a `create` that drops `surface` shows the cursor on the wrong side ([presence](references/presence.md)).
-
 ### MEDIUM Editing a shape that is hidden
 
-A shape hidden by a layer, the time window, a zoom range or a `hide` state drops out of `state.selected` and loses its handles, previews and keyboard edits, though it stays in `graph.selection`. A drag or a text box open on it ends as it hides, with nothing proposed. Read `graph.selection` for the keys, and `state.selected` for what can be edited now.
+A shape hidden by a layer, the time window, a zoom range or a `hide` state drops out of `state.selected` and loses its handles, though it stays in `graph.selection`. A drag open on it ends with nothing proposed. Read `state.selected` for what can be edited now.
 
 ## Completion
 
 The task is done when:
 
-- one editor exists per graph, with `mountShapeEditor` or the React component or hook, and the editable marks are named in `marks`;
-- each batch is written once, to new arrays or rows, with `graph.update` for array sources, one `applyShapeEdits` per mark, and `order` and `text` read by the marks;
+- one editor exists per graph, with `mountShapeEditor` or the React component or hook, and the editable marks are named;
+- each batch is written once, to new arrays or rows, with one `applyShapeEdits` per mark, and `order` and `text` read by the marks;
 - drawn shapes reach the data (`create` with `persistShapes`), and `editlost` is handled;
 - a toolbar gives the focus back to `graph.element`, and `placeholder` and `aria-label` come from the app;
-- presence states are declared and positions agree between clients;
 - `tsc` accepts the code.
 
 ## References

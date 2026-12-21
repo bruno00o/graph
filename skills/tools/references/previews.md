@@ -1,20 +1,29 @@
 # Previews of groups
 
-`@bruno00o/graph/preview` shows what a folded group holds without unfolding it: `subgraphOf` reads the nodes behind a group with their links, and `createHoverPreview` (or `useHoverPreview` from `/preview/react`) shows an element of the app next to the group under the pointer, usually a second, small graph of that subgraph.
+`subgraphOf` reads the nodes behind a group with their links. `createHoverPreview`, or `useHoverPreview` from `/preview/react`, shows an element of the app next to the group under the pointer, usually a small graph of that subgraph.
+
+## Contents
+
+- subgraphOf
+- createHoverPreview
+- In React
 
 ## subgraphOf
 
-`subgraphOf(graph, keys, options)` takes a `GraphCore` (a mounted graph or one from `createGraph`) and keys of nodes or groups. A group stands for the nodes it holds at any depth, folded or not, and is itself left out; unknown keys are skipped. It returns new arrays:
+`subgraphOf(graph, keys, options)` takes a `GraphCore` and keys of nodes or groups. A group stands for the nodes it holds at any depth, folded or not, and is itself left out. It returns new arrays:
 
-- `nodes`: the nodes inside (`outside: false`), then the outside nodes kept (`outside: true`), each with `key`, `datum` (as `graph.datumOf` gives it, a `NodeGroup` for a group of `groups()`), `count` (nodes of the data it stands for) and `links` (edges to the nodes inside).
-- `edges`: the edges of the data between nodes inside, then one merged edge per pair of a node inside and an outside node, with `count` and `keys`. The key of a merged edge starts with a private character and never meets a key of the data.
-- `more`: outside nodes left out by `limit` (50 by default, `Infinity` for all, the most linked first; a negative or `NaN` limit throws a `RangeError`).
+- `nodes`: the nodes inside (`outside: false`), then the nodes around (`outside: true`), each with `key`, `datum`, `count` (nodes of the data it stands for) and `links` (edges to the nodes inside).
+- `edges`: the edges between nodes inside, then one merged edge per pair of a node inside and an outside node, with `count` and `keys`.
+- `more`: outside nodes left out by `limit`.
 
-`outside` picks the nodes around: `'groups'` (default) keeps what the graph draws for each linked node, the outermost folded group that holds it or the node itself; `'nodes'` keeps each node of the data; `'none'` keeps nothing around. `outsideOf(key)` maps an outside node to a key of the app, such as a zoom group, or returns `undefined`. An unknown `outside` throws a `TypeError`.
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `outside` | `'groups'` keeps what the graph draws for each linked node (the outermost folded group, or the node); `'nodes'` each node of the data; `'none'` nothing | `'groups'` |
+| `outsideOf` | `(key) =>` a key of the app for an outside node, such as a zoom group, or `undefined` | none |
+| `limit` | Outside nodes kept, the most linked first; `Infinity` for all | 50 |
+| `filtered` | Leaves out what the time window, hidden layers and `hide` states hide. Zoom and folding never leave anything out | `true` |
 
-`filtered` (default `true`) leaves out what the graph keeps from drawing: the time window, hidden layers and states with `hide`, an outside node included. The zoom and folding never leave anything out. The keys are those of the graph, so a selection made in the preview is a selection of the graph. A destroyed graph gives an empty subgraph.
-
-Marks take the fields as they are, with `key: 'key'` (the default key field is `id`):
+The keys are those of the graph, so a selection made in the preview is a selection of the graph. Marks take the fields with `key: 'key'`:
 
 ```ts
 import { defineGraph, edges, type GraphCore, type Key, nodes } from '@bruno00o/graph'
@@ -36,13 +45,14 @@ export function previewOf(graph: GraphCore, key: Key) {
 
 ## createHoverPreview
 
-`createHoverPreview(graph, { element, inner, accept, delay, side, align, gap })` takes a mounted graph (`GraphInstance`) and moves `element` into its anchors, hidden. It opens on the target under the pointer after `delay.open` (350 ms), closes `delay.close` (300 ms) after the pointer leaves both the target and the element, and moves to another target after `delay.switch` (100 ms). While the pointer heads from the target to the element, other targets on the way do not move it. A click or a tap opens and pins it at once (a press elsewhere, Escape or `close()` closes it); the keyboard focus opens it pinned after the delay; Escape closes it wherever the focus is, and stops the key when the focus is in the graph. It closes when its target goes away (data, unfolding, time, layers, `hide`, off screen) and when a drag, a lasso, a pan or a pinch starts.
+`createHoverPreview(graph, { element, inner, accept, delay, side, align, gap })` takes a mounted graph and moves `element` into its anchors, hidden. It is experimental: its shape may change in a minor version, while `subgraphOf` is stable.
 
-- `accept(target)` picks the node or edge targets: folded groups by default. Shapes never open it. `preview.open({ kind, key }, { pin })` opens it on any shown node or edge.
-- `side` (`'top'`), `align` (`'center'`), `gap` (12 pixels, at least 4): placed like an anchor with `keepInside: true`, the side taken in `data-side` of the wrapper. A bad `side` or `align` throws a `TypeError`, a bad `gap` or delay a `RangeError`.
-- `inner`: the graph inside the element. The preview suspends it while closed and resumes it on opening, and keeps the element hidden until it has drawn: mount it with `suspended: true` and `keepFrame: false`, and update its definition in a subscriber of `preview.store` (subscribers run before it resumes).
-- `createHoverPreview`, `useHoverPreview` and their types are experimental: their shape may change in a minor version. `subgraphOf` is stable.
-- `preview.store` holds `{ target, pinned }`, `target` a `{ kind, key }` or `null`. `update(settings)` merges the options given, a value left out or `undefined` being the default; `destroy()` takes the element out. One preview per graph: a second throws an `Error`. The graph's destruction destroys it. It works the same on a map.
+- It opens after 350 ms on a target (`delay.open`), closes 300 ms after the pointer left both the target and the element (`delay.close`), and moves to another target after 100 ms (`delay.switch`). Other targets on the way to the element do not move it.
+- A click, a tap or the keyboard focus opens it pinned. A press elsewhere, Escape or `close()` closes it, as does a drag, a pan, or its target going away.
+- `accept(target)` picks the targets among nodes and edges: folded groups by default. `preview.open({ kind, key }, { pin })` opens it on any shown node or edge.
+- `side` (`'top'`), `align` (`'center'`) and `gap` (12 pixels, at least 4) place it like an anchor with `keepInside: true`.
+- `inner` is the graph inside the element. The preview suspends it while closed and resumes it on opening: mount it with `suspended: true` and `keepFrame: false`, and update its definition in a subscriber of `preview.store`, which runs before it resumes.
+- `preview.store` holds `{ target, pinned }`. `update(settings)` keeps what you leave out, and `destroy()` takes the element out. A second preview on the same graph throws an `Error`.
 
 ```ts
 import { defineGraph, edges, type GraphInstance, mountGraph, nodes } from '@bruno00o/graph'
@@ -78,7 +88,7 @@ preview.store.subscribe(({ target }) => {
 
 ## In React
 
-`useHoverPreview({ inner, accept, delay, side, align, gap, graph })` creates the preview for the enclosing `<Graph>` or `<MapGraph>` (or `graph`), and returns `{ state, preview, element }`: the hook makes `element`, `null` on the server and before the first layout effect, render into it with `createPortal` once it exists. Pass the inner `<Graph>` from its ref by `inner` and leave its `suspended` prop out. Read the subgraph in a layout effect, never during the render: it applies pending changes of the graph, which updates its store and makes React warn.
+`useHoverPreview({ inner, accept, delay, side, align, gap, graph })` returns `{ state, preview, element }`. The hook makes `element`, which is `null` on the server and before the first layout effect: render into it with `createPortal`. Pass the inner `<Graph>` from its ref by `inner`, without a `suspended` prop. Read the subgraph in a layout effect, never during the render.
 
 ```tsx
 import type { GraphDefinition } from '@bruno00o/graph'

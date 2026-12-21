@@ -618,15 +618,6 @@ skills:
         source: docs/content/docs/(guide)/bundling.mdx, docs/content/docs/(guide)/marks.mdx
         priority: HIGH
         status: active
-      - mistake: Passing a constant color to color on edges
-        mechanism: color is a channel through the color scale, so a CSS color does not compile.
-        wrong_pattern: |
-          edges(links, { source: 'from', target: 'to', color: 'tomato' })
-        correct_pattern: |
-          edges(links, { source: 'from', target: 'to', stroke: 'tomato' })
-        source: docs/content/docs/(guide)/marks.mdx
-        priority: MEDIUM
-        status: active
       - mistake: Expecting a state to style one end of an edge
         mechanism: States and selection hold whole edges, so stroke or strokeWidth in a state recolors both ends.
         wrong_pattern: |
@@ -1331,15 +1322,6 @@ skills:
         correct_pattern: |
           nodes(items, { drag: (item) => !item.locked })
         source: docs/content/docs/(guide)/interaction.mdx, src/types.ts
-        priority: MEDIUM
-        status: active
-      - mistake: Giving wheelGlide a duration that is not a number
-        mechanism: wheelGlide takes milliseconds as a finite number of 0 or more, so a string does not compile and a negative or non-finite number makes defineGraph throw a RangeError.
-        wrong_pattern: |
-          interaction: { wheelGlide: '200ms' }
-        correct_pattern: |
-          interaction: { wheelGlide: 200 }
-        source: src/types.ts, src/define-graph.ts
         priority: MEDIUM
         status: active
       - mistake: Reading the view right after a wheel notch

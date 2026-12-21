@@ -258,25 +258,24 @@ Scope decisions:
 | 18  | Computing many small parts without ignoring the rest | MEDIUM   | layout guide, `layout-graph.ts`   |             |
 | 19  | Keeping a node index in a custom layout              | MEDIUM   | layout guide, `layout-slots.ts`   |             |
 
-##### edges (15)
+##### edges (14)
 
-| #   | Mistake                                                               | Priority | Source                         | Cross-skill   |
-| --- | --------------------------------------------------------------------- | -------- | ------------------------------ | ------------- |
-| 1   | Setting `bundling` and `routing` together                             | HIGH     | bundling and routing guides    |               |
-| 2   | Importing bundling or routing from the main entry                     | HIGH     | bundling and routing APIs      |               |
-| 3   | Expecting waypoints, geodesic edges or loops to bundle or route       | HIGH     | bundling and marks guides      | map           |
-| 4   | Passing a constant color to `color`                                   | MEDIUM   | marks guide                    | core, styling |
-| 5   | Expecting a state to style one end of an edge                         | MEDIUM   | marks guide                    | interaction   |
-| 6   | Expecting bundles or routes immediately                               | MEDIUM   | bundling and routing guides    |               |
-| 7   | Edge labels that never show                                           | MEDIUM   | labels guide                   | styling       |
-| 8   | Expecting `minWidth` to act without `'shrink'`                        | MEDIUM   | marks guide, `width-scale.ts`  |               |
-| 9   | Expecting `minWidth` to widen a thin line                             | MEDIUM   | marks guide, `width-scale.ts`  | styling       |
-| 10  | Expecting `widthScale` to do something on a map                       | MEDIUM   | marks guide                    | map           |
-| 11  | Expecting the halo to shrink with the line                            | MEDIUM   | marks guide                    | interaction   |
-| 12  | Looking for `widthScale` on nodes, or giving it a wrong value         | MEDIUM   | marks guide, `width-scale.ts`  | styling       |
-| 13  | Combining `follow` with `waypoints` or `merge`, or `followLane` alone | HIGH     | marks guide, `define-graph.ts` |               |
-| 14  | Reading the trace of a followed edge before `settled()`               | MEDIUM   | marks guide, `follow-chain.ts` |               |
-| 15  | Treating `rank` as an offset or expecting a lane without `followLane` | MEDIUM   | marks guide, `follow-lanes.ts` |               |
+| #   | Mistake                                                               | Priority | Source                         | Cross-skill |
+| --- | --------------------------------------------------------------------- | -------- | ------------------------------ | ----------- |
+| 1   | Setting `bundling` and `routing` together                             | HIGH     | bundling and routing guides    |             |
+| 2   | Importing bundling or routing from the main entry                     | HIGH     | bundling and routing APIs      |             |
+| 3   | Expecting waypoints, geodesic edges or loops to bundle or route       | HIGH     | bundling and marks guides      | map         |
+| 4   | Expecting a state to style one end of an edge                         | MEDIUM   | marks guide                    | interaction |
+| 5   | Expecting bundles or routes immediately                               | MEDIUM   | bundling and routing guides    |             |
+| 6   | Edge labels that never show                                           | MEDIUM   | labels guide                   | styling     |
+| 7   | Expecting `minWidth` to act without `'shrink'`                        | MEDIUM   | marks guide, `width-scale.ts`  |             |
+| 8   | Expecting `minWidth` to widen a thin line                             | MEDIUM   | marks guide, `width-scale.ts`  | styling     |
+| 9   | Expecting `widthScale` to do something on a map                       | MEDIUM   | marks guide                    | map         |
+| 10  | Expecting the halo to shrink with the line                            | MEDIUM   | marks guide                    | interaction |
+| 11  | Looking for `widthScale` on nodes, or giving it a wrong value         | MEDIUM   | marks guide, `width-scale.ts`  | styling     |
+| 12  | Combining `follow` with `waypoints` or `merge`, or `followLane` alone | HIGH     | marks guide, `define-graph.ts` |             |
+| 13  | Reading the trace of a followed edge before `settled()`               | MEDIUM   | marks guide, `follow-chain.ts` |             |
+| 14  | Treating `rank` as an offset or expecting a lane without `followLane` | MEDIUM   | marks guide, `follow-lanes.ts` |             |
 
 ##### groups (12)
 
@@ -366,11 +365,11 @@ Written: `tanstack-db`, `tanstack-query`, `cypher`, `file-formats`, `paths`, all
 
 | Skill          | Lines | Failure modes | Typechecked failures                                                                         |
 | -------------- | ----- | ------------- | -------------------------------------------------------------------------------------------- |
-| tanstack-db    | 473   | 10            | key option on a live mark, wrong field in where                                              |
-| tanstack-query | 425   | 7             | types not inferred from a plain object                                                       |
-| cypher         | 264   | 6             | untyped properties, edge mark without ends                                                   |
-| file-formats   | 342   | 10            | color literal, a Response instead of text                                                    |
-| paths          | 344   | 12            | unknown direction, misspelled weight, ways from the main entry, measures from the main entry |
+| tanstack-db    | 390   | 10            | key option on a live mark, wrong field in where                                              |
+| tanstack-query | 379   | 7             | types not inferred from a plain object                                                       |
+| cypher         | 288   | 8             | untyped properties, edge mark without ends                                                   |
+| file-formats   | 334   | 10            | color literal, a Response instead of text                                                    |
+| paths          | 290   | 12            | unknown direction, misspelled weight, ways from the main entry, measures from the main entry |
 
 Decisions:
 
@@ -523,6 +522,10 @@ Edges drawn along their carriers (`follow` and `followLane`, PRs 395, 397, 399, 
 ### Aligned for 1.8.0
 
 Lanes per section of followed edges (PR 403), chains and lanes computed in slices (PRs 405, 406), `settled()` waiting for the traces (PR 408). Failure modes in `edges`: 14 rewritten (a trace read before `settled()`, replacing lanes expected only for equal carrier lists, now false) and 15 added (`rank` taken as an offset, a lane expected without `followLane`, the order during a drag), checked by a throwaway headless test: three lines on one carrier with ranks 5, 9 and 0 sit one gap apart, two lines sharing only the first carrier get separate lanes, opposite directions get separate lanes, a mark without `followLane` draws at the carrier's center, and the points are empty before `settled()`; the frozen order during a move is covered by `follow-shared.dom.test.ts`. Sentences changed: `edges` (lane rules per carrier, slices), `headless` and `core` (`settled()` waits for followed edges). `map`, `view` and `references/tilt.md` re-read: no sentence became false. No reference added.
+
+### Tightened skills
+
+Every skill was rewritten for the agent that reads it: one rule per bullet, the rule before its reason, each fact in one place, and measures only where they decide something. No option or trap changed. Rare cases left the skills for reference files: `layouts/custom-layout`, `edges/follow`, `edges/shrinking-widths`, `groups/two-way-lines`, `paths/ways-out`, `tanstack-db/persist-positions`, `file-formats/csv-and-dot`, `file-formats/writing`, `headless/fonts`, `export/diagrams` and `export/png-without-a-page`. A mistake moves with its subject, so the count of a skill includes those of its references. Failure modes removed: `edges` (a constant color in `color`, kept in `core` and `styling`) and `interaction` (a `wheelGlide` that is not a number, which the types say).
 
 ## Coverage and batch history
 

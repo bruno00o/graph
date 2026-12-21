@@ -11,14 +11,16 @@ With `keyboard: true`, the default, the element is focusable (`tabindex="0"`, `r
 | Shift and arrows | Pan the view by a tenth of its size, with `pan: true` |
 | `+` and `-` | Zoom in and out, with `zoom: true` |
 | `0` | Fit the whole graph, with `pan` and `zoom` both true |
+| PageUp and PageDown | With the tilt engine (view skill), change the pitch; with Shift, rotate |
+| Home | With the tilt engine, return to a flat view |
 
 ## Turn off some keys
 
-`keyboard` also takes `KeyboardOptions`, to leave keys to the page while the focus, the arrows, Enter, Space, Shift and the arrows, and the announcements stay on. Each field is `true` by default and an empty object keeps every key:
+`keyboard` also takes `KeyboardOptions { zoom, fit, clear }`, each `true` by default. The focus, the arrows, Enter, Space and the announcements stay on.
 
-- `zoom: false` leaves `+` and `-` to the page;
-- `fit: false` leaves `0`;
-- `clear: false` leaves Escape once no lasso is drawn: the selection and the focus stay, and the event is not prevented, so the page can use it. Escape still cancels a lasso in progress.
+- `zoom: false` leaves `+` and `-` to the page.
+- `fit: false` leaves `0`.
+- `clear: false` leaves Escape once no lasso is drawn: the selection and the focus stay, and the event is not prevented, so the page can use it.
 
 ```ts
 import { defineGraph, nodes } from '@bruno00o/graph'
@@ -31,8 +33,6 @@ const definition = defineGraph({
   interaction: { keyboard: { zoom: false, clear: false } },
 })
 ```
-
-An application that closes its own panel, or clears its own search, on Escape sets `clear: false` and handles the key itself: with the default, the same press would also clear the selection and remove the focus of the graph when it has the focus.
 
 ## Focus
 
