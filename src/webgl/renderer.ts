@@ -1,6 +1,12 @@
 import { type BridgeSet, bridgeRadiusAt } from '../core/bridges'
 import type { LogCursor } from '../core/change-log'
-import { boxShape, type EdgeColumns, type NodeColumns, noColor } from '../core/columns'
+import {
+  boxShape,
+  type EdgeColumns,
+  type NodeColumns,
+  noColor,
+  triangleShape,
+} from '../core/columns'
 import { pathTextureWidth } from '../core/edge-paths'
 import { arcSpan, arcStations, latitudeOf } from '../core/geo-arc'
 import type { GlobeCamera } from '../core/globe'
@@ -82,6 +88,7 @@ import {
   lensVertex,
   nodeFragment,
   nodeVertex,
+  triangleFlag,
   withEnds,
 } from './shaders'
 import { textureUnits } from './texture-units'
@@ -972,7 +979,7 @@ function createRenderer(
     const boxed = shape === boxShape
     if (boxed) boxesSeen = true
     const flags =
-      (boxed ? boxFlag : shape) |
+      (boxed ? boxFlag : shape === triangleShape ? triangleFlag : shape) |
       ((nodes.screenUnits[index] ?? 0) << 2) |
       ((nodes.alive[index] ?? 0) << 3) |
       (Math.min(nodes.slot[index] ?? 0, maxLayerSlots) << 4) |

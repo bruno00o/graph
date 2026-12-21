@@ -158,8 +158,8 @@ ${edgeHeights}  bool globe`,
     )
     out = must(
       out,
-      'float end = len - outlineReach(nodeOutline(e, texelFetch(nodeStyle, e, 0), scaleAt(d0)), dir);',
-      'float end = len - outlineReach(nodeOutline(e, targetStyle, scaleAt(d0)), dir);',
+      'float end = len - outlineReach(nodeOutline(e, texelFetch(nodeStyle, e, 0), scaleAt(d0)), -dir);',
+      'float end = len - outlineReach(nodeOutline(e, targetStyle, scaleAt(d0)), -dir);',
     )
   }
   if (kind === 'curve') {

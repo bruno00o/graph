@@ -131,12 +131,13 @@ describe('readDot', () => {
 
   it('maps shapes, colors and edge styles, and keeps what it cannot map', () => {
     const file = readDot(
-      'digraph { a [shape=ellipse]; b [shape=hexagon]; c [color=red, fillcolor=blue];' +
+      'digraph { a [shape=ellipse]; b [shape=hexagon]; t [shape=triangle]; c [color=red, fillcolor=blue];' +
         ' a -> b [penwidth=2.5, style=dotted]; c -> c [style="tapered"]; }',
     )
     expect(file.nodes).toEqual([
       { id: 'a', shape: 'circle', attributes: {} },
       { id: 'b', attributes: { shape: 'hexagon' } },
+      { id: 't', shape: 'triangle', attributes: {} },
       { id: 'c', color: 'blue', attributes: { color: 'red' } },
     ])
     expect(file.edges).toEqual([

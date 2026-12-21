@@ -1,6 +1,6 @@
 import { boxShape, containerShape, type NodeColumns } from '../core/columns'
 import type { Hierarchy } from '../core/hierarchy'
-import { worldLength } from '../core/node-shape'
+import { shapeExtent, worldLength } from '../core/node-shape'
 import type { Positions } from '../core/positions'
 import type { Bounds } from '../core/view'
 import type { ContainerFrame } from './renderer'
@@ -138,10 +138,11 @@ export class ContainerBoxes implements ContainerFrame {
           : nodes.shape[child] === boxShape
             ? half(child, nodes.width[child] ?? 0)
             : halfHeight
-        minX = Math.min(minX, x - halfWidth)
-        minY = Math.min(minY, y - halfHeight)
-        maxX = Math.max(maxX, x + halfWidth)
-        maxY = Math.max(maxY, y + halfHeight)
+        const { side, top, bottom } = shapeExtent(nodes.shape[child])
+        minX = Math.min(minX, x - halfWidth * side)
+        minY = Math.min(minY, y - halfHeight * top)
+        maxX = Math.max(maxX, x + halfWidth * side)
+        maxY = Math.max(maxY, y + halfHeight * bottom)
       }
       if (maxX < minX) {
         minX = maxX = positions.x(index)
@@ -171,7 +172,7 @@ export class ContainerBoxes implements ContainerFrame {
                   half(child, nodes.width[child] ?? 0),
                   half(child, nodes.size[child] ?? 0),
                 )
-              : half(child, nodes.size[child] ?? 0)
+              : half(child, nodes.size[child] ?? 0) * shapeExtent(nodes.shape[child]).top
           reach = Math.max(
             reach,
             Math.hypot(positions.x(child) - x, positions.y(child) - y) + extent,

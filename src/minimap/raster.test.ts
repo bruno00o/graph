@@ -93,6 +93,20 @@ describe('minimap raster', () => {
     expect(graphBounds(grouped)).toEqual({ minX: -5, minY: -30, maxX: 540, maxY: 30, count: 1 })
   })
 
+  it('fills a triangle from its tip down to its base', () => {
+    const scene = sceneOf([[50, 50]], { nodes: nodeColumns(1, 5) })
+    scene.nodes.size[0] = 40
+    expect(graphBounds(scene)).toEqual({ minX: 20, minY: 20, maxX: 80, maxY: 80, count: 1 })
+    const pixels = new Uint32Array(100 * 100)
+    const fit = { minX: 0, minY: 0, scale: 1, offsetX: 0, offsetY: 0 }
+    raster({ pixels, width: 100, height: 100 }, scene, { ...paint, maxRadius: 40 }, fit)
+    expect(at(pixels, 100, 50, 24)).toBe(red)
+    expect(at(pixels, 100, 50, 62)).toBe(red)
+    expect(at(pixels, 100, 50, 67)).toBe(0)
+    expect(at(pixels, 100, 28, 63)).toBe(red)
+    expect(at(pixels, 100, 35, 35)).toBe(0)
+  })
+
   it('fits the box in the target and keeps the aspect ratio', () => {
     const fit = fitBox({ minX: 0, minY: 0, maxX: 200, maxY: 100, count: 2 }, 120, 120, 10)
     expect(fit).toEqual({ minX: 0, minY: 0, scale: 0.5, offsetX: 10, offsetY: 35 })

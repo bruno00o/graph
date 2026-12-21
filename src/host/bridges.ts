@@ -1,6 +1,6 @@
 import { BridgeFinder, BridgeSet } from '../core/bridges'
 import { cancelTurn, defer, type Turn } from '../core/chain'
-import { boxShape, type EdgeColumns, type NodeColumns } from '../core/columns'
+import { boxShape, type EdgeColumns, type NodeColumns, triangleShape } from '../core/columns'
 import type { EdgePaths } from '../core/edge-paths'
 import type { Positions } from '../core/positions'
 import { nodeOutline, type Outline } from '../core/route-shape'
@@ -130,6 +130,7 @@ export class BridgeHost {
       shown: (edge) => edgeShown(nodes, edges, edge, sight),
       radius: (node) => {
         nodeOutline(nodes, boxes, node, positions.x(node), positions.y(node), zoom, outline)
+        if (outline.shape === triangleShape) return outline.halfHeight
         return outline.shape === boxShape ? outline.halfWidth : outline.radius
       },
     })

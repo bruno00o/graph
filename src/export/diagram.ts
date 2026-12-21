@@ -1,4 +1,10 @@
-import { containerShape, type EdgeColumns, type NodeColumns, noColor } from '../core/columns'
+import {
+  containerShape,
+  type EdgeColumns,
+  type NodeColumns,
+  noColor,
+  triangleShape,
+} from '../core/columns'
 import { paperOnFill } from '../core/contrast'
 import { loopCurve, loopMinimum, loopReach } from '../core/edge-curve'
 import type { EdgePaths } from '../core/edge-paths'
@@ -14,6 +20,7 @@ import {
   type NodeBox,
   nodeBox,
   nodeUnit,
+  shapeExtent,
   squareReach,
 } from '../core/node-shape'
 import type { Positions } from '../core/positions'
@@ -44,7 +51,7 @@ export interface DiagramText {
 
 export type DiagramPlacement = 'bottom' | 'top' | 'right' | 'left' | 'center'
 
-export type DiagramShape = 'ellipse' | 'rectangle' | 'diamond'
+export type DiagramShape = 'ellipse' | 'rectangle' | 'diamond' | 'triangle'
 
 export interface DiagramImage {
   readonly src: string
@@ -62,6 +69,7 @@ export interface DiagramNode {
   readonly y: number
   readonly width: number
   readonly height: number
+  readonly lift: number
   readonly corner: number
   readonly fill: DiagramColor | null
   readonly stroke: DiagramColor | null
@@ -139,7 +147,11 @@ export interface DiagramFrame {
 }
 
 const builtInBits = 0b111
-const shapeNames: readonly DiagramShape[] = ['ellipse', 'rectangle', 'diamond']
+const shapeNames: Readonly<Record<number, DiagramShape>> = {
+  1: 'rectangle',
+  2: 'diamond',
+  [triangleShape]: 'triangle',
+}
 const placements: readonly DiagramPlacement[] = ['bottom', 'top', 'right', 'left', 'center']
 const lineHeight = 1.25
 const straightness = 1e-6
@@ -333,6 +345,7 @@ export function readDiagram(
     let halfWidth: number
     let halfHeight: number
     let corner = 0
+    let lift = 0
     let diameter: number
     let shape: DiagramShape = 'rectangle'
     if (container) {
@@ -356,11 +369,14 @@ export function readDiagram(
       const code = nodes.shape[index] ?? 0
       shape = shapeNames[code] ?? 'ellipse'
       const half = radius * (code === 1 ? squareReach : code === 2 ? diamondReach : 1)
-      halfWidth = half
-      halfHeight = half
+      const { side, top, bottom } = shapeExtent(code)
+      halfWidth = half * side
+      halfHeight = (half * (top + bottom)) / 2
+      lift = (half * (top - bottom)) / 2
       diameter = radius * 2
     }
-    if (!inView(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight)) return null
+    if (!inView(x - halfWidth, y - lift - halfHeight, x + halfWidth, y - lift + halfHeight))
+      return null
     const look = nodeLook(nodes, source.states, index, exclude)
     const opacity = Math.max(0, Math.min(1, look.opacity * fade))
     const inner = Math.min(Math.max(look.strokeWidth, 0), diameter / 4)
@@ -407,6 +423,7 @@ export function readDiagram(
       y,
       width: halfWidth * 2,
       height: halfHeight * 2,
+      lift,
       corner,
       fill,
       stroke: outlined ? color(look.outline) : inner > 0 ? color(look.stroke) : null,
@@ -422,10 +439,17 @@ export function readDiagram(
       placement,
     }
     const ring = outlined ? outer : 0
-    reach(x - halfWidth - ring, y - halfHeight - ring, x + halfWidth + ring, y + halfHeight + ring)
+    const middle = y - lift
+    reach(
+      x - halfWidth - ring,
+      middle - halfHeight - ring,
+      x + halfWidth + ring,
+      middle + halfHeight + ring,
+    )
     if (label) {
       const width = widestLine(source.textWidth, label.text, weight, labelFont) * size
-      reach(...textBounds(label, width, placement, x, y, halfWidth + ring, halfHeight + ring))
+      const beside = placement === 'bottom' || placement === 'top' ? middle : y
+      reach(...textBounds(label, width, placement, x, beside, halfWidth + ring, halfHeight + ring))
     }
     return node
   }

@@ -959,6 +959,7 @@ class ChainFollow implements FollowHost {
       return
     }
     chain.offset(this.#d)
+    chain.land(this.#start, this.#end)
     if (this.#sameLane(store, record.index, chain, shift, wrapping)) return
     store.set(record.index, chain.laneInner(shift), wrapping)
   }

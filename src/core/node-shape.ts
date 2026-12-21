@@ -1,9 +1,13 @@
-import { boxShape, containerShape, type NodeColumns, shapeCodes } from './columns'
+import { boxShape, containerShape, type NodeColumns, shapeCodes, triangleShape } from './columns'
 
 export const squareReach = 0.86
 export const diamondReach = 1.2
 export const minimumNodeRadius = 1.25
-export const maxShapeReach: number = Math.max(squareReach * Math.SQRT2, diamondReach)
+export const triangleReach = 1.5
+export const triangleSlope: number = Math.sqrt(3) / 2
+export const triangleBadgeBottom: number = triangleReach / 2
+export const triangleBadgeTop: number = triangleReach / (2 * triangleSlope + 1)
+export const maxShapeReach: number = Math.max(squareReach * Math.SQRT2, diamondReach, triangleReach)
 export const boxCornerShare = 0.25
 export const boxBadgeInset: number = 1 - Math.SQRT1_2
 
@@ -11,6 +15,40 @@ export interface NodeBox {
   halfWidth: number
   halfHeight: number
   corner: number
+}
+
+export interface ShapeExtent {
+  readonly side: number
+  readonly top: number
+  readonly bottom: number
+}
+
+const evenExtent: ShapeExtent = { side: 1, top: 1, bottom: 1 }
+const triangleExtent: ShapeExtent = {
+  side: triangleReach * triangleSlope,
+  top: triangleReach,
+  bottom: triangleReach / 2,
+}
+
+export function shapeExtent(shape: number | undefined): ShapeExtent {
+  return shape === triangleShape ? triangleExtent : evenExtent
+}
+
+export function placedShare(shape: number | undefined, placement: number): number {
+  const { side, top, bottom } = shapeExtent(shape)
+  return placement === 0 ? bottom : placement === 1 ? top : side
+}
+
+export function triangleDistance(x: number, y: number, radius: number): number {
+  const across = Math.abs(x)
+  const fold = Math.min(triangleSlope * y - across / 2, 0)
+  const beside = Math.abs(across + fold) - triangleReach * triangleSlope * radius
+  const below = y - 2 * triangleSlope * fold - (triangleReach / 2) * radius
+  return beside > 0 ? Math.hypot(beside, below) : below
+}
+
+export function triangleTrim(ux: number, uy: number, radius: number): number {
+  return ((triangleReach / 2) * radius) / Math.max(uy, triangleSlope * Math.abs(ux) - uy / 2)
 }
 
 export function boxDistance(
@@ -52,12 +90,14 @@ export function nodeShapeDistance(shape: number, x: number, y: number, radius: n
   if (shape === shapeCodes.diamond) {
     return (Math.abs(x) + Math.abs(y) - radius * diamondReach) * Math.SQRT1_2
   }
+  if (shape === triangleShape) return triangleDistance(x, y, radius)
   return Math.hypot(x, y) - radius
 }
 
 export function nodeShapeReach(shape: number): number {
   if (shape === shapeCodes.square) return squareReach * Math.SQRT2
   if (shape === shapeCodes.diamond) return diamondReach
+  if (shape === triangleShape) return triangleReach
   return 1
 }
 
@@ -129,8 +169,16 @@ export function textInside(
 ): boolean {
   if (nodes.shape[index] === boxShape) return true
   const box = nodeBox(nodes, index, nodeUnit(nodes, index, zoom), scratch)
+  if (nodes.shape[index] === triangleShape) {
+    const reach = triangleReach * box.halfHeight
+    return triangleSlope * width + height / 2 <= reach && height <= reach
+  }
   const side = box.halfHeight * 2 * (inscribed[nodes.shape[index] ?? 0] ?? 0)
   return width <= side && height <= side
+}
+
+export function trimsByAngle(nodes: NodeColumns, index: number): boolean {
+  return nodes.shape[index] === triangleShape || trimsAsBox(nodes, index)
 }
 
 export function trimsAsBox(nodes: NodeColumns, index: number): boolean {
@@ -159,6 +207,7 @@ export function nodeTrim(
   uy: number,
 ): number {
   const box = endBox(nodes, index, zoom, scratch)
+  if (nodes.shape[index] === triangleShape) return triangleTrim(ux, uy, box.halfHeight)
   return trimsAsBox(nodes, index) ? boxReach(box, ux, uy) : box.halfHeight
 }
 

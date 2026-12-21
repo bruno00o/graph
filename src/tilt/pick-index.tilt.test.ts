@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { containerShape } from '../core/columns'
+import { containerShape, triangleShape } from '../core/columns'
 import {
   type Cubic,
   distanceToCubic,
@@ -18,6 +18,7 @@ import {
   nodeDistance,
   nodeTrim,
   nodeUnit,
+  triangleTrim,
   trimsAsBox,
   worldLength,
 } from '../core/node-shape'
@@ -637,6 +638,30 @@ describe('pickTilted', () => {
       )
     expect(pick(start + 1)).toBe('ad')
     expect(pick(start - 1)).toBe('a')
+  })
+
+  it('stops an inter-plane edge at the sides of upright triangles', () => {
+    const rig = setup(
+      { low: [{ id: 'a', x: 0, y: 0, size: 40 }], high: [{ id: 'd', x: 200, y: 0, size: 60 }] },
+      [{ id: 'ad', from: 'a', to: 'd' }],
+    )
+    rig.scene.nodes.shape.fill(triangleShape)
+    rig.index.build(rig.source)
+    const tilt = tiltOf(rig)
+    const a = projection.screen({ x: 0, y: 0 }, { x: 0, y: 0 }, 0)
+    const d = projection.screen({ x: 200, y: 0 }, { x: 0, y: 0 }, 100)
+    const length = Math.hypot(d.x - a.x, d.y - a.y)
+    const ux = (d.x - a.x) / length
+    const uy = (d.y - a.y) / length
+    const pick = (x: number, y: number) =>
+      keyOf(rig, engine.pick(rig.index, rig.source, x, y, sight, tolerance, tilt))
+    const start = triangleTrim(ux, uy, 20)
+    const end = triangleTrim(-ux, -uy, 30)
+    expect(Math.abs(end / 30 - start / 20)).toBeGreaterThan(0.05)
+    expect(pick(a.x + ux * (start + 1), a.y + uy * (start + 1))).toBe('ad')
+    expect(pick(a.x + ux * (start - 1), a.y + uy * (start - 1))).toBe('a')
+    expect(pick(d.x - ux * (end + 1), d.y - uy * (end + 1))).toBe('ad')
+    expect(pick(d.x - ux * (end - 1), d.y - uy * (end - 1))).toBe('d')
   })
 
   it('picks a bent edge along its screen curve', () => {

@@ -47,7 +47,9 @@ describe('look types', () => {
     expectTypeOf<GraphInstance<never, Marks, 'live'>>().toExtend<GraphInstance>()
     expectTypeOf<GraphCore<never, Mark, 'live'>>().toExtend<GraphCore>()
     expectTypeOf<Parameters<GraphLooks<'a' | 'b'>['set']>[0]>().toEqualTypeOf<'a' | 'b'>()
-    expectTypeOf<NodeLook['shape']>().toEqualTypeOf<'circle' | 'square' | 'diamond' | undefined>()
+    expectTypeOf<NodeLook['shape']>().toEqualTypeOf<
+      'circle' | 'square' | 'diamond' | 'triangle' | undefined
+    >()
     expectTypeOf<EdgeLook['flow']>().toEqualTypeOf<boolean | number | undefined>()
     expect(typed).toBeTypeOf('function')
   })

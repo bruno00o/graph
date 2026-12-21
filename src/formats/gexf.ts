@@ -150,6 +150,7 @@ const nodeShapes: Readonly<Record<string, NodeShape>> = {
   disc: 'circle',
   square: 'square',
   diamond: 'diamond',
+  triangle: 'triangle',
 }
 
 class GexfReader {
@@ -556,6 +557,7 @@ const shapeNames: Readonly<Partial<Record<NodeShape, string>>> = {
   circle: 'disc',
   square: 'square',
   diamond: 'diamond',
+  triangle: 'triangle',
 }
 
 /**

@@ -349,6 +349,27 @@ describe('PickIndex', () => {
     expect(pick(18, 218)).toBeNull()
   })
 
+  it('picks a triangle by its drawn shape, and an edge past its sides', () => {
+    const { pick } = setup(
+      [
+        { id: 'triangle', x: 0, y: 0, size: 40 },
+        { id: 'under', x: 0, y: 200, size: 10 },
+        { id: 'over', x: 0, y: -200, size: 10 },
+      ],
+      [
+        { id: 'down', from: 'triangle', to: 'under' },
+        { id: 'up', from: 'over', to: 'triangle' },
+      ],
+      { size: 'size', shape: (item) => (item.id === 'triangle' ? 'triangle' : 'circle') },
+    )
+    expect(pick(0, -29)).toBe('triangle')
+    expect(pick(0, -34)).toBe('up')
+    expect(pick(24, 14)).toBe('triangle')
+    expect(pick(18, -10)).toBeNull()
+    expect(pick(0, 14)).toBe('triangle')
+    expect(pick(0, 17)).toBe('down')
+  })
+
   it('reaches the tip of a large diamond from a neighboring cell', () => {
     const row: Item[] = Array.from({ length: 21 }, (_, i) => ({
       id: `n${i}`,

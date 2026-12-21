@@ -4,6 +4,7 @@ export interface ToWorker {
   readonly xy: Float32Array
   readonly extents: Float32Array
   readonly parents: Int32Array
+  readonly ports?: Float32Array | undefined
   readonly ends: Uint32Array
   readonly settings: OrthogonalSettings
 }
