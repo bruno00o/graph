@@ -11,6 +11,7 @@ The journal behind `history` is read once and indexed by element. This page cove
 - Entries that arrive later
 - React
 - Costs
+- Mistakes
 
 ## Items in their latest state
 
@@ -70,18 +71,6 @@ export const roads = edges(links, { source: 'from', target: 'to', history })
 - The first `true` of an element means it was not there before, the first `false` that it was. After its last entry it stays as that entry left it. An element without any presence keeps the `time` of its mark.
 - The element exists when both its presence and the `time` of its mark say so. It always reads as a copy of its item.
 - An entry may give values, a presence, or both.
-- A journal of presences only must name `present`, even when the field is called `present`:
-
-```ts expect-error=TS2769
-import { historyFrom } from '@bruno00o/graph/history'
-
-type Seen = { key: string; time: number; present: boolean }
-declare const seen: Seen[]
-
-historyFrom(seen)
-```
-
-Write `historyFrom(seen, { present: 'present' })`, which returns a `HistorySource<NoValues>`.
 
 ## Scales cover the whole journal
 
@@ -156,3 +145,20 @@ export function Replay({ changes }: { changes: Change[] }) {
 ## Costs
 
 At 100,000 nodes with a million entries, the first frame takes about 0.4 s more, and about 0.3 s more again with `before`. Playing by the hour stays smooth, a step of a day takes two or three frames, and a jump over weeks about 0.2 s. A step where the items, the marks or the journal change at the same time costs more, and a history made again is indexed again (about half a second).
+
+## Mistakes
+
+### MEDIUM A journal of presences without the `present` option
+
+A journal of presences only must name `present`, even when the field is called `present`:
+
+```ts expect-error=TS2769
+import { historyFrom } from '@bruno00o/graph/history'
+
+type Seen = { key: string; time: number; present: boolean }
+declare const seen: Seen[]
+
+historyFrom(seen)
+```
+
+Write `historyFrom(seen, { present: 'present' })`, which returns a `HistorySource<NoValues>`.

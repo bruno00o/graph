@@ -343,6 +343,15 @@ skills:
         source: docs/content/docs/api/graph-component.mdx, src/react/graph.tsx
         priority: MEDIUM
         status: active
+      - mistake: "A Graph without a height"
+        mechanism: "Graph fills its own div, which takes its size from className or style, so without a height it draws nothing."
+        wrong_pattern: |
+          <Graph definition={definition} ariaLabel="Items" />
+        correct_pattern: |
+          <Graph definition={definition} ariaLabel="Items" style={{ height: 480 }} />
+        source: docs/content/docs/(guide)/react.mdx
+        priority: MEDIUM
+        status: active
   - name: layouts
     slug: layouts
     domain: placement
@@ -709,6 +718,24 @@ skills:
         source: docs/content/docs/(guide)/marks.mdx, src/host/follow-lanes.ts
         priority: MEDIUM
         status: active
+      - mistake: "Routing with the wrong axis, or without the layout it expects"
+        mechanism: "The auto axis mixes sides for each edge, which reads badly in a strict hierarchy, and routes go around nodes where they stand."
+        wrong_pattern: |
+          routing: orthogonalRouting()
+        correct_pattern: |
+          layout: layers(), routing: orthogonalRouting({ axis: 'vertical' })
+        source: docs/content/docs/(guide)/routing.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: "Writing bridges for a map or for bundled paths"
+        mechanism: "Bridges apply to straight edges and routes only, so they do nothing on a map or on bundled, followed, curved, waypoint and great-circle edges."
+        wrong_pattern: |
+          edges(links, { source, target, geodesic: true }), bridges: true
+        correct_pattern: |
+          edges(links, { source, target }), routing: orthogonalRouting(), bridges: true
+        source: docs/content/docs/(guide)/routing.mdx
+        priority: MEDIUM
+        status: active
   - name: groups
     slug: groups
     domain: structure
@@ -882,6 +909,60 @@ skills:
         source: src/host/merge-control.ts, src/host/graph-instance.ts
         priority: MEDIUM
         status: active
+      - mistake: "Giving groups() a different array than the items mark"
+        mechanism: "A copy or a filtered array builds groups from other items, so counts and members drift from the nodes shown."
+        wrong_pattern: |
+          nodes(items, options), groups(items.filter(shown), { by: 'team' })
+        correct_pattern: |
+          nodes(items, options), groups(items, { by: 'team' })
+        source: docs/content/docs/api/groups.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: "Typing aggregate against the edge item"
+        mechanism: "The channels of aggregate read an AggregateEdge, not the item of the edge."
+        wrong_pattern: |
+          aggregate: { color: (link) => link.kind }
+        correct_pattern: |
+          aggregate: { color: (aggregate) => aggregate.data[0]?.kind }
+        source: docs/content/docs/(guide)/transformations.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: "Labels missing on an aggregated edge"
+        mechanism: "A merged edge shows a label only when it stands for one edge, unless aggregate gives a label."
+        wrong_pattern: |
+          edges(links, { source, target, merge: true, label: 'name' })
+        correct_pattern: |
+          edges(links, { source, target, merge: true, aggregate: { label: (aggregate) => String(aggregate.count) } })
+        source: docs/content/docs/(guide)/transformations.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: "Groups on a map"
+        mechanism: "A node mark used as a group with no longitude, latitude or units stays in world units, huge at map zooms. Only groups() inherits the units of its members."
+        wrong_pattern: |
+          nodes(areas, { size: 24 })
+        correct_pattern: |
+          nodes(areas, { size: 24, units: 'screen' })
+        source: docs/content/docs/(guide)/map.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: "Expecting the old place back after moving a node by hand"
+        mechanism: "Folding a group gives back their place only to the nodes still where the push left them. A node dragged, set or laid out since keeps its new place."
+        wrong_pattern: |
+          graph.positions.set([[key, point]]), then graph.groups.fold([group]) to bring the node back
+        correct_pattern: |
+          graph.positions.set([[key, previous]])
+        source: docs/content/docs/(guide)/groups.mdx, src/host/room.ts
+        priority: MEDIUM
+        status: active
+      - mistake: "Exporting another window and expecting its counts"
+        mechanism: "An export with its own window keeps the merged-edge members of the view, with a development warning."
+        wrong_pattern: |
+          await exportSvg(graph, { window })
+        correct_pattern: |
+          graph.time.set(window), then await exportSvg(graph)
+        source: docs/content/docs/(guide)/transformations.mdx, docs/content/docs/api/export.mdx
+        priority: MEDIUM
+        status: active
   - name: multilayer
     slug: multilayer
     domain: structure
@@ -962,6 +1043,24 @@ skills:
           supportedBy: () => 1
         correct_pattern: |
           supportedBy: () => '1'
+        source: docs/content/docs/api/support.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: "Expecting toggling a layer to move the drawing"
+        mechanism: "Layouts place hidden elements, view.fit frames them and a band keeps its place."
+        wrong_pattern: |
+          graph.layers.hide(['roads']) to close the gap
+        correct_pattern: |
+          graph.update({ definition: definitionOf(shownItems) })
+        source: docs/content/docs/(guide)/multilayer.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: "Forgetting destroy on a support finder"
+        mechanism: "createSupportFinder subscribes to live sources as soon as it is created and keeps listening until destroy."
+        wrong_pattern: |
+          createSupportFinder({ marks }).carriers(key)
+        correct_pattern: |
+          const finder = createSupportFinder({ marks }), then finder.destroy()
         source: docs/content/docs/api/support.mdx
         priority: MEDIUM
         status: active
@@ -1195,6 +1294,24 @@ skills:
         correct_pattern: |
           stackedLayers({ planes: { fill: { ground: 'red' } } })
         source: src/tilt/options.ts, docs/content/docs/api/tilt.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: "Setting yaw or pitch without the engine"
+        mechanism: "A nonzero yaw or pitch throws a RangeError unless the definition carries the tilt engine."
+        wrong_pattern: |
+          graph.view.set({ pitch: 0.6 }) without tilt in the definition
+        correct_pattern: |
+          defineGraph({ marks, tilt: stackedLayers() })
+        source: docs/content/docs/api/tilt.mdx
+        priority: HIGH
+        status: active
+      - mistake: "Expecting the flat surfaces to follow the tilt"
+        mechanism: "The lens, the minimap, the editor, the exports and the map keep their flat behavior."
+        wrong_pattern: |
+          await exportPng(graph) while tilted, expecting the tilted picture
+        correct_pattern: |
+          graph.view.set({ yaw: 0, pitch: 0 }) before relying on a flat surface
+        source: docs/content/docs/(guide)/view.mdx, docs/content/docs/api/tilt.mdx
         priority: MEDIUM
         status: active
   - name: interaction
@@ -1922,6 +2039,15 @@ skills:
         source: "docs/content/docs/(guide)/tanstack-query.mdx"
         priority: MEDIUM
         status: active
+      - mistake: "Forgetting to destroy the exploration"
+        mechanism: "An exploration keeps its query observers until destroy."
+        wrong_pattern: |
+          graph.destroy()
+        correct_pattern: |
+          graph.destroy(), then exploration.destroy()
+        source: docs/content/docs/api/create-exploration.mdx
+        priority: MEDIUM
+        status: active
   - name: cypher
     slug: cypher
     domain: data-integrations
@@ -2000,6 +2126,24 @@ skills:
       - mistake: "Letting TypeScript infer the types of an exploration"
         mechanism: "A plain query object gives the exploration nodes typed as { readonly id: Key }."
         source: "docs/content/docs/(guide)/cypher.mdx"
+        priority: MEDIUM
+        status: active
+      - mistake: "A map of your own read as a value"
+        mechanism: "A property map with exactly the fields of a date, duration, point or integer pair is converted as one."
+        wrong_pattern: |
+          a stored map { low, high }
+        correct_pattern: |
+          cypherGraph(result, { integers: 'keep' }), or another field name
+        source: docs/content/docs/api/cypher-graph.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: "Running the query in the browser with credentials"
+        mechanism: "Database credentials in a page are public."
+        wrong_pattern: |
+          neo4j.driver(url, neo4j.auth.basic(user, password)) in the page
+        correct_pattern: |
+          cypherGraph(await (await fetch('/api/graph')).json())
+        source: docs/content/docs/(guide)/cypher.mdx
         priority: MEDIUM
         status: active
   - name: file-formats
@@ -2091,6 +2235,15 @@ skills:
         correct_pattern: |
           nodes(file.nodes, { time: (node) => node.spells ?? node.time })
         source: docs/content/docs/(guide)/file-formats.mdx, src/formats/types.ts
+        priority: MEDIUM
+        status: active
+      - mistake: "Expecting a round trip through a format with no slot"
+        mechanism: "A value the format cannot hold, such as a named color or the box shape in GEXF, is written as an attribute."
+        wrong_pattern: |
+          reading the file back with fields: false
+        correct_pattern: |
+          reading the file back with the default fields
+        source: docs/content/docs/(guide)/file-formats.mdx
         priority: MEDIUM
         status: active
   - name: paths
@@ -2714,6 +2867,24 @@ skills:
           graph.time.set({ start, end })
           await exportSvg(graph)
         source: docs/content/docs/(guide)/export.mdx, src/export/index.ts
+        priority: MEDIUM
+        status: active
+      - mistake: "Expecting the page around the graph"
+        mechanism: "An export draws the scene only, without HTML overlays, minimap, lens, page background or map tiles."
+        wrong_pattern: |
+          await exportPng(graph) to capture anchored HTML
+        correct_pattern: |
+          exportMapPng for the map tiles, and the background grid of the definition for a pattern
+        source: docs/content/docs/(guide)/export.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: "Unknown option values"
+        mechanism: "Strings other than the documented ones do not compile."
+        wrong_pattern: |
+          exportPng(graph, { labels: 'visible-only' })
+        correct_pattern: |
+          exportPng(graph, { labels: 'visible' })
+        source: docs/content/docs/api/export.mdx
         priority: MEDIUM
         status: active
   - name: shapes
