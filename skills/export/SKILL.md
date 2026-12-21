@@ -41,7 +41,7 @@ Load the core skill first (`intent load @bruno00o/graph#core`). The functions of
 | A diagram to edit in Visio | `exportVsdx(graph, options?)` | A `Blob` of type `application/vnd.ms-visio.drawing` |
 | A graph on a map, with the map tiles | `exportMapPng` from `@bruno00o/graph/map` (map skill) | A PNG `Blob` |
 
-All take a `GraphCore`: a mounted graph, or one from `createGraph` (headless skill). In Node, use the SVG and the diagrams, not the PNG.
+The functions of `/export` take a `GraphCore`: a mounted graph, or one from `createGraph` (headless skill). In Node, use the SVG and the diagrams, not the PNG.
 
 - Options of the diagrams, what they keep and lose, and a page from a map: [references/diagrams.md](references/diagrams.md).
 - PNG files in a Web Worker or from a graph without a page: [references/png-without-a-page.md](references/png-without-a-page.md).
