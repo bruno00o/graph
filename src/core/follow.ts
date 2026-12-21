@@ -10,6 +10,7 @@ export interface FollowContext {
   readonly positions: Positions
   readonly zoom: () => number
   readonly boxes: () => Float32Array | null
+  readonly heights: () => Float32Array | null
   readonly wrap: () => boolean
   readonly busy: () => boolean
   readonly request: () => void
@@ -26,6 +27,7 @@ export interface FollowHost {
   apply(changes: GraphChanges): void
   changed(scene: GraphChanges): void
   frame(): void
+  level(): void
   collectIssues(into: AnyIssue[]): void
   destroy(): void
 }

@@ -52,6 +52,7 @@ export interface TiltWarningState {
   readonly bundling: boolean
   readonly routing: boolean
   readonly waypoints: boolean
+  readonly crossing: boolean
   readonly bridges: boolean
   readonly density: boolean
 }

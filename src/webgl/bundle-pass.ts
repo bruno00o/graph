@@ -2,7 +2,7 @@ import type { EdgeColumns } from '../core/columns'
 import { type EdgePaths, maxPathPoints, pathClasses, pathTextureWidth } from '../core/edge-paths'
 import type { EdgeWaypoints } from '../core/edge-waypoints'
 import type { Positions } from '../core/positions'
-import { fixedFlag, fixedGeo, fixedStartMask } from './bundle-glsl'
+import { fixedCross, fixedFlag, fixedGeo, fixedStartMask } from './bundle-glsl'
 import { bundleCorners, bundleVertexOf } from './bundle-shaders'
 import { warnLimit } from './caps'
 import { type Attribute, createBuffer, createProgram, createVertexArray } from './gl'
@@ -114,6 +114,7 @@ export function createBundlePass(
   let pathBytes = 0
   let fixedOn = false
   let fixedKey = -1
+  let crossKey = -1
   let fixedOriginX = Number.NaN
   let fixedOriginY = Number.NaN
   let pointRows = 0
@@ -277,7 +278,8 @@ export function createBundlePass(
       merged[at] =
         ((fixedBase + (fixed.start[edge] ?? 0)) & fixedStartMask) |
         fixedFlag |
-        (fixed.geo[edge] === 1 ? fixedGeo : 0)
+        (fixed.geo[edge] === 1 ? fixedGeo : 0) |
+        (fixed.crossing[edge] === 1 ? fixedCross : 0)
       merged[at + 1] = count
       merged[at + 2] = bitsOf(fixed.length[edge] ?? 0)
       merged[at + 3] = 0
@@ -299,7 +301,40 @@ export function createBundlePass(
       gl.bufferData(gl.ARRAY_BUFFER, Uint32Array.from(list), gl.DYNAMIC_DRAW)
     })
     fixedInfoVersion++
+    crossKey = fixed.crossVersion
     return merged
+  }
+
+  function patchCrossing(target: WebGLTexture, fixed: EdgeWaypoints): void {
+    crossKey = fixed.crossVersion
+    const last = Math.min(fixed.capacity, merged.length / 4, maxRows * pathTextureWidth)
+    let low = last
+    let high = -1
+    for (let edge = 0; edge < last; edge++) {
+      const word = merged[edge * 4] ?? 0
+      if ((word & fixedFlag) === 0) continue
+      if (((word & fixedCross) !== 0) === (fixed.crossing[edge] === 1)) continue
+      merged[edge * 4] = word ^ fixedCross
+      if (edge < low) low = edge
+      high = edge
+    }
+    if (high < 0) return
+    const row = Math.floor(low / pathTextureWidth)
+    const rows = Math.floor(high / pathTextureWidth) - row + 1
+    const stride = pathTextureWidth * 4
+    gl.bindTexture(gl.TEXTURE_2D, target)
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+    gl.texSubImage2D(
+      gl.TEXTURE_2D,
+      0,
+      0,
+      row,
+      pathTextureWidth,
+      rows,
+      gl.RGBA_INTEGER,
+      gl.UNSIGNED_INT,
+      merged.subarray(row * stride, (row + rows) * stride),
+    )
   }
 
   let stagingPoints: Float32Array = new Float32Array(0)
@@ -448,6 +483,9 @@ export function createBundlePass(
         upload(pathTexture, gl.RGBA32UI, gl.RGBA_INTEGER, gl.UNSIGNED_INT, info)
         pathBytes = info.byteLength
         sort(paths)
+        changed = true
+      } else if (fixed && fixedOn && pathTexture && fixed.crossVersion !== crossKey) {
+        patchCrossing(pathTexture, fixed)
         changed = true
       }
       if (fixed && fixedOn) {

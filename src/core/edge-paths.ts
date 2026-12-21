@@ -104,6 +104,10 @@ export class EdgePaths {
     return this.#version + (this.fixed?.version ?? 0)
   }
 
+  get crossVersion(): number {
+    return this.fixed?.crossVersion ?? 0
+  }
+
   get relativeVersion(): number {
     return this.#version
   }
@@ -119,6 +123,10 @@ export class EdgePaths {
   isFixed(edge: number): boolean {
     const fixed = this.fixed
     return fixed !== null && edge < fixed.capacity && (fixed.count[edge] ?? 0) > 0
+  }
+
+  crosses(edge: number): boolean {
+    return this.fixed?.crossing[edge] === 1
   }
 
   count(edge: number): number {

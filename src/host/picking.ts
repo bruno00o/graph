@@ -141,7 +141,7 @@ export class HostPicker {
           layout: tilt,
           projection: viewProjection(lensView, source.viewport()),
           sceneVersion: source.sceneVersion(),
-          pathsVersion: paths.version,
+          pathsVersion: paths.version + paths.crossVersion,
         },
       )
       return hit ? this.#resolve(hit) : null

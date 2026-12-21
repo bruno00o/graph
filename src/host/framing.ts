@@ -90,6 +90,7 @@ export function withWaypoints(
   edges: EdgeColumns,
   paths: EdgePaths,
   reader: PositionReader,
+  tilted = false,
 ): Bounds | null {
   const fixed = paths.fixed
   if (!fixed || fixed.edges === 0 || (keys && keys.edges.length === 0)) return box
@@ -99,7 +100,7 @@ export function withWaypoints(
   let maxY = box?.maxY ?? Number.NEGATIVE_INFINITY
   const area = new Float64Array(4)
   const include = (index: number) => {
-    if (index < 0 || edges.alive[index] !== 1) return
+    if (index < 0 || edges.alive[index] !== 1 || (tilted && paths.crosses(index))) return
     const from = reader.x(edges.source[index] ?? 0)
     const to = reader.x(edges.target[index] ?? 0)
     if (!paths.fixedBounds(index, from, to, area)) return
@@ -124,6 +125,7 @@ export function waypointBoxes(
   edges: EdgeColumns,
   paths: EdgePaths,
   reader: PositionReader,
+  tilted: boolean,
 ): TiltWaypointBox[] | null {
   const fixed = paths.fixed
   if (!fixed || fixed.edges === 0) return null
@@ -132,6 +134,7 @@ export function waypointBoxes(
   const last = Math.min(edges.capacity, fixed.capacity)
   for (let index = 0; index < last; index++) {
     if (edges.alive[index] !== 1 || (fixed.count[index] ?? 0) === 0) continue
+    if (tilted && paths.crosses(index)) continue
     const source = edges.source[index] ?? 0
     const target = edges.target[index] ?? 0
     if (!paths.fixedBounds(index, reader.x(source), reader.x(target), area)) continue
