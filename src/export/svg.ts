@@ -1250,6 +1250,7 @@ export function writeSvg(scene: SvgScene): string {
     outlineWidth: 0,
     labelColor: noColor,
     flow: 0,
+    dash: noColor,
   }
   const hullLabels: string[] = []
   const queued = {
@@ -1366,6 +1367,7 @@ export function writeSvg(scene: SvgScene): string {
         fill: look.fill,
         stroke: look.stroke,
         strokeWidth: look.strokeWidth,
+        dash: look.dash,
         opacity: look.opacity * fade,
       }
     }

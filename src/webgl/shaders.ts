@@ -137,7 +137,7 @@ float drawnWidth(float width, float least) {
   return least < 0.0 ? width : max(width * min(zoom, 1.0), min(width, least));
 }
 vec4 paletteColor(uint id) { return texelFetch(palette, ivec2(int(id & 255u), int(id >> 8u)), 0); }
-struct Look { float opacity; float strokeWidth; float halo; float label; uint fill; uint stroke; uint outline; float outlineWidth; uint labelColor; uint haloColor; };
+struct Look { float opacity; float strokeWidth; float halo; float label; uint fill; uint stroke; uint outline; float outlineWidth; uint labelColor; uint haloColor; uint dash; };
 Look resolve(uint mask, Look look, int table) {
   bool opacity = false;
   bool strokeWidth = false;
@@ -148,6 +148,7 @@ Look resolve(uint mask, Look look, int table) {
   bool outline = false;
   bool outlineWidth = false;
   bool labelColor = false;
+  bool dash = false;
   float base = look.opacity;
   uint rows = mask | (table == 0 ? stateOthers.x : table == 32 ? stateOthers.y : stateShapes.z);
   int others = table == 128 ? 160 : table + 64;
@@ -160,16 +161,17 @@ Look resolve(uint mask, Look look, int table) {
     if (!present) continue;
     vec4 numbers = stateNumbers[row];
     uvec4 paint = statePaint[row];
+    uvec4 more = stateLabel[row];
     if (!opacity && numbers.x >= 0.0) { look.opacity = base * numbers.x; opacity = true; }
     if (!strokeWidth && numbers.y >= 0.0) { look.strokeWidth = numbers.y; strokeWidth = true; }
-    if (!halo && numbers.z >= 0.0) { look.halo = numbers.z; look.haloColor = stateLabel[row].z; halo = true; }
+    if (!halo && numbers.z >= 0.0) { look.halo = numbers.z; look.haloColor = more.z; halo = true; }
     if (!label && numbers.w >= 0.0) { look.label = numbers.w; label = true; }
     if (!fill && paint.x != none) { look.fill = paint.x; fill = true; }
     if (!stroke && paint.y != none) { look.stroke = paint.y; stroke = true; }
     if (!outline && paint.z != none) { look.outline = paint.z; outline = true; }
     if (!outlineWidth && paint.w != none) { look.outlineWidth = uintBitsToFloat(paint.w); outlineWidth = true; }
-    uint text = stateLabel[row].x;
-    if (!labelColor && text != none) { look.labelColor = text; labelColor = true; }
+    if (!labelColor && more.x != none) { look.labelColor = more.x; labelColor = true; }
+    if (!dash && more.w != none) { look.dash = more.w; dash = true; }
   }
   return look;
 }
@@ -294,7 +296,7 @@ uniform usampler2D nodePaint;
 uniform usampler2D nodeDecor;
 Look nodeLook(ivec2 t, vec4 style, uvec4 paint, uint mask) {
   float outlineWidth = uintBitsToFloat(texelFetch(nodeDecor, t, 0).w);
-  Look look = resolve(mask, Look(style.z, style.y, 0.0, 1.0, paint.x, paint.y, paint.w, outlineWidth, none, none), 0);
+  Look look = resolve(mask, Look(style.z, style.y, 0.0, 1.0, paint.x, paint.y, paint.w, outlineWidth, none, none, none), 0);
   look.opacity *= nodeShown(t);
   return look;
 }
@@ -465,7 +467,7 @@ uint edgePart(ivec2 t, uint packed, uint mask) {
 }
 struct Line { uint color; uint farColor; float width; float farWidth; uint dash; uint farDash; float split; };
 Look lineLook(uint mask, vec4 style) {
-  return resolve(mask, Look(style.y, -1.0, 0.0, 1.0, none, none, none, 0.0, none, none), 32);
+  return resolve(mask, Look(style.y, -1.0, 0.0, 1.0, none, none, none, 0.0, none, none, none), 32);
 }
 Line edgeLine(ivec2 t, uvec4 topology, vec4 style, Look look, float flow) {
 #ifdef ENDS
@@ -482,8 +484,9 @@ Line edgeLine(ivec2 t, uvec4 topology, vec4 style, Look look, float flow) {
   float least = edgeLeast(topology.w >> 6u);
   line.width = max(drawnWidth(sized ? look.strokeWidth : split ? float(ends.z & 65535u) / ${endWidthUnit.toFixed(1)} : style.x, least), 0.5);
   line.farWidth = sized || !split ? line.width : max(drawnWidth(float(ends.z >> 16u) / ${endWidthUnit.toFixed(1)}, least), 0.5);
-  uint dash = split ? (ends.w >> 16u) & 3u : topology.w & 3u;
-  uint farDash = split ? (ends.w >> 18u) & 3u : dash;
+  bool dashed = look.dash != none;
+  uint dash = dashed ? look.dash : split ? (ends.w >> 16u) & 3u : topology.w & 3u;
+  uint farDash = !dashed && split ? (ends.w >> 18u) & 3u : dash;
   line.dash = dash == 0u && flow != 0.0 ? 1u : dash;
   line.farDash = farDash == 0u && flow != 0.0 ? 1u : farDash;
   line.split = split || (ends.w & ${endHalvesFlag}u) != 0u ? float(ends.w & 65535u) / 65535.0 : -1.0;
@@ -1194,7 +1197,7 @@ void edgeGlyph(uint kind) {
   uint mask = texelFetch(edgeState, t, 0).r;
   uint end = (glyphKind >> 4u) & 3u;
   float base = end == 0u ? style.x : float(glyphKind >> 20u) / ${endLabelWidthUnit.toFixed(1)};
-  Look look = resolve(mask, Look(style.y, base, 0.0, 1.0, none, topology.z, none, 0.0, none, none), 32);
+  Look look = resolve(mask, Look(style.y, base, 0.0, 1.0, none, topology.z, none, 0.0, none, none, none), 32);
   look.strokeWidth = drawnWidth(look.strokeWidth, edgeLeast(topology.w >> 6u));
   look.opacity *= edgeShown(t, topology, mask);
   if (look.opacity <= 0.0) {

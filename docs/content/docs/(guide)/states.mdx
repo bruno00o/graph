@@ -56,7 +56,7 @@ An aggregated edge shows the states of any of its [merged edges](/docs/transform
 
 ## Style options
 
-A style sets any of the properties of [`NodeStateStyle`](/docs/api/define-graph#state-styles): `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, which moves dashes along edges (see [Flows](/docs/marks#flows)), `badges` (see [Badges](#badges)), `raise` (see [Raise a state](#raise-a-state)), `hide` (see [Hide members](#hide-members)), `partial` (see [Part of a merged edge in a state](#part-of-a-merged-edge-in-a-state)) and `others` (see [Style the others](#style-the-others)). Leave a property out and the element keeps its own value. Set `fill` or `stroke` to `null` and the element keeps its own color too, even against the color a built-in state would set (see [Override the built-in states](#override-the-built-in-states)). An `opacity` of `0.2` pushes an element into the background.
+A style sets any of the properties of [`NodeStateStyle`](/docs/api/define-graph#state-styles): `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, which moves dashes along edges (see [Flows](/docs/marks#flows)), `dash` (see [Dash edges and shapes](#dash-edges-and-shapes)), `badges` (see [Badges](#badges)), `raise` (see [Raise a state](#raise-a-state)), `hide` (see [Hide members](#hide-members)), `partial` (see [Part of a merged edge in a state](#part-of-a-merged-edge-in-a-state)) and `others` (see [Style the others](#style-the-others)). Leave a property out and the element keeps its own value. Set `fill` or `stroke` to `null` and the element keeps its own color too, even against the color a built-in state would set (see [Override the built-in states](#override-the-built-in-states)). An `opacity` of `0.2` pushes an element into the background.
 
 ## Part of a merged edge in a state
 
@@ -96,6 +96,26 @@ defineGraph({
 ```
 
 `color` takes any CSS color or theme token, and its alpha sets how strong the glow is next to the element. `width` is in screen pixels beyond the element, up to 255; a negative or non-finite width throws a `RangeError`. See [`StateHalo`](/docs/api/define-graph#halo-of-a-state). When an element is in several states, the first state that sets a halo gives its color and width, as for the other properties. Shapes have no glow. The PNG and SVG exports draw the same glow.
+
+### Dash edges and shapes
+
+`dash` gives the member edges a pattern, `'solid'`, `'dashed'` or `'dotted'`, whatever their own: a planned change can turn to dots, and a dashed edge back to a plain line. It suits what a color alone should not carry, on screen and in print.
+
+```ts
+states: {
+  planned: { dash: 'dotted' },
+  confirmed: { dash: 'solid', others: { dash: 'dashed' } },
+}
+
+graph.states.set('planned', { edges: ['e4', 'e7'] })
+```
+
+- The pattern covers the whole edge, both [ends](/docs/marks#edge-ends) included, on straight, curved, routed, bundled and followed edges alike. Arrowheads stay plain, and each [half](/docs/transformations#one-direction-per-half) of a two-way line takes the pattern of its own states.
+- It also draws the outline of [shapes](/docs/shapes#states) and their lines. Nodes ignore it.
+- An edge that [flows](/docs/marks#flows) needs a pattern to move: `'solid'` leaves it dashed. Add `flow: false` to stop it and draw a plain line.
+- Between states, the first one that sets a `dash` wins, as for the other properties. Another value throws a `TypeError`.
+
+See the [failure impact](/examples/failure-impact) example, where what a cut brings down turns to dots.
 
 ## Badges
 

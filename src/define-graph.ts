@@ -1,4 +1,5 @@
 import { badgeCorners } from './core/badges'
+import { dashCodes } from './core/columns'
 import { historyEngineOf } from './core/history'
 import { maxLooks } from './core/looks'
 import { maxLayerSlots } from './core/mark-layers'
@@ -389,6 +390,9 @@ function resolveLooks(looks: readonly string[] | undefined): readonly string[] {
 
 function freezeLook<T extends StateLook>(style: T): T {
   const own = withoutUndefined(style)
+  if (own.dash !== undefined && !Object.hasOwn(dashCodes, own.dash)) {
+    throw new TypeError("defineGraph: the dash of a state must be 'solid', 'dashed' or 'dotted'")
+  }
   const halo = own.halo
   if (typeof halo !== 'object') return own
   if (halo.width !== undefined) atLeastZero(halo.width, 'state halo.width')

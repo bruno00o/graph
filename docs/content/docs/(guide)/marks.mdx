@@ -333,7 +333,7 @@ edges(exchanges, {
 - `color` and `width` go through the `color` and `width` scales of their edge mark: end values widen the extent of the scale, take categories in order and appear in the legend. A number literal and `raw()` work as on the edge. Without them, an end keeps the color and width of the edge; `stroke` sets a color directly.
 - An arrow head takes the color and width of its end. A dash pattern keeps its rhythm across the split, and flows run through it.
 - An end label sits near its node, past the arrow head, and turns with the line. It shows only when it fits, after the middle label. With a `background`, it reads as a badge on the line.
-- A state that sets `stroke` or `strokeWidth`, such as hover and selection, applies to both ends. States that only change the opacity or add a halo keep the colors of the ends.
+- A state that sets `stroke`, `strokeWidth` or `dash` applies to both ends, as hover and selection do with `stroke`. States that only change the opacity or add a halo keep the colors of the ends.
 - Every geometry splits the same way: straight edges, parallel curves, loops, bundled paths, [orthogonal routes](/docs/routing), [waypoints](#waypoints) and great circles on a map, on screen as in PNG and SVG exports.
 
 Picking reports the end under the pointer in `target.end`, `'source'` or `'target'`. Moving across the split emits `pointerleave` for one end and `pointerenter` for the other, so a tooltip can follow the end. Selection and states still hold whole edges: an end has no key of its own, and keeping one per end would double the work of every state change. To highlight an end, read `target.end` and style that end from your data.
@@ -401,6 +401,6 @@ A value that goes through a scaled channel (`color`, `size` or `width`) takes pa
 
 ### When a state fits better
 
-A [state](/docs/states) gives a look that is the same for every member, a color, an outline, a halo, an opacity, badges or hiding, whatever the data. Setting members writes a mask per element and no column: about 0.3 µs per key, and nothing to read again in the frame. It also paints above the channels, so selection and hover stay visible over an overlay, and it can fade the rest of the graph with `others`. Use a state when the look is constant for a name, such as a marker or a highlighted subset.
+A [state](/docs/states) gives a look that is the same for every member, a color, a dash, an outline, a halo, an opacity, badges or hiding, whatever the data. Setting members writes a mask per element and no column: about 0.3 µs per key, and nothing to read again in the frame. It also paints above the channels, so selection and hover stay visible over an overlay, and it can fade the rest of the graph with `others`. Use a state when the look is constant for a name, such as a marker or a highlighted subset.
 
-States carry no value per element, no `size`, `dash`, `arrow`, image or label text. A color drawn from a measure, a width per edge or a text per element goes through the registry and `refresh`.
+States carry no value per element, no `size`, `arrow`, image or label text. A color drawn from a measure, a width per edge or a text per element goes through the registry and `refresh`.

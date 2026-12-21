@@ -10,7 +10,7 @@ Functions of a mark compare by identity, so a mark rebuilt with new functions re
 | Others | `others` styles the rest | No | No |
 | Toggle 1 % / 10 % / 100 % of 100,000 nodes | 7 to 9 / 14 to 30 / 84 to 96 ms | 15 / 21 to 31 / 82 to 101 ms | 16 to 19 / 32 to 35 / 156 to 168 ms |
 
-- A state (core skill) suits a look that is the same for every member: a marker, a highlighted subset, `hide`. It carries no value per element, no `size`, `dash`, `arrow`, image or label text.
+- A state (core skill) suits a look that is the same for every member: a marker, a highlighted subset, the `dash` of edges and shapes, `hide`. It carries no value per element, no `size`, `arrow`, image or label text.
 - A look (`defineGraph({ looks })` and `graph.looks`, core skill, `references/looks.md`) gives each element its own plain values (`fill`, `stroke`, `size`, `width`, `label`, `badges`...), drawn after the mark and before the states, never through a scale. Where two looks set the same property, the first name declared wins, property by property, and corner by corner for badges.
 - A registry read by the functions of the marks, with `graph.refresh`, is the tool when the value must go through a channel and its scale, such as a color from the color scale.
 

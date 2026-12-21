@@ -14,6 +14,7 @@ export interface Look {
   outlineWidth: number
   labelColor: number
   flow: number
+  dash: number
 }
 
 const bits = new Uint32Array(1)
@@ -90,6 +91,11 @@ function resolve(
       look.flow = wordFloat(flow)
       found |= 512
     }
+    const dash = labels[at + 3] ?? noPaint
+    if (!(found & 1024) && dash !== noPaint) {
+      look.dash = dash
+      found |= 1024
+    }
   }
   return look
 }
@@ -115,6 +121,7 @@ export function nodeLook(
       outlineWidth: nodes.outlineWidth[index] ?? 0,
       labelColor: noPaint,
       flow: 0,
+      dash: noPaint,
     },
     'nodes',
     exclude,
@@ -142,6 +149,7 @@ export function shapeLook(
       outlineWidth: 0,
       labelColor: noPaint,
       flow: 0,
+      dash: shapes.dash[index] ?? 0,
     },
     'shapes',
     0,
@@ -166,6 +174,7 @@ export function shapeLabelLook(states: StateBuffers, index: number): Look {
       outlineWidth: 0,
       labelColor: noPaint,
       flow: 0,
+      dash: noPaint,
     },
     'shapes',
     0,
@@ -205,6 +214,7 @@ export function edgeLine(
       outlineWidth: 0,
       labelColor: noPaint,
       flow: 0,
+      dash: noPaint,
     },
     'edges',
     exclude,
@@ -223,14 +233,15 @@ export function edgeLine(
   const width = drawn(
     sized ? probe.strokeWidth : split ? (ends.width[index * 2] ?? 0) : (edges.width[index] ?? 0),
   )
-  const dash = split ? (ends.dash[index * 2] ?? 0) : (edges.dash[index] ?? 0)
+  const dashed = probe.dash !== noPaint
+  const dash = dashed ? probe.dash : split ? (ends.dash[index * 2] ?? 0) : (edges.dash[index] ?? 0)
   return {
     color,
     farColor: painted || !split ? color : (ends.color[index * 2 + 1] ?? 0),
     width,
     farWidth: sized || !split ? width : drawn(ends.width[index * 2 + 1] ?? 0),
     dash,
-    farDash: split ? (ends.dash[index * 2 + 1] ?? 0) : dash,
+    farDash: dashed || !split ? dash : (ends.dash[index * 2 + 1] ?? 0),
     split: split || ends?.halves[index] === 1 ? (ends?.split[index] ?? 0.5) : -1,
   }
 }
@@ -258,6 +269,7 @@ export function edgeLook(
       outlineWidth: 0,
       labelColor: noPaint,
       flow: edges.flow[index] ?? 0,
+      dash: noPaint,
     },
     'edges',
     exclude,

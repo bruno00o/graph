@@ -524,6 +524,10 @@ Edges drawn along their carriers (`follow` and `followLane`, PRs 395, 397, 399, 
 
 Lanes per section of followed edges (PR 403), chains and lanes computed in slices (PRs 405, 406), `settled()` waiting for the traces (PR 408). Failure modes in `edges`: 14 rewritten (a trace read before `settled()`, replacing lanes expected only for equal carrier lists, now false) and 15 added (`rank` taken as an offset, a lane expected without `followLane`, the order during a drag), checked by a throwaway headless test: three lines on one carrier with ranks 5, 9 and 0 sit one gap apart, two lines sharing only the first carrier get separate lanes, opposite directions get separate lanes, a mark without `followLane` draws at the carrier's center, and the points are empty before `settled()`; the frozen order during a move is covered by `follow-shared.dom.test.ts`. Sentences changed: `edges` (lane rules per carrier, slices), `headless` and `core` (`settled()` waits for followed edges). `map`, `view` and `references/tilt.md` re-read: no sentence became false. No reference added.
 
+### Dash of a state
+
+`dash` in a state look. Failure mode removed: `styling` (one, 17 to 16: `dash` refused in a state look, now false). Sentences changed: `edges` and `shapes` (states that set a dash), `styling/references/partly-in-a-state.md` and `styling/references/restyle-a-few-elements.md`. No reference added.
+
 ## Coverage and batch history
 
 - 0.22.0, foundation: Intent 0.5.6 set up (single package, records in `_artifacts/`), CI workflow, packaging, consumer docs page `agent-skills`, full plan of eighteen skills, and the `core` and `react` skills written from `src/` and the docs at commit 651f9b7. Both skills pass `intent validate` with typechecked examples, including four `expect-error` fences. Fresh consumer and discovery checks are recorded in the review state evidence. Before merge, the pull request gate moved to validation only, with the source review before each release.
