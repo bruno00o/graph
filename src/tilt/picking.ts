@@ -73,6 +73,7 @@ function scratchLine(paths: EdgePaths): Float64Array {
 interface EdgeClasses {
   readonly bents: number[]
   readonly fixed: number[]
+  readonly crossing: number[]
   readonly straightened: number[]
 }
 
@@ -88,15 +89,16 @@ function classifyEdges(source: PickSource): EdgeClasses {
   const { edges } = source
   const bents: number[] = []
   const fixed: number[] = []
+  const crossing: number[] = []
   const straight: number[] = []
   for (let index = 0; index < edges.capacity; index++) {
     if (edges.alive[index] !== 1) continue
     if (edges.source[index] === edges.target[index]) continue
-    if (source.paths?.isFixed(index)) fixed.push(index)
+    if (source.paths?.isFixed(index)) (source.paths.crosses(index) ? crossing : fixed).push(index)
     else if ((edges.bend[index] ?? 0) !== 0) bents.push(index)
     else if (straightened(source, index)) straight.push(index)
   }
-  return { bents, fixed, straightened: straight }
+  return { bents, fixed, crossing, straightened: straight }
 }
 
 function edgeClasses(index: PickIndex, source: PickSource, tilt: TiltPick): EdgeClasses {
@@ -458,6 +460,7 @@ export function pickTilted(
   const classes = edgeClasses(index, source, tilt)
   for (const edge of classes.bents) bent(edge)
   for (const edge of classes.fixed) fixed(edge)
+  for (const edge of classes.crossing) stacked ? straight(edge) : fixed(edge)
   for (const edge of classes.straightened) straight(edge)
   const found = best.current
   if (!found) return null

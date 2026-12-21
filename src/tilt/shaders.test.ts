@@ -25,13 +25,13 @@ const cases: readonly (readonly [string, string, string])[] = [
     nodeFragment,
     '82b98c3bf4e074f4f8a300b82631fdb81fcba86428eddb390df7bea4adf40ce9',
   ],
-  ['edgeVertex', edgeVertex, '474f8dc4518852c5579deedb1ababb8a4cc7eacef7333ebcdd888b3cbd2563fc'],
+  ['edgeVertex', edgeVertex, '2fb02ed72372da9ef5678050c902368031212aeec32e87a697f4a868a071f64f'],
   [
     'clippedEdgeFragment',
     clippedEdgeFragment,
     '2d9838de395c4adf2b7272f3ac99d27f331896b277ddcdeb1213f1c4617b873f',
   ],
-  ['curveVertex', curveVertex, '950ed7e12324d0ea85ba2aa6a13af474fa8cf91835b8e1624f27eb48f44466ea'],
+  ['curveVertex', curveVertex, '0a5e34a35716a596cbde9f4f2a8983105c976b1cf78abf4539a698fca350c737'],
   ['labelVertex', labelVertex, '6cf7eb93b541758e93bd7cb25becc21f8fc4183bcb2d75305085fde2f6a6e9bb'],
   [
     'labelVertexOf(false)',
@@ -52,7 +52,7 @@ const cases: readonly (readonly [string, string, string])[] = [
   [
     'waypointVertex',
     waypointVertex,
-    'ddce4f4c31227581c6ed6bb86c42657772e05b231b3d5b3220e38eb9fa246258',
+    'd5494c80311c62172158eabffa04c00dd0f5a64640f6065144113715b3ff6fc2',
   ],
 ]
 

@@ -1,5 +1,6 @@
 export const fixedFlag = 0x80000000
 export const fixedGeo = 0x40000000
+export const fixedCross = 0x20000000
 export const fixedStartMask = 0xffffff
 
 export const bundlePath: string = `

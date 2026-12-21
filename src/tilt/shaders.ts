@@ -1,4 +1,4 @@
-import { fixedFlag } from '../webgl/bundle-glsl'
+import { fixedCross, fixedFlag } from '../webgl/bundle-glsl'
 import { hullGlyph, planeGlyph } from '../webgl/glyph-attributes'
 import {
   badgeFragment,
@@ -29,6 +29,8 @@ const kinds = new Map<string, ShaderKind>([
   [badgeVertex, 'badge'],
   [badgeFragment, 'common'],
 ])
+
+const straightened = `(tiltInfo.w != 0.0 && (path.x & ${fixedCross}u) != 0u)`
 
 const waypointAnchor = '  vec2 here = toScreen(world);'
 
@@ -110,7 +112,7 @@ export function tiltShader(source: string): string {
   if (kind === 'edge' || kind === 'curve') {
     out = out.replace(
       'return bundleMix < 0.0 ? uvec4(0u) : texelFetch(edgePath, texel(edge), 0);',
-      `uvec4 path = texelFetch(edgePath, texel(edge), 0);\n  return bundleMix < 0.0 || (tiltOn() && (path.x & ${fixedFlag}u) == 0u) ? uvec4(0u) : path;`,
+      `uvec4 path = texelFetch(edgePath, texel(edge), 0);\n  return bundleMix < 0.0 || (tiltOn() && (path.x & ${fixedFlag}u) == 0u) || ${straightened} ? uvec4(0u) : path;`,
     )
   } else if (kind !== 'waypoint') {
     out = out.replace(
@@ -183,6 +185,7 @@ ${edgeHeights}  bool globe`,
     )
   }
   if (kind === 'waypoint') {
+    out = must(out, 'if (!fixedPath(path) ||', `if (!fixedPath(path) || ${straightened} ||`)
     out = must(
       out,
       '  vec2 d = texelFetch(nodePosition, e, 0).xy;\n  vec2 wraps',

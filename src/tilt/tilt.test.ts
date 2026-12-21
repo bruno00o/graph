@@ -226,6 +226,7 @@ describe('tilt', () => {
       bundling: false,
       routing: false,
       waypoints: false,
+      crossing: false,
       bridges: false,
       density: false,
     }

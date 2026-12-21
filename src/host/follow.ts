@@ -6,6 +6,7 @@ import type { FollowContext, FollowHost } from '../core/follow'
 import { worldSize } from '../core/geo'
 import type { GraphChanges, GraphModel } from '../core/graph-model'
 import type { AnyIssue } from '../core/issues'
+import { maxLayerSlots } from '../core/mark-layers'
 import { nodeOutline, type Outline } from '../core/route-shape'
 import { carriersOf } from '../core/support'
 import type { EdgeMark, Key, Mark } from '../types'
@@ -35,6 +36,11 @@ class ChainFollow implements FollowHost {
   readonly #readers = new WeakMap<EdgeMark<unknown>, Read | null>()
   readonly #lanes = new WeakMap<EdgeMark<unknown>, { gap: number; rank: Read | null } | null>()
   readonly #markOrder = new Map<EdgeMark<unknown>, number>()
+  readonly #nodeSlots = new Map<Mark, number>()
+  readonly #groups = new Int16Array(maxLayerSlots + 1).fill(-1)
+  #heights: Float32Array | null = null
+  #grouped: Float32Array | null = null
+  #judged = false
   readonly #lists = new Map<Key, readonly Key[]>()
   readonly #ranks = new Map<Key, number>()
   readonly #missing = new Map<Key, Set<Key>>()
@@ -133,8 +139,10 @@ class ChainFollow implements FollowHost {
 
   setMarks(marks: readonly Mark[]): void {
     this.#markOrder.clear()
+    this.#nodeSlots.clear()
     marks.forEach((mark, index) => {
       if (mark.type === 'edges') this.#markOrder.set(mark as EdgeMark<unknown>, index)
+      if (mark.type === 'nodes') this.#nodeSlots.set(mark, this.#nodeSlots.size)
     })
     if (this.#active) return
     this.#active = marks.some(
@@ -227,7 +235,7 @@ class ChainFollow implements FollowHost {
     if (!this.#active) return
     if (scene !== this.#applied) this.#seed(scene)
     this.#applied = null
-    this.frame()
+    this.#advance()
   }
 
   sync(): void {
@@ -268,6 +276,59 @@ class ChainFollow implements FollowHost {
   }
 
   frame(): void {
+    this.#advance()
+    this.level()
+  }
+
+  level(): void {
+    const heights = this.#lists.size > 0 ? this.#context.heights() : null
+    this.#heights = heights
+    if (!heights) return
+    if (heights !== this.#grouped) this.#group(heights)
+    const store = this.#context.edges.waypoints
+    if (this.#judged || !store) return
+    this.#judged = true
+    for (const key of this.#ordered()) this.#judge(key, store, heights)
+  }
+
+  #group(heights: Float32Array): void {
+    this.#grouped = heights
+    const groups = this.#groups
+    for (let slot = 0; slot < groups.length; slot++) {
+      const group = heights.indexOf(heights[slot] ?? 0)
+      if (groups[slot] === group) continue
+      groups[slot] = group
+      this.#judged = false
+    }
+  }
+
+  #height(node: number, heights: Float32Array): number {
+    const { nodes } = this.#context
+    if (nodes.alive[node] === 1) return heights[nodes.slot[node] ?? -1] ?? 0
+    const mark = this.#model.nodeAt(node)?.mark
+    return (mark && heights[this.#nodeSlots.get(mark) ?? -1]) ?? 0
+  }
+
+  #judge(key: Key, store: Store, heights: Float32Array): void {
+    const record = this.#model.edge(key)
+    if (!record) return
+    const height = this.#height(record.sourceIndex, heights)
+    let found = false
+    let crossing = this.#height(record.targetIndex, heights) !== height
+    for (const carrier of this.#lists.get(key) ?? []) {
+      const carried = isKey(carrier) ? this.#model.edge(carrier) : undefined
+      if (!carried) continue
+      found = true
+      crossing ||=
+        this.#height(carried.sourceIndex, heights) !== height ||
+        this.#height(carried.targetIndex, heights) !== height ||
+        (this.#lists.has(carried.key) && store.crossing[carried.index] === 1)
+      if (crossing) break
+    }
+    store.cross(record.index, found && crossing)
+  }
+
+  #advance(): void {
     if (!this.#active) return
     if (this.#lists.size === 0) {
       this.#relane(Number.POSITIVE_INFINITY)
@@ -300,6 +361,7 @@ class ChainFollow implements FollowHost {
   #work(deadline: number, outside: boolean): void {
     if (!this.#active) return
     if (!this.#orderLanes(deadline)) {
+      if (this.#full || this.#seedEdges.size > 0 || this.#seedNodes.length > 0) this.#judged = false
       this.#schedule()
       return
     }
@@ -313,6 +375,7 @@ class ChainFollow implements FollowHost {
     const version = store.version
     if (this.#full) {
       this.#full = false
+      this.#judged = false
       this.#forgetSeeds()
       this.#queueAll()
     } else {
@@ -591,6 +654,8 @@ class ChainFollow implements FollowHost {
     const carriers = this.#lists.get(key)
     if (!carriers) return false
     this.#lists.delete(key)
+    const record = this.#model.edge(key)
+    if (record) this.#context.edges.waypoints?.cross(record.index, false)
     if (this.#missing.size > 0) {
       for (const carrier of carriers) {
         const keys = isKey(carrier) ? this.#missing.get(carrier) : undefined
@@ -773,6 +838,7 @@ class ChainFollow implements FollowHost {
       if (followers) for (const follower of followers) this.#mark(follower, cap)
     }
     if (this.#overflow) {
+      this.#judged = false
       this.#queueAll()
       return
     }
@@ -788,6 +854,8 @@ class ChainFollow implements FollowHost {
     const record = this.#model.edge(key)
     const keys = this.#lists.get(key)
     if (!record || !keys) return
+    if (this.#heights) this.#judge(key, store, this.#heights)
+    else this.#judged = false
     const chain = this.#chain
     const line = this.#packs.line(key)
     let wrapping = this.#context.wrap()

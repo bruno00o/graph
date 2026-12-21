@@ -37,6 +37,9 @@ export class EdgeWaypoints {
   used = 0
   garbage = 0
   longest = 0
+  crossed = 0
+  crossVersion = 0
+  crossing: Uint8Array = new Uint8Array(0)
   start: Uint32Array = new Uint32Array(0)
   count: Uint32Array = new Uint32Array(0)
   geo: Uint8Array = new Uint8Array(0)
@@ -55,6 +58,7 @@ export class EdgeWaypoints {
     this.start = grown(this.start, size)
     this.count = grown(this.count, size)
     this.geo = grown(this.geo, size)
+    this.crossing = grown(this.crossing, size)
     this.length = grown(this.length, size)
     this.bounds = grown(this.bounds, size * 4)
     this.capacity = size
@@ -75,7 +79,15 @@ export class EdgeWaypoints {
     this.#store(edge, read)
   }
 
+  cross(edge: number, crossing: boolean): void {
+    if (edge >= this.capacity || (this.crossing[edge] === 1) === crossing) return
+    this.crossing[edge] = crossing ? 1 : 0
+    this.crossed += crossing ? 1 : -1
+    this.crossVersion++
+  }
+
   clear(edge: number): void {
+    this.cross(edge, false)
     const count = edge < this.capacity ? (this.count[edge] ?? 0) : 0
     if (count === 0) return
     this.garbage += count

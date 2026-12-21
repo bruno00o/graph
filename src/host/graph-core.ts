@@ -557,6 +557,7 @@ export function createGraphCore<
     positions,
     zoom: () => store.get().view.zoom,
     boxes: routeBoxes,
+    heights: () => (pitched() ? (currentTiltLayout()?.nodeHeights ?? null) : null),
     wrap: () => surface.onMap,
     busy: () => layouts.session !== null || motion.active || pointer.hasDrag() || follow.active,
     request: () => request(),
@@ -564,6 +565,13 @@ export function createGraphCore<
     slice: work.slice,
     view: () => store.get().view,
     viewport: () => views.viewport(),
+  }
+  function pitched(): boolean {
+    return (store.get().view.pitch ?? 0) !== 0
+  }
+  function levelledLayout(): TiltLayout | null {
+    traces?.level()
+    return currentTiltLayout()
   }
   function followHost(): FollowHost | null {
     if (traces || !followDeclared) return traces
@@ -617,7 +625,7 @@ export function createGraphCore<
       ),
     published: () => pointer.redrawLasso(),
     measure: (keys) => {
-      const layout = currentTiltLayout()
+      const layout = levelledLayout()
       if (layout) {
         return layout.engine.measure(
           layout,
@@ -631,6 +639,7 @@ export function createGraphCore<
               scene.edges,
               bundles.paths,
               reader,
+              pitched(),
             ),
           motion.settled(),
         )
@@ -705,8 +714,16 @@ export function createGraphCore<
         (key) => model.shape(key)?.index ?? -1,
         scene.shapes.pinCount > 0 ? movedReader(motion.settled(), indices, to) : motion.settled(),
       )
-      return currentTiltLayout()
-        ? withWaypoints(box, keys, projection, scene.edges, bundles.paths, motion.settled())
+      return levelledLayout()
+        ? withWaypoints(
+            box,
+            keys,
+            projection,
+            scene.edges,
+            bundles.paths,
+            motion.settled(),
+            pitched(),
+          )
         : box
     },
     prepare: flushPending,
@@ -783,7 +800,7 @@ export function createGraphCore<
     containers: containerBoxes,
     paths: bundles.paths,
     camera,
-    tilt: currentTiltLayout,
+    tilt: levelledLayout,
     layerPosition: (kind, index) => layers.position(kind, index),
     viewport: () => views.viewport(),
     timeFilter: () => timeWindow.filter,
@@ -986,6 +1003,7 @@ export function createGraphCore<
         bundling: definition.bundling !== null,
         routing: definition.routing !== null,
         waypoints: (scene.edges.waypoints?.edges ?? 0) > 0,
+        crossing: (scene.edges.waypoints?.crossed ?? 0) > 0,
         bridges: bridges.active,
         density:
           (render.renderer?.edgeDensityCap?.(store.get().view.zoom, timeWindow.filter) ?? 0) > 0,
@@ -999,28 +1017,32 @@ export function createGraphCore<
     sceneVersion: number
     positionsVersion: number
     pathsVersion: number
+    tilted: boolean
     input: TiltLayoutBounds
   } | null = null
 
   function tiltLayoutBounds(): TiltLayoutBounds {
-    const pathsVersion = bundles.paths.version
+    const pathsVersion = bundles.paths.version + bundles.paths.crossVersion
+    const tilted = pitched()
     const memo = tiltBoundsMemo
     if (
       memo &&
       memo.sceneVersion === sceneVersion &&
       memo.positionsVersion === positions.version &&
-      memo.pathsVersion === pathsVersion
+      memo.pathsVersion === pathsVersion &&
+      memo.tilted === tilted
     ) {
       return memo.input
     }
     const input: TiltLayoutBounds = {
       bounds: bounds(null, positions, false),
-      waypoints: waypointBoxes(scene.nodes, scene.edges, bundles.paths, positions),
+      waypoints: waypointBoxes(scene.nodes, scene.edges, bundles.paths, positions, tilted),
     }
     tiltBoundsMemo = {
       sceneVersion,
       positionsVersion: positions.version,
       pathsVersion,
+      tilted,
       input,
     }
     return input

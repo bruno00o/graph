@@ -26,6 +26,12 @@ function warnings(state: TiltWarningState): readonly (readonly [string, string])
   if (state.shapes) entries.push(['shapes', 'graph: shapes are hidden while tilted'])
   if (state.bundling) entries.push(['bundling', 'graph: bundled edges straighten while tilted'])
   if (state.routing) entries.push(['routing', 'graph: routed edges straighten while tilted'])
+  if (state.crossing) {
+    entries.push([
+      'crossing',
+      'graph: followed edges whose chain spans several heights straighten while tilted',
+    ])
+  }
   if (state.bridges) entries.push(['bridges', 'graph: edge bridges are not drawn while tilted'])
   if (state.density) {
     entries.push(['density', 'graph: the edge density cap is not applied while tilted'])
