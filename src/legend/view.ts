@@ -216,7 +216,9 @@ export function mountLegend<S extends string, M extends Mark>(
   }
 
   function swatch(color: string): HTMLElement {
-    return element('span', `flex:none;width:10px;height:10px;border-radius:2px;background:${color}`)
+    const node = element('span', 'flex:none;width:10px;height:10px;border-radius:2px')
+    node.style.backgroundColor = color
+    return node
   }
 
   function colorSection(
@@ -233,9 +235,13 @@ export function mountLegend<S extends string, M extends Mark>(
     const body = element('div', 'display:flex;flex-direction:column;gap:2px;min-width:120px')
     const ramp = element('div', 'height:8px;border-radius:2px')
     ramp.setAttribute('aria-hidden', 'true')
-    const stops = color.stops.join(', ')
-    ramp.style.background = `linear-gradient(to right, ${stops})`
-    ramp.style.background = `linear-gradient(in oklab to right, ${stops})`
+    ramp.style.backgroundImage = 'linear-gradient(in oklab to right, red, red)'
+    const space = ramp.style.backgroundImage ? 'in oklab ' : ''
+    const stops = color.stops.map((stop, index) => {
+      ramp.style.setProperty(`--graph-legend-stop-${index}`, stop)
+      return `var(--graph-legend-stop-${index})`
+    })
+    ramp.style.backgroundImage = `linear-gradient(${space}to right, ${stops.join(', ')})`
     const ends = element('div', 'display:flex;justify-content:space-between;gap:8px')
     ends.append(
       element('span', '', text(color.domain[0], 'color')),
@@ -311,19 +317,16 @@ export function mountLegend<S extends string, M extends Mark>(
       'flex:none;display:flex;align-items:center;justify-content:center;width:16px;height:16px',
     )
     const triangle = look.shape === 'triangle'
-    const outline =
-      look.stroke && !triangle ? `;box-sizing:border-box;border:1.5px solid ${look.stroke}` : ''
-    const body = element(
-      'span',
-      `${shape};overflow:hidden;background:${look.fill ?? themeColor('node')}${outline}`,
-    )
+    const outlined = look.stroke !== undefined && look.stroke !== '' && !triangle
+    const outline = outlined ? ';box-sizing:border-box;border:1.5px solid transparent' : ''
+    const body = element('span', `${shape};overflow:hidden${outline}`)
+    body.style.backgroundColor = look.fill ?? themeColor('node')
+    if (outlined) body.style.borderColor = look.stroke
     let face = body
     if (triangle && look.stroke) {
-      face = element(
-        'span',
-        `display:block;${shape};${triangleInset};background:${look.fill ?? themeColor('node')}`,
-      )
-      body.style.background = look.stroke
+      face = element('span', `display:block;${shape};${triangleInset}`)
+      face.style.backgroundColor = look.fill ?? themeColor('node')
+      body.style.backgroundColor = look.stroke
       body.append(face)
     }
     if (look.image !== null) {
@@ -333,12 +336,30 @@ export function mountLegend<S extends string, M extends Mark>(
         face.style.backgroundSize = 'cover'
         face.style.backgroundPosition = 'center'
       } else {
-        face.style.background = look.imageColor
+        face.style.backgroundColor = look.imageColor
         face.style.setProperty('mask', `${url} center / cover no-repeat`)
       }
     }
     symbol.append(body)
     return symbol
+  }
+
+  function lineSymbol(width: number, dash: string, color: string): HTMLElement {
+    const line = element('span', `width:100%;border-top:${width}px solid transparent`)
+    line.style.borderTopStyle = dash
+    line.style.borderTopColor = color
+    return line
+  }
+
+  function areaSymbol(dash: string, fill: string, stroke: string): HTMLElement {
+    const area = element(
+      'span',
+      'width:18px;height:12px;box-sizing:border-box;border-radius:2px;border:1.5px solid transparent',
+    )
+    area.style.backgroundColor = fill
+    area.style.borderStyle = dash
+    area.style.borderColor = stroke
+    return area
   }
 
   function edgeSymbol(
@@ -352,12 +373,7 @@ export function mountLegend<S extends string, M extends Mark>(
       'flex:none;display:flex;align-items:center;width:24px;height:16px',
     )
     const width = Math.min(maxWidth, Math.max(1, look.width ?? 2))
-    symbol.append(
-      element(
-        'span',
-        `width:100%;border-top:${width}px ${look.dash} ${look.color ?? themeColor('edge')}`,
-      ),
-    )
+    symbol.append(lineSymbol(width, look.dash, look.color ?? themeColor('edge')))
     return symbol
   }
 
@@ -371,11 +387,8 @@ export function mountLegend<S extends string, M extends Mark>(
     const stroke = look.stroke ?? 'transparent'
     symbol.append(
       look.geometry === 'line'
-        ? element('span', `width:100%;border-top:2px ${look.dash} ${stroke}`)
-        : element(
-            'span',
-            `width:18px;height:12px;box-sizing:border-box;border-radius:2px;background:${look.fill ?? 'transparent'};border:1.5px ${look.dash} ${stroke}`,
-          ),
+        ? lineSymbol(2, look.dash, stroke)
+        : areaSymbol(look.dash, look.fill ?? 'transparent', stroke),
     )
     return symbol
   }
