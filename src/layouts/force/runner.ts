@@ -58,9 +58,18 @@ export function runForce(
   let stopped = false
   const loop = () => {
     if (stopped) return
-    if (job.advance(performance.now() + budget)) {
+    let result: Float32Array | null
+    try {
+      result = job.advance(performance.now() + budget) ? job.result() : null
+    } catch (error) {
       stopped = true
-      listener.end(job.result())
+      if (!listener.fail) throw error
+      listener.fail(error)
+      return
+    }
+    if (result) {
+      stopped = true
+      listener.end(result)
       return
     }
     listener.progress(job.snapshot(), job.progress)

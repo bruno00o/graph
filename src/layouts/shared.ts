@@ -1,12 +1,14 @@
 import { withoutUndefined } from '../core/without-undefined'
 import type { Key, KeyList, Layout, LayoutGraph, LayoutListener, LayoutRun } from '../types'
 import { inBlocks } from './blocks'
+import { sortNodes } from './readers'
 import { endWith, instantRun, registerScopeRun } from './scope-runs'
 import { enableScopes } from './scopes'
 
 /**
  * Order of the nodes: `'degree'` puts the nodes with the most edges first, a function compares the
- * items of two nodes, as given to `nodes()`. Ties keep the internal order.
+ * items of two nodes, as given to `nodes()`. Ties keep the internal order, and an item the function
+ * throws on goes last.
  */
 export type NodeOrder<T> = 'degree' | ((a: T, b: T) => number)
 
@@ -101,7 +103,7 @@ export function ordered<T>(
     const degree = degrees(graph)
     sorted.sort((a, b) => (degree[b] ?? 0) - (degree[a] ?? 0) || a - b)
   } else if (order) {
-    sorted.sort((a, b) => order(graph.datum(a) as T, graph.datum(b) as T) || a - b)
+    sortNodes(graph, sorted, order)
   }
   return sorted
 }

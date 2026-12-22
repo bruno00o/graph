@@ -35,16 +35,25 @@ class Failures {
 }
 
 const guards = new WeakMap<AnyRead, AnyRead>()
+const failed = new WeakMap<object, Failures>()
+
+export function failedOn(read: object, item: unknown, error: unknown): void {
+  let failures = failed.get(read)
+  if (!failures) {
+    failures = new Failures()
+    failed.set(read, failures)
+  }
+  failures.add(item, error)
+}
 
 export function guarded<T, V>(read: Accessor<T, V>): Accessor<T, V> {
   const known = guards.get(read)
   if (known) return known as Accessor<T, V>
-  const failures = new Failures()
   const safe = (item: T): V => {
     try {
       return read(item)
     } catch (error) {
-      failures.add(item, error)
+      failedOn(read, item, error)
       return undefined as V
     }
   }

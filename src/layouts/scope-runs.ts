@@ -1,5 +1,5 @@
 import { defer } from '../core/chain'
-import { report } from '../host/isolate'
+import { reportReading } from '../core/report'
 import type { Layout, LayoutGraph, LayoutListener, LayoutRun } from '../types'
 
 export type ScopeRunner = (graph: LayoutGraph, listener: LayoutListener) => LayoutRun | null
@@ -56,9 +56,7 @@ function work(): void {
       try {
         finished = entry.task.step(until)
       } catch (error) {
-        setTimeout(() => {
-          throw error
-        }, 0)
+        reportReading(error)
       }
       if (!finished) break
       entry.stopped = true
@@ -88,7 +86,7 @@ export function failWith(
     listener.fail(error)
     return
   }
-  report(error)
+  reportReading(error)
   listener.end(start())
 }
 

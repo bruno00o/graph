@@ -123,11 +123,12 @@ afterEach(() => {
 })
 
 describe('a layout that throws', () => {
-  it('ends the run when the order of a grid throws, instead of running forever', async () => {
-    const order = (a: Item, b: Item) => {
-      if (a.id === 'b' || b.id === 'b') throw new Error('boom')
-      return a.id.localeCompare(b.id)
-    }
+  const partly = (a: Item, b: Item) => {
+    if (a.id === 'b' || b.id === 'b') throw new Error('boom')
+    return b.id.localeCompare(a.id)
+  }
+
+  it('completes the run when the order of a grid throws on an item, which goes last', async () => {
     const graph = mount(
       defineGraph({
         marks: [nodes<Item>([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {})],
@@ -138,26 +139,27 @@ describe('a layout that throws', () => {
     const ended: GraphLayoutEndEvent[] = []
     graph.on('layoutend', (event) => ended.push(event))
     let result: boolean | undefined
-    void graph.layout.run(grid<Item>({ order })).then((completed) => {
+    void graph.layout.run(grid<Item>({ order: partly, columns: 1 })).then((completed) => {
       result = completed
     })
     await settle()
-    expect(reported).toHaveLength(1)
+    expect(reported).toEqual([new Error('boom')])
     expect(graph.store.get().layout.running).toBe(false)
-    expect(result).toBe(false)
-    expect(ended).toEqual([{ name: 'grid', completed: false, error: reported[0] }])
+    expect(result).toBe(true)
+    expect(ended).toEqual([{ name: 'grid', completed: true }])
+    const keys = [...graph.positions.snapshot()].sort(([, a], [, b]) => a.y - b.y)
+    expect(keys.map(([key]) => key)).toEqual(['c', 'a', 'b'])
     graph.destroy()
   })
 
-  it('ends the run when the layout of a group throws, instead of running forever', async () => {
-    const order = (a: Item, b: Item) => {
-      if (a.id === 'b' || b.id === 'b') throw new Error('boom')
-      return a.id.localeCompare(b.id)
-    }
+  it('completes the run when the order of the layout of a group throws on an item', async () => {
     const graph = mount(
       defineGraph({
         marks: [
-          nodes<Item>(items, { parent: 'parent', container: { layout: grid<Item>({ order }) } }),
+          nodes<Item>(items, {
+            parent: 'parent',
+            container: { layout: grid<Item>({ order: partly }) },
+          }),
         ],
         layout: grid<Item>(),
         transitions: { layout: 0 },
@@ -169,8 +171,36 @@ describe('a layout that throws', () => {
     await new Promise((resolve) => setTimeout(resolve, 50))
     await settle()
     expect(graph.store.get().layout.running).toBe(false)
-    expect(reported).toHaveLength(1)
-    expect(ended).toEqual([{ name: 'grid', completed: false, error: reported[0] }])
+    expect(reported).toEqual([new Error('boom')])
+    expect(ended).toEqual([{ name: 'grid', completed: true }])
+    graph.destroy()
+  })
+
+  it('ends the run when the layout of a group throws, instead of running forever', async () => {
+    const failure = new Error('lost')
+    const broken: Layout = {
+      name: 'broken',
+      options: {},
+      start(_, listener) {
+        queueMicrotask(() => listener.fail?.(failure))
+        return { pin: () => {}, stop: () => {} }
+      },
+    }
+    const graph = mount(
+      defineGraph({
+        marks: [nodes<Item>(items, { parent: 'parent', container: { layout: broken } })],
+        layout: grid<Item>(),
+        transitions: { layout: 0 },
+      }),
+    )
+    const ended: GraphLayoutEndEvent[] = []
+    graph.on('layoutend', (event) => ended.push(event))
+    await settle()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    await settle()
+    expect(graph.store.get().layout.running).toBe(false)
+    expect(new Set(reported)).toEqual(new Set([failure]))
+    expect(ended).toEqual([{ name: 'grid', completed: false, error: failure }])
     graph.destroy()
   })
 

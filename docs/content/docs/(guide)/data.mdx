@@ -172,6 +172,7 @@ A function of a mark may throw on an incomplete item, such as `(item) => item.st
 - A `source` or a `target` makes the edge wait, counted in `graph.count().pending`, as when an end is missing.
 - A `parent`, or the `by` of `groups()`, leaves the node out of any group.
 - The `geometry` of a shape draws nothing, and the shape is listed as `invalid-shape`.
+- An option of a [layout](/docs/api/layouts) takes the item as one without a value: a `rank` puts it after the others, an `order` too, `placed` leaves the node where it is, `geo` places it near its neighbors, `exits` of `chains` does not count it, and an edge takes the default `edgeSpan`, `edgeWeight` or `edgeRanked`. The other nodes are laid out, and the run completes.
 
 The element takes its place back as soon as an update brings a complete item, or once `graph.refresh` reads it again.
 

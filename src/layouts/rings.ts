@@ -1,5 +1,5 @@
-import { toAccessor } from '../core/accessor'
-import type { Channel, Key, KeyList, Layout, LayoutGraph } from '../types'
+import type { Accessor, Channel, Key, KeyList, Layout, LayoutGraph } from '../types'
+import { reader } from './readers'
 import { centroid, indexOfKey, instant, movers, type NodeOrder, ordered, spacingOf } from './shared'
 
 /** Options of `rings`. */
@@ -47,6 +47,7 @@ export function rings<T = unknown>(options: RingsOptions<T> = {}): Layout<T> {
   if (rank !== undefined && typeof rank !== 'string' && typeof rank !== 'function') {
     throw new TypeError('rings: rank takes a field name or a function')
   }
+  const read = rank === undefined ? null : reader<T>(rank)
   return instant(
     'rings',
     options,
@@ -65,11 +66,11 @@ export function rings<T = unknown>(options: RingsOptions<T> = {}): Layout<T> {
         y = graph.xy[center * 2 + 1] ?? 0
         sorted.unshift(-1)
       }
-      if (rank !== undefined) {
+      if (read) {
         const gap = Math.max(0, spacing - largestDiameter(graph, indices))
         const rest = sorted.filter((index) => index >= 0 && index !== center)
         const middle = center >= 0 ? center : -1
-        placeRanked(graph, xy, rest, rank, options.ranks, x, y, gap, middle)
+        placeRanked(graph, xy, rest, read, options.ranks, x, y, gap, middle)
         return xy
       }
       let at = 0
@@ -106,10 +107,9 @@ function rankValue(value: unknown): number | string | null {
 function ringsOf<T>(
   graph: LayoutGraph,
   nodes: readonly number[],
-  rank: Channel<T, number | string>,
+  read: Accessor<T, unknown>,
   ranks: KeyList<number | string> | undefined,
 ): number[][] {
-  const read = toAccessor<T, unknown>(rank as string | ((datum: T) => unknown))
   const groups = new Map<number | string, number[]>()
   const loose: number[] = []
   for (const index of nodes) {
@@ -179,7 +179,7 @@ function placeRanked<T>(
   graph: LayoutGraph,
   xy: Float32Array,
   nodes: readonly number[],
-  rank: Channel<T, number | string>,
+  read: Accessor<T, unknown>,
   ranks: KeyList<number | string> | undefined,
   x: number,
   y: number,
@@ -194,7 +194,7 @@ function placeRanked<T>(
     }
     edge = graph.radius[middle] ?? 0
   }
-  for (const ring of ringsOf(graph, nodes, rank, ranks)) {
+  for (const ring of ringsOf(graph, nodes, read, ranks)) {
     const reach = reachOf(graph, ring)
     let radius = crowdedRadius(graph, ring, gap)
     if (edge !== null) radius = Math.max(radius, edge + gap + reach)

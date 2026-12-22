@@ -347,7 +347,7 @@ A shape editor now carries the state names of its graph, and `pendingState` only
 
 ### A layout that throws fails its run
 
-When a built-in layout throws during a run, such as a `grid` whose `order` throws, or a group layout, the run now fails: `layout.run` resolves to `false` and `layoutend` has `completed: false` and the `error`. Before, the run ended as if it had completed, with nodes left in place. `layout.compute` now rejects with the error instead of resolving to unchanged positions. The error is still reported as an uncaught error.
+When a layout throws during a run, or the layout of a group, the run now fails: `layout.run` resolves to `false` and `layoutend` has `completed: false` and the `error`. Before, the run ended as if it had completed, with nodes left in place. `layout.compute` now rejects with the error instead of resolving to unchanged positions. The error still goes to `reportError`. An option that throws on an item, such as the `order` of `grid`, [no longer fails the run](/docs/data#an-option-that-throws).
 
 Before:
 

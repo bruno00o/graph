@@ -5,6 +5,7 @@ import { offsetAt } from '../../core/spread'
 import type { Key, KeyList, LayoutGraph } from '../../types'
 import { type ChainFound, type WaysFound, WaysSearch } from '../../ways/ways'
 import { separate } from '../force/collider'
+import { attempt } from '../readers'
 
 export interface ChainsSpec<T = unknown> {
   readonly exits: ((datum: T, key: Key) => boolean) | KeyList<Key>
@@ -33,9 +34,10 @@ const check = stringCheck()
 function exitsOf<T>(graph: LayoutGraph<T>, given: ChainsSpec<T>['exits']): Uint8Array {
   const exit = new Uint8Array(graph.capacity)
   if (typeof given === 'function') {
+    const read = attempt(given)
     for (let index = 0; index < graph.capacity; index++) {
       if (graph.alive[index] !== 1) continue
-      if (given(graph.datum(index) as T, graph.keys[index] as Key)) exit[index] = 1
+      if (read(graph.datum(index) as T, graph.keys[index] as Key)) exit[index] = 1
     }
     return exit
   }

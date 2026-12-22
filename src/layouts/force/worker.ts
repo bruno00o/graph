@@ -97,6 +97,11 @@ function startRun(graph: ForceGraph, settings: ForceSettings): void {
     progress: (xy, progress) => scope.postMessage({ type: 'progress', xy, progress }, [xy.buffer]),
     end: (xy, options) =>
       scope.postMessage({ type: 'end', xy, glide: options?.glide === true }, [xy.buffer]),
+    fail: (error) => {
+      setTimeout(() => {
+        throw error
+      })
+    },
   }
   run = untangling(graph, settings, listener, stage, (inner) => forces(graph, settings, inner))
 }
