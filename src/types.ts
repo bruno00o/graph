@@ -1258,7 +1258,10 @@ export interface GroupOptions<T, N extends MarkName = MarkName, L extends MarkLa
    * value stays out of any group.
    */
   readonly by: Channel<T, Key>
-  /** Field or function that gives the key of an item, the key of its node. Defaults to `id`. */
+  /**
+   * Field or function that gives the key of an item, the key of its node. Defaults to `id`. A live
+   * source keys its items by the `key` of its changes and takes no `key` option.
+   */
   readonly key?: KeyChannel<T> | undefined
   /**
    * Group of the data an item belongs to, as the `parent` option of its nodes: groups are then made
