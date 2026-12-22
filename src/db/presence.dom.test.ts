@@ -156,6 +156,21 @@ describe('showPresence', () => {
     graph.destroy()
   })
 
+  it('reads the color of a default cursor as a color only', () => {
+    const collection = people([
+      row('ana', { pointer: { x: 20, y: 30 } }),
+      row('bob', { pointer: { x: 40, y: 30 } }),
+    ])
+    const graph = mount()
+    const colors = ['red', 'red;position:fixed;background-image:url(more.png)']
+    showPresence(graph, { collection, me: 'me', create, colors })
+    dom.flushFrames()
+    const shown = [...graph.element.querySelectorAll<HTMLElement>('[data-graph-presence]')]
+    expect(shown.map((cursor) => cursor.style.color)).toEqual(['red', ''])
+    expect(shown.map((cursor) => cursor.style.position)).toEqual(['', ''])
+    graph.destroy()
+  })
+
   it('follows the cursor of another participant, in world units', () => {
     const collection = people([row('ana', { pointer: { x: 20, y: 30 } })])
     const graph = mount()
