@@ -5,6 +5,8 @@ description: Read the nodes behind a folded group and show them in a small graph
 
 A folded group stands for nodes the graph does not draw. `@bruno00o/graph/preview` reads them with their links, without unfolding anything, and shows an element of your own next to the group under the pointer: often a second, small graph of what the group holds.
 
+The hover preview is experimental: `createHoverPreview`, `useHoverPreview` and their types may change in a minor version. See [Versioning](/docs/versioning#experimental-ports). `subgraphOf` is not experimental.
+
 ## Read the subgraph of a group
 
 `subgraphOf(graph, keys)` returns the nodes behind the keys, the edges between them, and around them the nodes they link to, each with one edge that merges its links. A group stands for the nodes it holds at any depth, folded or not; the group node itself is left out. The result is plain data, in new arrays, ready for marks:

@@ -38,7 +38,11 @@ graph.layers.hidden()
 `names` lists the layers in the order of the first mark of each, `hidden` the hidden ones. `hide` and `show` without a list act on every layer. A hidden name that no mark gives yet applies when a mark gives it. Each change emits `layerchange` and updates `hiddenLayers` in the [store](/docs/api/graph-instance#graph-state):
 
 ```ts tab="Vanilla" tab-group="framework"
-const graph = mountGraph(container, { definition, initialHiddenLayers: ['routes'] })
+const graph = mountGraph(container, {
+  definition,
+  ariaLabel: 'Graph',
+  initialHiddenLayers: ['routes'],
+})
 graph.on('layerchange', ({ hiddenLayers }) => {
   status.textContent = hiddenLayers.join(', ')
 })

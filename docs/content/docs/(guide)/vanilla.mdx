@@ -27,7 +27,7 @@ The graph adds a `div` to the container, available as `graph.element`. It carrie
 
 ## Update
 
-`update` takes a new definition, a new accessible name, or a new controlled selection, folded groups or view. Everything else stays: positions, view, selection and states.
+`update` takes a new `definition`, `ariaLabel`, `surface` or `keepFrame`, a new value of what you control, `selection`, `folded`, `openMerges`, `view`, `time` or `hiddenLayers`, and new callbacks for them, `onSelectionChange`, `onFoldChange`, `onMergeChange`, `onViewChange`, `onTimeChange` and `onLayerChange`. An option left out or `undefined` keeps its value. Everything else stays: positions, view, selection and states.
 
 ```ts
 graph.update({ definition: defineGraph({ marks: [edges(nextLinks, linkOptions), nodes(nextItems, itemOptions)] }) })

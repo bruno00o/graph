@@ -48,7 +48,11 @@ new IntersectionObserver(([entry]) => {
 
 ```ts
 const controller = new AbortController()
-const graph = mountGraph(container, { definition, signal: controller.signal })
+const graph = mountGraph(container, {
+  definition,
+  ariaLabel: 'Graph',
+  signal: controller.signal,
+})
 fetch(url, { signal: controller.signal })
 
 controller.abort()

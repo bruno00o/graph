@@ -274,7 +274,10 @@ export interface ShapeEditor<M extends Mark = Mark, S extends string = string> {
    * text being typed.
    */
   cancel(): void
-  /** Changes options; the options left out keep their value. */
+  /**
+   * Changes options; the options left out keep their value. `undefined` brings back the default
+   * of an option, except for `tool`, which keeps the current one.
+   */
   update(options: ShapeEditorOptions<M>): void
   /** Stops editing and lets the pointer and the keys go back to the graph. */
   destroy(): void
