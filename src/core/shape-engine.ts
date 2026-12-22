@@ -82,6 +82,7 @@ export interface ShapeLook {
   readonly fill: number
   readonly stroke: number
   readonly strokeWidth: number
+  readonly dash: number
   readonly opacity: number
 }
 

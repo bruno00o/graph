@@ -28,7 +28,7 @@ graph.states.set('down', { edges: ['e1'] })
 
 - A merged edge whose members all are in the state takes the style of the state alone, and so does a plain edge: `partial` never applies to them.
 - Each half of a two-way line (`halves`, groups skill) judges its own members: one half can be partial while the other is plain.
-- `partial` takes every property of a state look except `hide`, and counts as a member for `others`: a partly styled merged edge is not dimmed, and hides only when all its members do.
+- `partial` takes every property of a state look except `hide`, `dash` included (`'solid'` keeps a partly covered line plain while the state itself dots it), and counts as a member for `others`: a partly styled merged edge is not dimmed, and hides only when all its members do.
 - `partial` takes a bit of the 29 the free states have, and belongs to the edges of a free state: `defineGraph` throws a `RangeError` when the states and their partial looks go over, and a `TypeError` for `nodes`, `shapes`, `others` and the built-in states.
 - The library draws no text of its own: read the share from `aggregate.keys` of a picked edge and `graph.states.has`, as the [Partly in a state example](https://bruno00o.github.io/graph/examples/partial-merged-edges) does.
 
@@ -47,21 +47,5 @@ const items: Item[] = []
 defineGraph({
   marks: [nodes(items)],
   states: { down: { edges: { partial: { hide: true } } } },
-})
-```
-
-### MEDIUM Dashing the edges of a state
-
-A state look has no `dash`: the types refuse it, and only `flow` moves dashes along edges. Give the mark its `dash` pattern, and a state `flow: true` to set the dashes in motion.
-
-```ts expect-error=TS2353
-import { defineGraph, nodes } from '@bruno00o/graph'
-
-type Item = { id: string }
-const items: Item[] = []
-
-defineGraph({
-  marks: [nodes(items)],
-  states: { down: { edges: { dash: 'dashed' } } },
 })
 ```

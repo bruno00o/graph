@@ -1718,6 +1718,12 @@ export interface StateLook {
    */
   readonly flow?: boolean | number | undefined
   /**
+   * Pattern of the line of an edge, both ends included, and of the outline or line of a shape:
+   * `'solid'`, `'dashed'` or `'dotted'`. `'solid'` makes a dashed edge solid, unless it flows: a
+   * solid edge that flows is dashed. Edges and shapes only.
+   */
+  readonly dash?: EdgeDash | undefined
+  /**
    * Removes the elements from the drawing while they keep their position, selection and other
    * states: they are neither drawn, labeled, picked, exported nor counted, as elements outside the
    * zoom range, and the edges of a hidden node hide with it. An aggregated edge hides when all its

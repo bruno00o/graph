@@ -1,5 +1,5 @@
 import { type BadgeFallbacks, badgeCorners, readBadge } from '../core/badges'
-import { cornerCodes, type NodeBadge } from '../core/columns'
+import { cornerCodes, dashCodes, type NodeBadge } from '../core/columns'
 import { flowSpeed } from '../core/flow'
 import type { ResolvedStateStyle, StateBadgeSet, StateBuffers } from '../core/state-buffers'
 import { isBuiltInState, styleFor } from '../core/state-names'
@@ -32,6 +32,7 @@ export function resolveStyle(
     outline: color(style.outline),
     labelColor: color(style.labelColor),
     flow: style.flow === undefined ? undefined : flowSpeed(style.flow),
+    dash: style.dash === undefined ? undefined : dashCodes[style.dash],
     raise: style.raise,
     hide: style.hide,
     outlineWidth: ringed ? (style.outlineWidth ?? defaults.nodeOutlineWidth) : undefined,

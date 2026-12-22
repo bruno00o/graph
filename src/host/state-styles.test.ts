@@ -28,6 +28,13 @@ describe('resolveStyle', () => {
     expect(resolveStyle({ halo: { width: 0 } }, id).halo).toBe(0)
   })
 
+  it('codes the dash, and leaves it out when the state sets none', () => {
+    expect(resolveStyle({ dash: 'solid' }, id).dash).toBe(0)
+    expect(resolveStyle({ dash: 'dashed' }, id).dash).toBe(1)
+    expect(resolveStyle({ dash: 'dotted' }, id).dash).toBe(2)
+    expect(resolveStyle({}, id).dash).toBeUndefined()
+  })
+
   it('resolves a null fill or stroke to no paint, without interning a color', () => {
     const local: string[] = []
     const localId = (color: string) => {

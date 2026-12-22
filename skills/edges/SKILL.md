@@ -108,7 +108,7 @@ edges(links, {
 })
 ```
 
-`flow` is a style: `true` is 40 screen pixels per second, a number is that speed, negative flows toward the source, `false`, `0` and `null` stop it. A solid edge flows as dashes, a dashed edge moves its own pattern, arrowheads stay still, and `prefers-reduced-motion` freezes it. A state can start flows without touching data: `states: { path: { flow: true } }`. The graph draws frames only while a flowing edge is on screen.
+`flow` is a style: `true` is 40 screen pixels per second, a number is that speed, negative flows toward the source, `false`, `0` and `null` stop it. A solid edge flows as dashes, a dashed edge moves its own pattern, arrowheads stay still, and `prefers-reduced-motion` freezes it. A state can start flows or change the pattern without touching data: `states: { path: { flow: true }, planned: { dash: 'dotted' } }`. The graph draws frames only while a flowing edge is on screen.
 
 ### Widths that shrink when zooming out
 
@@ -162,7 +162,7 @@ edges(exchanges, {
 - Arrow heads take the color and width of their end; dash patterns and flows run on across the split.
 - End labels sit near their node, past the arrow head, only when they fit, after the middle label. With a `background` they read as badges.
 - A look (`graph.looks`, core skill) with `stroke`, `width` or `dash` sets both ends too, drawn as plain values that never enter the scales; an aggregated edge takes, under each look name, the look of its first merged edge that has one (groups skill).
-- Hover and selection that set `stroke` or `strokeWidth` apply to both ends. Selection and states hold whole edges, never one end: read `target.end` (`'source'` or `'target'`) in a `pointerenter` handler to know which end is under the pointer.
+- Hover and selection that set `stroke`, `strokeWidth` or `dash` apply to both ends. Selection and states hold whole edges, never one end: read `target.end` (`'source'` or `'target'`) in a `pointerenter` handler to know which end is under the pointer.
 - Every geometry splits the same way: straight edges, parallel curves, loops, bundled and routed paths, waypoints, great circles, and the PNG and SVG exports.
 
 ### Waypoints
@@ -346,7 +346,7 @@ edges(links, { source: 'from', target: 'to', color: 'tomato' })
 
 ### MEDIUM Expecting a state to style one end of an edge
 
-States and selection hold whole edges: an end has no key of its own. A state with `stroke` or `strokeWidth` recolors both ends; opacity and halo keep the end colors. To highlight an end, read `target.end` from the `pointerenter` payload and style that end from your data. The exception is the two halves of a merged two-way line (`halves`, groups skill): each half takes the states of the edges of its direction, and a click selects that direction.
+States and selection hold whole edges: an end has no key of its own. A state with `stroke`, `strokeWidth` or `dash` restyles both ends; opacity and halo keep the end colors. To highlight an end, read `target.end` from the `pointerenter` payload and style that end from your data. The exception is the two halves of a merged two-way line (`halves`, groups skill): each half takes the states of the edges of its direction, and a click selects that direction.
 
 ### MEDIUM Routing with the wrong `axis`, or without the layout it expects
 
