@@ -88,7 +88,7 @@ import type {
   HostSurface,
   RendererFactory,
 } from './graph-instance'
-import { checkDuration, checkFactor, checkFit, checkView, finitePoint } from './inputs'
+import { checkDuration, checkFactor, checkFit, checkView, placeable } from './inputs'
 import { type GraphInspection, type GraphProbe, registerGraph } from './inspect'
 import type { GraphInternals, GraphWatcher } from './internals'
 import { isolated, isolateSubscribers } from './isolate'
@@ -1699,7 +1699,7 @@ export function createGraphCore<
       for (const [key, point] of entries) {
         const record = model.node(key)
         if (!record) continue
-        if (!finitePoint(point)) {
+        if (!placeable(point)) {
           skipped++
           continue
         }

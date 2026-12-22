@@ -128,6 +128,8 @@ Numbers given to the graph must be finite. A call with one that is not, such as 
 
 `layout.run` rejects with that error instead of throwing. `positions.set` reads its entries as data, the way the `x` and `y` channels ignore a value that is not finite: an entry whose `x` or `y` is not finite is skipped, with a warning in development, its node stays where it is, and the other entries apply. Once the graph is destroyed, no call throws.
 
+Positions are stored as 32-bit floats. A coordinate too large for one, beyond about 3.4e38, counts as not finite wherever it is read as data: in the channels of nodes, `positions.set`, `initialPositions`, the `placed` and `geo` layouts, shapes and waypoints.
+
 ## View
 
 <api-table path="index.ts" name="GraphView" />

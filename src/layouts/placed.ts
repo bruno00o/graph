@@ -1,3 +1,4 @@
+import { isCoordinate } from '../core/coordinate'
 import type { Key, Layout, Point } from '../types'
 import { instant } from './shared'
 
@@ -11,9 +12,7 @@ export type PlacedPositions<T = unknown> =
   | ((datum: T) => Point | null | undefined)
 
 function finite(point: Point | null | undefined): point is Point {
-  return (
-    point !== null && point !== undefined && Number.isFinite(point.x) && Number.isFinite(point.y)
-  )
+  return isCoordinate(point?.x) && isCoordinate(point?.y)
 }
 
 function meanOf<T>(

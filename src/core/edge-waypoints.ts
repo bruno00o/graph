@@ -1,4 +1,5 @@
 import { dev } from '../dev'
+import { isCoordinate } from './coordinate'
 import { projectLatitude, projectLongitude, worldSize } from './geo'
 
 export const maxWaypoints = 8190
@@ -104,6 +105,7 @@ export class EdgeWaypoints {
   }
 
   #push(x: number, y: number): void {
+    if (!isCoordinate(x)) return
     const n = this.#read
     if (n > 0 && this.#xs[n - 1] === x && this.#ys[n - 1] === y) return
     if (n >= this.#xs.length) {
@@ -144,8 +146,7 @@ export class EdgeWaypoints {
           y = field.y
         }
       }
-      if (typeof x !== 'number' || typeof y !== 'number') continue
-      if (!Number.isFinite(x) || !Number.isFinite(y)) continue
+      if (!isCoordinate(x) || !isCoordinate(y)) continue
       if (geo) {
         const lon = Number.isNaN(longitude) ? x : x - 360 * Math.round((x - longitude) / 360)
         longitude = lon

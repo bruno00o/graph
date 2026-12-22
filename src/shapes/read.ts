@@ -1,3 +1,4 @@
+import { isCoordinate } from '../core/coordinate'
 import { projectLatitude, projectLongitude } from '../core/geo'
 import type { InvalidShapeReason } from '../core/issues'
 import { type ShapeGeometryData, shapeKinds } from '../core/shape-engine'
@@ -126,6 +127,7 @@ class Builder {
   }
 
   push(x: number, y: number): void {
+    if (!isCoordinate(x)) return
     const xs = this.xs
     const n = xs.length
     if (n / 2 > this.#ringStart && xs[n - 2] === x && xs[n - 1] === y) return
@@ -153,7 +155,7 @@ class Builder {
     } else {
       const field = point as Field
       if (field.longitude !== undefined || field.latitude !== undefined) {
-        if (finite(field.longitude) && finite(field.latitude)) {
+        if (isCoordinate(field.longitude) && isCoordinate(field.latitude)) {
           this.pushPlace(field.longitude, field.latitude)
         }
         return
@@ -161,14 +163,14 @@ class Builder {
       x = field.x
       y = field.y
     }
-    if (finite(x) && finite(y)) this.push(x, y)
+    if (isCoordinate(x) && isCoordinate(y)) this.push(x, y)
   }
 
   pushPosition(position: unknown): void {
     if (!Array.isArray(position)) return
     const longitude: unknown = position[0]
     const latitude: unknown = position[1]
-    if (finite(longitude) && finite(latitude)) this.pushPlace(longitude, latitude)
+    if (isCoordinate(longitude) && isCoordinate(latitude)) this.pushPlace(longitude, latitude)
   }
 
   end(minimum: number, closed: boolean): boolean {
@@ -190,10 +192,6 @@ class Builder {
     this.rings.push(this.count)
     return true
   }
-}
-
-function finite(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
 }
 
 function iterable(value: unknown): value is Iterable<unknown> {
@@ -296,7 +294,7 @@ function place(point: unknown): { longitude: number; latitude: number } | null {
   if (typeof point !== 'object' || point === null || Array.isArray(point)) return null
   const field = point as Field
   if (field.longitude === undefined && field.latitude === undefined) return null
-  return finite(field.longitude) && finite(field.latitude)
+  return isCoordinate(field.longitude) && isCoordinate(field.latitude)
     ? { longitude: field.longitude, latitude: field.latitude }
     : null
 }
@@ -305,7 +303,7 @@ function worldPoint(point: unknown): readonly [number, number] | null {
   if (typeof point !== 'object' || point === null) return null
   const x: unknown = Array.isArray(point) ? point[0] : (point as Field).x
   const y: unknown = Array.isArray(point) ? point[1] : (point as Field).y
-  return finite(x) && finite(y) ? [x, y] : null
+  return isCoordinate(x) && isCoordinate(y) ? [x, y] : null
 }
 
 function geodesicRing(builder: Builder, longitude: number, latitude: number, meters: number): void {
@@ -334,8 +332,8 @@ function readCircle(value: {
   readonly inner?: unknown
 }): ShapeGeometryData {
   const radius = value.radius
-  const inner = finite(value.inner) && value.inner > 0 ? value.inner : 0
-  if (!finite(radius) || radius <= 0 || inner >= radius) return emptyShape()
+  const inner = isCoordinate(value.inner) && value.inner > 0 ? value.inner : 0
+  if (!isCoordinate(radius) || radius <= 0 || inner >= radius) return emptyShape()
   const geo = place(value.center)
   if (geo) {
     const builder = new Builder()
@@ -363,9 +361,10 @@ function readRectangle(value: {
   readonly cornerRadius?: unknown
 }): ShapeGeometryData {
   const { x, y, width, height } = value
-  if (!finite(x) || !finite(y) || !finite(width) || !finite(height)) return emptyShape()
+  if (!isCoordinate(x) || !isCoordinate(y) || !isCoordinate(width) || !isCoordinate(height))
+    return emptyShape()
   if (width <= 0 || height <= 0) return emptyShape()
-  const corner = finite(value.cornerRadius)
+  const corner = isCoordinate(value.cornerRadius)
     ? Math.max(0, Math.min(value.cornerRadius, width / 2, height / 2))
     : 0
   return roundOf(shapeKinds.rectangle, x, y, x + width, y + height, [
@@ -385,6 +384,7 @@ function roundOf(
   maxY: number,
   round: readonly number[],
 ): ShapeGeometryData {
+  if (![minX, minY, maxX, maxY].every(isCoordinate)) return emptyShape()
   return {
     kind,
     points: new Float64Array(0),

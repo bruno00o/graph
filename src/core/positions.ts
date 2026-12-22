@@ -1,6 +1,7 @@
 import type { Key, NodeMark, Point } from '../types'
 import { isKey } from './accessor'
 import { type CompiledNodeMark, compileNodeMark } from './compile-mark'
+import { isCoordinate } from './coordinate'
 import { projectLatitude, projectLongitude } from './geo'
 import { type GraphChanges, type GraphModel, linkStride } from './graph-model'
 
@@ -38,14 +39,7 @@ export class RestoredPositions {
     for (const entry of entries) {
       const key: unknown = entry?.[0]
       const point: Point | undefined = entry?.[1]
-      if (
-        !isKey(key) ||
-        !point ||
-        typeof point.x !== 'number' ||
-        typeof point.y !== 'number' ||
-        !Number.isFinite(point.x) ||
-        !Number.isFinite(point.y)
-      ) {
+      if (!isKey(key) || !point || !isCoordinate(point.x) || !isCoordinate(point.y)) {
         this.skipped++
         continue
       }
@@ -308,8 +302,8 @@ export class Positions implements PositionReader {
   }
 }
 
-function finite(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null
+function pointOf(x: unknown, y: unknown): readonly [number, number] | null {
+  return isCoordinate(x) && isCoordinate(y) ? [x, y] : null
 }
 
 function pointReader(): (
@@ -325,15 +319,13 @@ function pointReader(): (
     }
     if (!compiled) return null
     if (compiled.x && compiled.y) {
-      const x = finite(compiled.x(datum))
-      const y = finite(compiled.y(datum))
-      return x !== null && y !== null ? [x, y] : null
+      return pointOf(compiled.x(datum), compiled.y(datum))
     }
     if (!compiled.longitude || !compiled.latitude) return null
-    const longitude = finite(compiled.longitude(datum))
-    const latitude = finite(compiled.latitude(datum))
-    if (longitude === null || latitude === null) return null
-    return [projectLongitude(longitude), projectLatitude(latitude)]
+    const longitude: unknown = compiled.longitude(datum)
+    const latitude: unknown = compiled.latitude(datum)
+    if (!isCoordinate(longitude) || !isCoordinate(latitude)) return null
+    return pointOf(projectLongitude(longitude), projectLatitude(latitude))
   }
 }
 
