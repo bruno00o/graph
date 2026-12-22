@@ -25,6 +25,7 @@ import {
   GlyphBuffer,
   glyphStride,
   LabelLayer,
+  LabelPlan,
   labelLevel,
   sortBySize,
   sortDescending,
@@ -641,6 +642,87 @@ describe('label styles', () => {
     const [first, second] = records(layer.main)
     expect(first).toEqual({ owner: 0, kind: 2 << 4, x: 10, y: 4 - 30, color: 7, size: 18 })
     expect(second).toEqual({ owner: 0, kind: 2 << 4, x: 20, y: 4, color: 7, size: 18 })
+  })
+
+  function planned(nodes: NodeColumns, positions: Positions, zoom = 1) {
+    const frame = frameOf(nodes, positions, zoom)
+    const plan = new LabelPlan()
+    sortBySize(nodes, frame.order, plan)
+    return { ...frame, plan }
+  }
+
+  function owners(frame: Parameters<LabelLayer['select']>[0]) {
+    const layer = new LabelLayer()
+    layer.select(frame, atlas)
+    return records(layer.main).map((record) => record.owner)
+  }
+
+  it('places the labels of ordinary nodes from its plan, largest first, where they fit', () => {
+    const nodes = columns([
+      { size: 20, label: 'under' },
+      { size: 30, label: 'over' },
+      { size: 10, label: 'apart' },
+      { size: 40, label: 'outside' },
+      { size: 50, label: null },
+    ])
+    nodes.keys.push('a', 'b', 'c', 'd', 'e')
+    const positions = new Positions()
+    positions.set(0, 4, 0)
+    positions.set(1, 0, 0)
+    positions.set(2, 200, 100)
+    positions.set(3, 3000, 0)
+    positions.set(4, -200, -100)
+    expect(owners(planned(nodes, positions))).toEqual([1, 2])
+    expect(owners(frameOf(nodes, positions))).toEqual([1, 2])
+  })
+
+  it('places the labels of ordinary nodes from its plan on the globe', () => {
+    const front = geoToWorld({ longitude: -70, latitude: -20 })
+    const back = geoToWorld({ longitude: 110, latitude: 20 })
+    const nodes = columns([
+      { size: 20, label: 'front' },
+      { size: 20, label: 'back' },
+    ])
+    nodes.keys.push('a', 'b')
+    const positions = new Positions()
+    positions.set(0, front.x, front.y)
+    positions.set(1, back.x, back.y)
+    const globe = globeCamera({
+      longitude: -70,
+      latitude: -20,
+      zoom: 3,
+      width: 800,
+      height: 600,
+    })
+    const view = { x: front.x, y: front.y, zoom: 8 }
+    expect(owners({ ...planned(nodes, positions), view, globe })).toEqual([0])
+  })
+
+  it('keeps the title of an open group while a side of its box is on screen', () => {
+    const nodes = columns([
+      { size: 0, label: 'group' },
+      { size: 20, label: 'item' },
+    ])
+    nodes.keys.push('a', 'b')
+    nodes.shape[0] = containerShape
+    const positions = new Positions()
+    positions.set(1, 0, 0)
+    const shown = (x: number, y: number, placement: number, zoom = 1) => {
+      nodes.labelPlacement[0] = placement
+      positions.set(0, x, y)
+      const boxes = new Float32Array([1000, 1700, 0, 0, 0, 0, 0, 0])
+      const plain = owners({ ...frameOf(nodes, positions, zoom), boxes })
+      expect(owners({ ...planned(nodes, positions, zoom), boxes })).toEqual(plain)
+      return plain.includes(0)
+    }
+    expect(shown(0, 1500, 1)).toBe(true)
+    expect(shown(0, -1500, 0)).toBe(true)
+    expect(shown(-800, 0, 2)).toBe(true)
+    expect(shown(800, 0, 3)).toBe(true)
+    expect(shown(0, 1650, 1, 4)).toBe(true)
+    expect(shown(0, 1300, 1)).toBe(false)
+    expect(shown(0, 2500, 1)).toBe(false)
+    expect(shown(2500, 1500, 1)).toBe(false)
   })
 
   it('cuts long lines to the maximum width in atlas units', () => {
