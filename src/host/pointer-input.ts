@@ -671,7 +671,7 @@ export class PointerInput {
     const point = this.#local(event)
     const click = this.#activeTool()?.up({ event, point, hit: held.hit }, cancelled) ?? false
     if (source.destroyed()) return
-    if (click && !cancelled && !held.moved) {
+    if (click && !cancelled && !held.moved && this.#present(held.hit)) {
       source.emitter.emit('click', this.#pointerEvent(event, held.hit))
       if (source.destroyed()) return
     }
@@ -1032,6 +1032,10 @@ export class PointerInput {
     this.#report(drag)
   }
 
+  #present(target: GraphTarget | null): boolean {
+    return target === null || this.#source.picker.target(target.kind, target.key) !== null
+  }
+
   #endGesture(event: PointerEvent, cancelled: boolean): void {
     const source = this.#source
     const pinch = this.#pinch
@@ -1066,11 +1070,13 @@ export class PointerInput {
       if (!cancelled && ended.moved) this.#selectInside(ended.lasso, ended.lassoScreen)
       if (source.destroyed()) return
     }
-    if (!cancelled && !ended.moved) {
+    if (!cancelled && !ended.moved && this.#present(ended.target)) {
       source.emitter.emit('click', this.#pointerEvent(event, ended.target))
       if (source.destroyed()) return
-      source.selection.select(ended.target, event.shiftKey || event.metaKey || event.ctrlKey)
-      if (source.destroyed()) return
+      if (this.#present(ended.target)) {
+        source.selection.select(ended.target, event.shiftKey || event.metaKey || event.ctrlKey)
+        if (source.destroyed()) return
+      }
     }
     if (!cancelled && !ended.touch) {
       const point = this.#local(event)
@@ -1252,6 +1258,7 @@ export class PointerInput {
 
   stopMoves(): void {
     if (this.#moveRequest !== 0) cancelAnimationFrame(this.#moveRequest)
+    this.#moveRequest = 0
     this.#pendingMove = null
   }
 }

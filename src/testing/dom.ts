@@ -20,10 +20,23 @@ export function fakeRenderer(): Renderer {
 }
 
 export function installDom(width = 800, height = 600): FakeDom {
-  let frames: FrameRequestCallback[] = []
+  let frames = new Map<number, FrameRequestCallback>()
+  let running = new Map<number, FrameRequestCallback>()
+  let lastFrame = 0
   const observers = new Set<(width: number, height: number) => void>()
-  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
-  vi.stubGlobal('cancelAnimationFrame', () => {})
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    frames.set(++lastFrame, callback)
+    return lastFrame
+  })
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+    frames.delete(id)
+    running.delete(id)
+  })
+  const run = (time: () => number) => {
+    running = frames
+    frames = new Map()
+    for (const callback of running.values()) callback(time())
+  }
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -49,19 +62,15 @@ export function installDom(width = 800, height = 600): FakeDom {
   )
   return {
     flushFrames() {
-      for (let round = 0; round < 5 && frames.length > 0; round++) {
-        const pending = frames
-        frames = []
-        for (const callback of pending) callback(performance.now() + 10_000)
+      for (let round = 0; round < 5 && frames.size > 0; round++) {
+        run(() => performance.now() + 10_000)
       }
     },
     runFrames(time) {
-      const pending = frames
-      frames = []
-      for (const callback of pending) callback(time)
+      run(() => time)
     },
     pendingFrames() {
-      return frames.length
+      return frames.size
     },
     resize(nextWidth, nextHeight) {
       for (const notify of observers) notify(nextWidth, nextHeight)
