@@ -158,7 +158,7 @@ const file = readCsv({ nodes: nodeTable, edges: edgeTable }, { separator: ';' })
 ```
 
 - The node table needs an `id` column, the edge table `source` and `target`; `id`, `source` and `target` options name other columns, matched without case. Without a node table, the nodes are the ends of the edges.
-- A column is made of numbers when every value is a number written as JavaScript writes it (`007` stays text), of booleans when every value is `true` or `false`, and of text otherwise. A quoted value is always text. `types` sets the type of a column by name.
+- A column is made of numbers when every value is a number written as JavaScript writes it (`007` stays text), of booleans when every value is `true` or `false`, and of text otherwise. A quoted value is always text. `types` sets the type of a column by name. A column given a list type holds JSON arrays: a cell that is not one, or that nests more than 500 levels deep, is an `invalid-value` and stays text.
 - An empty field means no value, a quoted empty field (`""`) an empty string.
 - A byte order mark is skipped, and lines may end with CRLF, LF or CR.
 

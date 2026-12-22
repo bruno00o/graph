@@ -9,7 +9,7 @@ import type {
   TimeFormat,
   WriteOptions,
 } from './types'
-import { fits, isPlainObject, sameValue, TypeGuess, toAttributeValue } from './values'
+import { fits, isPlainObject, ownEntry, sameValue, TypeGuess, toAttributeValue } from './values'
 
 export type Entries = [string, AttributeValue][]
 
@@ -141,7 +141,9 @@ function attributeReader(given: unknown, used: ReadonlySet<string>): (datum: unk
   const collect = (record: Readonly<Record<string, unknown>>, names: Iterable<string>) => {
     const entries: Entries = []
     for (const name of names) {
-      const value = toAttributeValue(record[name])
+      const raw = record[name]
+      if (raw === Object.prototype) continue
+      const value = toAttributeValue(raw)
       if (value !== undefined) entries.push([name, value])
     }
     return entries
@@ -356,7 +358,7 @@ export function columnsOf(
   return names.map((name) => {
     const seen = values.get(name) ?? []
     const declaration = declarations.get(name)
-    const forced = explicit[name]
+    const forced = ownEntry(explicit, name)
     let type: AttributeType
     if (forced !== undefined) type = forced
     else if (
