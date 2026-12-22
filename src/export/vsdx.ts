@@ -1,3 +1,4 @@
+import { triangleReach, triangleTrim } from '../core/node-shape'
 import type {
   Diagram,
   DiagramColor,
@@ -159,12 +160,18 @@ function nodeGeometry(node: DiagramNode): string {
           [w / 2, h, 'Width*0.5', 'Height*1'],
           [0, h / 2, 'Width*0', 'Height*0.5'],
         ]
-      : [
-          [0, 0, 'Width*0', 'Height*0'],
-          [w, 0, 'Width*1', 'Height*0'],
-          [w, h, 'Width*1', 'Height*1'],
-          [0, h, 'Width*0', 'Height*1'],
-        ]
+      : node.shape === 'triangle'
+        ? [
+            [0, 0, 'Width*0', 'Height*0'],
+            [w, 0, 'Width*1', 'Height*0'],
+            [w / 2, h, 'Width*0.5', 'Height*1'],
+          ]
+        : [
+            [0, 0, 'Width*0', 'Height*0'],
+            [w, 0, 'Width*1', 'Height*0'],
+            [w, h, 'Width*1', 'Height*1'],
+            [0, h, 'Width*0', 'Height*1'],
+          ]
   const rows = [...corners, corners[0] as [number, number, string, string]].map(
     ([x, y, fx, fy], index) =>
       row(index === 0 ? 'MoveTo' : 'LineTo', index + 1, length('X', x, fx) + length('Y', y, fy)),
@@ -202,7 +209,7 @@ function nodeShape(writer: Writer, node: DiagramNode, members: readonly string[]
   const bottom = parent ? parent.y + parent.height / 2 : writer.height
   const cells = [
     length('PinX', node.x - left),
-    length('PinY', bottom - node.y),
+    length('PinY', bottom - node.y + node.lift),
     length('Width', node.width),
     length('Height', node.height),
     length('LocPinX', node.width / 2, 'Width*0.5'),
@@ -222,10 +229,12 @@ function nodeShape(writer: Writer, node: DiagramNode, members: readonly string[]
   if (label) {
     const place = textPlacement[node.placement]
     const size = textSize(label)
+    const beside = node.placement !== 'bottom' && node.placement !== 'top'
+    const lift = beside ? node.lift : 0
     const width = node.placement === 'center' ? Math.max(node.width, size.width) : size.width
     cells.push(
       length('TxtPinX', node.width * place.x + width * place.dx),
-      length('TxtPinY', node.height * place.y + size.height * place.dy),
+      length('TxtPinY', node.height * place.y - lift + size.height * place.dy),
       length('TxtWidth', width),
       length('TxtHeight', size.height),
       length('TxtLocPinX', width / 2),
@@ -262,7 +271,12 @@ function border(node: DiagramNode, toward: DiagramPoint): DiagramPoint {
       ? 1 / Math.hypot(dx / rx, dy / ry)
       : node.shape === 'diamond'
         ? 1 / (Math.abs(dx) / rx + Math.abs(dy) / ry)
-        : Math.min(dx === 0 ? Infinity : rx / Math.abs(dx), dy === 0 ? Infinity : ry / Math.abs(dy))
+        : node.shape === 'triangle'
+          ? triangleTrim(dx, dy, node.height / (triangleReach * 1.5))
+          : Math.min(
+              dx === 0 ? Infinity : rx / Math.abs(dx),
+              dy === 0 ? Infinity : ry / Math.abs(dy),
+            )
   const reach = Math.min(1, scale)
   return { x: node.x + dx * reach, y: node.y + dy * reach }
 }

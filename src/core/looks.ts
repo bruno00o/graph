@@ -57,7 +57,7 @@ interface Slot {
   readonly edges: Table
 }
 
-const plainShapes = new Set<string>(['circle', 'square', 'diamond'])
+const plainShapes = new Set<string>(['circle', 'square', 'diamond', 'triangle'])
 
 function table(): Table {
   return { entries: new Map(), input: undefined }
@@ -154,7 +154,7 @@ export function readNodeLook(look: unknown): LookParts | null {
   if (size !== undefined) parts.size = size
   const shape = given.shape
   if (typeof shape === 'string' && plainShapes.has(shape)) {
-    parts.shape = shapeCodes[shape as 'circle' | 'square' | 'diamond']
+    parts.shape = shapeCodes[shape as 'circle' | 'square' | 'diamond' | 'triangle']
   }
   if (given.image === null) parts.image = null
   else if (given.image !== undefined) {

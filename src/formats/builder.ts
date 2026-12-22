@@ -187,7 +187,7 @@ export class FileBuilder {
   }
 }
 
-const nodeShapes: ReadonlySet<string> = new Set(['circle', 'square', 'diamond', 'box'])
+const nodeShapes: ReadonlySet<string> = new Set(['circle', 'square', 'diamond', 'triangle', 'box'])
 const edgeDashes: ReadonlySet<string> = new Set(['solid', 'dashed', 'dotted'])
 
 export type NodeField =

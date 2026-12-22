@@ -37,7 +37,7 @@ requires:
 
 # Style nodes and labels
 
-Load the core skill first (`intent load @bruno00o/graph#core`). This skill covers how a node looks: scales, labels, shapes, images, badges and themes. Edge looks (arrows, dashes, flows, ends, labels on edges) are in the edges skill. The `shape` of a node (circle, square, diamond, box) is not the `shapes()` mark, which draws free areas and lines (shapes skill).
+Load the core skill first (`intent load @bruno00o/graph#core`). This skill covers how a node looks: scales, labels, shapes, images, badges and themes. Edge looks (arrows, dashes, flows, ends, labels on edges) are in the edges skill. The `shape` of a node (circle, square, diamond, triangle, box) is not the `shapes()` mark, which draws free areas and lines (shapes skill).
 
 ## Setup
 
@@ -206,7 +206,7 @@ const labelled = nodes(items, {
 
 ### Choose shapes, boxes and contours
 
-`shape` is `'circle'` (default), `'square'`, `'diamond'` or `'box'`, a rectangle with rounded corners whose label sits on it.
+`shape` is `'circle'` (default), `'square'`, `'diamond'`, `'triangle'` or `'box'`, a rectangle with rounded corners whose label sits on it.
 
 ```ts
 import { nodes } from '@bruno00o/graph'
@@ -230,6 +230,7 @@ const rings = nodes(items, {
 })
 ```
 
+- A triangle points up, with its center of gravity on the position of the node. Its corners reach past the circle of diameter `size`, 1.5 times its radius, so that it covers about the same area as the other shapes.
 - On a box, `size` is the height. `width` is `'label'` by default (it fits the text), or a number in the units of `size`, which then cuts the label unless it has its own `maxWidth`. `cornerRadius` defaults to a quarter of the height. Give a two-line label a box tall enough for both.
 - A label inside its node (always on a box, on other shapes with `placement: 'center'` when it fits) takes `--graph-ink` or `--graph-paper`, whichever contrasts more with the fill, unless it has a `color`.
 - `stroke` and `strokeWidth` draw a contour inside the shape (1 pixel, `--graph-node-ring`). `outline` and `outlineWidth` draw a ring outside it, in screen pixels. `outline` alone is 2 pixels wide; `outlineWidth` alone reads as a gap, in the page color; an `outline` that returns `null` draws none.

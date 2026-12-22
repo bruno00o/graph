@@ -37,12 +37,13 @@ const idStart = /[A-Za-z_\u0080-￿]/
 const idChar = /[A-Za-z_0-9\u0080-￿]/
 const numberText = /^-?(?:\d+(?:\.\d*)?|\.\d+)/
 const singlePunct: ReadonlySet<string> = new Set(['{', '}', '[', ']', '=', ';', ',', ':', '+'])
-const nodeShapes: Readonly<Record<string, 'circle' | 'square' | 'diamond' | 'box'>> = {
+const nodeShapes: Readonly<Record<string, 'circle' | 'square' | 'diamond' | 'triangle' | 'box'>> = {
   ellipse: 'circle',
   circle: 'circle',
   box: 'box',
   diamond: 'diamond',
   square: 'square',
+  triangle: 'triangle',
 }
 const edgeDashes: ReadonlySet<string> = new Set(['solid', 'dashed', 'dotted'])
 const entities: Readonly<Record<string, string>> = {

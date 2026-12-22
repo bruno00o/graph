@@ -112,6 +112,7 @@ function start(
     xy: graph.xy,
     extents: graph.extents,
     parents: graph.parents,
+    ports: graph.ports,
     ends: graph.ends,
     settings,
   }

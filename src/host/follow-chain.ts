@@ -1,11 +1,13 @@
+import { triangleShape } from '../core/columns'
 import { wrapShift } from '../core/edge-waypoints'
-import { attach, type Outline } from '../core/route-shape'
+import { attach, exit, type Outline } from '../core/route-shape'
 
 const arcSteps = 8
 const tiny = 1e-9
 const mitreLimit = 4
 const windowShare = 0.45
 const windowSteps = 6
+const landShare = 0.999
 
 function widened(radius: number, reach: number, cosine: number, square: boolean): number {
   if (reach <= 0) return radius
@@ -270,6 +272,27 @@ export class FollowChain {
     }
     this.#merge(count, along, samples)
     this.#offsetMerged(this.#mx, this.#my, this.#ms, this.#ml, this.#merged, d, junctions)
+  }
+
+  land(start: Outline, end: Outline): void {
+    const count = this.laneCount
+    if (count < 2) return
+    if (start.shape === triangleShape) this.#land(start, 0, 1)
+    if (end.shape === triangleShape) this.#land(end, count - 1, count - 2)
+  }
+
+  #land(outline: Outline, at: number, toward: number): void {
+    const lane = this.lane
+    const x = lane[at * 2] ?? 0
+    const y = lane[at * 2 + 1] ?? 0
+    const dx = (lane[toward * 2] ?? 0) - x
+    const dy = (lane[toward * 2 + 1] ?? 0) - y
+    const length = Math.hypot(dx, dy)
+    if (length < tiny) return
+    const reach = exit(outline, x, y, dx / length, dy / length, length) || outline.trim
+    const share = Math.min(reach / length, landShare)
+    lane[at * 2] = x + dx * share
+    lane[at * 2 + 1] = y + dy * share
   }
 
   laneInner(shift = 0): readonly [number, number][] {

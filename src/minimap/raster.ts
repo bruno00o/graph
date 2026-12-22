@@ -76,6 +76,9 @@ const squareReach = 0.86
 const diamondReach = 1.2
 const shapeSquare = 1
 const shapeDiamond = 2
+const shapeTriangle = 5
+const triangleReach = 1.5
+const triangleSlope = Math.sqrt(3) / 2
 const blockRadius = 2
 const inkBudget = 2
 
@@ -129,7 +132,8 @@ export function graphBounds(scene: RasterScene): RasterBox | null {
     if (y > maxY) maxY = y
     if (screenUnits[index] !== 1) {
       const radius =
-        Math.max(size[index] ?? 0, shape[index] === boxShape ? (widths[index] ?? 0) : 0) * 0.5
+        Math.max(size[index] ?? 0, shape[index] === boxShape ? (widths[index] ?? 0) : 0) *
+        (shape[index] === shapeTriangle ? triangleReach / 2 : 0.5)
       if (radius > reach) reach = radius
     }
   }
@@ -262,6 +266,16 @@ class Canvas {
     }
   }
 
+  triangle(cx: number, cy: number, reach: number, color: number, alpha: number): void {
+    const top = Math.max(0, Math.floor(cy - reach))
+    const bottom = Math.min(this.height, Math.round(cy + reach / 2))
+    for (let y = top; y < bottom; y++) {
+      const half = ((y + 0.5 - cy + reach) * triangleSlope) / 1.5
+      if (half <= 0) continue
+      this.span(y, Math.round(cx - half), Math.round(cx + half), color, alpha)
+    }
+  }
+
   rect(x0: number, y0: number, x1: number, y1: number, color: number, alpha: number): void {
     const top = Math.max(0, Math.round(y0))
     const bottom = Math.min(this.height, Math.round(y1))
@@ -321,6 +335,7 @@ class Canvas {
       const half = radius * squareReach
       this.rect(x - half, y - half, x + half, y + half, color, alpha)
     } else if (shape === shapeDiamond) this.diamond(x, y, radius * diamondReach, color, alpha)
+    else if (shape === shapeTriangle) this.triangle(x, y, radius * triangleReach, color, alpha)
     else this.disc(x, y, radius, color, alpha)
   }
 }

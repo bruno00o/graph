@@ -2,6 +2,7 @@ import type { EdgeColumns, NodeColumns } from '../core/columns'
 import type { EdgePaths } from '../core/edge-paths'
 import type { HullShape } from '../core/hull-layer'
 import { atlasFontSize, labelGap } from '../core/label-metrics'
+import { placedShare } from '../core/node-shape'
 import type { Positions } from '../core/positions'
 import type { ShapeStore } from '../core/shape-store'
 import type { StateBuffers } from '../core/state-buffers'
@@ -181,7 +182,8 @@ export function fitLabels(
       const reach =
         label.placement === 4
           ? 0
-          : screenExtent(nodes, source.boxes, index, zoom, dx !== 0 ? 0 : 1) +
+          : screenExtent(nodes, source.boxes, index, zoom, dx !== 0 ? 0 : 1) *
+              placedShare(nodes.shape[index], label.placement) +
             stateOutline(
               states.paint,
               states.nodeMask[index] ?? 0,

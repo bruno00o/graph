@@ -153,7 +153,7 @@ Show the user a count by `type`, not a list of messages.
 | DOT `pos` of a node (`"x,y"`, `!` allowed) | `x`, `y` in points, `y` turned to point down |
 | GEXF `viz:size` or `viz:thickness`, attribute `size`, `width` | `size` on nodes, `width` on edges |
 | GEXF `viz:color`, attribute `color`, DOT `fillcolor` then `color` | `color`, a CSS color or a Graphviz color name |
-| GEXF `viz:shape`, attribute `shape` | `shape` (`circle`, `square`, `diamond`), `image`, and `dash` on edges |
+| GEXF `viz:shape`, attribute `shape` | `shape` (`circle`, `square`, `diamond`, `triangle`), `image`, and `dash` on edges |
 | GEXF `start`, `end`, `spells`, `timestamps`, `intervals`; attributes `time`, `start`, `end` | `time` (a moment or `{ start, end }`, in milliseconds), `spells` when an element exists more than once |
 | GEXF `pid` and nested nodes, GraphML nested `<graph>`, attribute `parent` | `parent` |
 | GEXF `weight` and `kind`, JSON Graph Format `relation`, attribute `type`, `weight` | `weight`, `type` |

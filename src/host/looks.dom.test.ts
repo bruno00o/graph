@@ -98,7 +98,7 @@ function nodeLook(random: () => number): NodeLook {
   if (roll()) look.outlineWidth = 1 + Math.floor(random() * 3)
   if (roll()) look.opacity = random()
   if (roll()) look.size = 4 + Math.floor(random() * 30)
-  if (roll()) look.shape = random() < 0.5 ? 'square' : 'diamond'
+  if (roll()) look.shape = random() < 0.5 ? 'square' : 'triangle'
   if (roll()) look.image = random() < 0.5 ? null : { src: 'icon.svg', color: 'white' }
   if (roll()) {
     look.label =

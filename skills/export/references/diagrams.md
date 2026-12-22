@@ -39,7 +39,7 @@ console.log(drawio.length, framed.length, visio.size)
 
 - **Hidden elements** (a `hide` state, a layer, a zoom range, the time window) stay out, whatever `states` says.
 - **Groups**: unfolded ones are containers with their children, folded ones are ordinary shapes. A merged edge is one connector.
-- **Kept**: circle, square, diamond and box nodes with fill, stroke, opacity and labels; edges with color, width, dashes, arrows and label; curves, loops and bundled paths as curved connectors; orthogonal routes and waypoints with their bends.
+- **Kept**: circle, square, diamond, triangle and box nodes with fill, stroke, opacity and labels; edges with color, width, dashes, arrows and label; curves, loops and bundled paths as curved connectors; orthogonal routes and waypoints with their bends.
 - **Approximated**: an edge whose two ends have different looks takes the color, width and dash of its longer end. In Visio, the labels at the ends of an edge are separate texts that stay put when a node moves.
 - **Pictures** are linked to their URL in draw.io and left out of Visio.
 - **Left out**: halos, flows, badges, hulls, the background grid, the shapes of `shapes()` marks, map tiles.

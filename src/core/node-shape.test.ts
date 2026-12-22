@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { boxShape, containerShape, NodeColumns, shapeCodes } from './columns'
+import { boxShape, containerShape, NodeColumns, shapeCodes, triangleShape } from './columns'
 import {
   boundingRadius,
   boxDistance,
@@ -10,8 +10,12 @@ import {
   loopShift,
   nodeDistance,
   nodeTrim,
+  placedShare,
+  shapeExtent,
   textInside,
+  triangleDistance,
   trimsAsBox,
+  trimsByAngle,
 } from './node-shape'
 
 function columns(): NodeColumns {
@@ -122,5 +126,96 @@ describe('container ends', () => {
     expect(insideEndBox(nodes, 0, 41, 0, 1)).toBe(false)
     expect(insideEndBox(nodes, 1, 18, 18, 1)).toBe(false)
     expect(insideEndBox(nodes, 1, 17, 17, 1)).toBe(true)
+  })
+})
+
+describe('triangle geometry', () => {
+  const corners = [
+    [0, -15],
+    [15 * (Math.sqrt(3) / 2), 7.5],
+    [-15 * (Math.sqrt(3) / 2), 7.5],
+  ] as const
+
+  function measured(x: number, y: number): number {
+    let nearest = Number.POSITIVE_INFINITY
+    let inside = true
+    corners.forEach(([ax, ay], k) => {
+      const [bx, by] = corners[(k + 1) % 3] ?? [0, 0]
+      const dx = bx - ax
+      const dy = by - ay
+      const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+      nearest = Math.min(nearest, Math.hypot(x - ax - dx * t, y - ay - dy * t))
+      if (dx * (y - ay) - dy * (x - ax) < 0) inside = false
+    })
+    return inside ? -nearest : nearest
+  }
+
+  function triangle(): NodeColumns {
+    const nodes = new NodeColumns()
+    nodes.reserve(1)
+    nodes.alive.fill(1)
+    nodes.size.set([20])
+    nodes.shape.set([triangleShape])
+    return nodes
+  }
+
+  it('measures the signed distance to an equilateral triangle pointing up', () => {
+    let worst = 0
+    for (let x = -30; x <= 30; x += 1.5) {
+      for (let y = -30; y <= 30; y += 1.5) {
+        worst = Math.max(worst, Math.abs(triangleDistance(x, y, 10) - measured(x, y)))
+      }
+    }
+    expect(worst).toBeLessThan(1e-9)
+    expect(triangleDistance(0, 0, 10)).toBeCloseTo(-7.5, 9)
+  })
+
+  it('weighs about as much as the other shapes of the same size', () => {
+    const [top, right, left] = corners
+    const area = ((right[0] - left[0]) * (right[1] - top[1])) / 2
+    expect(area / 100).toBeGreaterThan(2.88)
+    expect(area / 100).toBeLessThan(2.96)
+  })
+
+  it('trims an edge at the side it leaves through, in every direction', () => {
+    const nodes = triangle()
+    expect(trimsByAngle(nodes, 0)).toBe(true)
+    expect(trimsAsBox(nodes, 0)).toBe(false)
+    let worst = 0
+    for (let step = 0; step < 360; step++) {
+      const ux = Math.cos((step / 180) * Math.PI)
+      const uy = Math.sin((step / 180) * Math.PI)
+      const trim = nodeTrim(nodes, 0, 1, ux, uy)
+      worst = Math.max(worst, Math.abs(measured(ux * trim, uy * trim)))
+    }
+    expect(worst).toBeLessThan(1e-9)
+    expect(nodeTrim(nodes, 0, 2, 0, -1)).toBeCloseTo(30, 9)
+    expect(nodeTrim(nodes, 0, 2, 0, 1)).toBeCloseTo(15, 9)
+  })
+
+  it('reaches further up than down, and puts labels past its own sides', () => {
+    expect(shapeExtent(triangleShape)).toEqual({
+      side: 1.5 * (Math.sqrt(3) / 2),
+      top: 1.5,
+      bottom: 0.75,
+    })
+    expect(shapeExtent(shapeCodes.diamond)).toEqual({ side: 1, top: 1, bottom: 1 })
+    expect(boundingRadius(triangle(), 0)).toBe(15)
+    expect(placedShare(triangleShape, 0)).toBe(0.75)
+    expect(placedShare(triangleShape, 1)).toBe(1.5)
+  })
+
+  it('keeps text inside only when all its corners fit', () => {
+    const nodes = triangle()
+    expect(textInside(nodes, 0, 1, 10, 10)).toBe(true)
+    expect(textInside(nodes, 0, 1, 14, 10)).toBe(false)
+    let wrong = 0
+    for (let w = 1; w < 30; w++) {
+      for (let h = 1; h < 30; h++) {
+        const fits = measured(w / 2, -h / 2) <= 1e-9 && measured(w / 2, h / 2) <= 1e-9
+        if (textInside(nodes, 0, 1, w, h) !== fits) wrong++
+      }
+    }
+    expect(wrong).toBe(0)
   })
 })

@@ -19,6 +19,7 @@ export interface RouteInput {
   readonly xy: Float32Array
   readonly extents: Float32Array
   readonly parents: Int32Array | null
+  readonly ports?: Float32Array | undefined
   readonly ends: Uint32Array
 }
 
@@ -289,6 +290,7 @@ export class OrthogonalRouter {
       {
         obstacles: this.#obstacles,
         extents: this.#input.extents,
+        ports: this.#input.ports,
         spacing: this.#settings.spacing,
         wall: this.#gap * 0.5,
         port: portShare,

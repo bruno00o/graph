@@ -53,9 +53,11 @@ export const shapeCodes: Readonly<Record<NodeShape, number>> = {
   square: 1,
   diamond: 2,
   box: 4,
+  triangle: 5,
 }
 
 export const boxShape = 4
+export const triangleShape = 5
 
 export const placementCodes: Readonly<Record<LabelPlacement, number>> = {
   bottom: 0,

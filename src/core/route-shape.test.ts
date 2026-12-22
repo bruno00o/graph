@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { boxShape, NodeColumns } from './columns'
+import { boxShape, NodeColumns, triangleShape } from './columns'
 import { boxDistance } from './node-shape'
 import { maxStations, nodeOutline, type Outline, type RouteShape, shapeRoute } from './route-shape'
 
@@ -54,6 +54,25 @@ describe('shapeRoute', () => {
     nodes.screenUnits[0] = 1
     nodeOutline(nodes, null, 0, 0, 0, 2, screen)
     expect([screen.halfWidth, screen.halfHeight, screen.corner]).toEqual([25, 5, 4])
+  })
+
+  it('leaves a triangle at its own side, less the trim', () => {
+    const nodes = new NodeColumns()
+    nodes.reserve(1)
+    nodes.alive[0] = 1
+    nodes.shape[0] = triangleShape
+    nodes.size[0] = 20
+    const start = nodeOutline(nodes, null, 0, 0, 0, 1, outline(0, 0, 0, 0))
+    expect(start.halfWidth).toBeCloseTo(12.99, 2)
+    expect([start.halfHeight, start.trim]).toEqual([15, 10])
+    const exit = (toX: number, toY: number) => {
+      const shape: RouteShape = { xs: [], ys: [], curved: [], count: 0, room: 0 }
+      shapeRoute([0, 0, toX, toY], 0, 2, 0, start, outline(toX, toY, 0, 10), shape)
+      return [shape.xs[0] ?? 0, shape.ys[0] ?? 0]
+    }
+    expect(exit(0, 100)[1]).toBeCloseTo(7.5 - 10, 3)
+    expect(exit(0, -100)[1]).toBeCloseTo(-15 + 10, 3)
+    expect(exit(100, 0)[0]).toBeCloseTo(15 / Math.sqrt(3) - 10, 3)
   })
 
   it('keeps sharp corners without a radius', () => {
