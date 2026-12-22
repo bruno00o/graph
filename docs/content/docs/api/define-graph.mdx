@@ -158,7 +158,7 @@ The bundling reports one polyline per listed edge, in the same order, through `e
 
 <api-table path="index.ts" name="BundleRun" />
 
-`start` returns a `BundleRun`, which the graph stops when nodes move before the paths arrive or when the bundling changes. Two bundlings with the same `name`, `maxEdges` and `options`, compared one by one, are equal for the graph: a new definition with an equal bundling does not compute again, and a new `strength` alone eases the drawn edges to it.
+`start` returns a `BundleRun`, which the graph stops when the bundling changes, or when nodes move before the paths arrive. When they keep moving, the graph lets the computation end, draws its paths from the ends of each edge, then computes again. Two bundlings with the same `name`, `maxEdges` and `options`, compared one by one, are equal for the graph: a new definition with an equal bundling does not compute again, and a new `strength` alone eases the drawn edges to it.
 
 ## Routing
 

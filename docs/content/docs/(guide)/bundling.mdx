@@ -68,10 +68,12 @@ Bundles follow the positions of the nodes, so they are computed once nodes stand
 
 - after a layout run, and after the nodes glide to its result;
 - 150 milliseconds after a drag, a `positions.set` or a change of positions in the data;
-- after edges are added or removed;
+- after edges are added or removed, change ends, or are taken into or out of the bundling;
 - after a new definition changes the bundling, unless only its `strength` changes.
 
 While nodes move, the drawn bundles follow the ends of each edge: the shape of an edge is kept as offsets from the line between its ends. New edges stay straight until the next computation. When a layout moves most nodes, edges ease back to straight lines at its start, and bundle again at its end.
+
+When data keeps changing faster than bundles are computed, a computation starts within about a second and is left to end: the graph draws its bundles, then computes again for what changed meanwhile.
 
 Each new result does not jump into place: edges glide from their current shape to the new one over `transitions.layout`, 400 milliseconds by default, at once with `prefers-reduced-motion`.
 

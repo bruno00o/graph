@@ -211,6 +211,70 @@ describe('edge bundling in the host', () => {
     expect(graph.store.get().bundling.running).toBe(false)
   })
 
+  it('lets the next run end when nodes keep moving, then bundles the last positions', () => {
+    const { bundling, runs } = fakeBundling()
+    const graph = mount(bundling)
+    settle()
+    graph.positions.set([['c', { x: 500, y: 300 }]])
+    dom.flushFrames()
+    settle()
+    graph.positions.set([['c', { x: 600, y: 300 }]])
+    dom.flushFrames()
+    settle()
+    expect(runs).toHaveLength(2)
+    const run = runs[1]
+    if (!run) throw new Error('no run')
+    expect(run.stopped).toBe(false)
+    run.listener.end(arches(run.graph, 100))
+    dom.flushFrames()
+    expect(input?.bundles?.bundled).toBe(2)
+    settle()
+    expect(runs).toHaveLength(3)
+    expect(runs[2]?.graph.xy[4]).toBe(600)
+  })
+
+  it('bundles an edge taken into the bundling later', () => {
+    const { bundling, runs } = fakeBundling()
+    const graph = mount(bundling, { skip: 'bc' })
+    settle()
+    runs[0]?.listener.end(arches(runs[0].graph, 100))
+    dom.flushFrames()
+    graph.update({ definition: definition(bundling) })
+    dom.flushFrames()
+    settle()
+    expect(runs).toHaveLength(2)
+    expect(runs[1]?.graph.edges).toHaveLength(2)
+  })
+
+  it('ends a bundling while edges keep arriving, then bundles them all', () => {
+    const { bundling, runs } = fakeBundling()
+    const extra: Link[] = []
+    const grown = () =>
+      defineGraph({
+        marks: [
+          edges<Link>([...links, ...extra], { source: 'from', target: 'to' }),
+          nodes<Item>(items, { x: 'x', y: 'y' }),
+        ],
+        bundling,
+      })
+    const graph = mount(bundling)
+    settle()
+    for (const id of ['ca', 'ca2', 'ca3']) {
+      extra.push({ id, from: 'c', to: 'a' })
+      graph.update({ definition: grown() })
+      dom.flushFrames()
+      settle()
+    }
+    expect(runs).toHaveLength(2)
+    const run = runs[1]
+    if (!run) throw new Error('no run')
+    run.listener.end(arches(run.graph, 100))
+    dom.flushFrames()
+    expect(input?.bundles?.bundled).toBe(3)
+    settle()
+    expect(runs.at(-1)?.graph.edges).toHaveLength(5)
+  })
+
   it('resolves run once the bundles are drawn', async () => {
     const { bundling, runs } = fakeBundling()
     const graph = mount(bundling)
