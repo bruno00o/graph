@@ -10,7 +10,7 @@ import {
   type NodeField,
   nodeFieldOf,
 } from './builder'
-import { FormatError } from './errors'
+import { FormatError, failAt } from './errors'
 import {
   type Column,
   columnsOf,
@@ -22,6 +22,7 @@ import {
   prepare,
   type WriteNode,
 } from './prepare'
+import { setField } from './set-field'
 import type {
   AttributeDeclaration,
   AttributeType,
@@ -33,7 +34,7 @@ import type {
   ReadOptions,
   WriteOptions,
 } from './types'
-import { formatScalar, parseScalar, type ScalarType, setField } from './values'
+import { formatScalar, maxDepth, ownEntry, parseScalar, type ScalarType } from './values'
 import { attributeOf, escapeAttribute, escapeText, parseXml, type XmlElement, xmlSafe } from './xml'
 
 type Domain = 'nodes' | 'edges' | 'graph'
@@ -78,6 +79,7 @@ function textOf(element: XmlElement): string {
 class GraphmlReader {
   readonly builder: FileBuilder
   readonly fields: boolean
+  readonly text: string
   readonly keys = new Map<string, Key>()
   readonly resolved = new Map<Domain, Map<string, Resolved>>()
   readonly defaults = new Map<Domain, Resolved[]>()
@@ -85,6 +87,7 @@ class GraphmlReader {
   graph: FileGraph | undefined
 
   constructor(text: string, fields: boolean) {
+    this.text = text
     this.builder = new FileBuilder(text)
     this.fields = fields
   }
@@ -92,9 +95,9 @@ class GraphmlReader {
   declare(element: XmlElement): void {
     const id = attributeOf(element, 'id')
     if (id === undefined) return
-    const domain = domains[attributeOf(element, 'for') ?? 'all'] ?? 'other'
+    const domain = ownEntry(domains, attributeOf(element, 'for') ?? 'all') ?? 'other'
     const typeName = attributeOf(element, 'attr.type')
-    const type = (typeName !== undefined ? typeNames[typeName.trim()] : undefined) ?? 'string'
+    const type = ownEntry(typeNames, typeName?.trim() ?? '') ?? 'string'
     const fallback = element.children.find((child) => child.name === 'default')
     if (element.children.some((child) => child.name !== 'default' && child.name !== 'desc')) {
       this.builder.unsupported('structured-data', element.offset)
@@ -171,7 +174,7 @@ class GraphmlReader {
     return [resolved, value]
   }
 
-  node(element: XmlElement, parent: string | undefined): void {
+  node(element: XmlElement, parent: string | undefined, depth: number): void {
     const id = attributeOf(element, 'id')
     if (id === undefined) {
       this.builder.missingId(element.offset)
@@ -215,7 +218,13 @@ class GraphmlReader {
       }
     }
     this.builder.addNode(draft, element.offset)
-    for (const graph of nested) this.walk(graph, id, false)
+    for (const graph of nested) {
+      if (depth >= maxDepth) {
+        const message = `graphs nested more than ${maxDepth} levels deep`
+        failAt('graphml', this.text, graph.offset, message)
+      }
+      this.walk(graph, id, depth + 1)
+    }
   }
 
   hasNodeField(draft: NodeDraft, field: NodeField): boolean {
@@ -278,10 +287,10 @@ class GraphmlReader {
     this.builder.addEdge(draft, element.offset)
   }
 
-  walk(graph: XmlElement, parent: string | undefined, top: boolean): void {
+  walk(graph: XmlElement, parent: string | undefined, depth: number): void {
     const directed = attributeOf(graph, 'edgedefault')?.trim() !== 'undirected'
     let attributes: Record<string, AttributeValue> | undefined
-    if (top && this.graph === undefined) {
+    if (depth === 0 && this.graph === undefined) {
       attributes = {}
       const info: { -readonly [K in keyof FileGraph]: FileGraph[K] } = { directed, attributes }
       const id = attributeOf(graph, 'id')
@@ -291,7 +300,7 @@ class GraphmlReader {
     for (const child of graph.children) {
       switch (child.name) {
         case 'node':
-          this.node(child, parent)
+          this.node(child, parent, depth)
           break
         case 'edge':
           this.edge(child, directed)
@@ -337,7 +346,7 @@ export function readGraphml<N extends object = FileAttributes, E extends object 
   const reader = new GraphmlReader(text, options.fields ?? true)
   for (const child of root.children) if (child.name === 'key') reader.declare(child)
   reader.resolve()
-  for (const child of root.children) if (child.name === 'graph') reader.walk(child, undefined, true)
+  for (const child of root.children) if (child.name === 'graph') reader.walk(child, undefined, 0)
   return reader.builder.finish<N, E>(
     reader.graph ?? { directed: true, attributes: {} },
     reader.schema,

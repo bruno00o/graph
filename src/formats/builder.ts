@@ -1,5 +1,6 @@
 import type { EdgeDash, NodeShape } from '../types'
 import { LineCounter } from './errors'
+import { setField } from './set-field'
 import type {
   AttributeValue,
   FileEdge,
@@ -11,7 +12,7 @@ import type {
   GraphFile,
   UnsupportedFeature,
 } from './types'
-import { parseDecimal, setField } from './values'
+import { parseDecimal } from './values'
 
 export interface NodeDraft {
   id: string

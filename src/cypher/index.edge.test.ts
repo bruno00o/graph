@@ -276,3 +276,20 @@ describe('cypherGraph edges', () => {
     )
   })
 })
+
+describe('a property named __proto__', () => {
+  it('stays an ordinary property', () => {
+    const graph = cypherGraph(
+      JSON.parse(
+        '{"elementId":"a","labels":[],"properties":{"__proto__":{"admin":true},"nested":{"__proto__":{"admin":true}}}}',
+      ),
+    )
+    const properties = graph.nodes[0]?.properties as Record<string, object>
+    for (const each of [properties, field(properties, 'nested') as Record<string, object>]) {
+      expect(Object.getPrototypeOf(each)).toBe(Object.prototype)
+      expect(Object.keys(each)).toContain('__proto__')
+      expect('admin' in each).toBe(false)
+      expect(Object.getOwnPropertyDescriptor(each, '__proto__')?.value).toEqual({ admin: true })
+    }
+  })
+})

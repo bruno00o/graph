@@ -10,6 +10,7 @@ import {
 } from './builder'
 import { FormatError } from './errors'
 import { type Entries, edgeFieldEntries, merged, nodeFieldEntries, prepare } from './prepare'
+import { setField } from './set-field'
 import type {
   AttributeValue,
   FileAttributes,
@@ -20,7 +21,7 @@ import type {
   JsonGraphWriteOptions,
   ReadOptions,
 } from './types'
-import { isPlainObject, setField, toAttributeValue } from './values'
+import { isPlainObject, maxDepth, toAttributeValue } from './values'
 
 interface JsonDocument {
   readonly graph?: unknown
@@ -84,10 +85,17 @@ function keyOf(value: unknown): string | undefined {
   return undefined
 }
 
-function eachMetadata(metadata: unknown, visit: (name: string, value: AttributeValue) => void) {
+function eachMetadata(
+  metadata: unknown,
+  owner: () => string,
+  visit: (name: string, value: AttributeValue) => void,
+) {
   if (!isPlainObject(metadata)) return
   for (const name of Object.keys(metadata)) {
-    const converted = toAttributeValue(metadata[name])
+    const converted = toAttributeValue(metadata[name], () => {
+      const where = `metadata ${JSON.stringify(name)} of ${owner()}`
+      throw new FormatError('json-graph', `${where} is nested more than ${maxDepth} levels deep`)
+    })
     if (converted !== undefined) visit(name, converted)
   }
 }
@@ -102,7 +110,11 @@ function readOne<N extends object, E extends object>(
   const builder = new FileBuilder(null)
   const directed = typeof value.directed === 'boolean' ? value.directed : true
   const attributes: Record<string, AttributeValue> = {}
-  eachMetadata(value.metadata, (name, converted) => setField(attributes, name, converted))
+  eachMetadata(
+    value.metadata,
+    () => `graph ${index}`,
+    (name, converted) => setField(attributes, name, converted),
+  )
   const graph: { -readonly [K in keyof FileGraph]: FileGraph[K] } = { directed, attributes }
   if (typeof value.id === 'string') graph.id = value.id
   if (typeof value.label === 'string') graph.label = value.label
@@ -112,12 +124,16 @@ function readOne<N extends object, E extends object>(
     const draft: NodeDraft = { id, attributes: {} }
     if (item !== undefined) {
       if (typeof item.label === 'string') draft.label = item.label
-      eachMetadata(item.metadata, (name, converted) => {
-        const field = fields ? nodeFieldOf(name, []) : undefined
-        if (field === undefined || !liftNode(draft, field, converted)) {
-          assign(draft.attributes, name, converted)
-        }
-      })
+      eachMetadata(
+        item.metadata,
+        () => `node ${JSON.stringify(id)}`,
+        (name, converted) => {
+          const field = fields ? nodeFieldOf(name, []) : undefined
+          if (field === undefined || !liftNode(draft, field, converted)) {
+            assign(draft.attributes, name, converted)
+          }
+        },
+      )
     }
     builder.addNode(draft)
   }
@@ -134,7 +150,7 @@ function readOne<N extends object, E extends object>(
   }
 
   if (Array.isArray(value.edges)) {
-    for (const entry of value.edges) {
+    for (const [position, entry] of value.edges.entries()) {
       const item = shape<JsonEdge>(entry)
       if (item === undefined) {
         builder.missingEnd(undefined)
@@ -156,12 +172,16 @@ function readOne<N extends object, E extends object>(
       if (id !== undefined) draft.id = id
       if (typeof item.label === 'string') draft.label = item.label
       if (typeof item.relation === 'string') draft.type = item.relation
-      eachMetadata(item.metadata, (name, converted) => {
-        const field = fields ? edgeFieldOf(name, ['directed']) : undefined
-        if (field === undefined || !liftEdge(draft, field, converted)) {
-          assign(draft.attributes, name, converted)
-        }
-      })
+      eachMetadata(
+        item.metadata,
+        () => (id === undefined ? `edge at index ${position}` : `edge ${JSON.stringify(id)}`),
+        (name, converted) => {
+          const field = fields ? edgeFieldOf(name, ['directed']) : undefined
+          if (field === undefined || !liftEdge(draft, field, converted)) {
+            assign(draft.attributes, name, converted)
+          }
+        },
+      )
       builder.addEdge(draft)
     }
   }
