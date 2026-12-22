@@ -341,7 +341,7 @@ export interface GraphCountEvent<M extends Mark = Mark> {
 export interface GraphEvents<M extends Mark = Mark> {
   /**
    * A press released within 4 pixels of where it started, 10 for a touch, before the default
-   * selection runs.
+   * selection runs. An element that leaves the data during the press gets no click.
    */
   readonly click: GraphPointerEvent<M>
   /**
