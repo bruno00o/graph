@@ -526,6 +526,7 @@ export function createGraphCore<
         return key === undefined ? undefined : model.edge(key)?.datum
       },
       busy: () => layouts.session !== null || motion.active || pointer.hasDrag() || follow.active,
+      held: () => layouts.session !== null || pointer.hasDrag() || follow.active,
       duration: () => definition.transitions.layout,
       frameCost: () => render.cost.value,
       request: () => request(),
@@ -1234,7 +1235,9 @@ export function createGraphCore<
     const result = registry.apply(changes)
     registry.refreshEdges(projected.edges)
     bundles.changed(
-      projected.scene.edges.added.length > 0 || projected.scene.edges.removed.length > 0,
+      projected.scene.edges.added.length > 0 ||
+        projected.scene.edges.removed.length > 0 ||
+        projected.scene.edges.updated.length > 0,
       projected.scene.nodes.added.length > 0 ||
         projected.scene.nodes.removed.length > 0 ||
         projected.scene.nodes.updated.length > 0,

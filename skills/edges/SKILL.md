@@ -288,7 +288,7 @@ const definition = defineGraph({
 - `axis` should match a layered layout: `'vertical'` (through top and bottom) for `'down'` and `'up'`, `'horizontal'` for `'left'` and `'right'`. `'auto'` (default) follows the larger distance of each edge.
 - `gap` (8) is the room kept free around each node and container, `spacing` (6) the distance between routes sharing a channel, `radius` (6, `0` sharp) the corner rounding. Above `maxEdges` (50,000) edges stay straight with a development warning; at that size a routing takes about 3 seconds.
 - `route: false` keeps an edge straight. An edge whose two nodes touch or overlap stays a straight center-to-center line. Parallel edges run side by side, and merged edges route once.
-- Routes are computed in a Web Worker once nodes stand still, and again when nodes or edges change, are shown or hidden, or when groups fold. `await graph.routing.run()` computes at once; `graph.store.get().routing.running` is the status.
+- Routes are computed in a Web Worker once nodes stand still, and again when nodes move, change size or shape, when elements are added, removed, shown or hidden, or when groups fold. A new color or label computes nothing. `await graph.routing.run()` computes at once; `graph.store.get().routing.running` is the status.
 
 `bridges` (`true` or `{ shape, size, maxEdges }`) makes one edge jump over another where they cross:
 

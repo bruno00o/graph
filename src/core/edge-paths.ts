@@ -2,7 +2,7 @@ import { dev } from '../dev'
 import type { BundlePaths } from '../types'
 import type { EdgeColumns } from './columns'
 import { type EdgeWaypoints, wrapShift } from './edge-waypoints'
-import type { Positions } from './positions'
+import type { PositionReader, Positions } from './positions'
 import { type Outline, type RouteShape, shapeRoute } from './route-shape'
 
 export const pathClasses: readonly number[] = [5, 9, 17, 33]
@@ -443,7 +443,7 @@ export class EdgePaths {
     cursor: number,
     data: Float32Array,
     stations: Float32Array,
-    positions: Positions,
+    positions: PositionReader,
   ): number {
     const before: PathPoint = { x: 0, y: 0 }
     let next = cursor
@@ -645,7 +645,12 @@ export class EdgePaths {
     this.curved = new Uint8Array(0)
   }
 
-  route(result: PathResult | null, radius: number, outline: OutlineOf, positions: Positions): void {
+  route(
+    result: PathResult | null,
+    radius: number,
+    outline: OutlineOf,
+    positions: PositionReader,
+  ): void {
     const listed = result?.edges ?? new Uint32Array(0)
     const offsets = result?.paths.offsets
     const points = result?.paths.points
