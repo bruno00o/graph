@@ -1,6 +1,6 @@
 # Part of a merged edge in a state
 
-An aggregated edge takes a state as soon as one of its merged edges is in it, and hides with one only when all of them do. `partial`, on the style of the edges of a free state, draws the case in between: the look of an aggregated edge whose members are partly in the state, placed over the style of the state for its edges. A property left out keeps the value the state gives.
+An aggregated edge takes a state as soon as one of its merged edges is in it, and hides with one only when all of them do. `partial`, on the edge style of a free state, is the look of an aggregated edge whose members are partly in the state. It is placed over the style of the state: a property left out keeps the value the state gives.
 
 ```ts
 import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'
@@ -26,11 +26,11 @@ graph.states.set('down', { edges: ['e1'] })
 
 ## Rules
 
-- A merged edge whose members all are in the state takes the style of the state alone, and so does a plain edge: `partial` never applies to them.
-- Each half of a two-way line (`halves`, groups skill) judges its own members: one half can be partial while the other is plain.
-- `partial` takes every property of a state look except `hide`, `dash` included (`'solid'` keeps a partly covered line plain while the state itself dots it), and counts as a member for `others`: a partly styled merged edge is not dimmed, and hides only when all its members do.
-- `partial` takes a bit of the 29 the free states have, and belongs to the edges of a free state: `defineGraph` throws a `RangeError` when the states and their partial looks go over, and a `TypeError` for `nodes`, `shapes`, `others` and the built-in states.
-- The library draws no text of its own: read the share from `aggregate.keys` of a picked edge and `graph.states.has`, as the [Partly in a state example](https://bruno00o.github.io/graph/examples/partial-merged-edges) does.
+- An edge whose members all are in the state takes the style of the state alone, and so does a plain edge.
+- Each half of a two-way line (`halves`, groups skill) judges its own members.
+- `partial` takes every property of a state look except `hide`. `dash: 'solid'` there keeps a partly covered line plain while the state itself dots it. A partly styled edge counts as a member for `others`, so it is not dimmed.
+- Free states and their partial looks share 29 bits: `defineGraph` throws a `RangeError` past that.
+- To show the share, read `aggregate.keys` of a picked edge and `graph.states.has`, as the [Partly in a state example](https://bruno00o.github.io/graph/examples/partial-merged-edges) does.
 
 ## Common mistakes
 

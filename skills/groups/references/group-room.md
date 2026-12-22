@@ -19,18 +19,18 @@ export const definition = defineGraph({
 
 ## When room is made
 
-- A group unfolds. Without the option it makes room only when the definition or a group has a layout, and never gives it back; with the option it makes room with no layout too. The unfolded group and the groups around it push aside what they cover, nodes that glided there earlier (the first animated layout) included, and nothing else moves.
-- Members arrive in an unfolded group from the data: at once without a layout, or for the ones the data places; with a layout, once it has placed them.
+- A group unfolds, even with no layout. Without the option, it makes room only when the definition or a group has a layout, and does not give it back.
+- Members arrive in an unfolded group from the data: at once without a layout, or once the layout has placed them.
 - A `graph.layout.run(layout, { keys })` ends and moved some members, as with `placed` and positions your code computed.
 
-The nodes glide over `transitions.layout`, and a node pushed by one container pushes the next in turn.
+Only what the group and the groups around it cover moves, over `transitions.layout`, and a node pushed by one container pushes the next in turn.
 
 ## When it is not made
 
 - The first batch of data, which arrives all at once.
-- A run without `keys`, a layout that is not incremental when nodes arrive (`grid`, `layers`), and `graph.positions.set`: they place nodes exactly where they say.
-- Nodes placed by `x` and `y` or `longitude` and `latitude`, the node being dragged and children that are spread around their place never move.
-- On a map the option does nothing and warns once in development: the map has no layouts.
+- A run without `keys`, a layout that places every node again when nodes arrive (`grid`, `layers`), and `graph.positions.set`: they place nodes exactly where they say.
+- Nodes placed by `x` and `y` or `longitude` and `latitude`, the node being dragged and children spread around their place do not move.
+- On a map the option does nothing and warns once in development.
 
 ## Giving room back
 
@@ -38,7 +38,7 @@ When the group folds, or a group around it, each node it pushed glides back to w
 
 ## Cost
 
-Making room reads every node once, then costs in proportion to the nodes it pushes: about 0.4 s after a `force` layout of 100,000 nodes, 0 to 50 ms at 10,000. Without the option nothing is read or kept.
+On very large graphs it shows: about 0.4 s after a `force` layout of 100,000 nodes, 50 ms at most at 10,000.
 
 ## Common mistakes
 

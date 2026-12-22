@@ -1,6 +1,14 @@
 # Read a journal of changes from a collection
 
-A collection of changes, one row per change with the key of an element, a moment and the fields it sets, becomes the `history` of a mark. The nodes then read as their items plus the values of the rows up to the end of the time window (time skill).
+A collection of changes, one row per change with the key of an element, a moment and the fields it sets, becomes the `history` of a mark. The nodes then read as their items plus the values of the rows up to the end of the time window. The time skill and its `references/history.md` have the rules; these are the recipes with collections.
+
+## Contents
+
+- A row per change
+- Rows that say when an element is there
+- Rows kept in their latest state, with a journal of before and after
+
+## A row per change
 
 ```ts
 import { defineGraph, mountGraph, nodes } from '@bruno00o/graph'
@@ -28,13 +36,13 @@ const graph = mountGraph(document.body, {
 changes.insert({ id: 'c1', time: Date.now(), node: 'a', state: 'active' })
 ```
 
-- Inserts, updates and deletes of the collection apply at the next frame: a new row changes the elements it names from its moment on, a delete takes its values back, and the scales of the journal extend for a new value without moving the others.
-- The status of the collection counts like that of a mark: `data.loading`, `await graph.loaded()` and `waitForData` wait for the journal too, so the first layout and fit wait for the first entries.
-- Make the `historyFrom` call once and keep it across definitions; a new call at each render indexes the journal again.
+- Inserts, updates and deletes of the collection apply at the next frame.
+- The journal counts in `data.loading`, `graph.loaded()` and `waitForData`, so the first layout and fit wait for it too.
+- Make the `historyFrom` call once and keep it across definitions.
 
 ## Rows that say when an element is there
 
-A collection whose rows open and close elements (`true` or `false` in a field) gives them periods of presence. Name the field with `present`; a collection of presences only gives no `values`:
+Name the field that says whether the element is there with `present`; a collection of presences only gives no `values`:
 
 ```ts
 import { edges } from '@bruno00o/graph'
@@ -54,11 +62,9 @@ const presence = historyFrom(openings, { key: 'link', present: 'open' })
 export const roads = edges(links, { source: 'from', target: 'to', history: presence })
 ```
 
-The presence comes from every row, whatever the window: the first `true` of an element means it was not there before, the first `false` that it was. A new row moves the periods of its element at the next frame (time skill, `references/history.md`).
-
 ## Rows kept in their latest state, with a journal of before and after
 
-When the collection of items holds each row in its latest state, with its fields in an object, and the journal gives the values before and after each change, read the journal with `into` and `before`: the nodes show the row as it was before its first change, take the values after at each change, and end on the row itself.
+`into` names the field of the items that holds the object the values go into, and `before` the values before each change. A node then shows its row as it was before its first change, and ends on the row itself.
 
 ```ts
 import { defineGraph, nodes } from '@bruno00o/graph'
@@ -93,6 +99,4 @@ export const definition = defineGraph({
 })
 ```
 
-- `into` names the field of the rows that holds the object the values go into, and `before` the field or function of the journal rows that holds the values before. Each field takes the `before` value of the first row that changes it.
-- A row of the journal that arrives, changes or is deleted reads its element again whatever the window, since the start of an element depends on all its rows.
-- Read the fields with functions (`row.data.state`): a field name such as `'state'` looks at the row, not at `data` (time skill, `references/history.md`).
+Read the fields with functions (`row.data.state`): a field name such as `'state'` looks at the row, not at `data`.
