@@ -1225,6 +1225,7 @@ export function createGraphCore<
     const moves = placeNodes(model, positions, changes, restore, placement)
     if (restore && (restore.size === 0 || (model.nodeCount > 0 && !data.loading))) restore = null
     for (const index of moves.restored) projection.markSeen(index)
+    for (const { index } of changes.nodes.removed) motion.free(index)
     motion.follow(moves)
     spread.release(projected.unfolded)
     const revealed = folds.reveal(changes, projected, moves.restored)
