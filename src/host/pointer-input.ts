@@ -671,8 +671,9 @@ export class PointerInput {
     const point = this.#local(event)
     const click = this.#activeTool()?.up({ event, point, hit: held.hit }, cancelled) ?? false
     if (source.destroyed()) return
-    if (click && !cancelled && !held.moved && this.#present(held.hit)) {
-      source.emitter.emit('click', this.#pointerEvent(event, held.hit))
+    const clicked = click && !cancelled && !held.moved ? this.#present(held.hit) : undefined
+    if (clicked !== undefined) {
+      source.emitter.emit('click', this.#pointerEvent(event, clicked))
       if (source.destroyed()) return
     }
     this.#toolCursor = null
@@ -1032,8 +1033,8 @@ export class PointerInput {
     this.#report(drag)
   }
 
-  #present(target: GraphTarget | null): boolean {
-    return target === null || this.#source.picker.target(target.kind, target.key) !== null
+  #present(target: GraphTarget | null): GraphTarget | null | undefined {
+    return target && (this.#source.picker.current(target) ?? undefined)
   }
 
   #endGesture(event: PointerEvent, cancelled: boolean): void {
@@ -1070,11 +1071,13 @@ export class PointerInput {
       if (!cancelled && ended.moved) this.#selectInside(ended.lasso, ended.lassoScreen)
       if (source.destroyed()) return
     }
-    if (!cancelled && !ended.moved && this.#present(ended.target)) {
-      source.emitter.emit('click', this.#pointerEvent(event, ended.target))
+    const clicked = cancelled || ended.moved ? undefined : this.#present(ended.target)
+    if (clicked !== undefined) {
+      source.emitter.emit('click', this.#pointerEvent(event, clicked))
       if (source.destroyed()) return
-      if (this.#present(ended.target)) {
-        source.selection.select(ended.target, event.shiftKey || event.metaKey || event.ctrlKey)
+      const selected = this.#present(clicked)
+      if (selected !== undefined) {
+        source.selection.select(selected, event.shiftKey || event.metaKey || event.ctrlKey)
         if (source.destroyed()) return
       }
     }

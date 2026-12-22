@@ -3,7 +3,8 @@ import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
 import type { GraphDefinition, TimeValue } from '../types'
-import type { GraphMergeEvent } from './events'
+import type { GraphMergeEvent, GraphTarget } from './events'
+import { internalsOf } from './internals'
 import { createGraphHost, type MountGraphOptions } from './mount-graph'
 
 interface Place {
@@ -86,18 +87,22 @@ function doubleClick(graph: Graph, at: { x: number; y: number }) {
   dom.flushFrames()
 }
 
+function send(graph: Graph, type: string, at: { x: number; y: number }, shiftKey = false) {
+  graph.element.querySelector('canvas')?.dispatchEvent(
+    new PointerEvent(type, {
+      clientX: at.x,
+      clientY: at.y,
+      button: 0,
+      pointerId: 1,
+      shiftKey,
+      bubbles: true,
+    }),
+  )
+}
+
 function click(graph: Graph, at: { x: number; y: number }) {
-  for (const type of ['pointerdown', 'pointerup']) {
-    graph.element.querySelector('canvas')?.dispatchEvent(
-      new PointerEvent(type, {
-        clientX: at.x,
-        clientY: at.y,
-        button: 0,
-        pointerId: 1,
-        bubbles: true,
-      }),
-    )
-  }
+  send(graph, 'pointerdown', at)
+  send(graph, 'pointerup', at)
   dom.flushFrames()
 }
 
@@ -452,5 +457,121 @@ describe('opening one merged edge', () => {
     graph.merges.open('ab1' as never)
     expect(warn).toHaveBeenCalledOnce()
     warn.mockRestore()
+  })
+})
+
+describe('a merged edge that changes during the press', () => {
+  const without = (...gone: readonly string[]) => links.filter((link) => !gone.includes(link.id))
+
+  function pressed(graph: Graph, during: () => void, shiftKey = false, share = 0.5) {
+    const clicks: (GraphTarget | null)[] = []
+    graph.on('click', ({ target }) => clicks.push(target))
+    const at = graph.view.toScreen({ x: -100 + 200 * share, y: 0 })
+    send(graph, 'pointerdown', at, shiftKey)
+    during()
+    dom.flushFrames()
+    send(graph, 'pointerup', at, shiftKey)
+    return clicks
+  }
+
+  beforeEach(() => {
+    dom = installDom()
+  })
+
+  afterEach(() => {
+    dom.restore()
+  })
+
+  it.each([
+    ['ab1', ['ab2', 'ab3']],
+    ['ab2', ['ab1', 'ab3']],
+    ['ab3', ['ab1', 'ab2']],
+  ])('clicks and selects the edges left when %s is removed', (gone, left) => {
+    const graph = mount()
+    const clicks = pressed(graph, () => graph.update({ definition: definition(without(gone)) }))
+    expect(clicks).toMatchObject([{ kind: 'edge', key: left[0], aggregate: { keys: left } }])
+    expect(graph.selection.get().edges).toEqual(left)
+  })
+
+  it('clicks the only edge left as an edge of its own', () => {
+    const graph = mount()
+    const next = definition(without('ab1', 'ab2'))
+    const clicks = pressed(graph, () => graph.update({ definition: next }))
+    expect(clicks).toMatchObject([{ kind: 'edge', key: 'ab3', datum: links[2] }])
+    expect(clicks[0]).not.toHaveProperty('aggregate')
+    expect(graph.selection.get().edges).toEqual(['ab3'])
+  })
+
+  it('gives no click once all its edges are removed', () => {
+    const graph = mount()
+    const next = definition(without('ab1', 'ab2', 'ab3'))
+    expect(pressed(graph, () => graph.update({ definition: next }))).toEqual([])
+    expect(graph.selection.get().edges).toEqual([])
+  })
+
+  it('adds only the edges left to the selection with a modifier', () => {
+    const graph = mount()
+    graph.selection.set({ edges: ['bc1'] })
+    pressed(graph, () => graph.update({ definition: definition(without('ab2')) }), true)
+    expect(graph.selection.get().edges).toEqual(['bc1', 'ab1', 'ab3'])
+  })
+
+  it('selects only the edges left when the click removes one', () => {
+    const graph = mount()
+    graph.on('click', () => {
+      graph.update({ definition: definition(without('ab2')) })
+      graph.count()
+    })
+    click(graph, middle(graph, 'a', 'b'))
+    expect(graph.selection.get().edges).toEqual(['ab1', 'ab3'])
+  })
+
+  it('gives the edges left to the click of a tool', () => {
+    const graph = mount()
+    internalsOf(graph, 'test').tool({
+      down: () => true,
+      move: () => {},
+      up: () => true,
+      cursor: () => null,
+      key: () => false,
+    })
+    const next = definition(without('ab1'))
+    const clicks = pressed(graph, () => graph.update({ definition: next }))
+    expect(clicks).toMatchObject([{ key: 'ab2', aggregate: { keys: ['ab2', 'ab3'] } }])
+  })
+
+  describe('drawn in halves', () => {
+    const both = [...links.slice(0, 3), { id: 'ba1', from: 'b', to: 'a', kind: 'x' }]
+    const halved = (next: readonly Link[]) =>
+      defineGraph({
+        marks: [
+          edges<Link>(next, {
+            source: 'from',
+            target: 'to',
+            merge: { directed: false, min: 1, halves: true },
+            aggregate: {
+              ends: { source: { color: () => 'back' }, target: { color: () => 'forth' } },
+            },
+          }),
+          nodes<Place>(placed, { x: 'x', y: 'y' }),
+        ],
+      })
+    const left = (...gone: readonly string[]) =>
+      halved(both.filter((link) => !gone.includes(link.id)))
+
+    it('keeps to the direction of the half', () => {
+      const graph = mount({ definition: halved(both) })
+      const during = () => graph.update({ definition: left('ab1') })
+      const clicks = pressed(graph, during, false, 0.75)
+      expect(clicks).toMatchObject([{ key: 'ab2', direction: 'forward', end: 'target' }])
+      expect(graph.selection.get().edges).toEqual(['ab2', 'ab3'])
+    })
+
+    it('gives no click once the edges of the half are removed', () => {
+      const graph = mount({ definition: halved(both) })
+      const during = () => graph.update({ definition: left('ba1') })
+      expect(pressed(graph, during, false, 0.25)).toEqual([])
+      expect(graph.selection.get().edges).toEqual([])
+    })
   })
 })
