@@ -1,5 +1,5 @@
 import type { EdgeColumns, NodeColumns } from '../core/columns'
-import { containerShape, noColor, triangleShape } from '../core/columns'
+import { boxShape, containerShape, noColor, triangleShape } from '../core/columns'
 import {
   crossCubic,
   loopCurve,
@@ -25,15 +25,18 @@ import {
 import { primaryWeight, secondaryWeight } from '../core/label-width'
 import {
   drawnDiameter,
+  halfWidthOf,
   isBox,
   loopShift,
   type NodeBox,
   nodeBox,
+  nodeShapeReach,
   nodeTrim,
   nodeUnit,
   placedShare,
   textInside,
   trimsByAngle,
+  worldLength,
 } from '../core/node-shape'
 import type { Positions } from '../core/positions'
 import {
@@ -1071,6 +1074,19 @@ export class LabelLayer {
           }
         : null,
     )
+    const away = (index: number, x: number, y: number, zoom: number): boolean => {
+      const near = x >= -cullMargin && x <= width + cullMargin
+      if (near && y >= -cullMargin && y <= height + cullMargin) return false
+      const { halfWidth, halfHeight } = nodeBox(
+        nodes,
+        index,
+        nodeUnit(nodes, index, zoom) * nodeShapeReach(nodes.shape[index] ?? 0),
+        boxScratch,
+      )
+      return (
+        x + halfWidth < 0 || x - halfWidth > width || y + halfHeight < 0 || y - halfHeight > height
+      )
+    }
     const place = (index: number, highlight: boolean, rank = -1, sx = 0, sy = 0): void => {
       const force = highlight && forced(index)
       const label = nodes.label[index]
@@ -1110,8 +1126,7 @@ export class LabelLayer {
         y = projected.y
       }
       const box = nodes.shape[index] === containerShape ? frame.boxes : null
-      if (!box && (x < -cullMargin || x > width + cullMargin)) return
-      if (!box && (y < -cullMargin || y > height + cullMargin)) return
+      if (!box && away(index, x, y, zoom)) return
       const measure = (): TextBlock =>
         textBlock(
           atlas,
@@ -1673,6 +1688,8 @@ export class LabelLayer {
       const top = centerY - height / 2 / view.zoom - reach
       const bottom = centerY + height / 2 / view.zoom + reach
       const boxes = frame.boxes ?? null
+      const flat = !globe && !frame.tilt
+      const widest = plan?.widest(view.zoom) ?? Number.POSITIVE_INFINITY
       plan?.locate(positions, order)
       plan?.measured(atlas.generation)
       const xs = plan?.x
@@ -1681,9 +1698,16 @@ export class LabelLayer {
         const index = order[at] ?? 0
         const x = (xs ? xs[at] : xy[index * 2]) ?? 0
         const y = (ys ? ys[at] : xy[index * 2 + 1]) ?? 0
-        const box = nodes.shape[index] === containerShape ? boxes : null
-        if (!globe && !frame.tilt) {
-          const halfWidth = box ? (box[index * 4] ?? 0) : 0
+        const shape = nodes.shape[index]
+        const box = shape === containerShape ? boxes : null
+        if (flat && (x < left || x > right || y < top || y > bottom)) {
+          if (!box) {
+            if (x + widest < left || x - widest > right || y < top || y > bottom) continue
+            if (shape !== boxShape) continue
+          }
+          const halfWidth = box
+            ? (box[index * 4] ?? 0)
+            : worldLength(nodes, index, halfWidthOf(nodes, index), view.zoom)
           const halfHeight = box ? (box[index * 4 + 1] ?? 0) : 0
           if (x + halfWidth < left || x - halfWidth > right) continue
           if (y + halfHeight < top || y - halfHeight > bottom) continue
@@ -1692,14 +1716,13 @@ export class LabelLayer {
         if (globe) {
           const absoluteY = y + positions.originY
           if (globeScreen(globe, x + positions.originX, absoluteY, projected) < 0) continue
-          if (!box && (projected.x < -cullMargin || projected.x > width + cullMargin)) continue
-          if (!box && (projected.y < -cullMargin || projected.y > height + cullMargin)) continue
+          const scale = globeScale(globe, absoluteY)
+          if (!box && away(index, projected.x, projected.y, scale)) continue
           if (raised(index) || early(index)) continue
           if (!plan) {
             place(index, false)
             continue
           }
-          const scale = globeScale(globe, absoluteY)
           const shown = level(index)
           const lift = outlineAt(index) + labelGap
           if (this.#blocked(plan, at, projected.x, projected.y, scale, shrink, shown, lift)) {
@@ -1867,10 +1890,16 @@ export class LabelPlan {
   #located = -1
   #source: Positions | null = null
   #generation = -1
+  #widest = 0
+  #widestOnScreen = 0
   #scales: SizeScales | null = null
 
   factor(rule: number, zoom: number): number {
     return this.#scales?.factor(rule, zoom) ?? 1
+  }
+
+  widest(zoom: number): number {
+    return Math.max(this.#widest, (this.#widestOnScreen * (this.#scales?.most(zoom) ?? 1)) / zoom)
   }
 
   measured(generation: number): void {
@@ -1894,6 +1923,8 @@ export class LabelPlan {
   fill(nodes: NodeColumns, order: Uint32Array, length: number): void {
     this.#length = length
     this.#located = -1
+    this.#widest = 0
+    this.#widestOnScreen = 0
     this.#scales = nodes.sizeScales
     if (this.meta.length < length) {
       const capacity = Math.max(64, length)
@@ -1913,10 +1944,18 @@ export class LabelPlan {
       this.rule[at] = nodes.screenUnits[index] === 1 ? (nodes.sizeRule[index] ?? 0) : 0
       this.pixels[at] = nodes.labelSize[index] || nodeLabelSize
       this.minimum[at] = nodes.labelMinScreenSize[index] ?? 0
+      if (isBox(nodes, index)) {
+        const half = halfWidthOf(nodes, index)
+        if (nodes.screenUnits[index] === 1)
+          this.#widestOnScreen = Math.max(this.#widestOnScreen, half)
+        else this.#widest = Math.max(this.#widest, half)
+      }
       this.meta[at] =
         (nodes.labelPlacement[index] ?? 0) |
         (nodes.screenUnits[index] === 1 ? planScreen : 0) |
-        (nodes.shape[index] === containerShape || nodes.shape[index] === triangleShape
+        (nodes.shape[index] === containerShape ||
+        nodes.shape[index] === triangleShape ||
+        (isBox(nodes, index) && placementDirections[nodes.labelPlacement[index] ?? 0]?.[0] !== 0)
           ? planUneven
           : 0) |
         ((nodes.labelBackground[index] ?? noColor) !== noColor ? planPlated : 0)

@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { arrowCodes, containerShape, EdgeColumns, NodeColumns, noColor } from '../core/columns'
+import {
+  arrowCodes,
+  boxShape,
+  containerShape,
+  EdgeColumns,
+  NodeColumns,
+  noColor,
+  triangleShape,
+} from '../core/columns'
 import { loopMinimum, loopReach } from '../core/edge-curve'
 import { geoToWorld } from '../core/geo'
+import { globeScale } from '../core/globe'
 import { createGraphModel } from '../core/graph-model'
 import { Outline } from '../core/hull-geometry'
 import { HullLabel, type HullShape } from '../core/hull-layer'
@@ -723,6 +732,91 @@ describe('label styles', () => {
     expect(shown(0, 1300, 1)).toBe(false)
     expect(shown(0, 2500, 1)).toBe(false)
     expect(shown(2500, 1500, 1)).toBe(false)
+  })
+
+  describe('of a large node whose center is far off screen', () => {
+    const below = 0
+    const above = 1
+    const right = 2
+    const left = 3
+    const middle = 4
+
+    function shown(
+      [x, y]: readonly [number, number],
+      placement: number,
+      given: {
+        readonly shape?: number
+        readonly width?: number
+        readonly zoom?: number
+        readonly screen?: boolean
+      } = {},
+    ) {
+      const nodes = columns([
+        { size: 2000, label: 'large' },
+        { size: 20, label: 'item' },
+      ])
+      nodes.keys.push('a', 'b')
+      nodes.shape[0] = given.shape ?? 0
+      nodes.width[0] = given.width ?? 0
+      nodes.screenUnits[0] = given.screen ? 1 : 0
+      nodes.labelPlacement[0] = placement
+      const positions = new Positions()
+      positions.set(0, x, y)
+      positions.set(1, 0, 0)
+      const plain = owners(frameOf(nodes, positions, given.zoom))
+      expect(owners(planned(nodes, positions, given.zoom))).toEqual(plain)
+      const always = { nodeMask: new Uint32Array([0b10, 0]), highlighted: [0] }
+      const layer = new LabelLayer()
+      layer.select({ ...frameOf(nodes, positions, given.zoom), ...always }, atlas)
+      expect(layer.highlight.count > 0).toBe(plain.includes(0))
+      return plain.includes(0)
+    }
+
+    it('shows the label beside the side of the node that is on screen', () => {
+      expect(shown([0, -1200], below)).toBe(true)
+      expect(shown([0, 1200], above)).toBe(true)
+      expect(shown([-1200, 0], right)).toBe(true)
+      expect(shown([1200, 0], left)).toBe(true)
+      expect(shown([0, -900], below, { zoom: 0.9 })).toBe(true)
+    })
+
+    it('shows it beside a wide box and under a triangle', () => {
+      const box = { shape: boxShape, width: 6000 }
+      expect(shown([-3200, 0], right, box)).toBe(true)
+      expect(shown([3200, 0], left, box)).toBe(true)
+      expect(shown([0, -1200], below, box)).toBe(true)
+      expect(shown([-6400, 0], right, { ...box, screen: true, zoom: 0.5 })).toBe(true)
+      expect(shown([0, -600], below, { shape: triangleShape })).toBe(true)
+    })
+
+    it('shows it on the globe', () => {
+      const at = geoToWorld({ longitude: -45, latitude: 0 })
+      const nodes = columns([{ size: 0, label: 'large' }])
+      nodes.keys.push('a')
+      nodes.labelPlacement[0] = right
+      const positions = new Positions()
+      positions.set(0, at.x, at.y)
+      const camera = { longitude: 0, latitude: 0, zoom: 4, width: 800, height: 600 }
+      const globe = globeCamera(camera)
+      const view = { x: 0, y: at.y, zoom: 16 }
+      const ownersAt = (radius: number) => {
+        nodes.size[0] = (2 * radius) / globeScale(globe, at.y)
+        const plain = owners({ ...frameOf(nodes, positions), view, globe })
+        expect(owners({ ...planned(nodes, positions), view, globe })).toEqual(plain)
+        return plain
+      }
+      expect(ownersAt(20)).toEqual([])
+      expect(ownersAt(800)).toEqual([0])
+    })
+
+    it('leaves it out where its own place is off screen', () => {
+      expect(shown([0, -1200], above)).toBe(false)
+      expect(shown([0, 1200], below)).toBe(false)
+      expect(shown([0, -1200], middle)).toBe(false)
+      expect(shown([1200, 0], right)).toBe(false)
+      expect(shown([-1200, -1200], below)).toBe(false)
+      expect(shown([0, -2400], below)).toBe(false)
+    })
   })
 
   it('cuts long lines to the maximum width in atlas units', () => {
