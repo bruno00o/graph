@@ -55,7 +55,7 @@ In React, the `suspended` and `keepFrame` props of `<Graph>` do the same (react 
 
 ## Without WebGL2
 
-The browser may give no WebGL2 context: WebGL turned off, a blocked GPU, happy-dom or jsdom, Firefox on Linux without a display server. `mountGraph` and `<Graph>` do not throw then: the graph mounts, draws nothing, and its store reads `drawable: false`. The first such graph of the page warns once in development.
+The browser may give no WebGL2 context: WebGL turned off, a blocked GPU, happy-dom or jsdom, Firefox on Linux without a display server. `mountGraph` and `<Graph>` do not throw then: the graph mounts, draws nothing, and its store reads `drawable: false`. The first such graph of the page warns once in development. A test needs no fake `ResizeObserver` either: without one, as in jsdom, the graph reads the size of its element once, at the mount.
 
 ```ts
 import { defineGraph, mountGraph, nodes } from '@bruno00o/graph'

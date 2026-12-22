@@ -35,7 +35,7 @@ function Panel() {
 }
 ```
 
-A unit test of a component that mounts `<Graph>` in happy-dom or jsdom needs no fake renderer: picking, clicks, keys and the store work there. A graph mounted [suspended](/docs/api/mount-graph#suspended) reads `drawable: true` until it resumes, since it asks for no context before.
+A unit test of a component that mounts `<Graph>` in happy-dom or jsdom needs no fake renderer: picking, clicks, keys and the store work there. Without `ResizeObserver`, as in jsdom, no fake of it is needed either: the graph reads the size of its element once, at the mount, and does not follow later changes. A graph mounted [suspended](/docs/api/mount-graph#suspended) reads `drawable: true` until it resumes, since it asks for no context before.
 
 ## Limits read at startup
 
