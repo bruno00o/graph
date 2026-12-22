@@ -1,5 +1,6 @@
 import { toAccessor } from './core/accessor'
 import { GroupIndex, GroupSource, type GroupSpec, registerGrouping } from './core/group-index'
+import { guardedAccessor } from './core/guarded'
 import { isLiveSource } from './core/live-source'
 import { checkSizeScale } from './core/size-scale'
 import { checkWidthScale } from './core/width-scale'
@@ -187,6 +188,18 @@ function derive(data: GraphData<unknown>, spec: GroupSpec, given: GroupOptions<u
 }
 
 /**
+ * A mark that adds one group node per value of `by` among the items of a live source, and moves the
+ * nodes of those items into it, folded at first. The items keep the key of their changes: it takes
+ * no `key` option. Put it in `marks` next to the mark of the items, and leave it out to ungroup
+ * them. A `name`, `by` value or `parent` that contains the invisible separator `\uE000` of the
+ * group keys is refused, unless the `parent` is itself a group key: the item is not grouped, with a
+ * warning in development.
+ */
+export function groups<T, N extends MarkName = undefined, L extends MarkLayer = undefined>(
+  data: LiveSource<T>,
+  options: Omit<GroupOptions<NoInfer<T>, N, L>, 'key'>,
+): NodeMark<NodeGroup<T>, N, L>
+/**
  * A mark that adds one group node per value of `by` among the items, and moves the nodes of those
  * items into it, folded at first. Put it in `marks` next to the mark of the items, and leave it
  * out to ungroup them. A `name`, `by` value or `parent` that contains the invisible separator
@@ -197,6 +210,22 @@ export function groups<T, N extends MarkName = undefined, L extends MarkLayer = 
   data: GraphData<T>,
   options: GroupOptions<NoInfer<T>, N, L>,
 ): NodeMark<NodeGroup<T>, N, L>
+/**
+ * A mark that groups the items of a live source by `by`, with explicit type arguments: `name` and
+ * `layer` are then typed as strings, not as the literals given.
+ */
+export function groups<T>(
+  data: LiveSource<T>,
+  options: Omit<GroupOptions<NoInfer<T>>, 'key'>,
+): NodeMark<NodeGroup<T>, MarkName, MarkLayer>
+/**
+ * A mark that groups the items by `by`, with explicit type arguments: `name` and `layer` are then
+ * typed as strings, not as the literals given.
+ */
+export function groups<T>(
+  data: GraphData<T>,
+  options: GroupOptions<NoInfer<T>>,
+): NodeMark<NodeGroup<T>, MarkName, MarkLayer>
 export function groups<T>(
   data: GraphData<T>,
   options: GroupOptions<T>,
@@ -205,9 +234,9 @@ export function groups<T>(
   const { by, key, parent, min, folded, ...look } = options as GroupOptions<unknown>
   const spec: GroupSpec = {
     name: options.name ?? (typeof by === 'function' ? '' : String(by)),
-    by: toAccessor<unknown, unknown>(by),
+    by: guardedAccessor<unknown, unknown>(by),
     key: toAccessor<unknown, unknown>(key ?? 'id'),
-    parent: parent === undefined ? null : toAccessor<unknown, unknown>(parent),
+    parent: parent === undefined ? null : guardedAccessor<unknown, unknown>(parent),
     min: min !== undefined && Number.isFinite(min) ? Math.max(1, Math.floor(min)) : 1,
   }
   const derived = derive(data as GraphData<unknown>, spec, options as GroupOptions<unknown>)

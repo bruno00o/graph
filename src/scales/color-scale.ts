@@ -1,3 +1,4 @@
+import { guarded } from '../core/guarded'
 import { categoricalRange, sequentialRange } from '../theme/tokens'
 import type { ColorScale } from '../types'
 import type { Extent } from './extent'
@@ -97,6 +98,7 @@ function sequential(domain: Extent | null, range: readonly string[]): ResolvedCo
 
 export function resolveColorScale(options: ColorScale | undefined): ResolvedColorScale {
   if (typeof options === 'function') {
+    const read = guarded<unknown, unknown>(options)
     return {
       kind: 'function',
       needsExtent: false,
@@ -108,7 +110,7 @@ export function resolveColorScale(options: ColorScale | undefined): ResolvedColo
       forget() {},
       map(value) {
         if (value === null || value === undefined) return null
-        const color: unknown = options(value)
+        const color = read(value)
         return typeof color === 'string' && color !== '' ? color : null
       },
     }

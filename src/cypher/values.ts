@@ -1,3 +1,5 @@
+import { setField } from '../formats/set-field'
+
 export type IntegerMode =
   | 'safe'
   | 'number'
@@ -201,7 +203,7 @@ export function convertValue(value: unknown, mode: IntegerMode): unknown {
   if (span) return span
   if (!isPlain(value)) return value
   const out: Record<string, unknown> = {}
-  for (const key of Object.keys(value)) out[key] = convertValue(value[key], mode)
+  for (const key of Object.keys(value)) setField(out, key, convertValue(value[key], mode))
   return out
 }
 
@@ -210,7 +212,7 @@ export function convertProperties(value: unknown, mode: IntegerMode): unknown {
   const out: Record<string, unknown> = {}
   for (const key of Object.keys(value)) {
     const item = value[key]
-    if (item !== null) out[key] = convertValue(item, mode)
+    if (item !== null) setField(out, key, convertValue(item, mode))
   }
   return out
 }

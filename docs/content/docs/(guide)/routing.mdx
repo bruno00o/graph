@@ -42,10 +42,12 @@ Routes go around the nodes where they stand, so they are computed once nodes sta
 
 - after a layout run, and after the nodes glide to its result;
 - 150 milliseconds after a drag, a `positions.set` or a change of positions in the data;
-- after nodes or edges are added, removed or updated, or a [group](/docs/groups) folds or unfolds;
+- after nodes or edges are added or removed, an edge changes ends or its `route`, a node changes size or shape, or a [group](/docs/groups) folds or unfolds;
 - when elements show or hide: a [layer](/docs/multilayer), a state with [`hide`](/docs/transformations#hide-without-losing-state), a [zoom range](/docs/zoom) or the [time window](/docs/time).
 
 While nodes move, the drawn routes follow the ends of each edge, then the new routes glide in over `transitions.layout`, 400 milliseconds by default, at once with `prefers-reduced-motion`. Edges that arrive or show stay straight until the next computation, so while the [time window](/docs/time) plays, routes wait for it to stop.
+
+A change that routes do not depend on, such as a new color or label, computes nothing. When data keeps changing faster than routes are computed, a computation starts within about a second and is left to end: the graph draws its routes, then computes again for what changed meanwhile, until the drawn routes match the graph.
 
 `graph.routing.run()` computes now and resolves to `true` once the new routes are drawn. `routing.running` in the store is `true` during a computation.
 

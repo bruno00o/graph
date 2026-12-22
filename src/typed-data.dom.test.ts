@@ -1,3 +1,4 @@
+import { createCollection, localOnlyCollectionOptions } from '@tanstack/db'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { densityBundling } from './bundling'
 import {
@@ -12,6 +13,7 @@ import {
   type ElementKeys,
   edges,
   type GraphCount,
+  type GraphData,
   type GraphDefinition,
   type GraphDragEvent,
   type GraphInstance,
@@ -20,6 +22,7 @@ import {
   type GraphShapeCount,
   type GraphState,
   type GraphTarget,
+  groups,
   type HasShapes,
   type Key,
   type KeyList,
@@ -28,6 +31,7 @@ import {
   type Mark,
   mountGraph,
   type NodeDatum,
+  type NodeGroup,
   type NodeMark,
   type NodeTarget,
   nodes,
@@ -365,6 +369,57 @@ describe('typed data', () => {
     nodes<Person>(people, { layer: 2 })
     expect(named.name).toBe('routes')
     expect(named.layer).toBe('flights')
+  })
+
+  it('types the groups made from a live collection', () => {
+    const team = createCollection(
+      localOnlyCollectionOptions({
+        getKey: (person: Person) => person.id,
+        initialData: [
+          { id: 'ada', name: 'Ada', team: 'red', score: 1 },
+          { id: 'bo', name: 'Bo', team: 'blue', score: 2 },
+        ],
+      }),
+    )
+    const byField = groups(team, { by: 'team' })
+    const byFunction = groups(team, {
+      by: (person) => {
+        expectTypeOf(person.score).toEqualTypeOf<number>()
+        return person.team
+      },
+    })
+    const named = groups(team, {
+      name: 'teams',
+      layer: 'orgs',
+      by: 'team',
+      parent: 'name',
+      label: (group) => {
+        expectTypeOf(group.data[0]?.name).toEqualTypeOf<string | undefined>()
+        return String(group.value)
+      },
+    })
+    type Row = typeof byField extends NodeMark<NodeGroup<infer T>, undefined, undefined> ? T : never
+    const items = nodes(team)
+    expectTypeOf<Row>().toEqualTypeOf<NodeDatum<typeof items>>()
+    expectTypeOf(byFunction).toEqualTypeOf(byField)
+    expectTypeOf(byField.name).toEqualTypeOf<undefined>()
+    expectTypeOf(byField.layer).toEqualTypeOf<undefined>()
+    expectTypeOf(named.name).toEqualTypeOf<'teams'>()
+    expectTypeOf(named.layer).toEqualTypeOf<'orgs'>()
+    const explicit = groups<Person>(team, { name: 'explicit', by: 'team' })
+    expectTypeOf(explicit.name).toEqualTypeOf<string | undefined>()
+    const listed = groups<Person>(people, { name: 'listed', by: 'team', key: 'name' })
+    expectTypeOf(listed.name).toEqualTypeOf<string | undefined>()
+    const anyData = (data: GraphData<Person>) => groups(data, { by: 'team', key: 'id' })
+    expectTypeOf(anyData).returns.toEqualTypeOf<NodeMark<NodeGroup<Person>, undefined, undefined>>()
+    const fromPort = (port: LiveSource<Area>) => groups(port, { by: 'code' })
+    expectTypeOf(fromPort).returns.toEqualTypeOf<NodeMark<NodeGroup<Area>, undefined, undefined>>()
+    // @ts-expect-error
+    groups(team, { by: 'missing' })
+    // @ts-expect-error
+    groups(team, { by: 'team', key: 'id' })
+    const graph = mount(defineGraph({ marks: [items, byField] }))
+    expect(graph.count()).toMatchObject({ nodes: 4, shown: { nodes: 2 } })
   })
 
   it('refuses a bare string where a list of keys is expected', () => {

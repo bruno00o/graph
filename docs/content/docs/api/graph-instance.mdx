@@ -3,7 +3,7 @@ title: GraphInstance
 description: The object returned by mountGraph, and by the ref of the Graph component.
 ---
 
-A `GraphInstance` is a [`GraphCore`](/docs/api/graph-core) with the element, the focus, the lens, the anchors, `drawn`, `suspend` and `resume`. `S` is the union of the state names and `M` the union of the marks of the definition. They type the state methods, and the targets of `pick`, `focus.get`, the events and the store. `update` takes a definition of the same marks, or of fewer. See [TypeScript](/docs/typescript).
+A `GraphInstance` is a [`GraphCore`](/docs/api/graph-core) with the element, the focus, the lens, the anchors, `drawn`, `suspend` and `resume`. `S` is the union of the state names and `M` the union of the marks of the definition. They type the state methods, and the targets of `pick`, `focus.get`, the events and the store. `update` takes a definition of the same marks, or of fewer. See [TypeScript](/docs/typescript). When a definition throws as it is applied, `update` throws that error and the graph keeps the definition it had; give the same one again once it can be read.
 
 Data changes, from `update` or from a live source, are applied at the next frame. Every method that reads or moves elements by key or by point applies them first, so it sees the data you just passed: `pick`, `neighbors`, `edgesOf`, `endpoints`, `datumOf`, `history.of`, `issues`, `count`, `shown`, `isShown`, `view.fit`, `focus.set`, `positions`, `groups`, `paths`, `support`, `layout.run`, `bundling.run` and `routing.run`. When nothing is pending, this costs nothing. States and the selection hold keys, with or without an element, so they need no data.
 
@@ -110,7 +110,7 @@ Every member stays callable after `destroy`, and none throws. Reads answer from 
 | `layout.compute` | Rejects with `signal.reason`, also while it computes at `destroy` |
 | `drawn`, `loaded` | Reject with `signal.reason` |
 | [`exportPng`, `exportSvg`](/docs/api/export) and [`exportMapPng`](/docs/api/map) | Reject with an error |
-| [`mountMinimap`](/docs/api/minimap), [`createLegend`](/docs/api/legend), [`createTimeline`](/docs/api/timeline) | Return a companion already destroyed: empty, it holds no worker, observer or timer, never changes and never plays |
+| [`mountMinimap`](/docs/api/minimap), [`createLegend`](/docs/api/legend), [`createTimeline`](/docs/api/timeline), [`createHoverPreview`](/docs/api/preview) | Return a companion already destroyed: empty, it holds no worker, observer or timer, never changes and never plays |
 
 A graph mounted with a signal already aborted comes back in this state: nothing is mounted, its element is never added to the page, and a warning is logged in development. Its store holds the view, the selection, the states, the folded groups, the time window and the hidden layers of the options.
 
@@ -127,6 +127,8 @@ Numbers given to the graph must be finite. A call with one that is not, such as 
 - the ends of the window of `time.set`.
 
 `layout.run` rejects with that error instead of throwing. `positions.set` reads its entries as data, the way the `x` and `y` channels ignore a value that is not finite: an entry whose `x` or `y` is not finite is skipped, with a warning in development, its node stays where it is, and the other entries apply. Once the graph is destroyed, no call throws.
+
+Positions are stored as 32-bit floats. A coordinate too large for one, beyond about 3.4e38, counts as not finite wherever it is read as data: in the channels of nodes, `positions.set`, `initialPositions`, the `placed` and `geo` layouts, shapes and waypoints.
 
 ## View
 
@@ -303,7 +305,7 @@ graph.refresh({ nodes: ['a'] })
 
 <api-table path="index.ts" name="GraphLayout" />
 
-`run` applies pending data changes, stops the current run, then lays out every free node, or only `keys`, with `layout` or the layout of the definition. It resolves to `true` when the run ends and `false` when it is stopped, replaced or the graph is destroyed. It rejects when there is no layout to run. A layout that throws, when it starts or while it computes, does not end the run with an error: the error goes to `reportError`, the nodes stay where they are, and the run ends. `stop` ends the current run and leaves nodes where they are. See [Layouts](/docs/layout).
+`run` applies pending data changes, stops the current run, then lays out every free node, or only `keys`, with `layout` or the layout of the definition. It resolves to `true` when the run ends and `false` when it is stopped, replaced or the graph is destroyed. When a handler of `layoutstart` or `layoutend` calls `run` while another run is starting, the run of the handler goes on and the one that was starting resolves to `false`. It rejects when there is no layout to run. A layout that throws, when it starts or while it computes, does not end the run with an error: the error goes to `reportError`, the nodes stay where they are, and the run ends. `stop` ends the current run and leaves nodes where they are. See [Layouts](/docs/layout).
 
 <api-table path="index.ts" name="LayoutRunOptions" />
 
@@ -321,13 +323,13 @@ type LayoutOthers = 'anchors' | 'ignored'
 
 <api-table path="index.ts" name="GraphBundling" />
 
-Bundles are computed on their own once nodes stand still. `run` computes them now, without waiting, from the current positions. It resolves to `false` when the definition has no `bundling`, when more edges than `maxEdges` would be bundled, or when the run is replaced. See [Edge bundling](/docs/bundling).
+Bundles are computed on their own once nodes stand still. `run` computes them now, without waiting, from the current positions. It resolves to `false` when the definition has no `bundling`, when more edges than `maxEdges` would be bundled, when the run is replaced, or when it fails. See [Edge bundling](/docs/bundling).
 
 ## Routing
 
 <api-table path="index.ts" name="GraphRouting" />
 
-Routes are computed on their own once nodes stand still. `run` routes now, from the current positions, and resolves to `false` when the definition has no `routing`, when more edges than `maxEdges` would be routed, or when the run is replaced. See [Edge routing](/docs/routing).
+Routes are computed on their own once nodes stand still. `run` routes now, from the current positions, and resolves to `false` when the definition has no `routing`, when more edges than `maxEdges` would be routed, when the run is replaced, or when it fails. See [Edge routing](/docs/routing).
 
 ## Time
 

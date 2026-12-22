@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { describe, expect, it, vi } from 'vitest'
 import { defineGraph } from '../define-graph'
 import { nodes } from '../marks'
@@ -13,6 +14,7 @@ import { createGraphModel } from './graph-model'
 import type { AnyIssue } from './issues'
 import { Palette } from './palette'
 import { createScene } from './scene'
+import type { ShapeGeometryData } from './shape-engine'
 import { ShapeStore } from './shape-store'
 import { shapeOpacity, shapeShown, sightOf } from './visibility'
 
@@ -34,6 +36,20 @@ const triangle = (x: number): ShapeGeometry => ({
     ],
   ],
 })
+
+const digest = (array: Float64Array | Uint32Array) =>
+  `${array.constructor.name} ${array.length} ${createHash('sha1').update(array).digest('hex')}`
+
+const fillOf = (geometry: ShapeGeometryData | null | undefined) =>
+  geometry && {
+    triangles: digest(geometry.triangles),
+    levels: geometry.levels?.map((level) => ({
+      ...level,
+      points: digest(level.points),
+      rings: digest(level.rings),
+      triangles: digest(level.triangles),
+    })),
+  }
 
 function setup() {
   const model = createGraphModel()
@@ -446,9 +462,8 @@ describe('ShapeStore fills', () => {
       const geometry = store.geometry[indexOf(zone.id)]
       const expected = readShape(zone.geometry)
       expect(geometry?.pending).toBeFalsy()
-      expect(geometry?.triangles).toEqual(expected?.triangles)
       expect(geometry?.levels?.length).toBeGreaterThan(0)
-      expect(geometry?.levels).toEqual(expected?.levels)
+      expect(fillOf(geometry)).toEqual(fillOf(expected))
     }
   })
 

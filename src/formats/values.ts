@@ -1,3 +1,4 @@
+import { setField } from './set-field'
 import type { AttributeType, AttributeValue } from './types'
 
 export type ScalarType = 'string' | 'boolean' | 'integer' | 'long' | 'float' | 'double'
@@ -28,7 +29,8 @@ export function parseDecimal(text: string): number | undefined {
   if (trimmed === 'INF' || trimmed === '+INF') return Number.POSITIVE_INFINITY
   if (trimmed === '-INF') return Number.NEGATIVE_INFINITY
   if (trimmed === 'NaN') return Number.NaN
-  if (trimmed === '' || !/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(trimmed)) return undefined
+  if (trimmed === '' || !/^[+-]?(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(trimmed))
+    return undefined
   return Number(trimmed)
 }
 
@@ -149,17 +151,8 @@ export function sameValue(a: AttributeValue | undefined, b: AttributeValue | und
   return false
 }
 
-export function setField(target: Record<string, unknown>, name: string, value: unknown): void {
-  if (name === '__proto__') {
-    Object.defineProperty(target, name, {
-      value,
-      enumerable: true,
-      writable: true,
-      configurable: true,
-    })
-  } else {
-    target[name] = value
-  }
+export function ownEntry<T>(table: Readonly<Record<string, T>>, key: string): T | undefined {
+  return Object.hasOwn(table, key) ? table[key] : undefined
 }
 
 export function isPlainObject(value: unknown): value is Readonly<Record<string, unknown>> {
@@ -168,7 +161,13 @@ export function isPlainObject(value: unknown): value is Readonly<Record<string, 
   return prototype === Object.prototype || prototype === null
 }
 
-export function toAttributeValue(value: unknown): AttributeValue | undefined {
+export const maxDepth = 500
+
+export function toAttributeValue(
+  value: unknown,
+  tooDeep?: () => never,
+  depth = 0,
+): AttributeValue | undefined {
   switch (typeof value) {
     case 'string':
     case 'number':
@@ -182,10 +181,17 @@ export function toAttributeValue(value: unknown): AttributeValue | undefined {
         const time = value.getTime()
         return Number.isNaN(time) ? undefined : value.toISOString()
       }
+      if (
+        tooDeep !== undefined &&
+        depth >= maxDepth &&
+        (Array.isArray(value) || isPlainObject(value))
+      ) {
+        tooDeep()
+      }
       if (Array.isArray(value)) {
         const items: AttributeValue[] = []
         for (const item of value) {
-          const converted = toAttributeValue(item)
+          const converted = toAttributeValue(item, tooDeep, depth + 1)
           items.push(converted === undefined ? null : converted)
         }
         return items
@@ -193,7 +199,7 @@ export function toAttributeValue(value: unknown): AttributeValue | undefined {
       if (isPlainObject(value)) {
         const result: Record<string, AttributeValue> = {}
         for (const name of Object.keys(value)) {
-          const converted = toAttributeValue(value[name])
+          const converted = toAttributeValue(value[name], tooDeep, depth + 1)
           if (converted !== undefined) setField(result, name, converted)
         }
         return result

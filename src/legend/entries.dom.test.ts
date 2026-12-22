@@ -433,7 +433,7 @@ describe('legend entries declared by the application', () => {
     ])
     expect(view.element.querySelector('[data-item="a:note"]')).toBeNull()
     const swatch = buttons[0]?.firstElementChild?.firstElementChild as HTMLElement
-    expect(swatch.style.background).toContain('red')
+    expect(swatch.style.backgroundColor).toContain('red')
     const line = blocks[1]?.querySelector('span span') as HTMLElement
     expect(line.style.borderTop).toContain('3px dashed')
     expect(line.style.borderTop).toContain('green')
@@ -497,7 +497,7 @@ describe('legend entries declared by the application', () => {
     const spans = view.element.querySelectorAll(
       '[data-section="entries"] li > div > span:first-child > span',
     )
-    expect((spans[0] as HTMLElement).style.background).toContain('orange')
+    expect((spans[0] as HTMLElement).style.backgroundColor).toContain('orange')
     expect((spans[1] as HTMLElement).style.borderTop).toContain('navy')
     view.destroy()
     legend.destroy()

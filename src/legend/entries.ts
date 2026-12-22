@@ -1,8 +1,8 @@
 import { containerShape } from '../core/columns'
+import { reportReading } from '../core/report'
 import type { Scene } from '../core/scene'
 import { edgeShown, nodeShown, type Sight, shapeShown } from '../core/visibility'
 import { dev } from '../dev'
-import { report } from '../host/isolate'
 import type { EdgeDash, EdgeDatum, Key, Mark, NodeDatum, NodeShape, ShapeDatum } from '../types'
 
 /** What a legend entry draws for its nodes: a shape, a fill, an outline or an image. */
@@ -443,7 +443,7 @@ export class EntryIndex implements EntryMatch {
     } catch (error) {
       if (!this.#failed) {
         this.#failed = true
-        report(error)
+        reportReading(error)
       }
       return false
     }

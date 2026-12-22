@@ -645,7 +645,7 @@ export function mountMinimap<S extends string, M extends Mark>(
     element.append(canvas, frame)
     resolver = new ThemeResolver(element)
     channel ??= openChannel()
-    if (!resizeObserver) {
+    if (!resizeObserver && typeof ResizeObserver === 'function') {
       resizeObserver = new ResizeObserver(() => {
         pending.paint = true
         schedule()

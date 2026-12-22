@@ -227,8 +227,67 @@ describe('legend of shapes', () => {
       ],
     )
     const swatch = buttons[0]?.querySelector('span span') as HTMLElement | null
-    expect(swatch?.style.background).toBe('gold')
+    expect(swatch?.style.backgroundColor).toBe('gold')
     expect(swatch?.style.border).toContain('dotted')
+  })
+
+  it('reads a color as a color only, in every swatch', () => {
+    const more = 'red;position:fixed;background-image:url(more.png)'
+    const image = 'url(more.png)'
+    const mounted = (marks: readonly Mark[], color?: ColorScale) => {
+      const view = mountLegend(
+        createLegend(mount(marks, color), {
+          entries: [
+            {
+              title: 'own',
+              entries: [more, image].flatMap((given, at) => [
+                {
+                  id: `n${at}`,
+                  label: 'node',
+                  swatch: { kind: 'nodes' as const, fill: given, stroke: given },
+                },
+                {
+                  id: `t${at}`,
+                  label: 'triangle',
+                  swatch: {
+                    kind: 'nodes' as const,
+                    shape: 'triangle' as const,
+                    fill: given,
+                    stroke: given,
+                  },
+                },
+                {
+                  id: `i${at}`,
+                  label: 'icon',
+                  swatch: { kind: 'nodes' as const, image: 'icon.svg', imageColor: given },
+                },
+                { id: `e${at}`, label: 'edge', swatch: { kind: 'edges' as const, color: given } },
+                {
+                  id: `s${at}`,
+                  label: 'shape',
+                  swatch: { kind: 'shapes' as const, fill: given, stroke: given },
+                },
+              ]),
+            },
+          ],
+        }),
+      )
+      return [...view.element.querySelectorAll<HTMLElement>('[style]')]
+    }
+    const painted = [
+      ...mounted([shapes(zones, { fill: more }), shapes(routes, { stroke: more })]),
+      ...mounted([shapes(zones, { fill: image }), shapes(routes, { stroke: image })]),
+      ...mounted([shapes(zones, { color: 'region' })], () => more),
+      ...mounted([shapes(zones, { color: 'region' })], () => image),
+      ...mounted([shapes(zones, { color: 'level' })], {
+        type: 'sequential',
+        range: [`red), ${image}, linear-gradient(red`, 'blue'],
+      }),
+    ]
+    expect(painted.length).toBeGreaterThan(100)
+    expect(painted.filter((node) => node.style.position !== '')).toEqual([])
+    expect(painted.filter((node) => node.style.backgroundImage.includes('more.png'))).toEqual([])
+    expect(painted.filter((node) => node.style.background.includes('more.png'))).toEqual([])
   })
 
   it('reads and filters shapes on a map', () => {

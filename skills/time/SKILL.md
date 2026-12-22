@@ -368,7 +368,7 @@ With `into: 'data'` the values go into the object held by `data`, so `color: 'st
 
 ### MEDIUM `history` on `groups()`
 
-```ts expect-error=TS2353
+```ts expect-error=TS2769
 import { groups } from '@bruno00o/graph'
 import { historyFrom } from '@bruno00o/graph/history'
 

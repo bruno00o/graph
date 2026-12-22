@@ -1258,7 +1258,10 @@ export interface GroupOptions<T, N extends MarkName = MarkName, L extends MarkLa
    * value stays out of any group.
    */
   readonly by: Channel<T, Key>
-  /** Field or function that gives the key of an item, the key of its node. Defaults to `id`. */
+  /**
+   * Field or function that gives the key of an item, the key of its node. Defaults to `id`. A live
+   * source keys its items by the `key` of its changes and takes no `key` option.
+   */
   readonly key?: KeyChannel<T> | undefined
   /**
    * Group of the data an item belongs to, as the `parent` option of its nodes: groups are then made
@@ -2464,6 +2467,12 @@ export interface BundlePaths {
 export interface BundleListener {
   /** Reports the paths, once. */
   end(paths: BundlePaths): void
+  /**
+   * Reports that the computation failed with `error`, in place of `end`, once. The graph keeps the
+   * edges as they are drawn, resolves `run()` to `false` and reports the error like one thrown by
+   * an event handler. An error thrown by `start` does the same.
+   */
+  fail?(error: unknown): void
 }
 
 /**

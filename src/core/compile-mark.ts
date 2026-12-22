@@ -9,8 +9,8 @@ import type {
   ShapeMark,
   SizeScale,
 } from '../types'
-import { toAccessor } from './accessor'
 import { badgeCorners } from './badges'
+import { guarded, guardedAccessor } from './guarded'
 import { historyTime } from './history'
 import { rawRead } from './raw'
 
@@ -131,38 +131,43 @@ export interface CompiledEnds {
 }
 
 function channel(value: string | Read | undefined): Read | null {
-  return value === undefined ? null : toAccessor(value)
+  return value === undefined ? null : guardedAccessor(value)
 }
 
 function timeChannel(value: string | Read | undefined, history: unknown): Read | null {
   return history === undefined ? channel(value) : historyTime(history, channel(value))
 }
 
+function rawChannel(value: unknown): Read | null {
+  const read = rawRead(value)
+  return read ? guarded(read) : null
+}
+
 function numberChannel(value: unknown): Read | null {
   if (typeof value === 'number') return () => value
-  return rawRead(value) ?? channel(value as string | Read | undefined)
+  return rawChannel(value) ?? channel(value as string | Read | undefined)
 }
 
 function colorChannel(value: unknown): Read | null {
-  return rawRead(value) ?? channel(value as string | Read | undefined)
+  return rawChannel(value) ?? channel(value as string | Read | undefined)
 }
 
 function isRaw(value: unknown, literal: boolean): boolean {
   return (literal && typeof value === 'number') || rawRead(value) !== undefined
 }
 
-function style(value: unknown): Read | null {
+export function styleChannel(value: unknown): Read | null {
   if (value === undefined) return null
-  return typeof value === 'function' ? (value as Read) : () => value
+  return typeof value === 'function' ? guarded(value as Read) : () => value
 }
 
 export function labelText(options: LabelTextOptions<unknown> | null): CompiledLabelText {
   return {
-    color: style(options?.color),
-    size: style(options?.size),
-    weight: style(options?.weight),
-    font: style(options?.font),
-    maxWidth: style(options?.maxWidth),
+    color: styleChannel(options?.color),
+    size: styleChannel(options?.size),
+    weight: styleChannel(options?.weight),
+    font: styleChannel(options?.font),
+    maxWidth: styleChannel(options?.maxWidth),
   }
 }
 
@@ -171,12 +176,12 @@ function compileEnd(options: EdgeEndOptions<unknown> | undefined): CompiledEnd {
   return {
     color: colorChannel(options?.color),
     colorRaw: isRaw(options?.color, false),
-    stroke: style(options?.stroke),
+    stroke: styleChannel(options?.stroke),
     width: numberChannel(options?.width),
     widthRaw: isRaw(options?.width, true),
-    dash: style(options?.dash),
+    dash: styleChannel(options?.dash),
     label: channel(typeof label === 'object' ? label.text : label),
-    labelBackground: style(typeof label === 'object' ? label.background : undefined),
+    labelBackground: styleChannel(typeof label === 'object' ? label.background : undefined),
     labelText: labelText(typeof label === 'object' ? label : null),
   }
 }
@@ -187,7 +192,7 @@ function compileEnds(options: EdgeEndsOptions<unknown> | undefined): CompiledEnd
   const target = compileEnd(options.target)
   const styled = (end: CompiledEnd) => !!(end.color || end.stroke || end.width || end.dash)
   return {
-    split: style(options.split),
+    split: styleChannel(options.split),
     source,
     target,
     styled: styled(source) || styled(target),
@@ -205,8 +210,8 @@ export function compileShapeColor(mark: ShapeMark<unknown>): CompiledShapeColor 
   const compiled = color && {
     color,
     colorRaw: isRaw(options.color, false),
-    fill: style(options.fill),
-    stroke: style(options.stroke),
+    fill: styleChannel(options.fill),
+    stroke: styleChannel(options.stroke),
   }
   shapeCache.set(mark, compiled)
   return compiled
@@ -217,10 +222,10 @@ function compileNodeLabel(label: NodeOptions<unknown>['label']): CompiledNodeLab
   return {
     label: channel(typeof label === 'object' ? label.text : label),
     secondary: channel(typeof label === 'object' ? label.secondary : undefined),
-    labelBackground: style(typeof label === 'object' ? label.background : undefined),
+    labelBackground: styleChannel(typeof label === 'object' ? label.background : undefined),
     labelText: labelText(typeof label === 'object' ? label : null),
-    labelPlacement: style(typeof label === 'object' ? label.placement : undefined),
-    labelMinScreenSize: style(typeof label === 'object' ? label.minScreenSize : undefined),
+    labelPlacement: styleChannel(typeof label === 'object' ? label.placement : undefined),
+    labelMinScreenSize: styleChannel(typeof label === 'object' ? label.minScreenSize : undefined),
   }
 }
 
@@ -228,7 +233,7 @@ function compileBadges(options: NodeOptions<unknown>['badges'] | null): Compiled
   const badges: Array<readonly [BadgeCorner, Read]> = []
   for (const corner of badgeCorners) {
     const read = options?.[corner]
-    if (read) badges.push([corner, read])
+    if (read) badges.push([corner, guarded(read as Read)])
   }
   return badges
 }
@@ -249,19 +254,19 @@ export function compileNodeMark(mark: NodeMark<unknown>): CompiledNodeMark {
     latitude: channel(options.latitude),
     ...compileNodeLabel(options.label),
     order: channel(options.order),
-    shape: style(options.shape),
-    width: style(options.width),
-    cornerRadius: style(options.cornerRadius),
-    fill: style(options.fill),
-    stroke: style(options.stroke),
-    strokeWidth: style(options.strokeWidth),
-    outline: style(options.outline),
-    outlineWidth: style(options.outlineWidth),
-    opacity: style(options.opacity),
-    minZoom: style(options.minZoom),
-    maxZoom: style(options.maxZoom),
+    shape: styleChannel(options.shape),
+    width: styleChannel(options.width),
+    cornerRadius: styleChannel(options.cornerRadius),
+    fill: styleChannel(options.fill),
+    stroke: styleChannel(options.stroke),
+    strokeWidth: styleChannel(options.strokeWidth),
+    outline: styleChannel(options.outline),
+    outlineWidth: styleChannel(options.outlineWidth),
+    opacity: styleChannel(options.opacity),
+    minZoom: styleChannel(options.minZoom),
+    maxZoom: styleChannel(options.maxZoom),
     time: timeChannel(options.time, options.history),
-    image: style(options.image),
+    image: styleChannel(options.image),
     badges: compileBadges(options.badges),
     screenUnits:
       options.units === 'screen' ||
@@ -271,17 +276,17 @@ export function compileNodeMark(mark: NodeMark<unknown>): CompiledNodeMark {
     sizeScale: options.sizeScale,
     parent: channel(options.parent),
     container: {
-      shape: style(container?.shape),
-      padding: style(container?.padding),
-      fill: style(container?.fill),
-      fillOpacity: style(container?.fillOpacity),
-      stroke: style(container?.stroke),
-      strokeWidth: style(container?.strokeWidth),
-      spread: style(container?.spread),
-      gap: style(container?.gap),
+      shape: styleChannel(container?.shape),
+      padding: styleChannel(container?.padding),
+      fill: styleChannel(container?.fill),
+      fillOpacity: styleChannel(container?.fillOpacity),
+      stroke: styleChannel(container?.stroke),
+      strokeWidth: styleChannel(container?.strokeWidth),
+      spread: styleChannel(container?.spread),
+      gap: styleChannel(container?.gap),
       label: container?.label === undefined ? null : compileNodeLabel(container.label ?? undefined),
       badges: compileBadges(container?.badges),
-      layout: style(container?.layout),
+      layout: styleChannel(container?.layout),
     },
   }
   nodeCache.set(mark, compiled)
@@ -299,20 +304,20 @@ export function compileEdgeMark(mark: EdgeMark<unknown>): CompiledEdgeMark {
     width: numberChannel(options.width),
     widthRaw: isRaw(options.width, true),
     label: channel(typeof label === 'object' ? label.text : label),
-    labelBackground: style(typeof label === 'object' ? label.background : undefined),
+    labelBackground: styleChannel(typeof label === 'object' ? label.background : undefined),
     labelText: labelText(typeof label === 'object' ? label : null),
-    dash: style(options.dash),
-    arrow: style(options.arrow),
-    stroke: style(options.stroke),
-    opacity: style(options.opacity),
-    minZoom: style(options.minZoom),
-    maxZoom: style(options.maxZoom),
+    dash: styleChannel(options.dash),
+    arrow: styleChannel(options.arrow),
+    stroke: styleChannel(options.stroke),
+    opacity: styleChannel(options.opacity),
+    minZoom: styleChannel(options.minZoom),
+    maxZoom: styleChannel(options.maxZoom),
     time: timeChannel(options.time, options.history),
-    flow: style(options.flow),
-    bundle: style(options.bundle),
-    route: style(options.route),
-    bridge: style(options.bridge),
-    geodesic: style(options.geodesic),
+    flow: styleChannel(options.flow),
+    bundle: styleChannel(options.bundle),
+    route: styleChannel(options.route),
+    bridge: styleChannel(options.bridge),
+    geodesic: styleChannel(options.geodesic),
     waypoints: channel(options.waypoints),
     follow: channel(options.follow),
     ends: compileEnds(options.ends),

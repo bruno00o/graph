@@ -5,6 +5,10 @@ description: A mark of group nodes, one per value of a field among the items.
 
 ```ts
 function groups<T, N extends MarkName = undefined, L extends MarkLayer = undefined>(
+  data: LiveSource<T>,
+  options: Omit<GroupOptions<T, N, L>, 'key'>,
+): NodeMark<NodeGroup<T>, N, L>
+function groups<T, N extends MarkName = undefined, L extends MarkLayer = undefined>(
   data: GraphData<T>,
   options: GroupOptions<T, N, L>,
 ): NodeMark<NodeGroup<T>, N, L>
@@ -22,6 +26,8 @@ const sectors = groups(items, {
 
 defineGraph({ marks: [edges(links, { source: 'from', target: 'to' }), nodes(items), sectors] })
 ```
+
+A live source keys its items by the `key` of its changes, so `groups()` then takes no `key` option.
 
 ## Options
 

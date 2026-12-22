@@ -183,4 +183,18 @@ describe('exportSvg without a page', () => {
     expect(plain).not.toContain('opacity="0.9"')
     graph.destroy()
   })
+
+  it('writes a graph with a node placed very far away', async () => {
+    for (const far of [1e12, 1e15]) {
+      const rows = [
+        { id: 'near', x: 0, y: 0 },
+        { id: 'far', x: far, y: far },
+      ]
+      const graph = createGraph({
+        definition: defineGraph({ marks: [nodes(rows, { x: 'x', y: 'y', label: 'id' })] }),
+      })
+      expect(texts(await exportSvg(graph, { region: 'graph' }))).toEqual(['near', 'far'])
+      graph.destroy()
+    }
+  })
 })

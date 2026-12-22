@@ -446,8 +446,8 @@ export interface GraphLayout<M extends Mark = Mark> {
 export interface GraphBundling {
   /**
    * Applies pending data changes, then bundles the edges now, from the current positions. Resolves
-   * to `true` once the new bundles are drawn and `false` when the run is replaced or there is no
-   * bundling to run.
+   * to `true` once the new bundles are drawn and `false` when the run is replaced or fails, or when
+   * there is no bundling to run.
    */
   run(): Promise<boolean>
 }
@@ -460,8 +460,8 @@ export interface GraphBundling {
 export interface GraphRouting {
   /**
    * Applies pending data changes, then routes the edges now, from the current positions. Resolves
-   * to `true` once the new routes are drawn and `false` when the run is replaced or there is no
-   * routing to run.
+   * to `true` once the new routes are drawn and `false` when the run is replaced or fails, or when
+   * there is no routing to run.
    */
   run(): Promise<boolean>
 }
@@ -947,7 +947,8 @@ export interface GraphCore<
    * `folded`, controlled `view`, controlled `time`, controlled `hiddenLayers` or controlled
    * `openMerges`. An option left out or `undefined` keeps its value, so a callback cannot be
    * removed. Positions, view and selection stay.
-   * Throws a `RangeError`, and applies nothing, for a controlled `view` that is not finite.
+   * Throws a `RangeError`, and applies nothing, for a controlled `view` that is not finite. When
+   * a definition throws as it is applied, throws that error and keeps the previous definition.
    */
   update(options: GraphCoreUpdateOptions<S, M, L>): void
   /**
@@ -1010,7 +1011,8 @@ export interface GraphInstance<
    * so a callback cannot be removed. Positions, view and selection stay. With a new `surface`, a
    * `view` given alongside is the view to take there, controlled or not. Throws a `RangeError`,
    * and applies nothing, for a controlled `view` or a `view` given with a new `surface` that is
-   * not finite.
+   * not finite. When a definition throws as it is applied, throws that error and keeps the previous
+   * definition.
    */
   update(options: GraphUpdateOptions<S, M, L>): void
 }

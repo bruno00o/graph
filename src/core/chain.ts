@@ -23,7 +23,7 @@ let lastTimer = 0
 let previousFrame = 0
 let frameStep = 1000 / 60
 
-function inNode(): boolean {
+export function inNode(): boolean {
   try {
     return typeof process !== 'undefined' && process.versions?.node !== undefined
   } catch {

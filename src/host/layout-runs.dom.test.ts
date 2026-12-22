@@ -2,12 +2,19 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { defineGraph } from '../define-graph'
 import { grid, placed } from '../layouts'
 import { enableScopes } from '../layouts/scopes'
+import { mapSurface } from '../map'
 import { edges, nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
 import { LoadingSource } from '../testing/loading-source'
-import type { Key, Layout, LayoutGraph, LayoutListener } from '../types'
+import { fakeMap } from '../testing/map'
+import type { EdgeBundling, Key, Layout, LayoutGraph, LayoutListener } from '../types'
 import type { GraphLayoutEndEvent } from './events'
 import { createGraphHost, type GraphInstance } from './mount-graph'
+
+vi.mock('../webgl/renderer', () => ({
+  createWebglRenderer: () => fakeRenderer(),
+  createSharedRenderer: () => fakeRenderer(),
+}))
 
 interface Item {
   readonly id: string
@@ -324,6 +331,185 @@ describe('the signal of a run', () => {
     graph.on('layoutstart', () => controller.abort())
     expect(await graph.layout.run(fake('early'), { signal: controller.signal })).toBe(false)
     expect(runs[0]?.stopped).toBe(true)
+    expect(graph.store.get().layout.running).toBe(false)
+    graph.destroy()
+  })
+})
+
+describe('a run started while another begins', () => {
+  function free(): GraphInstance {
+    return mount(
+      defineGraph({ marks: [nodes<Item>([{ id: 'a' }, { id: 'b' }], {})], layout: null }),
+    )
+  }
+
+  function recorded(graph: GraphInstance): string[] {
+    const events: string[] = []
+    graph.on('layoutstart', ({ name }) => events.push(`start ${name}`))
+    graph.on('layoutend', ({ name, completed }) => events.push(`end ${name} ${completed}`))
+    return events
+  }
+
+  function named(name: string): FakeRun[] {
+    return runs.filter((run) => run.name === name)
+  }
+
+  it('keeps the run a layoutend handler starts, and ends the one that replaced the first', async () => {
+    const graph = free()
+    const events = recorded(graph)
+    const first = graph.layout.run(fake('first'))
+    let inner: Promise<boolean> | null = null
+    const off = graph.on('layoutend', () => {
+      off()
+      inner = graph.layout.run(fake('inner'))
+      const [run] = named('inner')
+      run?.listener.progress(run.graph.xy, 0.5)
+    })
+    const second = graph.layout.run(fake('second'))
+    expect(await first).toBe(false)
+    expect(await second).toBe(false)
+    expect(named('second')).toHaveLength(0)
+    expect(named('inner')[0]?.stopped).toBe(false)
+    expect(graph.store.get().layout).toEqual({ running: true, progress: 0.5 })
+    graph.layout.stop()
+    expect(named('inner')[0]?.stopped).toBe(true)
+    expect(await inner).toBe(false)
+    expect(graph.store.get().layout.running).toBe(false)
+    expect(events).toEqual(['start first', 'end first false', 'start inner', 'end inner false'])
+    graph.destroy()
+  })
+
+  it('ends every run when a layoutend handler always starts another', async () => {
+    const graph = free()
+    const results: Promise<boolean>[] = []
+    graph.on('layoutend', () => {
+      results.push(graph.layout.run(fake('again')))
+    })
+    results.push(graph.layout.run(fake('first')), graph.layout.run(fake('second')))
+    results.push(graph.layout.run(fake('third')))
+    expect(runs.filter((run) => !run.stopped)).toHaveLength(1)
+    graph.destroy()
+    expect(runs.filter((run) => !run.stopped)).toHaveLength(0)
+    expect((await Promise.all(results)).every((completed) => !completed)).toBe(true)
+  })
+
+  it('keeps the run a layoutstart handler starts, and ends the one that was starting', async () => {
+    const graph = free()
+    let inner: Promise<boolean> | null = null
+    const off = graph.on('layoutstart', () => {
+      off()
+      inner = graph.layout.run(fake('inner'))
+    })
+    const events = recorded(graph)
+    expect(await graph.layout.run(fake('outer'), { keys: ['a'] })).toBe(false)
+    expect(named('outer')).toHaveLength(0)
+    expect(graph.store.get().layout.running).toBe(true)
+    finish(named('inner')[0])
+    dom.flushFrames()
+    expect(await inner).toBe(true)
+    expect(graph.store.get().layout.running).toBe(false)
+    expect(events.filter((event) => event.startsWith('end'))).toEqual([
+      'end outer false',
+      'end inner true',
+    ])
+    graph.destroy()
+  })
+
+  it('keeps the run a store subscriber starts as another begins', async () => {
+    const graph = free()
+    const events = recorded(graph)
+    let inner: Promise<boolean> | null = null
+    graph.store.subscribe(() => {
+      if (graph.store.state.layout.running && !inner) inner = graph.layout.run(fake('inner'))
+    })
+    expect(await graph.layout.run(fake('outer'))).toBe(false)
+    expect(named('outer')).toHaveLength(0)
+    expect(events).toEqual(['start inner'])
+    graph.layout.stop()
+    expect(await inner).toBe(false)
+    expect(named('inner')[0]?.stopped).toBe(true)
+    graph.destroy()
+  })
+
+  it('keeps the run started as a layout interrupts the bundling', async () => {
+    const bundling: EdgeBundling = {
+      name: 'long',
+      options: {},
+      strength: 1,
+      maxEdges: 100,
+      start: () => ({ stop: () => {} }),
+    }
+    const graph = mount(
+      defineGraph({
+        marks: [
+          nodes<Item>([{ id: 'a' }, { id: 'c' }], {}),
+          edges<Link>([{ id: 'ac', from: 'a', to: 'c' }], { source: 'from', target: 'to' }),
+        ],
+        layout: null,
+        bundling,
+      }),
+    )
+    void graph.bundling.run()
+    expect(graph.store.get().bundling.running).toBe(true)
+    let inner: Promise<boolean> | null = null
+    graph.store.subscribe(() => {
+      if (!graph.store.state.bundling.running && !inner) inner = graph.layout.run(fake('inner'))
+    })
+    expect(await graph.layout.run(fake('outer'))).toBe(false)
+    expect(inner).not.toBeNull()
+    expect(named('outer')).toHaveLength(0)
+    graph.layout.stop()
+    expect(await inner).toBe(false)
+    expect(named('inner')[0]?.stopped).toBe(true)
+    graph.destroy()
+  })
+
+  it('moves nothing for a run replaced as it hands over its result', async () => {
+    const graph = free()
+    const before = graph.positions.snapshot()
+    const view = graph.view.get()
+    const outer = graph.layout.run(fake('outer'), { fit: true })
+    graph.store.subscribe(() => {
+      const { running, progress } = graph.store.state.layout
+      if (running && progress === 1 && named('inner').length === 0)
+        void graph.layout.run(fake('inner'))
+    })
+    finish(named('outer')[0], 500)
+    expect(await outer).toBe(false)
+    dom.flushFrames()
+    expect(graph.positions.snapshot()).toEqual(before)
+    expect(graph.view.get()).toEqual(view)
+    graph.destroy()
+  })
+
+  it('moves nothing for a run replaced as it frames its result', async () => {
+    const graph = free()
+    const before = graph.positions.snapshot()
+    const view = graph.view.get()
+    const outer = graph.layout.run(fake('outer'), { fit: { duration: 0 } })
+    graph.store.subscribe(() => {
+      if (graph.store.state.view !== view && named('inner').length === 0)
+        void graph.layout.run(fake('inner'))
+    })
+    finish(named('outer')[0], 500)
+    expect(named('inner')).toHaveLength(1)
+    expect(await outer).toBe(false)
+    dom.flushFrames()
+    expect(graph.positions.snapshot()).toEqual(before)
+    graph.destroy()
+  })
+
+  it('starts no run from layoutend while the graph leaves for a map', async () => {
+    const graph = free()
+    const first = graph.layout.run(fake('first'))
+    let inner: Promise<boolean> | null = null
+    graph.on('layoutend', () => {
+      inner = graph.layout.run(fake('inner'))
+    })
+    graph.update({ surface: mapSurface(fakeMap().map) })
+    expect(await first).toBe(false)
+    expect(await inner).toBe(false)
+    expect(named('inner')).toHaveLength(0)
     expect(graph.store.get().layout.running).toBe(false)
     graph.destroy()
   })

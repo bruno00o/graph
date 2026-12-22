@@ -1,10 +1,11 @@
-import { isKey, toAccessor } from '../core/accessor'
+import { isKey } from '../core/accessor'
 import { cancelTurn, defer, type Turn } from '../core/chain'
 import type { EdgeColumns } from '../core/columns'
 import { wrapShift } from '../core/edge-waypoints'
 import type { FollowContext, FollowHost } from '../core/follow'
 import { worldSize } from '../core/geo'
 import type { GraphChanges, GraphModel } from '../core/graph-model'
+import { guardedAccessor } from '../core/guarded'
 import type { AnyIssue } from '../core/issues'
 import { maxLayerSlots } from '../core/mark-layers'
 import { nodeOutline, type Outline } from '../core/route-shape'
@@ -618,7 +619,7 @@ class ChainFollow implements FollowHost {
     let read = this.#readers.get(mark)
     if (read === undefined) {
       const channel = mark.options.follow
-      read = channel === undefined ? null : toAccessor<unknown, unknown>(channel)
+      read = channel === undefined ? null : guardedAccessor<unknown, unknown>(channel)
       this.#readers.set(mark, read)
     }
     return read
@@ -631,7 +632,7 @@ class ChainFollow implements FollowHost {
       lane = options
         ? {
             gap: options.gap ?? followLaneGap,
-            rank: options.rank === undefined ? null : toAccessor(options.rank),
+            rank: options.rank === undefined ? null : guardedAccessor(options.rank),
           }
         : null
       this.#lanes.set(mark, lane)

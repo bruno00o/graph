@@ -7,8 +7,9 @@ import {
   parseTimeText,
   spanOf,
 } from './builder'
-import { FormatError } from './errors'
+import { FormatError, failAt } from './errors'
 import { type Column, columnsOf, type Entries, isDefault, prepare, type WriteNode } from './prepare'
+import { setField } from './set-field'
 import type {
   AttributeDeclaration,
   AttributeType,
@@ -26,9 +27,10 @@ import {
   formatNumber,
   formatScalar,
   isListType,
+  maxDepth,
+  ownEntry,
   parseDecimal,
   parseScalar,
-  setField,
 } from './values'
 import { attributeOf, escapeAttribute, escapeText, parseXml, type XmlElement, xmlSafe } from './xml'
 
@@ -97,6 +99,14 @@ function splitList(text: string): string[] | undefined {
   return items
 }
 
+function timestampList(text: string): string {
+  const open = (/^\s*<?\s*\[?/.exec(text) as RegExpExecArray)[0].length
+  let rest = text.trimEnd()
+  if (rest.endsWith('>')) rest = rest.slice(0, -1).trimEnd()
+  if (rest.endsWith(']')) rest = rest.slice(0, -1)
+  return text.slice(open, Math.max(rest.length, open, 1))
+}
+
 function parseTyped(type: AttributeType, text: string): AttributeValue | undefined {
   if (!isListType(type)) return parseScalar(elementType(type), text)
   const items = splitList(text)
@@ -155,6 +165,7 @@ const nodeShapes: Readonly<Record<string, NodeShape>> = {
 
 class GexfReader {
   readonly builder: FileBuilder
+  readonly text: string
   readonly declared: Record<Kind, Map<string, Declared>> = { nodes: new Map(), edges: new Map() }
   readonly schema: { nodes: AttributeDeclaration[]; edges: AttributeDeclaration[] } = {
     nodes: [],
@@ -163,6 +174,7 @@ class GexfReader {
   directed = false
 
   constructor(text: string) {
+    this.text = text
     this.builder = new FileBuilder(text)
   }
 
@@ -182,7 +194,7 @@ class GexfReader {
       const title = attributeOf(child, 'title') ?? id
       const name = names.has(title) ? id : title
       names.add(name)
-      const type = gexfTypes[(attributeOf(child, 'type') ?? 'string').trim()] ?? 'string'
+      const type = ownEntry(gexfTypes, (attributeOf(child, 'type') ?? 'string').trim()) ?? 'string'
       const fallbackElement = child.children.find((item) => item.name === 'default')
       let fallback: AttributeValue | undefined
       if (fallbackElement !== undefined) {
@@ -246,7 +258,7 @@ class GexfReader {
       const timestamps = attributeOf(element, 'timestamps')
       const intervals = attributeOf(element, 'intervals')
       if (timestamps !== undefined) {
-        for (const item of timestamps.replace(/^\s*<?\s*\[?|\]?\s*>?\s*$/g, '').split(',')) {
+        for (const item of timestampList(timestamps).split(',')) {
           if (item.trim() === '') continue
           const time = this.moment(kind, 'timestamps', item, element.offset)
           if (time !== undefined) spells.push(time)
@@ -320,7 +332,7 @@ class GexfReader {
     return value
   }
 
-  node(element: XmlElement, parent: string | undefined): void {
+  node(element: XmlElement, parent: string | undefined, depth: number): void {
     const id = attributeOf(element, 'id')
     if (id === undefined) {
       this.builder.missingId(element.offset)
@@ -359,8 +371,9 @@ class GexfReader {
         case 'shape': {
           const value = attributeOf(child, 'value')?.trim() ?? 'disc'
           const uri = attributeOf(child, 'uri')
+          const shape = ownEntry(nodeShapes, value)
           if (value === 'image' && uri !== undefined && uri !== '') draft.image = uri
-          else if (nodeShapes[value] !== undefined) draft.shape = nodeShapes[value]
+          else if (shape !== undefined) draft.shape = shape
           else this.builder.unsupported('node-shape', child.offset)
           break
         }
@@ -375,13 +388,22 @@ class GexfReader {
     }
     this.builder.addNode(draft, element.offset)
     for (const child of inner) {
-      if (child.name === 'nodes') this.nodes(child, id)
-      else this.edges(child)
+      if (child.name === 'edges') {
+        this.edges(child)
+        continue
+      }
+      if (depth >= maxDepth) {
+        const message = `nodes nested more than ${maxDepth} levels deep`
+        failAt('gexf', this.text, child.offset, message)
+      }
+      this.nodes(child, id, depth + 1)
     }
   }
 
-  nodes(element: XmlElement, parent: string | undefined): void {
-    for (const child of element.children) if (child.name === 'node') this.node(child, parent)
+  nodes(element: XmlElement, parent: string | undefined, depth: number): void {
+    for (const child of element.children) {
+      if (child.name === 'node') this.node(child, parent, depth)
+    }
   }
 
   edge(element: XmlElement): void {
@@ -477,7 +499,7 @@ export function readGexf<N extends object = FileAttributes, E extends object = F
   }
   for (const child of graphElement.children) if (child.name === 'attributes') reader.declare(child)
   for (const child of graphElement.children) {
-    if (child.name === 'nodes') reader.nodes(child, undefined)
+    if (child.name === 'nodes') reader.nodes(child, undefined, 0)
   }
   for (const child of graphElement.children) if (child.name === 'edges') reader.edges(child)
   return reader.builder.finish<N, E>(graph, { ...reader.schema, graph: [] })

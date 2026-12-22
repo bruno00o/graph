@@ -1,4 +1,5 @@
 import { toAccessor } from '../core/accessor'
+import { isCoordinate } from '../core/coordinate'
 import { projectLatitude, projectLongitude } from '../core/geo'
 import { groupGap, separateGroups } from '../core/group-separation'
 import { groupTree } from '../core/group-tree'
@@ -457,9 +458,10 @@ export function geo<T = unknown>(options: GeoOptions<T> = {}): Layout<T> {
       const place = (datum: T, at: number): boolean => {
         const longitude = readLongitude(datum)
         const latitude = readLatitude(datum)
-        if (typeof longitude !== 'number' || !Number.isFinite(longitude)) return false
-        if (typeof latitude !== 'number' || !Number.isFinite(latitude)) return false
-        x[at] = projectLongitude(longitude) + 0
+        if (!isCoordinate(longitude) || !isCoordinate(latitude)) return false
+        const across = projectLongitude(longitude) + 0
+        if (!isCoordinate(across)) return false
+        x[at] = across
         y[at] = projectLatitude(latitude) + 0
         return true
       }

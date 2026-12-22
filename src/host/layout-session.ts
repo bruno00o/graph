@@ -62,13 +62,13 @@ export interface LayoutSession extends LayoutSettings {
   readonly layout: Layout | null
   readonly name: string
   readonly partial: boolean
-  readonly movable: Uint8Array
+  movable: Uint8Array
   readonly auto: boolean
   readonly resolve: (completed: boolean) => void
   readonly scope: ((index: number) => boolean) | null
   readonly scoped: boolean
   readonly rerun: ReadonlySet<number> | null
-  readonly inner: readonly number[] | null
+  inner: readonly number[] | null
   run: LayoutRun | null
   carry: number
   carried: boolean
@@ -178,6 +178,7 @@ export class LayoutHost {
   #paused: Set<number> | null = null
   #ledger: RoomLedger | null = null
   #warnedRoom = false
+  #leaving = false
   #outgoing: Outgoing | null = null
 
   constructor(source: LayoutSource) {
@@ -439,8 +440,18 @@ export class LayoutHost {
     }
     for (const index of revealed.growing) this.#growth.add(index)
     this.#ledger?.forget(changes.nodes.removed)
+    this.#forget(changes.nodes.removed)
     this.#follow(changes, revealed)
     if (!this.#waited) this.#growth.clear()
+  }
+
+  #forget(removed: readonly { readonly index: number }[]): void {
+    const current = this.session
+    if (!current || removed.length === 0) return
+    const movable = current.movable.slice()
+    for (const { index } of removed) if (index < movable.length) movable[index] = 0
+    current.movable = movable
+    current.inner = current.inner?.filter((index) => movable[index] === 1) ?? null
   }
 
   #follow(changes: GraphChanges, revealed: Revealed): void {
@@ -554,7 +565,9 @@ export class LayoutHost {
       })
       this.#paused = paused
     }
+    this.#leaving = true
     this.stop()
+    this.#leaving = false
   }
 
   enter(arrived: readonly number[]): void {
@@ -673,6 +686,7 @@ export class LayoutHost {
       to.push(xy[index * 2] ?? 0, xy[index * 2 + 1] ?? 0)
     }
     this.#source.patch({ layout: { running: true, progress: 1 } })
+    if (this.session !== current) return
     const fit = current.fit ?? (views.stillFraming() ? views.framingFit() : null)
     views.framing = false
     if (fit) {
@@ -689,6 +703,7 @@ export class LayoutHost {
         current.fitted = true
       }
     }
+    if (this.session !== current) return
     current.animation = motion.move(indices, to, current.duration, () =>
       this.#finish(current, true),
     )
@@ -924,6 +939,10 @@ export class LayoutHost {
     for (const flag of launch.movable) moving += flag
     if (moving * 2 > countAlive(scene.nodes.alive, scene.nodes.capacity)) {
       this.#source.bundles.fade()
+      if (this.#superseded()) {
+        this.#yield(launch.name, previous.resolve)
+        return true
+      }
     }
     const growth = this.#growth.size > 0 ? new Set(this.#growth) : undefined
     this.#growth.clear()
@@ -973,6 +992,7 @@ export class LayoutHost {
     rerun: ReadonlySet<number> | null = null,
   ): Promise<boolean> {
     this.stop()
+    if (this.#leaving || this.#superseded()) return Promise.resolve(false)
     return new Promise<boolean>((resolve) => {
       const scopes = this.#scopes()
       const early = scopes
@@ -988,15 +1008,28 @@ export class LayoutHost {
         : undefined
       const name = early?.name ?? layout?.name ?? firstName(scopes)
       this.#source.patch({ layout: { running: true, progress: 0 } })
-      this.#source.emitter.emit('layoutstart', { name })
-      if (this.#source.destroyed()) {
+      if (this.#superseded()) {
         resolve(false)
+        return
+      }
+      this.#source.emitter.emit('layoutstart', { name })
+      if (this.#superseded()) {
+        this.#yield(name, resolve)
         return
       }
       if (!this.#launch(layout, movable, { ...settings, auto, resolve }, undefined, rerun, early)) {
         this.#settle(name, settings, resolve)
       }
     })
+  }
+
+  #superseded(): boolean {
+    return this.session !== null || this.#source.destroyed()
+  }
+
+  #yield(name: string, resolve: (completed: boolean) => void): void {
+    resolve(false)
+    this.#source.emitter.emit('layoutend', { name, completed: false })
   }
 
   #settle(name: string, settings: LayoutSettings, resolve: (completed: boolean) => void): void {

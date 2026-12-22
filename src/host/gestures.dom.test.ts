@@ -1,9 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineGraph } from '../define-graph'
+import { mapSurface } from '../map'
 import { edges, nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { fakeMap } from '../testing/map'
 import type { GraphDefinition } from '../types'
+import { internalsOf } from './internals'
 import { createGraphHost, type GraphInstance } from './mount-graph'
+
+vi.mock('../webgl/renderer', () => ({
+  createWebglRenderer: () => fakeRenderer(),
+  createSharedRenderer: () => fakeRenderer(),
+}))
 
 interface Item {
   readonly id: string
@@ -125,6 +133,130 @@ describe('pointer gestures', () => {
     pointer(graph, 'pointerup', 220, 100)
     expect(graph.view.get()).toEqual(view)
     expect(graph.selection.get()).toEqual(selection)
+    graph.destroy()
+  })
+
+  function still(data: readonly Item[], lines: readonly Link[] = links): GraphDefinition {
+    return defineGraph({
+      marks: [
+        edges<Link>(lines, { source: 'from', target: 'to' }),
+        nodes<Item>(data, { x: 'x', y: 'y' }),
+      ],
+      interaction: { drag: false },
+    })
+  }
+
+  function clicksOf(graph: GraphInstance): string[] {
+    const clicks: string[] = []
+    graph.on('click', ({ target }) => clicks.push(target ? String(target.key) : 'background'))
+    return clicks
+  }
+
+  it('gives no click to a node removed during the press', () => {
+    const graph = mount(still(items))
+    const clicks = clicksOf(graph)
+    const start = graph.view.toScreen({ x: -100, y: 0 })
+    pointer(graph, 'pointerdown', start.x, start.y)
+    graph.update({ definition: still(items.slice(1)) })
+    dom.flushFrames()
+    pointer(graph, 'pointerup', start.x, start.y)
+    expect(clicks).toEqual([])
+    expect(graph.selection.get().nodes).toEqual([])
+    graph.destroy()
+  })
+
+  it('gives no click to an edge removed during the press', () => {
+    const graph = mount(still(items))
+    const clicks = clicksOf(graph)
+    const start = graph.view.toScreen({ x: 50, y: 50 })
+    pointer(graph, 'pointerdown', start.x, start.y)
+    graph.update({ definition: still(items, []) })
+    dom.flushFrames()
+    pointer(graph, 'pointerup', start.x, start.y)
+    expect(clicks).toEqual([])
+    expect(graph.selection.get().edges).toEqual([])
+    graph.destroy()
+  })
+
+  it('keeps panning from an element removed during the press', () => {
+    const graph = mount(still(items))
+    const start = graph.view.toScreen({ x: -100, y: 0 })
+    const before = graph.view.get()
+    pointer(graph, 'pointerdown', start.x, start.y)
+    pointer(graph, 'pointermove', start.x + 20, start.y)
+    graph.update({ definition: still(items.slice(1)) })
+    dom.flushFrames()
+    pointer(graph, 'pointermove', start.x + 50, start.y)
+    expect(graph.view.get().x).toBe(before.x - 50)
+    graph.destroy()
+  })
+
+  it('does not select an element its own click removes', () => {
+    const graph = mount(still(items))
+    graph.on('click', () => {
+      graph.update({ definition: still(items.slice(1)) })
+      graph.count()
+    })
+    const start = graph.view.toScreen({ x: -100, y: 0 })
+    pointer(graph, 'pointerdown', start.x, start.y)
+    pointer(graph, 'pointerup', start.x, start.y)
+    expect(graph.selection.get().nodes).toEqual([])
+    graph.destroy()
+  })
+
+  it('gives no click after a tool gesture whose element was removed', () => {
+    const graph = mount(still(items))
+    const clicks = clicksOf(graph)
+    internalsOf(graph, 'test').tool({
+      down: () => true,
+      move: () => {},
+      up: () => true,
+      cursor: () => null,
+      key: () => false,
+    })
+    const start = graph.view.toScreen({ x: -100, y: 0 })
+    pointer(graph, 'pointerdown', start.x, start.y)
+    graph.update({ definition: still(items.slice(1)) })
+    dom.flushFrames()
+    pointer(graph, 'pointerup', start.x, start.y)
+    expect(clicks).toEqual([])
+    graph.destroy()
+  })
+})
+
+describe('pointermove after an interruption', () => {
+  function movesOf(graph: GraphInstance): number[] {
+    const moves: number[] = []
+    graph.on('pointermove', ({ point }) => moves.push(point.x))
+    return moves
+  }
+
+  it('comes back after a suspension that drops a waiting move', () => {
+    const graph = mount(definition(items, true))
+    const moves = movesOf(graph)
+    pointer(graph, 'pointermove', 10, 10)
+    graph.suspend()
+    dom.flushFrames()
+    expect(moves).toEqual([])
+    graph.resume()
+    dom.flushFrames()
+    pointer(graph, 'pointermove', 20, 10)
+    dom.flushFrames()
+    expect(moves).toEqual([20])
+    graph.destroy()
+  })
+
+  it('comes back after a surface change that drops a waiting move', () => {
+    const graph = mount(definition(items, true))
+    const moves = movesOf(graph)
+    pointer(graph, 'pointermove', 10, 10)
+    graph.update({ surface: mapSurface(fakeMap().map) })
+    graph.update({ surface: null })
+    dom.flushFrames()
+    expect(moves).toEqual([])
+    pointer(graph, 'pointermove', 20, 10)
+    dom.flushFrames()
+    expect(moves).toEqual([20])
     graph.destroy()
   })
 })

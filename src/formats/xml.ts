@@ -1,5 +1,6 @@
 import { failAt } from './errors'
 import type { GraphFormat } from './types'
+import { ownEntry } from './values'
 
 export interface XmlElement {
   readonly name: string
@@ -89,7 +90,7 @@ function decode(format: GraphFormat, source: string, value: string, offset: numb
       }
       piece = String.fromCodePoint(code)
     } else {
-      piece = predefined[name]
+      piece = ownEntry(predefined, name)
       if (piece === undefined) failAt(format, source, offset, `unknown entity &${name};`)
     }
     result += value.slice(start, index) + piece
@@ -207,6 +208,7 @@ export function parseXml(format: GraphFormat, text: string): XmlElement {
     const qualified = text.slice(open + 1, cursor)
     const attributes: string[] = []
     let closed = false
+    let seen: Set<string> | undefined
     for (;;) {
       const before = cursor
       while (isSpace(text.charCodeAt(cursor))) cursor++
@@ -245,10 +247,15 @@ export function parseXml(format: GraphFormat, text: string): XmlElement {
       cursor = valueEnd + 1
       if (attribute === 'xmlns' || attribute.startsWith('xmlns:')) continue
       const name = attribute.charCodeAt(0) !== colon ? localName(attribute) : attribute
-      for (let other = 0; other < attributes.length; other += 2) {
-        if (attributes[other] === name)
-          failAt(format, text, nameStart, `duplicate attribute ${name}`)
+      if (attributes.length === 16) seen = new Set(attributes.filter((_, at) => at % 2 === 0))
+      let duplicate = seen?.has(name) ?? false
+      if (seen === undefined) {
+        for (let other = 0; other < attributes.length; other += 2) {
+          if (attributes[other] === name) duplicate = true
+        }
       }
+      if (duplicate) failAt(format, text, nameStart, `duplicate attribute ${name}`)
+      seen?.add(name)
       attributes.push(name, value)
     }
     const element: XmlElement = {
