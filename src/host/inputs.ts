@@ -1,3 +1,4 @@
+import { isCoordinate } from '../core/coordinate'
 import type { Point, View } from '../types'
 import type { FitOptions, ViewOptions } from './graph-instance'
 
@@ -7,6 +8,10 @@ function finite(value: unknown): boolean {
 
 export function finitePoint(point: Point | null | undefined): boolean {
   return finite(point?.x) && finite(point?.y)
+}
+
+export function placeable(point: Point | null | undefined): boolean {
+  return isCoordinate(point?.x) && isCoordinate(point?.y)
 }
 
 export function checkView(view: View, tilt = false): void {
