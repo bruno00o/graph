@@ -164,6 +164,25 @@ describe('routeOrthogonal', () => {
     expect(leftX).toBeLessThan(rightX)
   })
 
+  it('keeps the ports of a node within the reach it is given', () => {
+    const boxes = [
+      { x: 0, y: 0, half: 20 },
+      ...[-150, -100, -50, 50, 100, 150].map((x) => ({ x, y: 200 })),
+    ]
+    const ends = boxes.slice(1).flatMap((_, k) => [0, k + 1])
+    const ports = new Float32Array(boxes.length * 2)
+    ports[0] = 4
+    const free = routeOrthogonal(input(boxes, ends), { ...settings, axis: 'vertical' })
+    const held = routeOrthogonal(
+      { ...input(boxes, ends), ports },
+      { ...settings, axis: 'vertical' },
+    )
+    const widest = (result: RouteOutput) =>
+      Math.max(...boxes.slice(1).map((_, k) => Math.abs(route(result, k)[0]?.[0] ?? 0)))
+    expect(widest(free)).toBeGreaterThan(6)
+    expect(widest(held)).toBeLessThanOrEqual(4 + 1e-6)
+  })
+
   it('separates parallel edges between the same nodes', () => {
     const boxes = [
       { x: 0, y: 0, half: 20 },

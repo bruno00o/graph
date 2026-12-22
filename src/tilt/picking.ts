@@ -15,7 +15,7 @@ import {
   nodeDistance,
   nodeTrim,
   nodeUnit,
-  trimsAsBox,
+  trimsByAngle,
   worldLength,
 } from '../core/node-shape'
 import type { PickHit, PickIndex, PickSource } from '../core/pick-index'
@@ -135,7 +135,7 @@ function trimPx(
   diry: number,
   length: number,
 ): number {
-  if (trimsAsBox(source.nodes, index) && length > 0) {
+  if (trimsByAngle(source.nodes, index) && length > 0) {
     return nodeTrim(source.nodes, index, zoom, dirx, diry)
   }
   const size = (source.nodes.size[index] ?? 0) / 2
@@ -150,7 +150,7 @@ function radiusPx(
   diry: number,
   length: number,
 ): number {
-  if (trimsAsBox(source.nodes, index)) {
+  if (trimsByAngle(source.nodes, index)) {
     return Math.max(trimPx(source, index, zoom, dirx, diry, length), minimumPickRadius)
   }
   const size = (source.nodes.size[index] ?? 0) / 2
@@ -236,7 +236,7 @@ function endOfTilted(
   const dirx = chord > 0 ? chordX / chord : 0
   const diry = chord > 0 ? chordY / chord : 0
   const start = trimPx(source, from, zoom, dirx, diry, chord)
-  const finish = trimPx(source, to, zoom, dirx, diry, chord)
+  const finish = trimPx(source, to, zoom, -dirx, -diry, chord)
   const points =
     from === to
       ? sampleCubic(loopPx(source, index, tilt, zoom), pickSegments)
@@ -352,7 +352,7 @@ export function pickTilted(
     const along = (x - pa.x) * dirx + (y - pa.y) * diry
     if (
       along < radiusPx(source, s, zoom, dirx, diry, length) ||
-      along > length - radiusPx(source, t, zoom, dirx, diry, length)
+      along > length - radiusPx(source, t, zoom, -dirx, -diry, length)
     ) {
       return -1
     }

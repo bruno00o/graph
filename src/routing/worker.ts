@@ -9,7 +9,7 @@ interface WorkerScope {
 const scope = globalThis as unknown as WorkerScope
 
 scope.onmessage = (event) => {
-  const { xy, extents, parents, ends, settings } = event.data
-  const paths = routeOrthogonal({ xy, extents, parents, ends }, settings)
+  const { xy, extents, parents, ports, ends, settings } = event.data
+  const paths = routeOrthogonal({ xy, extents, parents, ports, ends }, settings)
   scope.postMessage(paths, [paths.offsets.buffer, paths.points.buffer])
 }

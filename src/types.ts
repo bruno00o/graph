@@ -318,10 +318,11 @@ export interface TimeWindowInput {
 }
 
 /**
- * Shape of a node. A `'box'` is a rectangle with rounded corners whose height is the size of the
- * node and whose width can fit its label.
+ * Shape of a node. A `'triangle'` points up, with its center of gravity on the position of the
+ * node. A `'box'` is a rectangle with rounded corners whose height is the size of the node and
+ * whose width can fit its label.
  */
-export type NodeShape = 'circle' | 'square' | 'diamond' | 'box'
+export type NodeShape = 'circle' | 'square' | 'diamond' | 'triangle' | 'box'
 
 /** Line pattern of an edge. */
 export type EdgeDash = 'solid' | 'dashed' | 'dotted'
@@ -602,8 +603,9 @@ export interface NodeOptions<T, N extends MarkName = MarkName, L extends MarkLay
   /** Latitude in degrees, from -85.05 to 85.05. Goes with `longitude`. */
   readonly latitude?: Channel<T, number> | undefined
   /**
-   * Node shape: `'circle'`, `'square'`, `'diamond'` or `'box'`, a rectangle with rounded corners
-   * whose height is `size`.
+   * Node shape: `'circle'`, `'square'`, `'diamond'`, `'triangle'` or `'box'`, a rectangle with
+   * rounded corners whose height is `size`. For the others, `size` is the diameter of the circle
+   * that weighs the same: a triangle points up and reaches past it at its three corners.
    * @default 'circle'
    */
   readonly shape?: Style<T, NodeShape> | undefined
@@ -1872,7 +1874,7 @@ export interface NodeLook {
   /** Diameter, in the units of the node, as a number literal given to `size` would be. */
   readonly size?: number | undefined
   /** Shape of the node. A `'box'` node keeps its shape. */
-  readonly shape?: 'circle' | 'square' | 'diamond' | undefined
+  readonly shape?: 'circle' | 'square' | 'diamond' | 'triangle' | undefined
   /** Picture or icon drawn inside the node, or `null` for none. */
   readonly image?: string | NodeImage | null | undefined
   /** Text of the label, its style, or `null` for no label. */
@@ -2213,7 +2215,10 @@ export interface LayoutGraph<T = unknown> {
   readonly movable: Uint8Array
   /** Current positions in world units, `x` then `y` for each index. */
   readonly xy: Float32Array
-  /** Radius of each node, in world units: for a `'box'`, the radius of the circle around it. */
+  /**
+   * Radius of each node, in world units: for a `'box'` or a `'triangle'`, the radius of the circle
+   * around it.
+   */
   readonly radius: Float32Array
   /**
    * Half width and half height of each node in world units, two numbers per index; a node that is
@@ -2509,6 +2514,12 @@ export interface RouteGraph<T = unknown> extends BundleGraph<T> {
   readonly extents: Float32Array
   /** Unfolded group that directly holds each node or group, `-1` at the top level. */
   readonly parents: Int32Array
+  /**
+   * How far from the center of each node a route may end, across then down, in world units, `0`
+   * where the box in `extents` is a fair guide. Absent when every node fills its box, given when
+   * some do not, such as triangles.
+   */
+  readonly ports?: Float32Array | undefined
 }
 
 /**

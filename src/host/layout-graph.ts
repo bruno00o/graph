@@ -19,7 +19,7 @@ import {
 } from '../core/label-metrics'
 import { labelWidth, primaryWeight, type TextWidth } from '../core/label-width'
 import { type SlotIndexed, slotIndices } from '../core/layout-slots'
-import { worldUnit } from '../core/node-shape'
+import { shapeExtent, worldUnit } from '../core/node-shape'
 import type { PositionReader } from '../core/positions'
 import type { Key, LayoutGraph, LayoutGroups, LayoutWork } from '../types'
 
@@ -138,9 +138,10 @@ function extentsOf(
     const index = members ? (members[slot] ?? 0) : slot
     const unit = worldUnit(nodes, index, zoom)
     const halfHeight = ((nodes.size[index] ?? 0) / 2) * unit
+    const { side, top } = shapeExtent(nodes.shape[index])
     extents[slot * 2] =
-      nodes.shape[index] === boxShape ? ((nodes.width[index] ?? 0) / 2) * unit : halfHeight
-    extents[slot * 2 + 1] = halfHeight
+      nodes.shape[index] === boxShape ? ((nodes.width[index] ?? 0) / 2) * unit : halfHeight * side
+    extents[slot * 2 + 1] = halfHeight * top
   }
   return extents
 }
@@ -190,7 +191,7 @@ function assemble(
       extents ??= extentsOf(nodes, alive, zoom, members)
       radius[slot] = Math.hypot(halfWidth, halfHeight)
     } else {
-      radius[slot] = halfHeight
+      radius[slot] = halfHeight * shapeExtent(nodes.shape[index]).top
     }
     const tracked = !Number.isNaN(positions.source[index * 2] ?? Number.NaN)
     if (!tracked && movable(index)) mobile[slot] = 1

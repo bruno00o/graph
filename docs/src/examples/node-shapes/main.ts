@@ -27,7 +27,7 @@ interface Link {
 
 type Choice = keyof typeof messages.choices
 
-const shapes: Record<Item['level'], NodeShape> = { 0: 'diamond', 1: 'square', 2: 'circle' }
+const shapes: Record<Item['level'], NodeShape> = { 0: 'triangle', 1: 'square', 2: 'circle' }
 const sizes: Record<Item['level'], number> = { 0: 44, 1: 30, 2: 18 }
 const choices = Object.keys(messages.choices) as Choice[]
 

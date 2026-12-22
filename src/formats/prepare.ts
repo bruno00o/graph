@@ -70,7 +70,7 @@ export interface Prepared {
 
 type Read = (datum: unknown) => unknown
 
-const nodeShapes: ReadonlySet<string> = new Set(['circle', 'square', 'diamond', 'box'])
+const nodeShapes: ReadonlySet<string> = new Set(['circle', 'square', 'diamond', 'triangle', 'box'])
 const edgeDashes: ReadonlySet<string> = new Set(['solid', 'dashed', 'dotted'])
 
 function reader(given: unknown, fallback: string, used: Set<string>): Read | null {

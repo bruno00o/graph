@@ -10,6 +10,7 @@ export interface RouteSet {
 export interface NudgeOptions {
   readonly obstacles: Obstacles
   readonly extents: Float32Array
+  readonly ports?: Float32Array | undefined
   readonly spacing: number
   readonly wall: number
   readonly port: number
@@ -184,9 +185,10 @@ export class Nudger {
     const r = this.#route[k] ?? 0
     const first = this.#routes.offsets[r] ?? 0
     const node = this.#routes.ends[r * 2 + (k === first ? 0 : 1)] ?? 0
-    const half = this.#options.extents[node * 2 + (axis === 0 ? 1 : 0)] ?? 0
+    const { extents, ports, port } = this.#options
+    const at = node * 2 + (axis === 0 ? 1 : 0)
     const center = this.#coord(k, 1 - axis)
-    const reach = half * this.#options.port
+    const reach = ports?.[at] || (extents[at] ?? 0) * port
     return [center - reach, center + reach]
   }
 

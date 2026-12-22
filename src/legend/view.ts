@@ -13,6 +13,9 @@ import type {
   LegendValue,
 } from './read'
 
+const triangleClip = 'polygon(50% 0,100% 100%,0 100%)'
+const triangleInset = 'transform-origin:50% 66.67%;transform:scale(0.68)'
+
 /**
  * A section of a legend: `'color'`, `'size'`, `'width'`, `'looks'` or `'layers'`. A mark with a
  * scale of its own adds a block after the section of that scale.
@@ -298,27 +301,40 @@ export function mountLegend<S extends string, M extends Mark>(
         ? 'width:12px;height:12px;border-radius:1px'
         : look.shape === 'diamond'
           ? 'width:10px;height:10px;transform:rotate(45deg)'
-          : look.shape === 'box'
-            ? 'width:16px;height:10px;border-radius:3px'
-            : 'width:14px;height:14px;border-radius:50%'
+          : look.shape === 'triangle'
+            ? `width:16px;height:14px;clip-path:${triangleClip}`
+            : look.shape === 'box'
+              ? 'width:16px;height:10px;border-radius:3px'
+              : 'width:14px;height:14px;border-radius:50%'
     const symbol = element(
       'span',
       'flex:none;display:flex;align-items:center;justify-content:center;width:16px;height:16px',
     )
-    const outline = look.stroke ? `;box-sizing:border-box;border:1.5px solid ${look.stroke}` : ''
+    const triangle = look.shape === 'triangle'
+    const outline =
+      look.stroke && !triangle ? `;box-sizing:border-box;border:1.5px solid ${look.stroke}` : ''
     const body = element(
       'span',
       `${shape};overflow:hidden;background:${look.fill ?? themeColor('node')}${outline}`,
     )
+    let face = body
+    if (triangle && look.stroke) {
+      face = element(
+        'span',
+        `display:block;${shape};${triangleInset};background:${look.fill ?? themeColor('node')}`,
+      )
+      body.style.background = look.stroke
+      body.append(face)
+    }
     if (look.image !== null) {
       const url = `url(${JSON.stringify(look.image)})`
       if (look.imageColor === null) {
-        body.style.backgroundImage = url
-        body.style.backgroundSize = 'cover'
-        body.style.backgroundPosition = 'center'
+        face.style.backgroundImage = url
+        face.style.backgroundSize = 'cover'
+        face.style.backgroundPosition = 'center'
       } else {
-        body.style.background = look.imageColor
-        body.style.setProperty('mask', `${url} center / cover no-repeat`)
+        face.style.background = look.imageColor
+        face.style.setProperty('mask', `${url} center / cover no-repeat`)
       }
     }
     symbol.append(body)

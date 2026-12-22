@@ -14,7 +14,7 @@ interface Person {
   readonly x: number
   readonly y: number
   readonly name?: string
-  readonly shape?: 'circle' | 'square' | 'diamond' | 'box'
+  readonly shape?: 'circle' | 'square' | 'diamond' | 'triangle' | 'box'
   readonly parent?: string
 }
 
@@ -272,6 +272,36 @@ describe('exportVsdx', () => {
       attributeOf(font.find((c) => attributeOf(c, 'N') === name) as XmlElement, 'V')
     expect(named('Font')).toBe('Calibri')
     expect(Number(named('Size'))).toBeCloseTo(12 / 96, 4)
+  })
+
+  it('writes a triangle that points up and ends edges on its sides', async () => {
+    const options: GraphDefinitionOptions = {
+      marks: [
+        edges([{ id: 'down', from: 'low', to: 'tri' }], { source: 'from', target: 'to' }),
+        nodes<Person>(
+          [
+            { id: 'tri', x: 0, y: 0, name: 'Tri', shape: 'triangle' },
+            { id: 'low', x: 0, y: 192, shape: 'circle' },
+          ],
+          { x: 'x', y: 'y', size: 48, shape: (person) => person.shape ?? 'circle' },
+        ),
+      ],
+    }
+    const page = part(await unzip(await exportVsdx(mount(options))), 'visio/pages/page1.xml')
+    const tri = shapeByKey(page, 'tri')
+    const low = shapeByKey(page, 'low')
+    expect(numberOf(tri, 'Width')).toBeCloseTo((36 * Math.sqrt(3)) / 96, 4)
+    expect(numberOf(tri, 'Height')).toBeCloseTo(54 / 96, 4)
+    expect(numberOf(tri, 'PinY') - numberOf(low, 'PinY')).toBeCloseTo((192 + 9) / 96, 4)
+    expect(geometryRows(tri).map((row) => attributeOf(row, 'T'))).toEqual([
+      'MoveTo',
+      'LineTo',
+      'LineTo',
+      'LineTo',
+    ])
+    const edge = shapeByKey(page, 'down')
+    const top = Math.max(numberOf(edge, 'BeginY'), numberOf(edge, 'EndY'))
+    expect(top - numberOf(low, 'PinY')).toBeCloseTo((192 - 18) / 96, 3)
   })
 
   it('glues edges to their nodes', async () => {

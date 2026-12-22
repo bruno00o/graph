@@ -1,6 +1,12 @@
 import { gridDotScale, gridLevels } from '../core/background-grid'
 import { type BridgeSet, bridgeRadiusAt, bridgesPerSegment } from '../core/bridges'
-import { containerShape, type EdgeColumns, type NodeColumns, noColor } from '../core/columns'
+import {
+  containerShape,
+  type EdgeColumns,
+  type NodeColumns,
+  noColor,
+  triangleShape,
+} from '../core/columns'
 import { paperOnFill } from '../core/contrast'
 import { type Cubic, loopCurve, loopMinimum, loopReach, parallelCurve } from '../core/edge-curve'
 import { type EdgePaths, maxPathPoints } from '../core/edge-paths'
@@ -19,8 +25,15 @@ import {
   nodeBox,
   nodeTrim,
   nodeUnit,
+  placedShare,
   squareReach,
+  triangleBadgeBottom,
+  triangleBadgeTop,
+  triangleDistance,
+  triangleReach,
+  triangleSlope,
   trimsAsBox,
+  trimsByAngle,
 } from '../core/node-shape'
 import type { Positions } from '../core/positions'
 import type { Layer } from '../core/scene'
@@ -107,6 +120,22 @@ const haloBands = [1, 2 / 3, 1 / 3] as const
 const haloLevels = [5 / 6, 3 / 6, 1 / 6] as const
 const haloStroke = 2 * 1.6
 const badgeReach = [Math.SQRT1_2, squareReach, 0.6] as const
+
+function trianglePath(x: number, y: number, r: number, offset: number): string {
+  const round = Math.max(offset, 0)
+  const reach = r * triangleReach + Math.min(offset, 0) * 2
+  const wide = reach * triangleSlope
+  const low = y + reach / 2
+  const outX = round * triangleSlope
+  const outY = round / 2
+  const turn = (toX: number, toY: number) =>
+    round > 0 ? `A${num(round)} ${num(round)} 0 0 1 ${num(toX)} ${num(toY)}` : ''
+  return [
+    `M${num(x - outX)} ${num(y - reach - outY)}${turn(x + outX, y - reach - outY)}`,
+    `L${num(x + wide + outX)} ${num(low - outY)}${turn(x + wide, low + round)}`,
+    `L${num(x - wide)} ${num(low + round)}${turn(x - wide - outX, low - outY)}Z`,
+  ].join('')
+}
 const anchors = ['middle', 'start', 'end'] as const
 const transparent: Paint = { hex: '#000000', alpha: 0 }
 const markup = /[&<>"']/g
@@ -211,6 +240,7 @@ function crossing(
   high: number,
   rising: boolean,
   box: Readonly<NodeBox> | null = null,
+  triangle = false,
 ): number {
   let lo = low
   let hi = high
@@ -219,7 +249,9 @@ function crossing(
     const [px, py] = cubicPoint(curve, mid)
     const inside = box
       ? boxDistance(px - x, py - y, box.halfWidth, box.halfHeight, box.corner) < 0
-      : Math.hypot(px - x, py - y) < radius
+      : (triangle
+          ? triangleDistance(px - x, py - y, radius)
+          : Math.hypot(px - x, py - y) - radius) < 0
     if (inside === rising) lo = mid
     else hi = mid
   }
@@ -358,7 +390,7 @@ export function writeSvg(scene: SvgScene): string {
   const radius = (index: number) => screenRadius(nodes, index, zoom)
   const trimOf = (index: number, dx: number, dy: number) => {
     const length = Math.hypot(dx, dy)
-    if (!trimsAsBox(nodes, index) || length === 0) return radius(index)
+    if (!trimsByAngle(nodes, index) || length === 0) return radius(index)
     return nodeTrim(nodes, index, zoom, dx / length, dy / length)
   }
   const sourceScratch: NodeBox = { halfWidth: 0, halfHeight: 0, corner: 0 }
@@ -369,6 +401,7 @@ export function writeSvg(scene: SvgScene): string {
     trimsAsBox(nodes, index) ? endBox(nodes, index, zoom, out) : null
   const boxes = scene.containers?.boxes ?? null
   const isContainer = (index: number) => nodes.shape[index] === containerShape
+  const isTriangle = (index: number) => nodes.shape[index] === triangleShape
   const outside = (left: number, top: number, right: number, bottom: number) =>
     right < -margin || left > width + margin || bottom < -margin || top > height + margin
 
@@ -409,6 +442,7 @@ export function writeSvg(scene: SvgScene): string {
       const reach = r * diamondReach + offset * Math.SQRT2
       return `<path d="M${num(x)} ${num(y - reach)}L${num(x + reach)} ${num(y)}L${num(x)} ${num(y + reach)}L${num(x - reach)} ${num(y)}Z"`
     }
+    if (shape === triangleShape) return `<path d="${trianglePath(x, y, r, offset)}"`
     return `<circle cx="${num(x)}" cy="${num(y)}" r="${num(r + offset)}"`
   }
 
@@ -457,7 +491,9 @@ export function writeSvg(scene: SvgScene): string {
           ? `<rect x="${fine(0.5 - unit * squareReach)}" y="${fine(0.5 - unit * squareReach)}" width="${fine(unit * squareReach * 2)}" height="${fine(unit * squareReach * 2)}"/>`
           : shape === 2
             ? `<path d="M0.5 ${fine(0.5 - unit * diamondReach)}L${fine(0.5 + unit * diamondReach)} 0.5L0.5 ${fine(0.5 + unit * diamondReach)}L${fine(0.5 - unit * diamondReach)} 0.5Z"/>`
-            : `<circle cx="0.5" cy="0.5" r="${fine(unit)}"/>`
+            : shape === triangleShape
+              ? `<path d="M0.5 ${fine(0.5 - unit * triangleReach)}L${fine(0.5 + unit * triangleReach * triangleSlope)} ${fine(0.5 + (unit * triangleReach) / 2)}L${fine(0.5 - unit * triangleReach * triangleSlope)} ${fine(0.5 + (unit * triangleReach) / 2)}Z"/>`
+              : `<circle cx="0.5" cy="0.5" r="${fine(unit)}"/>`
       defs.push(`<clipPath id="${id}">${inner}</clipPath>`)
     }
     return id
@@ -551,10 +587,9 @@ export function writeSvg(scene: SvgScene): string {
     const haloReach = haloSpan(look.halo)
     const boxed = isBox(nodes, index)
     const box = nodeBox(nodes, index, nodeUnit(nodes, index, zoom), boxScratch)
-    const extentX =
-      (boxed ? box.halfWidth : r * diamondReach) + outlineWidth * Math.SQRT2 + haloReach
-    const extentY =
-      (boxed ? box.halfHeight : r * diamondReach) + outlineWidth * Math.SQRT2 + haloReach
+    const across = r * (isTriangle(index) ? triangleReach : diamondReach)
+    const extentX = (boxed ? box.halfWidth : across) + outlineWidth * Math.SQRT2 + haloReach
+    const extentY = (boxed ? box.halfHeight : across) + outlineWidth * Math.SQRT2 + haloReach
     if (outside(x - extentX, y - extentY, x + extentX, y + extentY)) return
     const shape = nodes.shape[index] ?? 0
     const src = nodes.image[index]
@@ -716,7 +751,7 @@ export function writeSvg(scene: SvgScene): string {
     const ux = length > 0 ? (dx - ax) / length : 1
     const uy = length > 0 ? (dy - ay) / length : 0
     const start = trimOf(source, ux, uy)
-    const end = length - trimOf(target, ux, uy)
+    const end = length - trimOf(target, -ux, -uy)
     const visible = end - start
     if (visible <= 0.5) return null
     const { startHead, endHead, startHalf, endHalf } = headSizes(
@@ -770,8 +805,8 @@ export function writeSvg(scene: SvgScene): string {
         : parallelCurve(ax, ay, dx, dy, bend)
     const sourceBox = endBoxOf(source, sourceScratch)
     const targetBox = endBoxOf(target, targetScratch)
-    const t0 = crossing(curve, ax, ay, sourceRadius, 0, 0.5, true, sourceBox)
-    const t1 = crossing(curve, dx, dy, targetRadius, 0.5, 1, false, targetBox)
+    const t0 = crossing(curve, ax, ay, sourceRadius, 0, 0.5, true, sourceBox, isTriangle(source))
+    const t1 = crossing(curve, dx, dy, targetRadius, 0.5, 1, false, targetBox, isTriangle(target))
     const visible = arcLength(curve, t0, t1)
     if (visible <= 0.5) return null
     const { startHead, endHead, startHalf, endHalf } = headSizes(
@@ -1012,7 +1047,9 @@ export function writeSvg(scene: SvgScene): string {
   const partsOf = (index: number): readonly EdgePart[] =>
     halvesAt(index) ? halvesParts : wholePart
 
-  function badgeFrame(index: number): { height: number; x: number; y: number } | null {
+  function badgeFrame(
+    index: number,
+  ): { height: number; x: number; y: number; upper: number } | null {
     if (isContainer(index)) {
       if (!boxes) return null
       const halfWidth = Math.max((boxes[index * 4] ?? 0) * zoom, 1.25)
@@ -1023,17 +1060,21 @@ export function writeSvg(scene: SvgScene): string {
         height: Math.min(short * 2 * 0.55, badgeLimit),
         x: halfWidth - inset,
         y: halfHeight - inset,
+        upper: 1,
       }
     }
     const diameter = drawnDiameter(nodes, index, zoom)
     const box = boxOf(index, sourceScratch)
     const x = box
       ? box.halfWidth - box.corner * boxBadgeInset
-      : (badgeReach[nodes.shape[index] ?? 0] ?? Math.SQRT1_2) * radius(index)
+      : (isTriangle(index)
+          ? triangleBadgeBottom
+          : (badgeReach[nodes.shape[index] ?? 0] ?? Math.SQRT1_2)) * radius(index)
     return {
       height: Math.min(diameter * 0.55, badgeLimit),
       x,
       y: box ? box.halfHeight - box.corner * boxBadgeInset : x,
+      upper: isTriangle(index) ? triangleBadgeTop / triangleBadgeBottom : 1,
     }
   }
 
@@ -1055,8 +1096,9 @@ export function writeSvg(scene: SvgScene): string {
       const font = height * badgeFont
       for (const badge of badges) {
         if (height < badge.minSize) continue
-        const cx = x + (badge.corner & 1 ? 1 : -1) * frame.x
-        const cy = y + (badge.corner & 2 ? 1 : -1) * frame.y
+        const share = badge.corner & 2 ? 1 : frame.upper
+        const cx = x + (badge.corner & 1 ? 1 : -1) * frame.x * share
+        const cy = y + (badge.corner & 2 ? 1 : -1) * frame.y * share
         const text =
           badge.text && height >= Math.max(badge.minSize, badgeTextMin) ? badge.text : null
         const words = text ? (measure.line(text, 500).width * font) / atlasFontSize : 0
@@ -1180,7 +1222,9 @@ export function writeSvg(scene: SvgScene): string {
     const look = nodeLookAt(index)
     const pixels = label.pixels
     const [dx, dy] = placementDirections[label.placement] ?? [0, 1]
-    const edge = screenExtent(nodes, boxes, index, zoom, dx !== 0 ? 0 : 1)
+    const edge =
+      screenExtent(nodes, boxes, index, zoom, dx !== 0 ? 0 : 1) *
+      placedShare(nodes.shape[index], label.placement)
     const reach = label.placement === 4 ? 0 : edge + Math.max(look.outlineWidth, 0) + labelGap
     const parts = labelParts(
       label,

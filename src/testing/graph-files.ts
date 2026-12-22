@@ -103,7 +103,7 @@ export function generateGraph(
           .padStart(2, '0')
       node.color = `#${channel()}${channel()}${channel()}`
     }
-    if (next() < 0.3) node.shape = pick(['circle', 'square', 'diamond'] as const)
+    if (next() < 0.3) node.shape = pick(['circle', 'square', 'diamond', 'triangle'] as const)
     if (next() < 0.3) {
       const start = Math.floor(next() * 1000)
       node.time = next() < 0.5 ? start : { start, end: start + 1 + Math.floor(next() * 100) }

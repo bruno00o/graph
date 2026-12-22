@@ -1,4 +1,4 @@
-import type { EdgeColumns, NodeColumns } from '../core/columns'
+import { type EdgeColumns, type NodeColumns, triangleShape } from '../core/columns'
 import { EdgePaths, type PathResult } from '../core/edge-paths'
 import type { Positions } from '../core/positions'
 import { nodeOutline, type Outline } from '../core/route-shape'
@@ -42,6 +42,8 @@ type Method =
   | { readonly kind: 'route'; readonly routing: EdgeRouting }
 
 const zoomDrift = 1.5
+const trianglePortAcross = 0.8
+const trianglePortDown = 0.7
 
 function sameSettings(a: EdgeBundling | EdgeRouting, b: EdgeBundling | EdgeRouting): boolean {
   return (
@@ -345,7 +347,11 @@ export class BundleHost {
     if (serial === this.#serial) this.#run = run
   }
 
-  #obstacles(capacity: number): { extents: Float32Array; parents: Int32Array } {
+  #obstacles(capacity: number): {
+    extents: Float32Array
+    parents: Int32Array
+    ports?: Float32Array
+  } {
     const { nodes, positions, holder } = this.#context
     const boxes = this.#context.boxes()
     const zoom = this.#context.zoom()
@@ -353,15 +359,21 @@ export class BundleHost {
     const extents = new Float32Array(capacity * 2)
     const parents = new Int32Array(capacity).fill(-1)
     const outline = this.#outline
+    let ports: Float32Array | null = null
     for (let index = 0; index < Math.min(capacity, nodes.capacity); index++) {
       if (nodes.alive[index] !== 1) continue
       if (!nodeShown(nodes, index, sight)) continue
       nodeOutline(nodes, boxes, index, positions.x(index), positions.y(index), zoom, outline)
       extents[index * 2] = outline.halfWidth
       extents[index * 2 + 1] = outline.halfHeight
+      if (outline.shape === triangleShape) {
+        ports ??= new Float32Array(capacity * 2)
+        ports[index * 2] = outline.radius * trianglePortAcross
+        ports[index * 2 + 1] = outline.radius * trianglePortDown
+      }
       parents[index] = holder(index)
     }
-    return { extents, parents }
+    return ports ? { extents, parents, ports } : { extents, parents }
   }
 
   #shape(result: PathResult): void {

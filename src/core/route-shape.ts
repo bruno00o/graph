@@ -1,5 +1,5 @@
-import { boxShape, containerShape, type NodeColumns } from './columns'
-import { boxDistance, worldLength } from './node-shape'
+import { boxShape, containerShape, type NodeColumns, triangleShape } from './columns'
+import { boxDistance, shapeExtent, triangleDistance, worldLength } from './node-shape'
 
 export interface Outline {
   x: number
@@ -49,8 +49,9 @@ export function nodeOutline(
     out.halfHeight = boxes[index * 4 + 1] ?? radius
   } else {
     const half = shape === 1 ? radius * squareShare : shape === 2 ? radius * diamondShare : radius
-    out.halfWidth = half
-    out.halfHeight = half
+    const { side, top } = shapeExtent(shape)
+    out.halfWidth = half * side
+    out.halfHeight = half * top
   }
   return out
 }
@@ -60,13 +61,16 @@ function inside(outline: Outline, x: number, y: number): boolean {
   const dy = Math.abs(y - outline.y)
   if (outline.shape === 0) return dx * dx + dy * dy < outline.radius * outline.radius
   if (outline.shape === 2) return dx + dy < outline.radius * diamondShare
+  if (outline.shape === triangleShape) {
+    return triangleDistance(dx, y - outline.y, outline.radius) < 0
+  }
   if (outline.shape === boxShape) {
     return boxDistance(dx, dy, outline.halfWidth, outline.halfHeight, outline.corner) < 0
   }
   return dx < outline.halfWidth && dy < outline.halfHeight
 }
 
-function exit(
+export function exit(
   outline: Outline,
   x: number,
   y: number,
