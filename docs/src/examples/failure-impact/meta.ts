@@ -13,6 +13,7 @@ export default {
     'multilayer',
     'marks',
     'states#part-of-a-merged-edge-in-a-state',
+    'states#dash-edges-and-shapes',
     'transformations#open-one-merged-edge',
   ],
 } satisfies ExampleMeta

@@ -304,7 +304,7 @@ const definition = defineGraph({
 
 ### Style states beyond a highlight
 
-A state style takes `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, `raise`, `hide` and `others`, plus `badges` for nodes and `partial` for the edges of a free state (styling skill). Shapes take `opacity`, `fill`, `stroke`, `strokeWidth`, `label`, `labelColor`, `raise`, `hide` and `others`. Declare states in `defineGraph({ states })` and fill them by key (core skill).
+A state style takes `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label`, `labelColor`, `flow`, `raise`, `hide` and `others`, plus `badges` for nodes, `dash` for edges and `partial` for the edges of a free state (styling skill). Shapes take `opacity`, `fill`, `stroke`, `strokeWidth`, `dash`, `label`, `labelColor`, `raise`, `hide` and `others`. Declare states in `defineGraph({ states })` and fill them by key (core skill).
 
 ```ts
 import { defineGraph, edges, mountGraph, nodes } from '@bruno00o/graph'

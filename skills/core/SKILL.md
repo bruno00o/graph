@@ -241,7 +241,7 @@ graph.selection.set({ nodes: ['n3'] })
 graph.selection.clear()
 ```
 
-- Style properties: `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label` (`true`, `false` or `'always'`), `labelColor`, `flow`, `raise`, `hide`, `partial` (edges of a free state) and `others`, the style of every element outside a state that has members. The interaction skill covers `others`, `raise`, `hide` and `halo`; the styling skill `partial`.
+- Style properties: `opacity`, `fill`, `stroke`, `strokeWidth`, `outline`, `outlineWidth`, `halo`, `label` (`true`, `false` or `'always'`), `labelColor`, `flow`, `dash` (edges and shapes: `'solid'`, `'dashed'` or `'dotted'`), `raise`, `hide`, `partial` (edges of a free state) and `others`, the style of every element outside a state that has members. The interaction skill covers `others`, `raise`, `hide` and `halo`; the styling skill `partial`.
 - `selected`, `hovered` and `focused` are built in. Declaring one restyles it; their members change through `graph.selection` and user input, not `graph.states`.
 - When several states set one property, the first wins: `selected`, `hovered`, `focused`, then your states in declaration order.
 - A key may join a state before its element exists; the element takes the style when it arrives.

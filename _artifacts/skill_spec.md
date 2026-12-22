@@ -542,6 +542,10 @@ Lanes per section of followed edges (PR 403), chains and lanes computed in slice
 
 Every skill was rewritten for the agent that reads it: one rule per bullet, the rule before its reason, each fact in one place, and measures only where they decide something. No option or trap changed. Rare cases left the skills for reference files: `layouts/custom-layout`, `edges/follow`, `edges/shrinking-widths`, `groups/two-way-lines`, `paths/ways-out`, `tanstack-db/persist-positions`, `file-formats/csv-and-dot`, `file-formats/writing`, `headless/fonts`, `export/diagrams` and `export/png-without-a-page`. A mistake moves with its subject, so the count of a skill includes those of its references. Failure modes removed: `edges` (a constant color in `color`, kept in `core` and `styling`) and `interaction` (a `wheelGlide` that is not a number, which the types say).
 
+### Dash of a state
+
+`dash` in a state look. Failure mode removed: `styling` (one, 17 to 16: `dash` refused in a state look, now false). Sentences changed: `core` and `interaction` (properties of a state look), `edges` (states that set a dash, a flow that keeps its dashes), `shapes`, `styling/references/partly-in-a-state.md` and `styling/references/restyle-a-few-elements.md`. No reference added.
+
 ## Coverage and batch history
 
 - 0.22.0, foundation: Intent 0.5.6 set up (single package, records in `_artifacts/`), CI workflow, packaging, consumer docs page `agent-skills`, full plan of eighteen skills, and the `core` and `react` skills written from `src/` and the docs at commit 651f9b7. Both skills pass `intent validate` with typechecked examples, including four `expect-error` fences. Fresh consumer and discovery checks are recorded in the review state evidence. Before merge, the pull request gate moved to validation only, with the source review before each release.

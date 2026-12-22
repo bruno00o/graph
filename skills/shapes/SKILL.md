@@ -257,7 +257,7 @@ graph.states.add('gone', { shapes: ['pond'] })
 console.log(graph.states.has('flagged', { kind: 'shape', key: 'north' }))
 ```
 
-- A shape state restyles `fill`, `stroke`, `strokeWidth`, `opacity`, `label` and `labelColor`, and takes `raise`, `hide` and `others`. A raised shape draws above the other shapes, still under containers, hulls, edges and nodes.
+- A shape state restyles `fill`, `stroke`, `strokeWidth`, `dash`, `opacity`, `label` and `labelColor`, and takes `raise`, `hide` and `others`. A raised shape draws above the other shapes, still under containers, hulls, edges and nodes.
 - `others` crosses kinds in both directions: `selected: { others: { opacity: 0.2 } }` dims everything outside the selected zone, and dims the zones when a node is selected.
 - To dim everything only while a zone is selected, declare a free state with `others` and fill it from `selectionchange` with `{ shapes: selection.shapes }`, clearing it when the list is empty.
 - To dim some kinds only, give `others` by kind: `{ nodes: { others: { opacity: 0.2 } } }` leaves every zone as it is.

@@ -79,8 +79,9 @@ const definition = defineGraph({
     down: {
       stroke: 'var(--graph-cat-4)',
       strokeWidth: 3.5,
+      dash: 'dotted',
       raise: true,
-      partial: { strokeWidth: 1.5, opacity: 0.8 },
+      partial: { strokeWidth: 1.5, dash: 'solid', opacity: 0.8 },
     },
   },
   support: { carriers: 'carrier', carried: 'payload' },

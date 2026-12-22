@@ -204,7 +204,7 @@ defineGraph({
 graph.states.set('flagged', { nodes: ['a'], shapes: ['north'] })
 ```
 
-`fill`, `stroke`, `strokeWidth` and `opacity` restyle a shape, and `label` and `labelColor` its [label](#labels); `halo` and the other node and edge properties do not apply. `raise` draws a shape after the other shapes and picks it first among them: it still stays under containers, hulls, edges and nodes. `hide` removes a shape everywhere: drawing, picking, the lasso, `count().shown` and the exports.
+`fill`, `stroke`, `strokeWidth`, `dash` and `opacity` restyle a shape, and `label` and `labelColor` its [label](#labels); `halo` and the other node and edge properties do not apply. `raise` draws a shape after the other shapes and picks it first among them: it still stays under containers, hulls, edges and nodes. `hide` removes a shape everywhere: drawing, picking, the lasso, `count().shown` and the exports.
 
 `others` crosses kinds: a state whose members are nodes styles the shapes outside it, and a shape member activates a state for every kind. To dim the nodes around a selected zone, and not the other zones, give `others` by kind:
 

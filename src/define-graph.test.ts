@@ -5,6 +5,7 @@ import type { TiltDefinition, TiltEngine } from './core/tilt-engine'
 import {
   defineGraph as definePublic,
   type EdgeBundling,
+  type EdgeDash,
   type EdgeRouting,
   edges,
   type GraphDefinitionOptions,
@@ -603,6 +604,30 @@ describe('defineGraph', () => {
       states: { down: { opacity: 0.5, partial: { strokeWidth: 3 } } },
     })
     expect((every.states.down as NodeStateStyle).partial).toEqual({ strokeWidth: 3 })
+  })
+
+  it('refuses an unknown dash of a state, in others and in partial too', () => {
+    for (const dash of ['wavy', null, 1, 'toString'] as unknown as EdgeDash[]) {
+      const states = [
+        { found: { dash } },
+        { found: { others: { dash } } },
+        { found: { partial: { dash } } },
+        { found: { edges: { dash } } },
+        { found: { shapes: { others: { dash } } } },
+      ]
+      for (const each of states) {
+        expect(() => defineGraph({ marks: [], states: each })).toThrow(
+          "defineGraph: the dash of a state must be 'solid', 'dashed' or 'dotted'",
+        )
+      }
+    }
+    const definition = resolvedOf(
+      defineGraph({
+        marks: [],
+        states: { found: { dash: 'dotted', others: { dash: undefined } } },
+      }),
+    )
+    expect(definition.states.found).toEqual({ dash: 'dotted', others: {} })
   })
 
   it('checks the halo width of states and freezes the halo', () => {

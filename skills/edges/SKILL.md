@@ -115,7 +115,8 @@ edges(links, {
 
 - `true` is 40 screen pixels per second, a number is that speed, negative flows toward the source, and `false`, `0` and `null` stop it.
 - A solid edge flows as dashes, a dashed edge moves its own pattern, and arrowheads stay still. `prefers-reduced-motion` freezes it.
-- A state can start flows without touching data: `states: { path: { flow: true } }`.
+- A state can start flows or change the pattern without touching data: `states: { path: { flow: true }, planned: { dash: 'dotted' } }`.
+- An edge that flows keeps dashes even in a state with `dash: 'solid'`. Add `flow: false` to that state to draw a plain line.
 - The graph draws frames only while a flowing edge is on screen.
 
 ### Widths that shrink when zooming out
@@ -163,7 +164,7 @@ edges(exchanges, {
 - End `color` and `width` go through the scales of the mark, shared with the edge's own `color` and `width`: they widen the extent, take categories and appear in the legend. `stroke`, number literals and `raw()` skip the scale, as on the edge.
 - Arrow heads take the color and width of their end; dash patterns and flows run on across the split.
 - End labels sit near their node, past the arrow head, only when they fit. With a `background` they read as badges.
-- States, selection and looks hold whole edges: a `stroke` or `strokeWidth` there applies to both ends. Read `target.end` (`'source'` or `'target'`) in a `pointerenter` handler to know which end is under the pointer.
+- States, selection and looks hold whole edges: a `stroke`, a width or a `dash` there applies to both ends. Read `target.end` (`'source'` or `'target'`) in a `pointerenter` handler to know which end is under the pointer.
 - Every geometry splits the same way: curves, loops, bundled and routed paths, waypoints, great circles, and the exports.
 
 ### Waypoints
@@ -348,7 +349,7 @@ They draw where their own geometry puts them, so a graph full of waypoint edges 
 
 ### MEDIUM Expecting a state to style one end of an edge
 
-An end has no key of its own, so a state with `stroke` or `strokeWidth` recolors both ends. To highlight an end, read `target.end` from the `pointerenter` payload and style that end from your data. The exception is the two halves of a merged two-way line (`halves`, groups skill): each half takes the states of the edges of its direction.
+An end has no key of its own, so a state with `stroke`, `strokeWidth` or `dash` restyles both ends. To highlight an end, read `target.end` from the `pointerenter` payload and style that end from your data. The exception is the two halves of a merged two-way line (`halves`, groups skill): each half takes the states of the edges of its direction.
 
 ### MEDIUM Routing with the wrong `axis`, or without the layout it expects
 

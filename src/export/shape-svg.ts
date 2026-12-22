@@ -87,7 +87,7 @@ export function writeShapesSvg(store: ShapeStore, pen: ShapeSvgPen): string {
     const alpha = color.alpha * look.opacity
     if (width <= 0 || alpha <= 0) return
     const tone = paintAttribute('stroke', { hex: color.hex, alpha })
-    const dash = store.dash[index] ?? 0
+    const dash = look.dash
     const pieces = strokes(index)
     if (dash === 0) {
       const d = pieces.map(([path]) => path).join('')

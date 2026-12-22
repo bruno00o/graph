@@ -10,7 +10,7 @@ Functions of a mark compare by identity, so a mark rebuilt with new functions re
 | Styles the rest | With `others` | No | No |
 
 - The three cost about the same on a few elements (10 to 20 ms for 1 % of 100,000 nodes). When most elements change at once, a state is the cheapest and `refresh` the most expensive.
-- A state carries no value per element, and no `size`, `dash`, `arrow`, image or label text.
+- A state carries no value per element, and no `size`, `arrow`, image or label text.
 - A look (core skill, `references/looks.md`) never goes through a scale. Where two looks set the same property, the first name declared wins, property by property, and corner by corner for badges.
 - The order is mark, looks, states: a selected element shows the selection over its look.
 

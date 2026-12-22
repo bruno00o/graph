@@ -34,6 +34,7 @@ export interface ResolvedStateStyle {
   readonly outlineWidth?: number | undefined
   readonly labelColor?: number | undefined
   readonly flow?: number | undefined
+  readonly dash?: number | undefined
   readonly raise?: boolean | undefined
   readonly hide?: boolean | undefined
 }
@@ -458,6 +459,7 @@ export class StateBuffers {
     this.labels[at] = style?.labelColor ?? noPaint
     this.labels[at + 1] = style?.flow === undefined ? noPaint : floatWord(style.flow)
     this.labels[at + 2] = style?.haloColor ?? noPaint
+    this.labels[at + 3] = style?.dash ?? noPaint
   }
 
   setStyle(

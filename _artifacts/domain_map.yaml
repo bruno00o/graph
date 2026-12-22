@@ -2531,15 +2531,6 @@ skills:
         source: src/define-graph.ts, docs/content/docs/(guide)/states.mdx
         priority: MEDIUM
         status: active
-      - mistake: Dashing the edges of a state
-        mechanism: A state look has no dash, only flow moves dashes along edges, and the types refuse dash in a state style.
-        wrong_pattern: |
-          states: { down: { edges: { dash: 'dashed' } } }
-        correct_pattern: |
-          edges(links, { source: 'from', target: 'to', dash: 'dashed' }), states: { down: { edges: { flow: true } } }
-        source: src/types.ts, docs/content/docs/(guide)/states.mdx
-        priority: MEDIUM
-        status: active
   - name: tools
     slug: tools
     domain: tools-and-output
