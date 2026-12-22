@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.9.1](https://github.com/bruno00o/graph/compare/1.9.0...1.9.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* end a bundling or routing run that fails ([#432](https://github.com/bruno00o/graph/issues/432)) ([27f27be](https://github.com/bruno00o/graph/commit/27f27be2e5552c565cb8e68546cc0aa70daeb485))
+* end every layout run started from layoutend ([#426](https://github.com/bruno00o/graph/issues/426)) ([e253cf3](https://github.com/bruno00o/graph/commit/e253cf31a3ae270fd710c82bd76e7ad49ac2a69c))
+* finish routing while the data changes ([#434](https://github.com/bruno00o/graph/issues/434)) ([93a53f3](https://github.com/bruno00o/graph/commit/93a53f3d254399fbced2eb67c938a3e1fcddb71f))
+* keep pointer events after suspend or a surface change ([#433](https://github.com/bruno00o/graph/issues/433)) ([d802a6b](https://github.com/bruno00o/graph/commit/d802a6bcf9729f5487d443af69a730f1e793fc6a))
+* keep the other rows when one row cannot be read ([#423](https://github.com/bruno00o/graph/issues/423)) ([6f598f8](https://github.com/bruno00o/graph/commit/6f598f8c81167225d09d40edf572e5bfc944c343))
+* keep the title of an open group when zoomed inside ([#425](https://github.com/bruno00o/graph/issues/425)) ([93f1ebd](https://github.com/bruno00o/graph/commit/93f1ebddf1160635fe4948ed281656bbb2759155))
+* keep the view finite with very large coordinates ([#430](https://github.com/bruno00o/graph/issues/430)) ([1b9866d](https://github.com/bruno00o/graph/commit/1b9866d2751eb832768abdb3f5531acb4fbafa49))
+* mount without a resize observer ([#427](https://github.com/bruno00o/graph/issues/427)) ([ae510ca](https://github.com/bruno00o/graph/commit/ae510cadd9a46e85d6e98ff6832a0cb2364bacfb))
+* place a node added during an animation where its data says ([#429](https://github.com/bruno00o/graph/issues/429)) ([17267ae](https://github.com/bruno00o/graph/commit/17267ae84da2d720453df6d20b9cfbd3a210a5bd))
+* put a shape back when the tool changes during a drag ([#421](https://github.com/bruno00o/graph/issues/421)) ([70743d4](https://github.com/bruno00o/graph/commit/70743d43193e6e1d3b82d7f831fa4a250c42f11b))
+* read legend colors as colors only ([#420](https://github.com/bruno00o/graph/issues/420)) ([f159a08](https://github.com/bruno00o/graph/commit/f159a08e106e820e326c7786122e100c89c02c4d))
+* read long numbers, runs of spaces and deep nesting without freezing the page ([#424](https://github.com/bruno00o/graph/issues/424)) ([86be5ea](https://github.com/bruno00o/graph/commit/86be5ea54f5564b8e7ed9bf85b6aeb65a3305c9e))
+* type groups made from a live collection ([#422](https://github.com/bruno00o/graph/issues/422)) ([2490e81](https://github.com/bruno00o/graph/commit/2490e81ccf7996defd19f4d649340c7ae0982055))
+* undo a graph that fails to mount or update ([#435](https://github.com/bruno00o/graph/issues/435)) ([b5900fb](https://github.com/bruno00o/graph/commit/b5900fb67e1f07e3d8970758942ec0e53e46b576))
+
 ## [1.9.0](https://github.com/bruno00o/graph/compare/1.8.0...1.9.0) (2026-12-22)
 
 
