@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.9.0](https://github.com/bruno00o/graph/compare/1.8.0...1.9.0) (2026-12-22)
+
+
+### Features
+
+* dash edges and shapes by state ([#415](https://github.com/bruno00o/graph/issues/415)) ([fe404ef](https://github.com/bruno00o/graph/commit/fe404efddae9ff5b5c801b94fe8cc86ccb7d975b))
+* draw nodes as triangles ([#414](https://github.com/bruno00o/graph/issues/414)) ([0e3b835](https://github.com/bruno00o/graph/commit/0e3b835e464d7226a437ac6a42e110592addb65b))
+
+
+### Bug Fixes
+
+* straighten followed edges that cross layers while tilted ([#411](https://github.com/bruno00o/graph/issues/411)) ([6eb9a14](https://github.com/bruno00o/graph/commit/6eb9a1466a0023500a36f8e4d817f7357431639f))
+
 ## [1.8.0](https://github.com/bruno00o/graph/compare/1.7.0...1.8.0) (2026-12-19)
 
 
