@@ -9,9 +9,10 @@ import type {
   MarkName,
   NodeMark,
 } from '../types'
-import { isKey, toAccessor } from './accessor'
+import { isKey } from './accessor'
 import { boxShape, containerShape, type NodeColumns, noColor, triangleShape } from './columns'
 import type { GraphModel } from './graph-model'
+import { guarded, guardedAccessor } from './guarded'
 import {
   HullScratch,
   hullOutline,
@@ -151,7 +152,7 @@ function sameKeys(a: readonly Key[], b: readonly Key[]): boolean {
 function toSpec(hull: Hull): Spec {
   const options = hull.options
   const mark = 'nodes' in options && isMark(options.nodes) ? options.nodes : null
-  const by = 'by' in options && options.by !== undefined ? toAccessor(options.by) : null
+  const by = 'by' in options && options.by !== undefined ? guardedAccessor(options.by) : null
   const padding = options.padding ?? defaultPadding
   const strokeWidth = options.strokeWidth ?? defaultStrokeWidth
   const keys = 'nodes' in options && !isMark(options.nodes) ? [...new Set(options.nodes)] : []
@@ -181,7 +182,7 @@ function labelSpec(label: HullOptions['label']): LabelSpec | null {
   const size = given.size ?? 0
   const maxWidth = given.maxWidth ?? 0
   return {
-    text: given.text,
+    text: typeof given.text === 'function' ? guarded(given.text) : given.text,
     color: given.color,
     background: given.background,
     size: size > 0 && Number.isFinite(size) ? size : 0,
@@ -192,7 +193,7 @@ function labelSpec(label: HullOptions['label']): LabelSpec | null {
 }
 
 function colorOf(option: ColorOption, value: Key | undefined): string | undefined {
-  if (typeof option === 'function') return value === undefined ? undefined : option(value)
+  if (typeof option === 'function') return value === undefined ? undefined : guarded(option)(value)
   return typeof option === 'string' && option !== '' ? option : undefined
 }
 

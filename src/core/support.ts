@@ -1,6 +1,7 @@
 import type { EdgeMark, Key, Mark, SupportWalk, SupportWalkOptions } from '../types'
-import { isKey, toAccessor } from './accessor'
+import { isKey } from './accessor'
 import type { GraphChanges, GraphModel } from './graph-model'
+import { guardedAccessor } from './guarded'
 import type { AnyIssue } from './issues'
 
 type Read = (datum: unknown) => unknown
@@ -155,7 +156,7 @@ export class SupportIndex {
     let read = this.#readers.get(mark)
     if (read === undefined) {
       const channel = mark.options.supportedBy
-      read = channel === undefined ? null : toAccessor<unknown, unknown>(channel)
+      read = channel === undefined ? null : guardedAccessor<unknown, unknown>(channel)
       this.#readers.set(mark, read)
     }
     return read

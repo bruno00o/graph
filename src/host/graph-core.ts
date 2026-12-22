@@ -4,6 +4,7 @@ import { compileEdgeMark } from '../core/compile-mark'
 import { type FollowContext, type FollowHost, followState } from '../core/follow'
 import type { GlobeCamera } from '../core/globe'
 import { createGraphModel, type GraphChanges, type GraphModel } from '../core/graph-model'
+import { startBatch } from '../core/guarded'
 import type { Hierarchy } from '../core/hierarchy'
 import { cutOf, noEntries } from '../core/history'
 import type { ContainerSource } from '../core/hull-layer'
@@ -1209,6 +1210,7 @@ export function createGraphCore<
     if (!scheduler.needsFlush || flushing) return
     scheduler.needsFlush = false
     flushing = true
+    startBatch()
     try {
       flushChanges()
     } finally {
