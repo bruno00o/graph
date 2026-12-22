@@ -3,7 +3,7 @@ title: GraphInstance
 description: The object returned by mountGraph, and by the ref of the Graph component.
 ---
 
-A `GraphInstance` is a [`GraphCore`](/docs/api/graph-core) with the element, the focus, the lens, the anchors, `drawn`, `suspend` and `resume`. `S` is the union of the state names and `M` the union of the marks of the definition. They type the state methods, and the targets of `pick`, `focus.get`, the events and the store. `update` takes a definition of the same marks, or of fewer. See [TypeScript](/docs/typescript).
+A `GraphInstance` is a [`GraphCore`](/docs/api/graph-core) with the element, the focus, the lens, the anchors, `drawn`, `suspend` and `resume`. `S` is the union of the state names and `M` the union of the marks of the definition. They type the state methods, and the targets of `pick`, `focus.get`, the events and the store. `update` takes a definition of the same marks, or of fewer. See [TypeScript](/docs/typescript). When a definition throws as it is applied, `update` throws that error and the graph keeps the definition it had; give the same one again once it can be read.
 
 Data changes, from `update` or from a live source, are applied at the next frame. Every method that reads or moves elements by key or by point applies them first, so it sees the data you just passed: `pick`, `neighbors`, `edgesOf`, `endpoints`, `datumOf`, `history.of`, `issues`, `count`, `shown`, `isShown`, `view.fit`, `focus.set`, `positions`, `groups`, `paths`, `support`, `layout.run`, `bundling.run` and `routing.run`. When nothing is pending, this costs nothing. States and the selection hold keys, with or without an element, so they need no data.
 
@@ -110,7 +110,7 @@ Every member stays callable after `destroy`, and none throws. Reads answer from 
 | `layout.compute` | Rejects with `signal.reason`, also while it computes at `destroy` |
 | `drawn`, `loaded` | Reject with `signal.reason` |
 | [`exportPng`, `exportSvg`](/docs/api/export) and [`exportMapPng`](/docs/api/map) | Reject with an error |
-| [`mountMinimap`](/docs/api/minimap), [`createLegend`](/docs/api/legend), [`createTimeline`](/docs/api/timeline) | Return a companion already destroyed: empty, it holds no worker, observer or timer, never changes and never plays |
+| [`mountMinimap`](/docs/api/minimap), [`createLegend`](/docs/api/legend), [`createTimeline`](/docs/api/timeline), [`createHoverPreview`](/docs/api/preview) | Return a companion already destroyed: empty, it holds no worker, observer or timer, never changes and never plays |
 
 A graph mounted with a signal already aborted comes back in this state: nothing is mounted, its element is never added to the page, and a warning is logged in development. Its store holds the view, the selection, the states, the folded groups, the time window and the hidden layers of the options.
 

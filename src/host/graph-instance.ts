@@ -946,7 +946,8 @@ export interface GraphCore<
    * `onTimeChange`, `onLayerChange`, `onMergeChange`, controlled `selection`, controlled
    * `folded`, controlled `view`, controlled `time`, controlled `hiddenLayers` or controlled
    * `openMerges`. Positions, view and selection stay.
-   * Throws a `RangeError`, and applies nothing, for a controlled `view` that is not finite.
+   * Throws a `RangeError`, and applies nothing, for a controlled `view` that is not finite. When
+   * a definition throws as it is applied, throws that error and keeps the previous definition.
    */
   update(options: GraphCoreUpdateOptions<S, M, L>): void
   /**
@@ -1008,7 +1009,8 @@ export interface GraphInstance<
    * controlled `openMerges`. Positions, view and
    * selection stay. With a new `surface`, a `view` given alongside is the view to take there,
    * controlled or not. Throws a `RangeError`, and applies nothing, for a controlled `view` or a
-   * `view` given with a new `surface` that is not finite.
+   * `view` given with a new `surface` that is not finite. When a definition throws as it is
+   * applied, throws that error and keeps the previous definition.
    */
   update(options: GraphUpdateOptions<S, M, L>): void
 }

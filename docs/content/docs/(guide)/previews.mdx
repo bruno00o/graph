@@ -107,7 +107,7 @@ Give the element its size and look in CSS. It sits on `side` of the target (`'to
 
 `inner` is the graph drawn in the element. The preview suspends it while closed and resumes it when it opens, so it holds a WebGL context only while it shows (see [Suspension](/docs/vanilla#suspend)). After an opening, the element stays hidden until the inner graph has drawn a frame, so it never shows the content of the previous group: mount it with `keepFrame: false`. One inner graph serves every target: update its definition when the target changes, the store notifies before it resumes.
 
-The element takes the pointer: the inner graph can be hovered, selected and zoomed, and its wheel stays inside. Only one preview per graph: a second one throws until the first is destroyed. The destruction of the graph destroys the preview.
+The element takes the pointer: the inner graph can be hovered, selected and zoomed, and its wheel stays inside. Only one preview per graph: a second one throws until the first is destroyed. The destruction of the graph destroys the preview, and a preview created on a destroyed graph never opens.
 
 ### On a map
 
