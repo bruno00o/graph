@@ -156,6 +156,8 @@ The bundling reports one polyline per listed edge, in the same order, through `e
 
 <api-table path="index.ts" name="BundleListener" />
 
+A computation that fails calls `fail(error)` in place of `end`, and an error thrown by `start` counts as a failure. Either way, the graph keeps the edges as they are drawn, `running` goes back to `false` in the store, `run()` resolves to `false` and the error goes to `reportError`, as for an event handler.
+
 <api-table path="index.ts" name="BundleRun" />
 
 `start` returns a `BundleRun`, which the graph stops when nodes move before the paths arrive or when the bundling changes. Two bundlings with the same `name`, `maxEdges` and `options`, compared one by one, are equal for the graph: a new definition with an equal bundling does not compute again, and a new `strength` alone eases the drawn edges to it.

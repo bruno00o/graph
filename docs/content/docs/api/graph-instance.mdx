@@ -323,13 +323,13 @@ type LayoutOthers = 'anchors' | 'ignored'
 
 <api-table path="index.ts" name="GraphBundling" />
 
-Bundles are computed on their own once nodes stand still. `run` computes them now, without waiting, from the current positions. It resolves to `false` when the definition has no `bundling`, when more edges than `maxEdges` would be bundled, or when the run is replaced. See [Edge bundling](/docs/bundling).
+Bundles are computed on their own once nodes stand still. `run` computes them now, without waiting, from the current positions. It resolves to `false` when the definition has no `bundling`, when more edges than `maxEdges` would be bundled, when the run is replaced, or when it fails. See [Edge bundling](/docs/bundling).
 
 ## Routing
 
 <api-table path="index.ts" name="GraphRouting" />
 
-Routes are computed on their own once nodes stand still. `run` routes now, from the current positions, and resolves to `false` when the definition has no `routing`, when more edges than `maxEdges` would be routed, or when the run is replaced. See [Edge routing](/docs/routing).
+Routes are computed on their own once nodes stand still. `run` routes now, from the current positions, and resolves to `false` when the definition has no `routing`, when more edges than `maxEdges` would be routed, when the run is replaced, or when it fails. See [Edge routing](/docs/routing).
 
 ## Time
 

@@ -2467,6 +2467,12 @@ export interface BundlePaths {
 export interface BundleListener {
   /** Reports the paths, once. */
   end(paths: BundlePaths): void
+  /**
+   * Reports that the computation failed with `error`, in place of `end`, once. The graph keeps the
+   * edges as they are drawn, resolves `run()` to `false` and reports the error like one thrown by
+   * an event handler. An error thrown by `start` does the same.
+   */
+  fail?(error: unknown): void
 }
 
 /**

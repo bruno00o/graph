@@ -446,8 +446,8 @@ export interface GraphLayout<M extends Mark = Mark> {
 export interface GraphBundling {
   /**
    * Applies pending data changes, then bundles the edges now, from the current positions. Resolves
-   * to `true` once the new bundles are drawn and `false` when the run is replaced or there is no
-   * bundling to run.
+   * to `true` once the new bundles are drawn and `false` when the run is replaced or fails, or when
+   * there is no bundling to run.
    */
   run(): Promise<boolean>
 }
@@ -460,8 +460,8 @@ export interface GraphBundling {
 export interface GraphRouting {
   /**
    * Applies pending data changes, then routes the edges now, from the current positions. Resolves
-   * to `true` once the new routes are drawn and `false` when the run is replaced or there is no
-   * routing to run.
+   * to `true` once the new routes are drawn and `false` when the run is replaced or fails, or when
+   * there is no routing to run.
    */
   run(): Promise<boolean>
 }
