@@ -62,13 +62,13 @@ export interface LayoutSession extends LayoutSettings {
   readonly layout: Layout | null
   readonly name: string
   readonly partial: boolean
-  readonly movable: Uint8Array
+  movable: Uint8Array
   readonly auto: boolean
   readonly resolve: (completed: boolean) => void
   readonly scope: ((index: number) => boolean) | null
   readonly scoped: boolean
   readonly rerun: ReadonlySet<number> | null
-  readonly inner: readonly number[] | null
+  inner: readonly number[] | null
   run: LayoutRun | null
   carry: number
   carried: boolean
@@ -439,8 +439,18 @@ export class LayoutHost {
     }
     for (const index of revealed.growing) this.#growth.add(index)
     this.#ledger?.forget(changes.nodes.removed)
+    this.#forget(changes.nodes.removed)
     this.#follow(changes, revealed)
     if (!this.#waited) this.#growth.clear()
+  }
+
+  #forget(removed: readonly { readonly index: number }[]): void {
+    const current = this.session
+    if (!current || removed.length === 0) return
+    const movable = current.movable.slice()
+    for (const { index } of removed) if (index < movable.length) movable[index] = 0
+    current.movable = movable
+    current.inner = current.inner?.filter((index) => movable[index] === 1) ?? null
   }
 
   #follow(changes: GraphChanges, revealed: Revealed): void {
