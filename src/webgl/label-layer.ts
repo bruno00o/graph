@@ -73,7 +73,9 @@ import {
 
 export { glyphStride, labelLevel }
 
-const cell = 8
+const smallestCell = 8
+const mostCells = 2 ** 27
+const mostTiltedCells = 2 ** 24
 const maxLabels = 4000
 const edgeGlyph = 8
 const platedGlyph = 4
@@ -815,6 +817,7 @@ export class LabelLayer {
   planeAnchors: Float32Array = new Float32Array(0)
   #occupancy: Uint8Array = new Uint8Array(0)
   #tiltMask: TiltLabelMask | null = null
+  #cell = smallestCell
   #cols = 0
   #rows = 0
   readonly #anchor: EdgeAnchor = { x: 0, y: 0, ax: 1, ay: 0, room: 0 }
@@ -835,7 +838,23 @@ export class LabelLayer {
     this.#endExtents.forget(index * 2 + 1)
   }
 
+  #divide(width: number, height: number, most: number): number {
+    let cell = smallestCell
+    let cols = Math.ceil(width / cell) + 1
+    let rows = Math.ceil(height / cell) + 1
+    while (cols * rows > most) {
+      cell *= 2
+      cols = Math.ceil(width / cell) + 1
+      rows = Math.ceil(height / cell) + 1
+    }
+    this.#cell = cell
+    this.#cols = cols
+    this.#rows = rows
+    return cols * rows
+  }
+
   #claimBox(left: number, top: number, right: number, bottom: number, force: boolean): boolean {
+    const cell = this.#cell
     const cols = this.#cols
     const c0 = Math.max(0, Math.floor(left / cell))
     const c1 = Math.min(cols - 1, Math.floor(right / cell))
@@ -854,6 +873,7 @@ export class LabelLayer {
   }
 
   #taken(left: number, top: number, right: number, bottom: number): boolean {
+    const cell = this.#cell
     const cols = this.#cols
     const c0 = Math.max(0, Math.floor(left / cell))
     const c1 = Math.min(cols - 1, Math.floor(right / cell))
@@ -872,6 +892,7 @@ export class LabelLayer {
     const { x, y, ax, ay } = anchor
     const reachX = Math.abs(ax) * half + Math.abs(ay) * Math.max(-low, high)
     const reachY = Math.abs(ay) * half + Math.abs(ax) * Math.max(-low, high)
+    const cell = this.#cell
     const cols = this.#cols
     const c0 = Math.max(0, Math.floor((x - reachX) / cell))
     const c1 = Math.min(cols - 1, Math.floor((x + reachX) / cell))
@@ -951,8 +972,8 @@ export class LabelLayer {
     const px = x + dx * (reach + 1)
     const py = y + dy * (reach + 1)
     if (px < 0 || py < 0) return false
-    const col = Math.floor(px / cell)
-    const row = Math.floor(py / cell)
+    const col = Math.floor(px / this.#cell)
+    const row = Math.floor(py / this.#cell)
     if (col >= this.#cols || row >= this.#rows) return false
     return this.#occupancy[row * this.#cols + col] === 1
   }
@@ -980,9 +1001,7 @@ export class LabelLayer {
     this.#nodeExtents.prepare(nodes.capacity, atlas.generation)
     this.#edgeExtents.prepare(edges.capacity, atlas.generation)
     if (edges.ends) this.#endExtents.prepare(edges.capacity * 2, atlas.generation)
-    this.#cols = Math.ceil(width / cell) + 1
-    this.#rows = Math.ceil(height / cell) + 1
-    const cells = this.#cols * this.#rows
+    const cells = this.#divide(width, height, frame.tilt ? mostTiltedCells : mostCells)
     if (this.#occupancy.length < cells) this.#occupancy = new Uint8Array(cells)
     else this.#occupancy.fill(0, 0, cells)
     const highlighted = frame.highlighted
@@ -1047,7 +1066,7 @@ export class LabelLayer {
             sight,
             cols: this.#cols,
             rows: this.#rows,
-            cell,
+            cell: this.#cell,
             outline: outlineAt,
           }
         : null,
@@ -1653,6 +1672,7 @@ export class LabelLayer {
       const right = centerX + width / 2 / view.zoom + reach
       const top = centerY - height / 2 / view.zoom - reach
       const bottom = centerY + height / 2 / view.zoom + reach
+      const boxes = frame.boxes ?? null
       plan?.locate(positions, order)
       plan?.measured(atlas.generation)
       const xs = plan?.x
@@ -1661,13 +1681,19 @@ export class LabelLayer {
         const index = order[at] ?? 0
         const x = (xs ? xs[at] : xy[index * 2]) ?? 0
         const y = (ys ? ys[at] : xy[index * 2 + 1]) ?? 0
-        if (!globe && !frame.tilt && (x < left || x > right || y < top || y > bottom)) continue
+        const box = nodes.shape[index] === containerShape ? boxes : null
+        if (!globe && !frame.tilt) {
+          const halfWidth = box ? (box[index * 4] ?? 0) : 0
+          const halfHeight = box ? (box[index * 4 + 1] ?? 0) : 0
+          if (x + halfWidth < left || x - halfWidth > right) continue
+          if (y + halfHeight < top || y - halfHeight > bottom) continue
+        }
         if (!nodeShown(nodes, index, sight)) continue
         if (globe) {
           const absoluteY = y + positions.originY
           if (globeScreen(globe, x + positions.originX, absoluteY, projected) < 0) continue
-          if (projected.x < -cullMargin || projected.x > width + cullMargin) continue
-          if (projected.y < -cullMargin || projected.y > height + cullMargin) continue
+          if (!box && (projected.x < -cullMargin || projected.x > width + cullMargin)) continue
+          if (!box && (projected.y < -cullMargin || projected.y > height + cullMargin)) continue
           if (raised(index) || early(index)) continue
           if (!plan) {
             place(index, false)

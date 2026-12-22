@@ -96,7 +96,7 @@ await exportPng(graph, { grid: false, badges: false })
 
 ## Labels
 
-`labels: 'visible'`, the default, keeps the labels of the screen: small labels are hidden and overlapping labels give way, as on screen. `'all'` draws every label, whatever its size or overlaps. `'none'` draws none.
+`labels: 'visible'`, the default, keeps the labels of the screen: small labels are hidden and overlapping labels give way, as on screen. `'all'` draws every label, whatever its size or overlaps. `'none'` draws none. In an image past about 90,000 pixels on a side, as when one node lies very far from the others, `'visible'` keeps more room between labels and shows fewer of them.
 
 ```ts
 await exportSvg(graph, { labels: 'all' })
