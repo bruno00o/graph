@@ -237,7 +237,7 @@ export interface ShapeEditor<M extends Mark = Mark, S extends string = string> {
     handler: (event: ShapeEditorEvents<M>[K]) => void,
     options?: GraphEventOptions,
   ): () => void
-  /** Chooses the tool of the next press, and cancels the shape being drawn. */
+  /** Chooses the tool of the next press, and cancels the shape being drawn or the gesture under way. */
   setTool(tool: ShapeEditorTool): void
   /** Proposes to remove shapes, by default the selected ones the editor can edit. */
   remove(keys?: KeyList): void
@@ -2024,7 +2024,8 @@ export function createShapeEditor<S extends string, M extends Mark>(
     const chosen = checkTool(next, 'setTool')
     if (destroyed || paused || (chosen === tool && !draw)) return
     endText()
-    gesture = null
+    cancelGesture()
+    if (destroyed) return
     draw = null
     active = null
     tool = chosen
@@ -2102,6 +2103,14 @@ export function createShapeEditor<S extends string, M extends Mark>(
     changed()
     dropped(current)
     return true
+  }
+
+  function releaseGesture(known: typeof marks): void {
+    const next = marks
+    if (!gesture || gesture.keys.every((key) => entryOf(key) !== null)) return
+    marks = known
+    cancelGesture()
+    marks = next
   }
 
   function pointerWorld(point: Point): Point | null {
@@ -2740,8 +2749,11 @@ export function createShapeEditor<S extends string, M extends Mark>(
       if (destroyed) return
       const merged = { ...given, ...next }
       const chosen = next.tool === undefined ? null : checkTool(next.tool, 'update')
+      const known = marks
       resolve(merged)
       given = merged
+      releaseGesture(known)
+      if (destroyed) return
       checkBackground()
       entries.clear()
       if (chosen !== null && chosen !== tool) {
