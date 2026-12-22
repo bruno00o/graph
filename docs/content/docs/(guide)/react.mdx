@@ -93,6 +93,24 @@ const zoom = useSelector(graph.store, (state) => state.view.zoom)
 
 The [live statistics from the store](/examples/graph-stats) example reads the view, the hovered element, the selection and the layout with `useGraphState`, and clicks with `useGraphEvent`.
 
+## Reading the graph during render
+
+`graph.datumOf`, `graph.neighbors`, `graph.edgesOf`, `graph.history.of`, `graph.count` and `graph.issues` first apply pending data changes, which updates the store. Called while React renders, this can trigger the "Cannot update a component while rendering a different component" warning, for instance when a live source removes the selected node. Call them in event handlers or effects, and keep their results in state:
+
+```tsx
+function Details() {
+  const graph = useGraph()
+  const key = useGraphState((state) => state.selection.nodes[0])
+  const [links, setLinks] = useState(0)
+  useEffect(() => {
+    setLinks(key === undefined ? 0 : graph.neighbors(key).length)
+  }, [graph, key])
+  return key === undefined ? null : <output>{links} neighbors</output>
+}
+```
+
+This effect reads again when the selection changes, not when the data does. A panel that follows the rows of a live source reads them from your own query, by the selected key.
+
 ## Outside of Graph
 
 A toolbar, a side panel or a status bar often stands elsewhere in the page than the graph element. Keep the instance in state with the `ref` of `<Graph>` and pass it in the `graph` option of `useGraphState` and `useGraphEvent`, so these components need no portal into `<Graph>`:

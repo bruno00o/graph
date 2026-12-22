@@ -58,6 +58,7 @@ Without a window, every element shows. A window keeps only the elements that exi
 ```ts
 const graph = mountGraph(container, {
   definition,
+  ariaLabel: 'Graph',
   initialTime: { start: new Date(2024, 0, 1), end: new Date(2024, 6, 1) },
 })
 
@@ -93,7 +94,12 @@ Pass `time` to own the window, as for the [view](/docs/view#controlled-view). `g
 ```tsx
 const [window, setWindow] = useState<TimeWindowInput | null>(null)
 
-<Graph definition={definition} time={window} onTimeChange={(event) => setWindow(event.time)} />
+<Graph
+  definition={definition}
+  ariaLabel="Graph"
+  time={window}
+  onTimeChange={(event) => setWindow(event.time)}
+/>
 ```
 
 As for the [selection](/docs/interaction#controlled-selection), each request starts from the last one not answered yet: asking for another window, then for the current one again before the application answers, asks for both.

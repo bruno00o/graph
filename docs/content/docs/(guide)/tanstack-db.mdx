@@ -57,6 +57,11 @@ An on-demand collection passed to a mark as is loads every row, and TanStack DB 
 
 ## Filter a large collection
 
+There are two ways to filter, and they differ in what happens to the elements filtered out:
+
+- `subset` keeps their rows out of the graph, and, on an [on-demand collection](#load-on-demand), does not load them. A node that leaves the filter is removed, so it loses its place: when it comes back, it is placed as a new node, from its `x` and `y` or by the layout.
+- A [state with `hide: true`](/docs/transformations#hide-without-losing-state) takes elements out of the drawing and keeps them in the graph, so they come back where they were. Use it when people switch a filter back and forth and expect the drawing to hold. The rows stay loaded.
+
 A live query collection is a collection too: pass it to a mark. To draw only part of one collection, `subset` from `@bruno00o/graph/db` is lighter. It subscribes to the collection with a `where` expression, without building an intermediate collection.
 
 ```ts
@@ -91,7 +96,7 @@ Measured on an Apple M4 Pro in Chrome, in production mode, with 500,000 rows of 
 | New live query collection, a handful of nodes change | 2.3 s | 280 ms |
 | `collection.update` on 1 row, then on 20,000 rows | | 4 ms, then 36 ms |
 
-The TanStack DB column is the time to read the matching rows when the new source is subscribed. Keep live queries for joins, `select` and ordering, and use `subset` to filter one collection.
+The TanStack DB column is the time to read the matching rows when the new source is subscribed. Keep live queries for joins, `select` and ordering, and use `subset` or a hide state to filter one collection.
 
 A live query with a join keys its rows by the pair of joined keys, which edges cannot point to. Give it a `getKey` that returns the node key:
 

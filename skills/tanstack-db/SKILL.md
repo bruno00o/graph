@@ -137,6 +137,11 @@ graph.on('loadingchange', ({ loading, failed }) => {
 
 ### Filter one collection with `subset`
 
+Choose by what should happen to the nodes filtered out:
+
+- Do not load or draw them: `subset`. A node that leaves the filter is removed and loses its place; when it comes back, it is placed as a new node, from its `x` and `y` or by the layout.
+- Hide them and keep their places: leave the source as it is and put their keys in a state with `hide: true`, with `graph.states.set('off', { nodes: keys })`. Use this for a filter people switch back and forth.
+
 `subset(collection, where)` is a live source of the rows that match `where`. The rows are the collection's own objects, so a new subset touches only the difference.
 
 ```ts
@@ -375,7 +380,7 @@ Call `stop()` when the graph or its component goes away. In React, return the me
 The task is done when:
 
 - collections go into marks as is, with no `key` option, and edge ends hold the collection keys;
-- filters use `subset` and are replaced through `graph.update`; on-demand collections are only reached through `subset`;
+- filters that leave rows out use `subset` and are replaced through `graph.update`, filters that must keep the places use a state with `hide: true`; on-demand collections are only reached through `subset`;
 - every join has a `getKey` that returns the node key;
 - an overlay or a wait for the rows reads `data` or awaits `graph.loaded()`, and `data.failed` is checked;
 - `graph.count().pending` is 0 once the nodes are loaded;

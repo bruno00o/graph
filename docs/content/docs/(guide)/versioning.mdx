@@ -25,8 +25,11 @@ A port is a shape you implement yourself, to give the graph your own layout, edg
 | Live data | `LiveSource`, `SourceSubscription`, `SourceChange`, `StatusListen` |
 | Agent bridge | `createGraphAgent`, `graphAgent`, the `graph-agent` command and every type of `@bruno00o/graph/agent` and `@bruno00o/graph/agent/vite` |
 | Zoom clusters following a graph | `createZoomClusters`, `FollowedZoomClusters`, `ZoomClusterFollowOptions`, `ZoomClusterMarks`, `ZoomClustersFollow` |
+| Hover preview | `createHoverPreview`, `useHoverPreview`, `HoverPreview`, `HoverPreviewOptions`, `HoverPreviewSettings`, `HoverPreviewDelays`, `HoverPreviewOpenOptions`, `HoverPreviewState`, `HoverPreviewSide`, `UseHoverPreviewOptions`, `UseHoverPreviewResult` |
 
 The agent bridge is no port: it is a tool for development, kept outside the promise the same way. It covers `@bruno00o/graph/agent`, `@bruno00o/graph/agent/vite` and the `@bruno00o/graph/agent/dev` side-effect module, the relay protocol it serves under `/__graph/` and guarded by the `x-graph-agent` header, the `.graph-agent/server.json` file the Vite plugin writes, and the JSON output and the exit codes (`0` on success, `1` when the page refuses, `2` without a server) of the `graph-agent` command. The value `'agent'` of `ViewOrigin` and `PositionOrigin` comes from it.
+
+The [hover preview](/docs/previews) is no port either: its API and behavior may change in a minor version. `subgraphOf`, from the same entry point, is inside the promise.
 
 The value `'elastic'` of `interaction.drag` is experimental too: it needs a layout that can follow a drag, as `force()` does, and its behavior may change in a minor version.
 
