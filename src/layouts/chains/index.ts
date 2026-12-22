@@ -1,3 +1,4 @@
+import { holdStrays, warnStrays } from '../../core/finite-positions'
 import { type SlotIndexed, slotIndices, slotsOf } from '../../core/layout-slots'
 import { withoutUndefined } from '../../core/without-undefined'
 import type { Key, KeyList, Layout, LayoutGraph, LayoutListener, LayoutRun } from '../../types'
@@ -68,7 +69,9 @@ export function chains<T = unknown>(options: ChainsOptions<T>): Layout<T> {
               },
               end: (coreXy) => {
                 if (stopped) return
-                endWith(graph, listener, () => place(graph, plan, coreXy))
+                endWith(graph, listener, () =>
+                  place(graph, plan, settledHeart(graph, coreXy, heart.name)),
+                )
               },
               fail: (error) => {
                 if (stopped) return
@@ -99,6 +102,14 @@ export function chains<T = unknown>(options: ChainsOptions<T>): Layout<T> {
     ),
   )
   return layout
+}
+
+function settledHeart(graph: LayoutGraph, xy: Float32Array, name: string): Float32Array {
+  const places = {
+    x: (index: number) => graph.xy[index * 2] ?? 0,
+    y: (index: number) => graph.xy[index * 2 + 1] ?? 0,
+  }
+  return holdStrays(xy, graph.movable, places, () => warnStrays(name))
 }
 
 function heartGraph<T>(graph: LayoutGraph<T>, plan: ChainsPlan): LayoutGraph<T> & SlotIndexed {

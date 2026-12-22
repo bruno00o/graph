@@ -136,9 +136,17 @@ export class Positions implements PositionReader {
 
   set(index: number, x: number, y: number): void {
     this.reserve(index)
-    const fresh = this.moved === null || this.placed[index] !== 1 || !this.holds(index, x, y)
-    this.xy[index * 2] = x - this.originX
-    this.xy[index * 2 + 1] = y - this.originY
+    const left = Math.fround(x - this.originX)
+    const top = Math.fround(y - this.originY)
+    if (!Number.isFinite(left) || !Number.isFinite(top)) return
+    const at = index * 2
+    const fresh =
+      this.moved === null ||
+      this.placed[index] !== 1 ||
+      this.xy[at] !== left ||
+      this.xy[at + 1] !== top
+    this.xy[at] = left
+    this.xy[at + 1] = top
     this.placed[index] = 1
     this.version++
     this.blocks[index >>> blockShift] = this.version

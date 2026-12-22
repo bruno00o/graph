@@ -52,9 +52,11 @@ describe('layoutGraph', () => {
     edges.target.set([1, 2, 3])
     const positions = new Positions()
     positions.set(0, 0, 0)
-    positions.set(1, Number.NaN, 4)
+    positions.set(1, 0, 4)
     positions.set(2, 20, 0)
-    positions.set(3, 30, Number.POSITIVE_INFINITY)
+    positions.set(3, 30, 0)
+    positions.xy[2] = Number.NaN
+    positions.xy[7] = Number.POSITIVE_INFINITY
     nodes.keys.push('a', 'b', 'c', 'd')
     const graph = layoutGraph(
       nodes,

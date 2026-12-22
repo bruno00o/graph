@@ -38,7 +38,7 @@ export function circle(radius = 300): Layout {
 
 ## What it reports
 
-- `listener.progress(xy, progress)` as often as you like, then `listener.end(xy)` once. Each array holds `capacity × 2` numbers, every node, and non-movable nodes must stay where they are.
+- `listener.progress(xy, progress)` as often as you like, then `listener.end(xy)` once. Each array holds `capacity × 2` numbers, every node, and non-movable nodes must stay where they are. A node given an `x` or `y` that is not finite stays where it is, with one warning per run in development.
 - Ending without `progress`, or with `listener.end(xy, { glide: true })`, makes nodes glide to the result.
 - A run that fails later (in a worker, a timer) calls `listener.fail?.(error)` instead of `end`: `completed: false`, the `error` on `layoutend`, nodes left in place. A throw from `start` itself ends the run the same way.
 

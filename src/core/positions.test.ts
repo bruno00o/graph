@@ -212,6 +212,24 @@ describe('placing nodes without a position among nodes placed by the data', () =
   })
 })
 
+describe('Positions.set', () => {
+  it('leaves a node in place when 32 bits cannot hold its new position', () => {
+    const positions = new Positions()
+    positions.set(0, 3, 4)
+    const { version } = positions
+    for (const [x, y] of [
+      [Number.NaN, 0],
+      [0, Number.NEGATIVE_INFINITY],
+      [1e39, 0],
+    ] as const) {
+      positions.set(0, x, y)
+      expect([positions.x(0), positions.y(0), positions.version]).toEqual([3, 4, version])
+    }
+    positions.set(0, 3.4e38, 0)
+    expect(positions.x(0)).toBe(Math.fround(3.4e38))
+  })
+})
+
 describe('Positions.changedSince', () => {
   function ranges(positions: Positions, version: number): number[][] {
     const found: number[][] = []
