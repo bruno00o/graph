@@ -164,7 +164,7 @@ class FormatError extends Error {
 }
 ```
 
-A reader throws a `FormatError` only when it cannot read the file at all: XML that is not well formed, a root element of another format, JSON that does not parse, a CSV table without its id, source or target column, or a quoted field that never closes. The message names the format and, when there is one, the line and the column, such as `graphml: expected </node>, found </graph> at line 12, column 5`. Every other problem goes to `issues`.
+A reader throws a `FormatError` only when it cannot read the file at all: XML that is not well formed, a root element of another format, JSON that does not parse, a CSV table without its id, source or target column, a quoted field that never closes, or nesting that is too deep: more than 500 levels of GraphML graphs, GEXF nodes or JSON Graph Format metadata, or more than 256 DOT subgraphs. The message names the format and, when there is one, the line and the column, such as `graphml: expected </node>, found </graph> at line 12, column 5`. Every other problem goes to `issues`.
 
 ## Writing
 

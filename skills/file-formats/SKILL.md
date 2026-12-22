@@ -128,7 +128,7 @@ export function readAny(text: string): GraphFile | null {
 
 ### Handle problems and unreadable files
 
-A reader throws a `FormatError` (`format`, `line`, `column`, `message`) only for a file it cannot read at all: XML or JSON that does not parse, a root element of another format, a CSV edge table without `source` or `target`, an unclosed quote. Every other problem goes to `file.issues`, with its `line` when known:
+A reader throws a `FormatError` (`format`, `line`, `column`, `message`) only for a file it cannot read at all: XML or JSON that does not parse, a root element of another format, a CSV edge table without `source` or `target`, an unclosed quote, nesting more than 500 levels deep (256 for DOT subgraphs). Every other problem goes to `file.issues`, with its `line` when known:
 
 | `type` | When | What the reader did |
 | --- | --- | --- |

@@ -113,3 +113,13 @@ describe('escaping', () => {
     expect(xmlSafe('ok \u{1F600}\t\n')).toBe('ok \u{1F600}\t\n')
   })
 })
+
+describe('duplicate attributes', () => {
+  it('are refused among a few and among many', () => {
+    const many = Array.from({ length: 40 }, (_, index) => `a${index}=""`).join(' ')
+    for (const name of ['a0', 'a7', 'a8', 'a39']) {
+      expect(failure(`<a ${many} ${name}=""/>`).message).toContain(`duplicate attribute ${name} at`)
+    }
+    expect(parse(`<a ${many}/>`).attributes).toHaveLength(80)
+  })
+})

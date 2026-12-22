@@ -1,0 +1,185 @@
+import { describe, expect, it } from 'vitest'
+import {
+  detectFormat,
+  FormatError,
+  readCsv,
+  readDot,
+  readGexf,
+  readGraphml,
+  readJsonGraph,
+  writeJsonGraph,
+} from '.'
+
+const budget = 2000
+
+function duration(run: () => void): number {
+  const start = performance.now()
+  run()
+  return performance.now() - start
+}
+
+function failure(run: () => void): FormatError {
+  try {
+    run()
+  } catch (error) {
+    if (error instanceof FormatError) return error
+    throw error
+  }
+  throw new Error('expected a FormatError')
+}
+
+const spaces = (count: number) => ' '.repeat(count)
+
+describe('reading time', () => {
+  it('stays short for a DOT position followed by many spaces', () => {
+    expect(
+      duration(() => {
+        readDot(`graph { a [pos="1,1,${spaces(400)},"] }`)
+        readDot(`graph { a [pos="1,1${spaces(60000)}x"] }`)
+      }),
+    ).toBeLessThan(budget)
+  })
+
+  it('stays short for GEXF timestamps with many spaces', () => {
+    const text = `<gexf><graph><nodes><node id="a" timestamps="1${spaces(3000)}x"/></nodes></graph></gexf>`
+    expect(duration(() => readGexf(text))).toBeLessThan(budget)
+  })
+
+  it('stays short for a long number that ends with a letter', () => {
+    const nodes = `id,size\na,${'1'.repeat(80000)}x`
+    expect(duration(() => readCsv({ nodes, edges: 'source,target\n' }))).toBeLessThan(budget)
+  })
+
+  it('stays short when detecting a DOT head with many non-breaking spaces', () => {
+    expect(
+      duration(() => {
+        detectFormat(`graph${'\u00a0'.repeat(2500)}x`)
+        detectFormat(`graph a${'\u00a0'.repeat(60000)}x`)
+      }),
+    ).toBeLessThan(budget)
+  })
+
+  it('stays short when detecting XML with many unclosed declarations', () => {
+    const texts = [
+      `<${'<!--'.repeat(16000)}`,
+      '<?'.repeat(32000),
+      '<!DOCTYPE'.repeat(7000),
+    ] as const
+    expect(
+      duration(() => {
+        for (let pass = 0; pass < 8; pass++) for (const text of texts) detectFormat(text)
+      }),
+    ).toBeLessThan(budget)
+  })
+
+  it('stays short for an XML tag with many attributes', () => {
+    const attributes = Array.from({ length: 60000 }, (_, index) => `a${index}=""`).join(' ')
+    expect(duration(() => readGraphml(`<graphml ${attributes}/>`))).toBeLessThan(budget)
+  })
+})
+
+describe('patterns', () => {
+  it('reads DOT positions with a third coordinate and a pin mark', () => {
+    for (const pos of ['1,2', ' 1 , 2 ! ', '1,2,3', '1,2 , 3 !', '1,2!', '1,2,']) {
+      expect(readDot(`graph { a [pos="${pos}"] }`).nodes[0], pos).toMatchObject({ x: 1, y: -2 })
+    }
+    for (const pos of ['1,2 3', '1,2,3,4', '1,2!!', '1,2x']) {
+      expect(readDot(`graph { a [pos="${pos}"] }`).nodes[0], pos).toEqual({
+        id: 'a',
+        attributes: { pos },
+      })
+    }
+  })
+
+  it('removes the delimiters around GEXF timestamps', () => {
+    for (const list of ['1,2', ' <[1, 2]> ', '<[ 1,2 ] >', '[1,2]', '<1,2>']) {
+      const file = readGexf(
+        `<gexf><graph><nodes><node id="a" timestamps="${list.replace(/</g, '&lt;')}"/></nodes></graph></gexf>`,
+      )
+      expect(file.nodes[0]?.spells, list).toEqual([1, 2])
+      expect(file.issues, list).toEqual([])
+    }
+  })
+
+  it('detects DOT and XML heads around unicode spaces and declarations', () => {
+    expect(detectFormat('graph\u00a0{')).toBe('dot')
+    expect(detectFormat('graph \u3000name\u00a0 {')).toBe('dot')
+    expect(detectFormat('graph \u00a01a {')).toBe('dot')
+    expect(detectFormat('graph 1a {')).toBe('csv')
+    expect(detectFormat('<?xml version="1.0"?><!-- <gexf> --><!DOCTYPE x><graphml>')).toBe(
+      'graphml',
+    )
+    expect(detectFormat('<!-- <gexf>')).toBe('gexf')
+    expect(detectFormat('<? <!-- --><graphml>')).toBe('graphml')
+  })
+})
+
+const readers = {
+  dot: {
+    limit: 256,
+    nested: (depth: number) => `graph {\n${'{'.repeat(depth)}a${'}'.repeat(depth)} }`,
+    read: readDot,
+  },
+  graphml: {
+    limit: 500,
+    nested: (depth: number) =>
+      `<graphml><graph>\n${'<node id="a"><graph>'.repeat(depth)}${'</graph></node>'.repeat(depth)}</graph></graphml>`,
+    read: readGraphml,
+  },
+  gexf: {
+    limit: 500,
+    nested: (depth: number) =>
+      `<gexf><graph><nodes>\n${'<node id="a"><nodes>'.repeat(depth)}${'</nodes></node>'.repeat(depth)}</nodes></graph></gexf>`,
+    read: readGexf,
+  },
+  'json-graph': {
+    limit: 500,
+    nested: (depth: number) =>
+      `{"graph":{"metadata":{"tree":${'['.repeat(depth)}${']'.repeat(depth)}}}}`,
+    read: readJsonGraph,
+  },
+}
+
+describe('nesting depth', () => {
+  for (const [format, { limit, nested, read }] of Object.entries(readers)) {
+    it(`reads ${format} nested ${limit} levels deep and refuses one more`, () => {
+      expect(() => read(nested(limit))).not.toThrow()
+      for (const depth of [limit + 1, 50000]) {
+        const error = failure(() => read(nested(depth)))
+        expect(error.format).toBe(format)
+        expect(error.message).toContain(`nested more than ${limit} levels deep`)
+        if (format !== 'json-graph') {
+          expect(error.line).toBe(2)
+          expect(error.column).toBeGreaterThan(1)
+        }
+      }
+    })
+  }
+
+  it('names the JSON element that holds the deep metadata', () => {
+    const tree = `${'{"a":'.repeat(501)}1${'}'.repeat(501)}`
+    const cases = [
+      [`{"graph":{"metadata":{"tree":${tree}}}}`, 'of graph 0'],
+      [`{"graph":{"nodes":{"n":{"metadata":{"tree":${tree}}}}}}`, 'of node "n"'],
+      [
+        `{"graph":{"edges":[{"id":"e","source":"a","target":"b","metadata":{"tree":${tree}}}]}}`,
+        'of edge "e"',
+      ],
+      [
+        `{"graph":{"edges":[{"source":"a","target":"b","metadata":{"tree":${tree}}}]}}`,
+        'of edge at index 0',
+      ],
+    ] as const
+    for (const [text, place] of cases) {
+      expect(failure(() => readJsonGraph(text)).message).toBe(
+        `json-graph: metadata "tree" ${place} is nested more than 500 levels deep`,
+      )
+    }
+  })
+
+  it('leaves the writers without a depth limit', () => {
+    let tree: unknown[] = []
+    for (let level = 0; level < 600; level++) tree = [tree]
+    expect(() => writeJsonGraph({ nodes: [{ id: 'a', tree }], edges: [] })).not.toThrow()
+  })
+})

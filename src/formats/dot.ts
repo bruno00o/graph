@@ -1,7 +1,8 @@
 import { type EdgeDraft, FileBuilder, type NodeDraft } from './builder'
 import { failAt } from './errors'
+import { setField } from './set-field'
 import type { AttributeValue, FileAttributes, FileGraph, GraphFile, ReadOptions } from './types'
-import { parseDecimal, setField } from './values'
+import { parseDecimal } from './values'
 
 interface Token {
   readonly kind: 'id' | 'num' | 'str' | 'html' | 'kw' | 'punct'
@@ -36,6 +37,7 @@ const keywords: ReadonlySet<string> = new Set([
 const idStart = /[A-Za-z_\u0080-￿]/
 const idChar = /[A-Za-z_0-9\u0080-￿]/
 const numberText = /^-?(?:\d+(?:\.\d*)?|\.\d+)/
+const maxSubgraphDepth = 256
 const singlePunct: ReadonlySet<string> = new Set(['{', '}', '[', ']', '=', ';', ',', ':', '+'])
 const nodeShapes: Readonly<Record<string, 'circle' | 'square' | 'diamond' | 'triangle' | 'box'>> = {
   ellipse: 'circle',
@@ -55,7 +57,7 @@ const entities: Readonly<Record<string, string>> = {
   amp: '&',
 }
 const position =
-  /^\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)\s*,\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)(?:\s*,\s*[^,!]*)?\s*!?\s*$/i
+  /^\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)\s*,\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)\s*(?:,[^,!]*)?(?:!\s*)?$/i
 
 function isName(token: Token | undefined): token is NameToken {
   return (
@@ -426,6 +428,10 @@ class DotReader {
         if (known !== undefined) for (const member of known) this.#ensureNode(member, start.pos)
         return new Set(known)
       }
+    }
+    if (this.#scopes.length > maxSubgraphDepth) {
+      const message = `subgraphs nested more than ${maxSubgraphDepth} levels deep`
+      failAt('dot', this.#text, start.pos, message)
     }
     this.#index += 1
     if (name?.startsWith('cluster')) this.#builder.unsupported('cluster', start.pos)
