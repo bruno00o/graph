@@ -1,5 +1,5 @@
 import type { Accessor } from '../types'
-import { report } from './report'
+import { reportReading } from './report'
 
 type AnyRead = Accessor<never, unknown>
 
@@ -17,7 +17,7 @@ class Failures {
   add(item: unknown, error: unknown): void {
     if (!this.#remember(item) || this.#batch === batch) return
     this.#batch = batch
-    report(error)
+    reportReading(error)
   }
 
   #remember(item: unknown): boolean {

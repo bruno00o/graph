@@ -355,7 +355,7 @@ The graph does not throw on bad data: it draws around each problem and lists it.
 
 Issue types: `missing-key`, `duplicate-key`, `missing-parent`, `parent-cycle`, `missing-carrier`, and `invalid-shape` for a shape whose geometry cannot be read. A typed graph has the shape issues only when it has a shape mark. The plain `GraphIssue` of an untyped instance always includes them, so an exhaustive `switch (issue.type)` there needs a `case 'invalid-shape'`.
 
-An option function that throws on an item, such as `(item) => item.stats.weight` on a row without `stats`, counts as `undefined` for that item: a default style, a node placed like one without `x` and `y`, an edge that waits when it is `source` or `target`. The other rows are drawn, and the error is reported once per function and batch through `reportError`. Only a `key` function throws to the caller.
+An option function that throws on an item, such as `(item) => item.stats.weight` on a row without `stats`, counts as `undefined` for that item: a default style, a node placed like one without `x` and `y`, an edge that waits when it is `source` or `target`. The other rows are drawn, and the error is reported once per function and batch through `reportError`, or with `console.error` in Node, Deno and Bun, so it never stops a server. Only a `key` function throws to the caller.
 
 ### Know when live data has loaded
 
