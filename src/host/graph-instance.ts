@@ -945,7 +945,8 @@ export interface GraphCore<
    * Applies a new `definition`, `size`, `onSelectionChange`, `onFoldChange`, `onViewChange`,
    * `onTimeChange`, `onLayerChange`, `onMergeChange`, controlled `selection`, controlled
    * `folded`, controlled `view`, controlled `time`, controlled `hiddenLayers` or controlled
-   * `openMerges`. Positions, view and selection stay.
+   * `openMerges`. An option left out or `undefined` keeps its value, so a callback cannot be
+   * removed. Positions, view and selection stay.
    * Throws a `RangeError`, and applies nothing, for a controlled `view` that is not finite. When
    * a definition throws as it is applied, throws that error and keeps the previous definition.
    */
@@ -1003,14 +1004,15 @@ export interface GraphInstance<
    */
   resume(): void
   /**
-   * Applies a new `definition`, `surface`, `ariaLabel`, `onSelectionChange`, `onFoldChange`,
-   * `onViewChange`, `onTimeChange`, `onLayerChange`, `onMergeChange`, controlled `selection`,
-   * controlled `folded`, controlled `view`, controlled `time`, controlled `hiddenLayers` or
-   * controlled `openMerges`. Positions, view and
-   * selection stay. With a new `surface`, a `view` given alongside is the view to take there,
-   * controlled or not. Throws a `RangeError`, and applies nothing, for a controlled `view` or a
-   * `view` given with a new `surface` that is not finite. When a definition throws as it is
-   * applied, throws that error and keeps the previous definition.
+   * Applies a new `definition`, `surface`, `ariaLabel`, `keepFrame`, `onSelectionChange`,
+   * `onFoldChange`, `onViewChange`, `onTimeChange`, `onLayerChange`, `onMergeChange`, controlled
+   * `selection`, controlled `folded`, controlled `view`, controlled `time`, controlled
+   * `hiddenLayers` or controlled `openMerges`. An option left out or `undefined` keeps its value,
+   * so a callback cannot be removed. Positions, view and selection stay. With a new `surface`, a
+   * `view` given alongside is the view to take there, controlled or not. Throws a `RangeError`,
+   * and applies nothing, for a controlled `view` or a `view` given with a new `surface` that is
+   * not finite. When a definition throws as it is applied, throws that error and keeps the previous
+   * definition.
    */
   update(options: GraphUpdateOptions<S, M, L>): void
 }

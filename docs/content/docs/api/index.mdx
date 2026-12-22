@@ -5,53 +5,92 @@ description: Every export of the package, by entry point.
 
 ## `@bruno00o/graph`
 
+### Functions
+
 | Export | Kind | Page |
 | --- | --- | --- |
 | `defineGraph` | function | [defineGraph](/docs/api/define-graph) |
 | `nodes` | function | [nodes](/docs/api/nodes) |
 | `edges` | function | [edges](/docs/api/edges) |
+| `groups` | function | [groups](/docs/api/groups) |
+| `raw` | function | [nodes](/docs/api/nodes#types) |
 | `mountGraph` | function | [mountGraph](/docs/api/mount-graph) |
 | `hull` | function | [hull](/docs/api/hull) |
 | `createPathFinder` | function | [Paths](/docs/api/paths#createpathfinder) |
-| `GraphPaths`, `PathFinder`, `PathOptions`, `ReachOptions`, `PathWeight`, `PathDirection`, `GraphPath`, `GraphReach` | types | [Paths](/docs/api/paths) |
-| `ShapeOptions`, `ShapeLabelOptions`, `ShapeScalesOptions`, `ShapeMark`, `ShapePick`, `ShapeGeometry`, `ShapeRings`, `ShapePath`, `ShapeCircle`, `ShapeRectangle`, `ShapePoint`, `PolygonGeometry`, `MultiPolygonGeometry`, `ShapeDatum`, `HasShapes` | types | [shapes](/docs/api/shapes) |
-| `ShapeIssue`, `InvalidShapeIssue`, `InvalidShapeReason` | types | [shapes](/docs/api/shapes#problems) |
-| `GraphCountOf`, `GraphShapeCount`, `GraphShownShapeCount` | types | [GraphInstance](/docs/api/graph-instance#count) |
-| `Hull`, `HullOptions`, `HullKeysOptions`, `HullStateOptions`, `HullMarkOptions`, `HullGroupOptions`, `HullStyle`, `HullShape` | types | [hull](/docs/api/hull) |
-| `BackgroundOptions`, `BackgroundGrid` | types | [defineGraph](/docs/api/define-graph#background) |
-| `ViewLimitOptions`, `ViewBounds`, `Bounds`, `AutoFit`, `FitPadding` | types | [defineGraph](/docs/api/define-graph#view) |
-| `WheelMode` | type | [defineGraph](/docs/api/define-graph#interaction) |
-| `GraphAnchors`, `AnchorOptions`, `AnchorTarget`, `AnchorNodeTarget`, `AnchorNodesTarget`, `AnchorEdgeTarget`, `AnchorPointTarget`, `AnchorStateTarget`, `AnchorPlacement`, `AnchorSide`, `AnchorAlign` | types | [GraphInstance](/docs/api/graph-instance#anchors) |
-| `GraphInstance`, `GraphUpdateOptions`, `GraphView`, `FitOptions`, `GraphSelection`, `ElementKeys`, `NodeEdgeKeys`, `ShapeKeys`, `GraphFocus`, `GraphStates`, `GraphPositions`, `GraphLayout`, `LayoutRunOptions`, `LayoutComputeOptions`, `LayoutOthers`, `GraphState`, `GraphLayoutStatus`, `GraphStore`, `Endpoints` | types | [GraphInstance](/docs/api/graph-instance) |
-| `GraphCore`, `GraphCoreUpdateOptions`, `GraphOptions`, `GraphSize` | types | [GraphCore](/docs/api/graph-core) |
-| `GraphTime`, `TimeWindow`, `TimeWindowInput` | types | [GraphInstance](/docs/api/graph-instance#time) |
-| `GraphHistory`, `ElementDatum` | types | [GraphInstance](/docs/api/graph-instance#history) |
-| `HistoryEntry`, `HistorySource`, `HistoryValues` | types | [historyFrom](/docs/api/history) |
-| `TimeInstant`, `TimeSpan`, `TimeValue` | types | [nodes](/docs/api/nodes#time), [edges](/docs/api/edges#time) |
-| `TimeOptions` | types | [defineGraph](/docs/api/define-graph#time) |
-| `GraphEvents`, `GraphEventOptions`, `GraphTarget`, `NodeTarget`, `EdgeTarget`, `ShapeTarget` and the event payloads, `GraphSelectionEvent`, `GraphViewEvent`, `ViewOrigin`, `GraphTimeEvent`, `GraphLoadingEvent`, `GraphLayoutEvent`, `GraphLayoutEndEvent`, `GraphZoomHintEvent` and `ZoomKey` included | types | [Events](/docs/api/events) |
-| `watchGraphs`, `WatchGraphsOptions` | function and type | [watchGraphs](/docs/api/watch-graphs) |
-| `geoToWorld`, `worldToGeo`, `GeoPoint` | functions and type | [Map](/docs/api/map#coordinates) |
-| `lineWaypoints`, `WaypointInput`, `LineGeometry`, `LineStringGeometry`, `MultiLineStringGeometry`, `LineWaypointsOptions` | function and types | [edges](/docs/api/edges#waypoints) |
-| `NodeDatum`, `EdgeDatum`, `MarkName` | types | [TypeScript](/docs/typescript) |
-| `GraphDefinition`, `NodeOptions`, `EdgeOptions`, `StateStyle`, `ScalesOptions`, `InteractionOptions` and related | types | [defineGraph](/docs/api/define-graph), [nodes](/docs/api/nodes), [edges](/docs/api/edges) |
-| `LabelOptions`, `LabelTextOptions`, `EdgeLabelOptions`, `LabelPlacement`, `LabelWeight` | types | [nodes](/docs/api/nodes#labels), [edges](/docs/api/edges#labels) |
-| `Layout`, `LayoutGraph`, `LayoutGroups`, `LayoutBlocks`, `LayoutContainer`, `LayoutListener`, `LayoutEndOptions`, `LayoutRun`, `LayoutWork`, `LayoutFollower` | types | [defineGraph](/docs/api/define-graph#layout) |
-| `EdgeBundling`, `BundleGraph`, `BundleListener`, `BundlePaths`, `BundleRun`, `GraphBundling`, `GraphBundlingStatus` | types | [defineGraph](/docs/api/define-graph#bundling), [GraphInstance](/docs/api/graph-instance#bundling) |
-| `EdgeRouting`, `RouteGraph`, `GraphRouting`, `GraphRoutingStatus` | types | [defineGraph](/docs/api/define-graph#routing), [GraphInstance](/docs/api/graph-instance#routing) |
-| `BridgeOptions`, `BridgeShape` | types | [defineGraph](/docs/api/define-graph#bridges) |
-| `SpreadOptions` | types | [defineGraph](/docs/api/define-graph#spread) |
-| `LiveSource`, `SourceChange`, `SourceSubscription`, `StatusListen`, `GraphData`, `Key` | types | [nodes](/docs/api/nodes#live-sources), [Data and live sources](/docs/data) |
-| `GraphDataStatus` | type | [GraphInstance](/docs/api/graph-instance#graph-state) |
-| `KeyList` | type | [GraphInstance](/docs/api/graph-instance#lists-of-keys) |
+| `createSupportFinder` | function | [Support](/docs/api/support#createsupportfinder) |
+| `watchGraphs` | function | [watchGraphs](/docs/api/watch-graphs) |
+| `geoToWorld`, `worldToGeo` | functions | [Map](/docs/api/map#coordinates) |
+| `lineWaypoints` | function | [edges](/docs/api/edges#waypoints) |
+
+### Types
+
+| Documented with | Types |
+| --- | --- |
+| [defineGraph](/docs/api/define-graph) | `GraphDefinition`, `GraphDefinitionOptions` |
+| [Channels](/docs/api/nodes#types) | `Channel`, `ColorChannel`, `NumberChannel`, `KeyChannel`, `FieldOf`, `KeyFieldOf`, `Accessor`, `RawAccessor`, `Style` |
+| [TypeScript](/docs/typescript) | `Mark`, `MarkName`, `MarkLayer`, `NodeDatum`, `EdgeDatum` |
+| [nodes](/docs/api/nodes) | `NodeMark`, `NodeOptions`, `NodeShape`, `NodeImage`, `SizeScale`, `ContainerOptions`, `ContainerShape` |
+| [Node scales](/docs/api/nodes#scales) | `NodeScalesOptions` |
+| [Badges](/docs/api/nodes#badges) | `Badge`, `BadgeCorner`, `BadgeImage` |
+| [edges](/docs/api/edges) | `EdgeMark`, `EdgeOptions`, `EdgeArrow`, `EdgeDash`, `WidthScale` |
+| [Edge scales](/docs/api/edges#scales) | `EdgeScalesOptions` |
+| [Edge ends](/docs/api/edges#ends) | `EdgeEnd`, `EdgeEndOptions`, `EdgeEndsOptions` |
+| [Waypoints](/docs/api/edges#waypoints) | `WaypointInput`, `LineGeometry`, `LineStringGeometry`, `MultiLineStringGeometry`, `LineWaypointsOptions` |
+| [Followed edges](/docs/api/edges#follow) | `FollowLaneOptions` |
+| [Merged edges](/docs/api/edges#merged-edges) | `AggregateEdge`, `AggregateDirection`, `AggregateEdgeOptions`, `AggregateMembers`, `EdgeMergeOptions`, `EdgesBetweenGroups` |
+| [groups](/docs/api/groups) | `GroupOptions`, `NodeGroup` |
+| Labels of [nodes](/docs/api/nodes#labels) and [edges](/docs/api/edges#labels) | `LabelOptions`, `LabelTextOptions`, `EdgeLabelOptions`, `LabelPlacement`, `LabelWeight` |
+| [Scales](/docs/api/define-graph#scales) | `ScalesOptions`, `ColorScale`, `NumberScale`, `NumberScaleType` |
+| [State styles](/docs/api/define-graph#state-styles) | `StateStyle`, `StateStyles`, `StateKindStyles`, `NodeStateStyle`, `StateLook`, `PartialStateLook`, `StateHalo`, `StateBadges`, `BuiltInState`, `FreeState` |
+| [Looks](/docs/api/define-graph#looks) | `NodeLook`, `EdgeLook`, `LookBadges`, `LookLabel`, `NodeLookLabel` |
+| [Looks of an instance](/docs/api/graph-instance#looks) | `GraphLooks`, `LookInput`, `LooksInput`, `LooksByName`, `LookRule` |
+| [hull](/docs/api/hull) | `Hull`, `HullOptions`, `HullKeysOptions`, `HullStateOptions`, `HullMarkOptions`, `HullGroupOptions`, `HullStyle`, `HullShape`, `HullGroup`, `HullGroupLabel`, `HullLabelOptions` |
+| [shapes](/docs/api/shapes) | `ShapeOptions`, `ShapeLabelOptions`, `ShapeLabelPlace`, `ShapeLabelScale`, `ShapeScalesOptions`, `ShapeMark`, `ShapePick`, `ShapeGeometry`, `ShapeRings`, `ShapePath`, `ShapeCircle`, `ShapeRectangle`, `ShapePoint`, `PolygonGeometry`, `MultiPolygonGeometry`, `ShapeDatum`, `HasShapes` |
+| [Layout](/docs/api/define-graph#layout) | `Layout`, `LayoutGraph`, `LayoutGroups`, `LayoutBlocks`, `LayoutContainer`, `LayoutListener`, `LayoutEndOptions`, `LayoutRun`, `LayoutWork`, `LayoutFollower` |
+| [Bundling](/docs/api/define-graph#bundling) | `EdgeBundling`, `BundleGraph`, `BundleListener`, `BundlePaths`, `BundleRun` |
+| [Routing](/docs/api/define-graph#routing) | `EdgeRouting`, `RouteGraph` |
+| [Bridges](/docs/api/define-graph#bridges) | `BridgeOptions`, `BridgeShape` |
+| [Spread](/docs/api/define-graph#spread) | `SpreadOptions` |
+| [Interaction](/docs/api/define-graph#interaction) | `InteractionOptions`, `KeyboardOptions`, `LassoOptions`, `LensOptions`, `SelectMode`, `WheelMode` |
+| [View options](/docs/api/define-graph#view) | `ViewLimitOptions`, `ViewBounds`, `Bounds`, `AutoFit`, `FitPadding` |
+| [Transitions](/docs/api/define-graph#transitions) | `TransitionOptions` |
+| [Background](/docs/api/define-graph#background) | `BackgroundOptions`, `BackgroundGrid` |
+| [Time options](/docs/api/define-graph#time) | `TimeOptions` |
+| Times of [nodes](/docs/api/nodes#time) and [edges](/docs/api/edges#time) | `TimeInstant`, `TimeSpan`, `TimeValue` |
+| [Pixel ratio](/docs/api/define-graph#pixel-ratio) | `PixelRatioOption` |
+| [historyFrom](/docs/api/history) | `HistoryEntry`, `HistorySource`, `HistoryValues`, `HistoryValuesFor`, `HistoryInto` |
+| [Data](/docs/data) and [live sources](/docs/api/nodes#live-sources) | `GraphData`, `LiveSource`, `SourceChange`, `SourceSubscription`, `StatusListen`, `Key` |
+| [mountGraph](/docs/api/mount-graph#options) | `MountGraphOptions`, `ElementKeysInput` |
+| [Map surface](/docs/api/map#mapsurface) | `GraphSurface` |
+| [GraphCore](/docs/api/graph-core) | `GraphCore`, `GraphCoreUpdateOptions`, `GraphOptions`, `GraphSize` |
+| [GraphInstance](/docs/api/graph-instance) | `GraphInstance`, `GraphUpdateOptions`, `GraphState`, `GraphStore`, `GraphDataStatus`, `GraphElement`, `ElementKeys`, `NodeEdgeKeys`, `ShapeKeys`, `GraphSelection`, `GraphFocus`, `GraphStates`, `Endpoints`, `KeyList` |
+| [View](/docs/api/graph-instance#view) | `View`, `Point`, `GraphView`, `ViewOptions`, `FitOptions` |
+| [Positions](/docs/api/graph-instance#positions) | `GraphPositions`, `PositionSnapshotOptions`, `PositionResetOptions`, `PositionOrigin` |
+| [Layout of an instance](/docs/api/graph-instance#layout) | `GraphLayout`, `LayoutRunOptions`, `LayoutComputeOptions`, `LayoutOthers`, `GraphLayoutStatus` |
+| [Bundling](/docs/api/graph-instance#bundling) and [routing](/docs/api/graph-instance#routing) of an instance | `GraphBundling`, `GraphBundlingStatus`, `GraphRouting`, `GraphRoutingStatus` |
+| [Counts](/docs/api/graph-instance#count) | `GraphCount`, `GraphShownCount`, `GraphCountOf`, `GraphShapeCount`, `GraphShownShapeCount` |
+| [Problems](/docs/api/graph-instance#issues) | `GraphIssue`, `DuplicateKeyIssue`, `MissingKeyIssue`, `MissingParentIssue`, `ParentCycleIssue`, `MissingCarrierIssue` |
+| [Shape problems](/docs/api/shapes#problems) | `ShapeIssue`, `InvalidShapeIssue`, `InvalidShapeReason` |
+| [Time](/docs/api/graph-instance#time) and [history](/docs/api/graph-instance#history) | `GraphTime`, `TimeWindow`, `TimeWindowInput`, `GraphHistory`, `ElementDatum` |
+| [Lens](/docs/api/graph-instance#lens) | `GraphLens`, `GraphLensState`, `LensInput`, `LensFollow` |
+| [Anchors](/docs/api/graph-instance#anchors) | `GraphAnchors`, `AnchorOptions`, `AnchorTarget`, `AnchorNodeTarget`, `AnchorNodesTarget`, `AnchorEdgeTarget`, `AnchorPointTarget`, `AnchorStateTarget`, `AnchorPlacement`, `AnchorSide`, `AnchorAlign` |
+| [Groups](/docs/api/graph-instance#groups), [merges](/docs/api/graph-instance#merges) and [layers](/docs/api/graph-instance#layers) | `GraphGroups`, `GraphMerges`, `GraphLayers`, `LayerName` |
+| [Paths](/docs/api/paths) | `GraphPaths`, `PathFinder`, `PathOptions`, `ReachOptions`, `PathWeight`, `PathDirection`, `GraphPath`, `GraphReach` |
+| [Support](/docs/api/support) | `GraphSupport`, `SupportFinder`, `SupportWalk`, `SupportWalkOptions`, `SupportStateOptions` |
+| [Events](/docs/api/events) | `GraphEvents`, `GraphEventName`, `GraphEventHandler`, `GraphEventOptions`, `GraphTarget`, `NodeTarget`, `EdgeTarget`, `ShapeTarget`, `GraphPointerEvent`, `GraphTargetEvent`, `GraphDragEvent`, `GraphFocusEvent`, `GraphSelectionEvent`, `GraphFoldEvent`, `GraphMergeEvent`, `GraphLayerEvent`, `GraphTimeEvent`, `GraphViewEvent`, `ViewOrigin`, `GraphPositionEvent`, `GraphLayoutEvent`, `GraphLayoutEndEvent`, `GraphLoadingEvent`, `GraphCountEvent`, `GraphIssuesEvent`, `GraphSurfaceEvent`, `GraphSuspendEvent`, `GraphLensEvent`, `GraphZoomHintEvent`, `ZoomKey` |
+| [watchGraphs](/docs/api/watch-graphs) | `WatchGraphsOptions` |
+| [Map](/docs/api/map#coordinates) | `GeoPoint` |
 
 ## `@bruno00o/graph/react`
 
 | Export | Kind | Page |
 | --- | --- | --- |
 | `Graph` | component | [Graph](/docs/api/graph-component) |
+| `GraphProps`, `GraphEventProps` | types | [Graph](/docs/api/graph-component#props) |
 | `useGraph`, `useGraphState`, `useGraphEvent`, `UseGraphStateOptions`, `UseGraphEventOptions` | hooks | [Hooks](/docs/api/hooks) |
 | `Anchor`, `AnchorProps` | component | [Anchor](/docs/api/anchor) |
+| `AnchorOptions`, `AnchorTarget`, `AnchorNodeTarget`, `AnchorNodesTarget`, `AnchorEdgeTarget`, `AnchorPointTarget`, `AnchorStateTarget`, `AnchorPlacement`, `AnchorSide`, `AnchorAlign` | types | [GraphInstance](/docs/api/graph-instance#anchors) |
+| `GraphInstance`, `GraphState`, `GraphStore` | types | [GraphInstance](/docs/api/graph-instance) |
 | `Minimap`, `MinimapProps` | component | [mountMinimap](/docs/api/minimap#minimap-component) |
 | `Legend`, `LegendProps`, `useLegend`, `UseLegendOptions`, `UseLegendResult` | component, hook | [createLegend and mountLegend](/docs/api/legend#react) |
 | `Timeline`, `TimelineProps`, `useTimeline`, `UseTimelineOptions`, `UseTimelineResult` | component, hook | [createTimeline and mountTimeline](/docs/api/timeline#react) |
@@ -62,6 +101,52 @@ description: Every export of the package, by entry point.
 | --- | --- | --- |
 | `shapes` | function | [shapes](/docs/api/shapes) |
 
+## `@bruno00o/graph/tilt`
+
+| Export | Kind | Page |
+| --- | --- | --- |
+| `stackedLayers` | function | [stackedLayers](/docs/api/tilt) |
+| `TiltOptions`, `TiltPlanesOptions` | types | [stackedLayers](/docs/api/tilt#options) |
+
+## `@bruno00o/graph/clusters`
+
+| Export | Kind | Page |
+| --- | --- | --- |
+| `zoomClusters` | function | [zoomClusters](/docs/api/zoom-clusters) |
+| `createZoomClusters` | function | [createZoomClusters](/docs/api/zoom-clusters#createzoomclusters) |
+| `ZoomClusterOptions`, `ZoomClusterEdgeOptions`, `ZoomClusters`, `ClusterNode`, `ClusterEdge` | types | [zoomClusters](/docs/api/zoom-clusters) |
+| `ZoomClusterFollowOptions`, `FollowedZoomClusters`, `ZoomClusterMarks`, `ClusterMarkName`, `ZoomClustersFollow` | types | [createZoomClusters](/docs/api/zoom-clusters#createzoomclusters) |
+
+## `@bruno00o/graph/analysis`
+
+| Export | Kind | Page |
+| --- | --- | --- |
+| `components`, `cores`, `nodeRank` | functions | [Analysis](/docs/api/analysis) |
+| `ComponentsOptions`, `GraphComponents`, `AnalysisOptions`, `GraphCores`, `NodeRankOptions`, `GraphNodeRank` | types | [Analysis](/docs/api/analysis) |
+
+## `@bruno00o/graph/ways`
+
+| Export | Kind | Page |
+| --- | --- | --- |
+| `ways`, `twoWays` | functions | [ways and twoWays](/docs/api/ways) |
+| `WaysOptions`, `TwoWaysOptions`, `GraphWays`, `GraphOneWay`, `GraphChain`, `GraphWeakPoints` | types | [ways and twoWays](/docs/api/ways) |
+
+## `@bruno00o/graph/preview`
+
+| Export | Kind | Page |
+| --- | --- | --- |
+| `subgraphOf` | function | [preview](/docs/api/preview#subgraphof) |
+| `SubgraphOptions`, `Subgraph`, `SubgraphNode`, `SubgraphEdge`, `OutsideNodes` | types | [preview](/docs/api/preview#subgraphof) |
+| `createHoverPreview` | function | [preview](/docs/api/preview#createhoverpreview) |
+| `HoverPreview`, `HoverPreviewOptions`, `HoverPreviewSettings`, `HoverPreviewDelays`, `HoverPreviewOpenOptions`, `HoverPreviewState`, `HoverPreviewSide` | types | [preview](/docs/api/preview#createhoverpreview) |
+
+## `@bruno00o/graph/preview/react`
+
+| Export | Kind | Page |
+| --- | --- | --- |
+| `useHoverPreview` | hook | [useHoverPreview](/docs/api/use-hover-preview) |
+| `UseHoverPreviewOptions`, `UseHoverPreviewResult` | types | [useHoverPreview](/docs/api/use-hover-preview) |
+
 ## `@bruno00o/graph/editor`
 
 | Export | Kind | Page |
@@ -70,7 +155,10 @@ description: Every export of the package, by entry point.
 | `mountShapeEditor` | function | [createShapeEditor](/docs/api/editor#mountshapeeditor) |
 | `applyShapeEdits` | function | [createShapeEditor](/docs/api/editor#applyshapeedits) |
 | `ShapeEditor`, `ShapeEditorOptions`, `ShapeEditorState`, `ShapeEditorGesture`, `ShapeEditorEvents`, `ShapeEditEvent`, `ShapeEditorView` | types | [createShapeEditor](/docs/api/editor) |
-| `ShapeEdit`, `ShapeAddEdit`, `ShapeChangeEdit`, `ShapeRemoveEdit`, `ShapeEditFields`, `ShapeMarkName`, `ShapeItem` | types | [createShapeEditor](/docs/api/editor#edits) |
+| `ShapeEdit`, `ShapeAddEdit`, `ShapeAddEditOf`, `ShapeChangeEdit`, `ShapeRemoveEdit`, `ShapeEditFields`, `ShapeMarkName`, `ShapeItem`, `WritableShapeGeometry` | types | [createShapeEditor](/docs/api/editor#edits) |
+| `ShapeEditorTool`, `ShapeDrawTool`, `ShapeEditorSnap` | types | [createShapeEditor](/docs/api/editor#options) |
+| `ShapeEditorDrawing`, `ShapeEditorText` | types | [createShapeEditor](/docs/api/editor#state) |
+| `ShapeEditorViewOptions` | type | [createShapeEditor](/docs/api/editor#mountshapeeditor) |
 
 ## `@bruno00o/graph/editor/react`
 
@@ -92,14 +180,17 @@ description: Every export of the package, by entry point.
 | --- | --- | --- |
 | `createLegend`, `mountLegend` | functions | [createLegend and mountLegend](/docs/api/legend) |
 | `Legend`, `LegendOptions`, `LegendState`, `LegendColor`, `LegendCategories`, `LegendCategory`, `LegendRamp`, `LegendSizes`, `LegendSize`, `LegendLook`, `LegendNodeLook`, `LegendEdgeLook`, `LegendShapeLook`, `LegendMarkScales`, `LegendMarkKind`, `LegendItem`, `LegendValue` | types | [createLegend and mountLegend](/docs/api/legend) |
-| `LegendView`, `LegendViewOptions`, `LegendSection` | types | [createLegend and mountLegend](/docs/api/legend#mountlegend-options) |
+| `LegendView`, `LegendViewOptions`, `LegendSection`, `LegendEmpty` | types | [createLegend and mountLegend](/docs/api/legend#mountlegend-options) |
+| `LegendEntry`, `LegendEntryGroup`, `LegendEntryItem`, `LegendEntrySection`, `LegendSwatch`, `LegendNodeSwatch`, `LegendEdgeSwatch`, `LegendShapeSwatch` | types | [createLegend and mountLegend](/docs/api/legend#entries) |
+| `LegendLayer` | type | [createLegend and mountLegend](/docs/api/legend#layers) |
+| `LegendScalesOf` | type | [createLegend and mountLegend](/docs/api/legend#scales-of-a-mark) |
 
 ## `@bruno00o/graph/timeline`
 
 | Export | Kind | Page |
 | --- | --- | --- |
 | `createTimeline`, `mountTimeline` | functions | [createTimeline and mountTimeline](/docs/api/timeline) |
-| `Timeline`, `TimelineOptions`, `TimelineState`, `TimelineMode`, `TimelineEnd`, `TimelineBin`, `TimelineTick`, `TimeRange`, `TimeUnit` | types | [createTimeline and mountTimeline](/docs/api/timeline) |
+| `Timeline`, `TimelineOptions`, `TimelineState`, `TimelineEvent`, `TimelineKind`, `TimelineMode`, `TimelineEnd`, `TimelineBin`, `TimelineTick`, `TimeRange`, `TimeUnit` | types | [createTimeline and mountTimeline](/docs/api/timeline) |
 | `TimelineView`, `TimelineViewOptions`, `TimelineLabels`, `TimelineFormat` | types | [createTimeline and mountTimeline](/docs/api/timeline#mounttimeline-options) |
 
 ## `@bruno00o/graph/history`
@@ -107,7 +198,7 @@ description: Every export of the package, by entry point.
 | Export | Kind | Page |
 | --- | --- | --- |
 | `historyFrom` | function | [historyFrom](/docs/api/history) |
-| `HistoryFromOptions`, `TimeFieldOf`, `HistoryEntry`, `HistorySource`, `HistoryValues`, `NoValues` | types | [historyFrom](/docs/api/history) |
+| `HistoryFromOptions`, `TimeFieldOf`, `HistoryEntry`, `HistorySource`, `HistoryValues`, `HistoryValuesFor`, `HistoryInto`, `NoValues` | types | [historyFrom](/docs/api/history) |
 
 ## `@bruno00o/graph/headless`
 
@@ -133,12 +224,15 @@ description: Every export of the package, by entry point.
 | `ShowPresenceOptions`, `PresenceFields`, `PresenceValues`, `PresenceSelection` | types | [showPresence](/docs/api/show-presence#options) |
 | `Presence`, `PresenceParticipant` | types | [showPresence](/docs/api/show-presence#result) |
 | `subset` | function | [subset](/docs/api/subset) |
+| `SubsetWhere` | type | [subset](/docs/api/subset#parameters) |
 
 ## `@bruno00o/graph/query`
 
 | Export | Kind | Page |
 | --- | --- | --- |
 | `createExploration` | function | [createExploration](/docs/api/create-exploration) |
+| `ExplorationOptions`, `ExplorationData` | types | [createExploration](/docs/api/create-exploration#options) |
+| `Exploration`, `ExplorationState` | types | [createExploration](/docs/api/create-exploration#result) |
 
 ## `@bruno00o/graph/cypher`
 
@@ -152,7 +246,7 @@ description: Every export of the package, by entry point.
 
 | Export | Kind | Page |
 | --- | --- | --- |
-| `readGraphml`, `readGexf`, `readJsonGraph`, `readJsonGraphs`, `readCsv`, `detectFormat` | functions | [Formats](/docs/api/formats#reading) |
+| `readGraphml`, `readGexf`, `readJsonGraph`, `readJsonGraphs`, `readCsv`, `readDot`, `detectFormat` | functions | [Formats](/docs/api/formats#reading) |
 | `writeGraphml`, `writeGexf`, `writeJsonGraph`, `writeJsonGraphs`, `writeCsv` | functions | [Formats](/docs/api/formats#writing) |
 | `FormatError` | class | [Formats](/docs/api/formats#errors) |
 | `GraphFile`, `FileGraph`, `FileNode`, `FileEdge`, `FileSchema`, `AttributeDeclaration`, `AttributeType`, `AttributeValue`, `FileAttributes`, `FileTime`, `FileTimeSpan`, `TimeFormat`, `GraphFormat` | types | [Formats](/docs/api/formats#result) |
@@ -165,14 +259,16 @@ description: Every export of the package, by entry point.
 | Export | Kind | Page |
 | --- | --- | --- |
 | `exportPng`, `exportSvg` | functions | [exportPng and exportSvg](/docs/api/export) |
-| `ExportOptions`, `PngExportOptions`, `SvgExportOptions`, `ExportImage`, `ExportRegion`, `ExportLabels` | types | [exportPng and exportSvg](/docs/api/export) |
+| `exportDrawio`, `exportVsdx` | functions | [exportDrawio and exportVsdx](/docs/api/export#exportdrawio-and-exportvsdx-options) |
+| `ExportOptions`, `PngExportOptions`, `SvgExportOptions`, `ExportImage`, `ExportRegion`, `ExportLabels`, `ExportSize` | types | [exportPng and exportSvg](/docs/api/export) |
+| `DiagramExportOptions`, `ExportStates` | types | [exportDrawio and exportVsdx](/docs/api/export#exportdrawio-and-exportvsdx-options) |
 
 ## `@bruno00o/graph/map`
 
 | Export | Kind | Page |
 | --- | --- | --- |
 | `mountMapGraph`, `mapSurface`, `exportMapPng` | functions | [mountMapGraph, mapSurface and exportMapPng](/docs/api/map) |
-| `MapGraphOptions`, `MapSurfaceOptions`, `MapPngOptions` | types | [mountMapGraph, mapSurface and exportMapPng](/docs/api/map) |
+| `MapGraphOptions`, `MapSurfaceOptions`, `MapPngOptions`, `ExportLabels` | types | [mountMapGraph, mapSurface and exportMapPng](/docs/api/map) |
 
 ## `@bruno00o/graph/map/react`
 
@@ -193,7 +289,14 @@ description: Every export of the package, by entry point.
 | Export | Kind | Page |
 | --- | --- | --- |
 | `force` | function | [force](/docs/api/force) |
-| `ForceOptions`, `ForceEngine` | types | [force](/docs/api/force) |
+| `ForceOptions`, `UntangleOptions`, `ForceEngine` | types | [force](/docs/api/force) |
+
+## `@bruno00o/graph/layouts/chains`
+
+| Export | Kind | Page |
+| --- | --- | --- |
+| `chains` | function | [chains](/docs/api/chains) |
+| `ChainsOptions` | type | [chains](/docs/api/chains#options) |
 
 ## `@bruno00o/graph/bundling`
 
@@ -217,6 +320,7 @@ description: Every export of the package, by entry point.
 | `GraphDevtoolsCore` | class | [Devtools](/docs/api/devtools#graphdevtoolscore) |
 | `defaultDevtoolsMessages` | object | [Devtools](/docs/api/devtools#graphdevtoolsmessages) |
 | `GraphDevtoolsOptions`, `GraphDevtoolsPluginOptions`, `GraphDevtoolsProps`, `GraphDevtoolsMessages`, `GraphDevtoolsMessagesInput` | types | [Devtools](/docs/api/devtools) |
+| `GraphRendering`, `GraphDrawing`, `GraphPixelRatioReason` | types | [Devtools](/docs/api/devtools#graphdevtoolsmessages) |
 
 ## `@bruno00o/graph/devtools/react`
 

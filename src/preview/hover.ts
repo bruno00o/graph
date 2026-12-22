@@ -136,8 +136,8 @@ export interface HoverPreview<M extends Mark = Mark> {
   /** Closes the preview. */
   close(): void
   /**
-   * Changes the options, merged with the current ones: a value left out or `undefined` is the
-   * default.
+   * Changes the options, merged with the current ones: a value left out is kept, and `undefined`
+   * brings back its default.
    */
   update(settings: HoverPreviewSettings<M>): void
   /**

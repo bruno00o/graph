@@ -165,7 +165,7 @@ return element ? createPortal(<Graph ref={setInner} definition={definition} />, 
 
 ### `HoverPreview.update` merges its options, `undefined` is the default
 
-Like the `update` of the legend, the timeline and the minimap, `preview.update(settings)` now merges the options given and treats a value left out or `undefined` as the default, where it kept the current value before. Pass `inner: null` to drop the inner graph.
+Like the `update` of the legend, the timeline and the minimap, `preview.update(settings)` still merges the options given with the current ones, but `undefined` now brings back the default, where it kept the current value before. A value left out keeps its current value. Pass `inner: null` to drop the inner graph.
 
 ```ts
 // before: side stays 'right' after this call
