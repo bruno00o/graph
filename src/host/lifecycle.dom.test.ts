@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createGraphAgent } from '../agent'
 import { defineGraph } from '../define-graph'
+import { createShapeEditor } from '../editor'
 import { exportPng, exportSvg } from '../export'
 import { createLegend } from '../legend'
 import { edges, nodes } from '../marks'
 import { mountMinimap } from '../minimap'
+import { createHoverPreview } from '../preview'
 import { shapes } from '../shapes'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
 import { createTimeline } from '../timeline'
@@ -440,15 +443,21 @@ describe('after destroy', () => {
     expect(graph.selection.get().shapes).toEqual(['z'])
   })
 
-  it('lets a minimap, a legend and a timeline be created, still', () => {
+  it('lets every companion be created, still', () => {
     const graph = mount()
     settle()
     graph.destroy()
     const minimap = mountMinimap(graph)
     const legend = createLegend(graph)
     const timeline = createTimeline(graph)
+    const editor = createShapeEditor(graph)
+    const agent = createGraphAgent(graph)
+    const preview = createHoverPreview(graph, { element: document.createElement('div') })
     settle()
     expect(dom.pendingFrames()).toBe(0)
+    editor.destroy()
+    agent.destroy()
+    preview.destroy()
     minimap.destroy()
     legend.destroy()
     timeline.destroy()
@@ -518,6 +527,7 @@ describe('mount with an aborted signal', () => {
     const minimap = mountMinimap(graph)
     const legend = createLegend(graph)
     const timeline = createTimeline(graph)
+    createHoverPreview(graph, { element: document.createElement('div') }).destroy()
     settle()
     expect(legend.store.state.color).toBeNull()
     expect(timeline.store.state.extent).toBeNull()

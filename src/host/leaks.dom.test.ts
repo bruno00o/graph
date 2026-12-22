@@ -9,6 +9,7 @@ import { createShapeEditor, mountShapeEditor } from '../editor'
 import { force } from '../layouts/force'
 import { createLegend, mountLegend } from '../legend'
 import { edges, nodes } from '../marks'
+import { createHoverPreview } from '../preview'
 import { shapes } from '../shapes'
 import { syncPoints } from '../shapes/writer'
 import { fakeRenderer } from '../testing/dom'
@@ -566,6 +567,98 @@ describe('global resources', () => {
   })
 })
 
+describe('a mount that throws', () => {
+  function counting() {
+    const renderers = { live: 0, made: 0 }
+    const create = () => {
+      renderers.live++
+      renderers.made++
+      return {
+        ...fakeRenderer(),
+        destroy: () => {
+          renderers.live--
+        },
+      }
+    }
+    return { renderers, create }
+  }
+
+  const unreadable = () =>
+    defineGraph({
+      marks: [
+        nodes(items),
+        edges<Link>(links, {
+          key: () => {
+            throw new Error('no key')
+          },
+          source: 'from',
+          target: 'to',
+        }),
+      ],
+    })
+
+  it('holds nothing after options or marks it cannot read', () => {
+    const { renderers, create } = counting()
+    const baseline = snapshot()
+    const container = document.createElement('div')
+    document.body.append(container)
+    const mount = (options: object) =>
+      createGraphHost(container, { definition: definition(), ariaLabel: 'g', ...options }, create)
+    for (let round = 0; round < 5; round++) {
+      expect(() => mount({ initialTime: { start: 9, end: 1 } })).toThrow('time window')
+      expect(() => mount({ initialView: { x: 0, y: 0, zoom: Number.NaN } })).toThrow(RangeError)
+      expect(() => mount({ definition: unreadable() })).toThrow('no key')
+    }
+    expect(container.childElementCount).toBe(0)
+    expect(renderers).toEqual({ live: 0, made: 5 })
+    expect(snapshot()).toEqual(baseline)
+  })
+
+  it('holds nothing when the page refuses to observe its element', () => {
+    const { renderers, create } = counting()
+    const baseline = snapshot()
+    const container = document.createElement('div')
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {
+          throw new Error('no observer')
+        }
+        disconnect() {}
+      },
+    )
+    expect(() =>
+      createGraphHost(container, { definition: definition(), ariaLabel: 'g' }, create),
+    ).toThrow('no observer')
+    expect(container.childElementCount).toBe(0)
+    expect(renderers).toEqual({ live: 0, made: 1 })
+    expect(snapshot()).toEqual(baseline)
+  })
+
+  it('gives a map surface back, and leaves alone the graph another mount holds', () => {
+    const { map, layers } = fakeMap()
+    const surface = mapSurface(map)
+    const container = document.createElement('div')
+    document.body.append(container)
+    const mount = (graphDefinition: ReturnType<typeof defineGraph>) =>
+      createGraphHost(
+        container,
+        { definition: graphDefinition, ariaLabel: 'g', surface },
+        fakeRenderer,
+      )
+    expect(() => mount(unreadable())).toThrow('no key')
+    expect(layers.size).toBe(0)
+    const graph = mount(defineGraph({ marks: [nodes(items)] }))
+    expect(layers.size).toBe(1)
+    expect(() => mount(defineGraph({ marks: [nodes(items)] }))).toThrow('already holds a graph')
+    expect(layers.size).toBe(1)
+    expect(graph.store.state.surface).toBe('map')
+    expect(graph.element.isConnected).toBe(true)
+    graph.destroy()
+    surface.release()
+  })
+})
+
 describe('companions of a destroyed graph', () => {
   function destroyedGraph(): GraphInstance {
     const { graph, destroy } = mountAll()
@@ -596,6 +689,19 @@ describe('companions of a destroyed graph', () => {
     expect(legend.store.state.off).toEqual([])
     expect(snapshot()).toEqual(baseline)
     view.destroy()
+  })
+
+  it('listens to nothing for a hover preview', () => {
+    const graph = destroyedGraph()
+    const baseline = snapshot()
+    const element = document.createElement('div')
+    const preview = createHoverPreview(graph, { element })
+    preview.open({ kind: 'node', key: 'n1' })
+    preview.update({ side: 'left' })
+    expect(preview.store.state).toEqual({ target: null, pinned: false })
+    expect(snapshot()).toEqual(baseline)
+    preview.destroy()
+    expect(() => createHoverPreview(graph, { element }).destroy()).not.toThrow()
   })
 
   it('makes a timeline that never plays', () => {

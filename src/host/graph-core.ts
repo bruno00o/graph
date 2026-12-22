@@ -281,6 +281,23 @@ export function createGraphCore<
   environment: GraphEnvironment,
   page: HostPage,
 ): GraphCore<S, M, L> {
+  let undo = () => environment.colors.destroy()
+  try {
+    return openCore(options, environment, page, (next) => {
+      undo = next
+    })
+  } catch (error) {
+    undo()
+    throw error
+  }
+}
+
+function openCore<S extends string, M extends Mark, L extends string>(
+  options: CoreOptions<S, M, L>,
+  environment: GraphEnvironment,
+  page: HostPage,
+  onFailure: (undo: () => void) => void,
+): GraphCore<S, M, L> {
   const { home, colors, textWidths, still, work, quiet, frames } = environment
   let surface: HostSurface = hostSurfaceOf(options.surface) ?? home
   let given: ResolvedDefinition = options.definition as unknown as ResolvedDefinition<S, M>
@@ -334,6 +351,11 @@ export function createGraphCore<
   let shownDetail = -1
   page.place(surface)
   const visited = new Set<HostSurface>([home, surface])
+  onFailure(() => {
+    colors.destroy()
+    page.remove()
+    for (const each of visited) each.release()
+  })
   const drivers = new Map<HostSurface, HostDriver>()
   const memories = new Map<HostSurface, ViewMemory>()
   let heldView: View | null = null
@@ -869,7 +891,10 @@ export function createGraphCore<
     due: () => scheduler.due,
   }
   const { render, pointer, focus, lens, anchors, waiters, api, start } = page.open(parts)
-  const flows = start()
+  let flows: FlowWatch | null = null
+  let unregister: () => void = () => {}
+  onFailure(destroy)
+  flows = start()
 
   function sight(except: string | null = null): Sight {
     return {
@@ -1406,8 +1431,8 @@ export function createGraphCore<
     }
     const { view, width, height } = store.get()
     const renderStart = clock()
-    const flowing = flows.moving(view, width, height)
-    if (flowing) render.flowTime = flows.time(now)
+    const flowing = flows?.moving(view, width, height) ?? false
+    if (flows && flowing) render.flowTime = flows.time(now)
     const time = render.flowTime
     lens.update()
     const shown = lens.shown ? lensFrame(view, { width, height }, lens.shown) : null
@@ -1492,6 +1517,54 @@ export function createGraphCore<
     })
   }
 
+  function destroy(): void {
+    if (destroyed) return
+    destroyed = true
+    endReason ??= destroyedReason()
+    unregister()
+    probe = null
+    cancelTurn(settleCheck)
+    clearTimeout(countLater)
+    for (const waiter of settling.splice(0)) waiter.reject(endReason)
+    layouts.destroy(endReason)
+    follow.destroy()
+    scheduler.cancelFrame()
+    pointer.stopMoves()
+    scheduler.cancelLater()
+    render.unwatch()
+    flows?.destroy()
+    bundles.destroy()
+    bridges.destroy()
+    traces?.destroy()
+    page.unlisten()
+    emitter.clear()
+    model.destroy()
+    scene.shapes.destroy()
+    render.release()
+    colors.destroy()
+    anchors.destroy()
+    for (const watcher of [...watchers]) watcher.destroy()
+    watchers.clear()
+    page.remove()
+    for (const each of visited) each.release()
+    waiters.reject(endReason)
+    data.destroy(endReason)
+    lifetime.abort(endReason)
+  }
+
+  function adopt(next: ResolvedDefinition): { readonly error: unknown } | null {
+    const kept = given
+    given = next
+    try {
+      applyDefinition()
+      return null
+    } catch (error) {
+      given = kept
+      applyDefinition()
+      return { error }
+    }
+  }
+
   function applyDefinition(): void {
     definition = surface.adapt(given)
     model.setMarks(definition.marks)
@@ -1560,7 +1633,7 @@ export function createGraphCore<
     return driver
   }
 
-  function moveTo(next: HostSurface, wanted: View | null): void {
+  function moveTo(next: HostSurface, wanted: View | null, wished = given): void {
     const previous = surface
     const engine = definition.tilt
     flushPending()
@@ -1589,7 +1662,7 @@ export function createGraphCore<
     render.enter(next)
     pointer.listen(next.events)
     next.bind(driverOf(next))
-    applyDefinition()
+    const failure = adopt(wished)
     if (destroyed) return
     if (engine !== definition.tilt) render.enter(next)
     if (scene.setGroupFillOpacity(next.groupFillOpacity)) scheduler.needsFlush = true
@@ -1631,6 +1704,7 @@ export function createGraphCore<
     if (destroyed) return
     if (focused) page.focus()
     request(true)
+    if (failure) throw failure.error
   }
 
   model.setMarks(definition.marks)
@@ -2011,25 +2085,30 @@ export function createGraphCore<
       if (controlled && next.selection !== undefined) {
         checkLists(check, next.selection, 'update({ selection: { $ } })')
         selection.answer(toKeys(next.selection, registry.shaped))
+        if (destroyed) return
       }
       if (next.onFoldChange !== undefined) folds.listen(next.onFoldChange)
       if (foldControlled && next.folded !== undefined) {
         check(next.folded, 'update({ folded })')
         folds.answer(next.folded)
+        if (destroyed) return
       }
       if (next.onMergeChange !== undefined) merges.listen(next.onMergeChange)
       if (mergeControlled && next.openMerges !== undefined) {
         check(next.openMerges, 'update({ openMerges })')
         merges.answer(next.openMerges)
+        if (destroyed) return
       }
       if (next.onViewChange !== undefined) onViewChange = isolated(next.onViewChange)
       if (viewControlled && next.view !== undefined && !moving) {
         if (surface.ownCamera) views.apply(next.view)
         else heldView = next.view
+        if (destroyed) return
       }
       if (next.onTimeChange !== undefined) timeWindow.listen(next.onTimeChange)
       if (timeControlled && next.time !== undefined) {
         timeWindow.answer(readWindow(next.time))
+        if (destroyed) return
       }
       if (next.onLayerChange !== undefined) {
         layers.listen(next.onLayerChange as LayerListener)
@@ -2037,58 +2116,29 @@ export function createGraphCore<
       if (layersControlled && next.hiddenLayers !== undefined) {
         check(next.hiddenLayers, 'update({ hiddenLayers })')
         layers.answer(next.hiddenLayers)
+        if (destroyed) return
       }
       if (moving) {
-        if (next.definition) given = next.definition as ResolvedDefinition
-        moveTo(target, next.view ?? null)
+        moveTo(target, next.view ?? null, next.definition as ResolvedDefinition | undefined)
         return
       }
       if (next.definition && next.definition !== given) {
         const previous: Layout | null = definition.layout
         const engine = definition.tilt
-        given = next.definition as ResolvedDefinition
-        definition = surface.adapt(given)
+        const wished = next.definition as ResolvedDefinition
+        definition = surface.adapt(wished)
+        const { layout } = definition
         layouts.replaced(previous)
-        applyDefinition()
+        if (destroyed) return
+        const failure = adopt(wished)
+        if (failure) layouts.replaced(layout)
         if (destroyed) return
         if (engine !== definition.tilt) render.enter(surface)
         request(true)
+        if (failure) throw failure.error
       }
     },
-    destroy() {
-      if (destroyed) return
-      destroyed = true
-      endReason ??= destroyedReason()
-      unregister()
-      probe = null
-      cancelTurn(settleCheck)
-      clearTimeout(countLater)
-      for (const waiter of settling.splice(0)) waiter.reject(endReason)
-      layouts.destroy(endReason)
-      follow.destroy()
-      scheduler.cancelFrame()
-      pointer.stopMoves()
-      scheduler.cancelLater()
-      render.unwatch()
-      flows.destroy()
-      bundles.destroy()
-      bridges.destroy()
-      traces?.destroy()
-      page.unlisten()
-      emitter.clear()
-      model.destroy()
-      scene.shapes.destroy()
-      render.release()
-      colors.destroy()
-      anchors.destroy()
-      for (const watcher of [...watchers]) watcher.destroy()
-      watchers.clear()
-      page.remove()
-      for (const each of visited) each.release()
-      waiters.reject(endReason)
-      data.destroy(endReason)
-      lifetime.abort(endReason)
-    },
+    destroy,
   }
 
   Object.defineProperties(instance, Object.getOwnPropertyDescriptors(api))
@@ -2113,8 +2163,6 @@ export function createGraphCore<
   )
 
   registerPathSource(guarded, pathSource)
-
-  let unregister: () => void = () => {}
 
   exposeGraph(guarded, {
     ...parts,

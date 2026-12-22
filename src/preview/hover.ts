@@ -287,6 +287,7 @@ export function createHoverPreview<S extends string, M extends Mark>(
   let hovered = graph.store.state.hovered as GraphTarget | null
   let focused = graph.store.state.focused as GraphTarget | null
   let destroyed = false
+  let unwatch: () => void = () => {}
 
   let given: HoverPreviewSettings<M> = options
 
@@ -647,7 +648,7 @@ export function createHoverPreview<S extends string, M extends Mark>(
     return false
   }
 
-  const unwatch = internals.watch({
+  unwatch = internals.watch({
     frame() {
       const at = target
       if (at === null) return
