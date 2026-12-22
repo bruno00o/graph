@@ -352,13 +352,18 @@ export class RenderHost {
   watch(element: HTMLElement): void {
     const themeWatch = observeTheme(element, this.refreshTheme)
     this.#themeWatch = themeWatch
-    this.#resizeObserver = new ResizeObserver((entries) => {
-      const entry = entries[entries.length - 1]
-      themeWatch.check()
-      if (entry) this.resize(entry.contentRect.width, entry.contentRect.height)
-    })
     this.#source.reconstrain()
-    this.#resizeObserver.observe(element)
+    if (typeof ResizeObserver === 'function') {
+      this.#resizeObserver = new ResizeObserver((entries) => {
+        const entry = entries[entries.length - 1]
+        themeWatch.check()
+        if (entry) this.resize(entry.contentRect.width, entry.contentRect.height)
+      })
+      this.#resizeObserver.observe(element)
+    } else {
+      const { width, height } = element.getBoundingClientRect()
+      if (width > 0 && height > 0) this.resize(width, height)
+    }
     this.#watchRatio()
     this.#fontWatch = watchFonts(this.#onFonts)
   }
