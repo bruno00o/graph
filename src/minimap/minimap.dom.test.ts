@@ -77,6 +77,18 @@ describe('mountMinimap', () => {
     expect(minimap.element.isConnected).toBe(false)
   })
 
+  it('reads its background as a color only', () => {
+    const graph = mount()
+    const minimap = mountMinimap(graph, { background: 'red;background-image:url(more.png)' })
+    expect(minimap.element.style.backgroundImage).toBe('')
+    minimap.update({ background: 'url(more.png)' })
+    expect(minimap.element.style.backgroundImage).toBe('')
+    minimap.update({ background: 'blue' })
+    expect(minimap.element.style.backgroundColor).toBe('blue')
+    minimap.destroy()
+    graph.destroy()
+  })
+
   it('frames a graph of shapes alone', () => {
     const container = document.createElement('div')
     document.body.append(container)
