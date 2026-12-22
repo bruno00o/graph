@@ -36,7 +36,7 @@ const keywords: ReadonlySet<string> = new Set([
 ])
 const idStart = /[A-Za-z_\u0080-￿]/
 const idChar = /[A-Za-z_0-9\u0080-￿]/
-const numberText = /^-?(?:\d+(?:\.\d*)?|\.\d+)/
+const numberText = /-?(?:\d+(?:\.\d*)?|\.\d+)/y
 const maxSubgraphDepth = 256
 const singlePunct: ReadonlySet<string> = new Set(['{', '}', '[', ']', '=', ';', ',', ':', '+'])
 const nodeShapes: Readonly<Record<string, 'circle' | 'square' | 'diamond' | 'triangle' | 'box'>> = {
@@ -186,7 +186,8 @@ function lex(text: string): Token[] {
       )
       continue
     }
-    const number = numberText.exec(text.slice(i, i + 64))
+    numberText.lastIndex = i
+    const number = numberText.exec(text)
     if (number !== null && !idChar.test(text.charAt(i + number[0].length))) {
       tokens.push({ kind: 'num', value: number[0], pos: i })
       i += number[0].length

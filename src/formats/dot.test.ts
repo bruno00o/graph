@@ -72,6 +72,15 @@ describe('readDot', () => {
     ])
   })
 
+  it('reads numbers of any length', () => {
+    const digits = '1234567890'.repeat(20)
+    const file = readDot(`graph { ${digits} [big=${digits}, small=-.${digits}] }`)
+    expect(file.nodes).toEqual([
+      { id: digits, attributes: { big: Number(digits), small: Number(`-.${digits}`) } },
+    ])
+    expect(() => readDot(`graph { a [big=${digits}x] }`)).toThrow('unexpected "1"')
+  })
+
   it('joins quoted strings with "+"', () => {
     const file = readDot('digraph { "ab" + "cd" [label="Al" + "pha"] }')
     expect(file.nodes).toEqual([{ id: 'abcd', label: 'Alpha', attributes: {} }])
