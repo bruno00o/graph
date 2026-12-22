@@ -2,7 +2,7 @@ import { containerShape, type EdgeColumns, type NodeColumns } from '../core/colu
 import type { EdgePaths } from '../core/edge-paths'
 import type { GraphModel } from '../core/graph-model'
 import type { Hierarchy } from '../core/hierarchy'
-import { halfWidthOf } from '../core/node-shape'
+import { halfWidthOf, shapeExtent } from '../core/node-shape'
 import type { PositionReader, Positions } from '../core/positions'
 import type { Projection } from '../core/projection'
 import { isDrawn } from '../core/shape-engine'
@@ -39,10 +39,11 @@ export function nodeBounds(
     const wide = nodes.screenUnits[index] === 1 ? 0 : halfWidthOf(nodes, index)
     const x = reader.x(index)
     const y = reader.y(index)
-    minX = Math.min(minX, x - wide)
-    minY = Math.min(minY, y - radius)
-    maxX = Math.max(maxX, x + wide)
-    maxY = Math.max(maxY, y + radius)
+    const { side, top, bottom } = shapeExtent(nodes.shape[index])
+    minX = Math.min(minX, x - wide * side)
+    minY = Math.min(minY, y - radius * top)
+    maxX = Math.max(maxX, x + wide * side)
+    maxY = Math.max(maxY, y + radius * bottom)
   }
   if (indices) {
     for (const index of indices) include(index)
@@ -235,17 +236,21 @@ export function boundsAfter(
   let maxY = Number.NEGATIVE_INFINITY
   const include = (index: number, x: number, y: number) => {
     if (nodes.shape[index] === containerShape || (chosen && chosen[index] !== 1)) return
-    let radius = nodes.screenUnits[index] === 1 ? 0 : (nodes.size[index] ?? 0) / 2
-    let wide = nodes.screenUnits[index] === 1 ? 0 : halfWidthOf(nodes, index)
+    const { side, top, bottom } = shapeExtent(nodes.shape[index])
+    const radius = nodes.screenUnits[index] === 1 ? 0 : (nodes.size[index] ?? 0) / 2
+    let wide = nodes.screenUnits[index] === 1 ? 0 : halfWidthOf(nodes, index) * side
+    let above = radius * top
+    let below = radius * bottom
     for (let at = hierarchy.parent[index] ?? -1; at >= 0; at = hierarchy.parent[at] ?? -1) {
       if (nodes.shape[at] !== containerShape) continue
-      radius += nodes.padding[at] ?? 0
       wide += nodes.padding[at] ?? 0
+      above += nodes.padding[at] ?? 0
+      below += nodes.padding[at] ?? 0
     }
     minX = Math.min(minX, x - wide)
-    minY = Math.min(minY, y - radius)
+    minY = Math.min(minY, y - above)
     maxX = Math.max(maxX, x + wide)
-    maxY = Math.max(maxY, y + radius)
+    maxY = Math.max(maxY, y + below)
   }
   for (let index = 0; index < nodes.capacity; index++) {
     if (nodes.alive[index] === 1 && moving[index] !== 1)

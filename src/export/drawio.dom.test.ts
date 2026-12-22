@@ -15,7 +15,7 @@ interface Person {
   readonly y: number
   readonly name?: string
   readonly team?: string
-  readonly shape?: 'circle' | 'square' | 'diamond' | 'box'
+  readonly shape?: 'circle' | 'square' | 'diamond' | 'triangle' | 'box'
   readonly parent?: string
   readonly year?: number
   readonly image?: string
@@ -176,6 +176,53 @@ describe('exportDrawio', () => {
     expect(Number(attributeOf(model, 'pageWidth'))).toBeGreaterThan(300 + 2 * 32)
     expect(Number(attributeOf(model, 'pageHeight'))).toBeGreaterThan(150 + 2 * 32)
     expect(box(cellOf(cells, 'n:ada')).x).toBeGreaterThanOrEqual(32)
+  })
+
+  it('writes a triangle that points up around the position of its node', async () => {
+    const list: Person[] = [
+      { id: 'ada', x: 0, y: 0, shape: 'circle' },
+      {
+        id: 'tri',
+        x: 100,
+        y: 0,
+        name: 'Tri',
+        shape: 'triangle',
+        image: 'https://example.org/i.png',
+      },
+    ]
+    const marks = (placement: 'bottom' | 'center') => [
+      nodes(list, {
+        x: 'x',
+        y: 'y',
+        size: 40,
+        shape: (person) => person.shape ?? 'circle',
+        image: (person) => person.image ?? null,
+        label: { text: (person) => person.name ?? null, placement },
+      }),
+    ]
+    const { cells } = read(await exportDrawio(mount({ marks: marks('bottom') })))
+    const ada = center(cellOf(cells, 'n:ada'))
+    const tri = cellOf(cells, 'n:tri')
+    expect(tri.style.get('shape')).toBe('triangle')
+    expect(tri.style.get('direction')).toBe('north')
+    expect(tri.style.get('perimeter')).toBe('trianglePerimeter')
+    expect(tri.style.has('spacingTop')).toBe(false)
+    const { x, y, width, height } = box(tri)
+    expect(width).toBeCloseTo(30 * Math.sqrt(3), 1)
+    expect(height).toBeCloseTo(45, 1)
+    expect(x + width / 2 - ada.x).toBeCloseTo(100, 1)
+    expect(y - ada.y).toBeCloseTo(-30, 1)
+    const picture = cells.find((cell) => cell.style.get('shape') === 'image')
+    if (!picture) throw new Error('no picture')
+    expect(picture.style.get('clipPath')).toMatch(/^polygon\(/)
+    const cut = box(picture)
+    expect(cut.y).toBeCloseTo(10, 1)
+    expect(cut.y + cut.height).toBeCloseTo(45, 1)
+    expect(cut.x + cut.width / 2).toBeCloseTo(width / 2, 1)
+    expect(cut.width).toBeCloseTo(40, 1)
+    mounted?.destroy()
+    const centered = read(await exportDrawio(mount({ marks: marks('center') })))
+    expect(cellOf(centered.cells, 'n:tri').style.get('spacingTop')).toBe('15')
   })
 
   it('maps shapes, colors, widths, dashes and arrows', async () => {

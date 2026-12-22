@@ -5,7 +5,14 @@ import { arcPolyline, arcStations } from '../core/geo-arc'
 import { outlineStride } from '../core/hull-geometry'
 import type { HullShape } from '../core/hull-layer'
 import type { LayerFilter } from '../core/mark-layers'
-import { drawnDiameter, halfWidthOf, isBox, loopShift, nodeUnit } from '../core/node-shape'
+import {
+  drawnDiameter,
+  halfWidthOf,
+  isBox,
+  loopShift,
+  nodeUnit,
+  shapeExtent,
+} from '../core/node-shape'
 import type { Positions } from '../core/positions'
 import { isDrawn } from '../core/shape-engine'
 import type { ShapeStore } from '../core/shape-store'
@@ -133,14 +140,15 @@ export function exportFrame(source: FrameSource, options: FrameOptions): ExportF
   for (let index = 0; index < nodes.capacity; index++) {
     if (nodes.alive[index] !== 1 || !nodeShown(nodes, index, sight)) continue
     const outline = outlineOf(index)
-    const reachX = screenExtent(nodes, boxes, index, zoom, 0) + outline
-    const reachY = screenExtent(nodes, boxes, index, zoom, 1) + outline
+    const { side, top, bottom } = shapeExtent(nodes.shape[index])
+    const reachX = screenExtent(nodes, boxes, index, zoom, 0) * side + outline
+    const reachY = screenExtent(nodes, boxes, index, zoom, 1)
     const x = positions.x(index) * zoom
     const y = positions.y(index) * zoom
     minX = Math.min(minX, x - reachX)
-    minY = Math.min(minY, y - reachY)
+    minY = Math.min(minY, y - (reachY * top + outline))
     maxX = Math.max(maxX, x + reachX)
-    maxY = Math.max(maxY, y + reachY)
+    maxY = Math.max(maxY, y + (reachY * bottom + outline))
   }
   const shapes = source.shapes
   for (let index = 0; shapes?.any && index < shapes.capacity; index++) {

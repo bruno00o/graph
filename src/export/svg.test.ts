@@ -44,7 +44,7 @@ type Item = {
   y: number
   label?: string
   image?: string
-  shape?: 'circle' | 'square' | 'diamond'
+  shape?: 'circle' | 'square' | 'diamond' | 'triangle'
 }
 type Link = {
   id: string
@@ -666,6 +666,46 @@ describe('writeSvg', () => {
       { time: 0.05 },
     )
     expect(stopped).not.toContain('stroke-dasharray')
+  })
+
+  it('draws a triangle around its position and stops edges at its sides', () => {
+    const svg = render({
+      marks: [
+        edges<Link>([{ id: 'ab', from: 'a', to: 'b' }], {
+          source: 'from',
+          target: 'to',
+          arrow: 'none',
+        }),
+        nodes<Item>(
+          [
+            { id: 'a', x: 0, y: 0, shape: 'triangle', label: 'Tip' },
+            { id: 'b', x: 0, y: 100 },
+          ],
+          { x: 'x', y: 'y', size: 40, shape: (item) => item.shape ?? 'circle', label: 'label' },
+        ),
+      ],
+    })
+    expect(svg).toContain('d="M200 120L225.98 165L174.02 165Z"')
+    expect(svg).toMatch(/M200 165(\.\d+)?L200 230/)
+  })
+
+  it('rounds the outline of a triangle outside and keeps its stroke sharp', () => {
+    const svg = render({
+      marks: [
+        nodes<Item>([{ id: 'a', x: 0, y: 0 }], {
+          x: 'x',
+          y: 'y',
+          size: 40,
+          shape: 'triangle',
+          stroke: '#111111',
+          strokeWidth: 4,
+          outline: '#222222',
+          outlineWidth: 2,
+        }),
+      ],
+    })
+    expect(svg).toMatch(/A1 1 0 0 1/)
+    expect(svg).toContain('d="M200 124L')
   })
 
   it('applies state styles and draws highlighted elements on top', () => {

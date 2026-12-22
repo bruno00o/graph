@@ -1,7 +1,13 @@
 import { curveSegments, loopGrowth, loopMinimum, loopTurn } from '../core/edge-curve'
 import { arcThreshold } from '../core/geo-arc'
 import { atlasFontSize, labelGap } from '../core/label-metrics'
-import { boxBadgeInset } from '../core/node-shape'
+import {
+  boxBadgeInset,
+  triangleBadgeBottom,
+  triangleBadgeTop,
+  triangleReach,
+  triangleSlope,
+} from '../core/node-shape'
 import { sizeRuleShift, sizeSlots } from '../core/size-scale'
 import { leastFade } from '../core/time-range'
 import { widthSlots } from '../core/width-scale'
@@ -27,6 +33,7 @@ export const endSplitFlag: number = 1 << 20
 export const endHalvesFlag: number = 1 << 21
 export const endLabelWidthUnit = 16
 export const boxFlag = 4096
+export const triangleFlag: number = 1 << 21
 export const mutedPaper = 0.75
 export const insideGlyph = 128
 
@@ -126,7 +133,7 @@ float floorAt(uint at) {
   return part == 0u ? row.x : part == 1u ? row.y : part == 2u ? row.z : row.w;
 }
 float sizeFactor(uint flags, float scale) {
-  uint rule = flags >> ${sizeRuleShift}u;
+  uint rule = (flags >> ${sizeRuleShift}u) & 255u;
   if (rule == 0u) return 1.0;
   vec4 r = sizeScales[rule - 1u];
   return clamp(exp2((log2(scale) - r.x) * r.y), r.z, r.w);
@@ -225,9 +232,20 @@ float nodeShown(ivec2 t) {
 }
 `
 
-export const nodeData: string = `${nodeSamplers}${spanData}${nodeSight}float nodeDiameter(vec4 style, float scale) { return style.x * nodeScale(uint(style.w + 0.5), scale); }
+const triangleData = `
+float triangleDistance(vec2 p, float r) {
+  p.x = abs(p.x);
+  float fold = min(${triangleSlope.toFixed(8)} * p.y - 0.5 * p.x, 0.0);
+  p -= 2.0 * fold * vec2(-0.5, ${triangleSlope.toFixed(8)});
+  vec2 q = vec2(abs(p.x) - ${(triangleReach * triangleSlope).toFixed(8)} * r, p.y - ${(triangleReach / 2).toFixed(4)} * r);
+  return q.x > 0.0 ? length(q) : q.y;
+}
+`
+
+export const nodeData: string = `${nodeSamplers}${spanData}${nodeSight}${triangleData}float nodeDiameter(vec4 style, float scale) { return style.x * nodeScale(uint(style.w + 0.5), scale); }
 float nodeRadius(vec4 style, float scale) { return max(nodeDiameter(style, scale) * 0.5, 1.25); }
 bool boxStyle(vec4 style) { return (uint(style.w + 0.5) & ${boxFlag}u) != 0u; }
+bool triangleStyle(vec4 style) { return (uint(style.w + 0.5) & ${triangleFlag}u) != 0u; }
 #ifndef NO_CONTAINER_ENDS
 uniform sampler2D nodeBox;
 #endif
@@ -240,7 +258,7 @@ vec4 nodeOutline(ivec2 t, vec4 style, float scale) {
   }
 #endif
   float radius = nodeRadius(style, scale);
-  if (!boxStyle(style)) return vec4(radius, radius, radius, 0.0);
+  if (!boxStyle(style)) return vec4(radius, radius, radius, triangleStyle(style) ? 2.0 : 0.0);
   vec2 box = texelFetch(nodeZoom, t, 0).zw;
   float unit = nodeScale(uint(style.w + 0.5), scale);
   float wide = max(box.x * 0.5 * unit, 1.25);
@@ -248,6 +266,7 @@ vec4 nodeOutline(ivec2 t, vec4 style, float scale) {
 }
 float outlineReach(vec4 outline, vec2 dir) {
   if (outline.w < 0.5) return outline.x;
+  if (outline.w > 1.5) return ${(triangleReach / 2).toFixed(4)} * outline.x / max(dir.y, ${triangleSlope.toFixed(8)} * abs(dir.x) - 0.5 * dir.y);
   vec2 d = abs(dir);
   float t = min(d.x > 1e-6 ? outline.x / d.x : 1e30, d.y > 1e-6 ? outline.y / d.y : 1e30);
   if (t > 1e29) return outline.y;
@@ -264,8 +283,13 @@ float towardReach(vec4 outline, vec2 delta) {
 }
 float outlineDistance(vec2 p, vec4 outline) {
   if (outline.w < 0.5) return length(p) - outline.x;
+  if (outline.w > 1.5) return triangleDistance(p, outline.x);
   vec2 q = abs(p) - outline.xy + outline.z;
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - outline.z;
+}
+float placedReach(vec4 outline, vec2 dir) {
+  if (outline.w > 1.5) return outline.x * (dir.y < -0.5 ? ${triangleReach.toFixed(4)} : dir.y > 0.5 ? ${(triangleReach / 2).toFixed(4)} : ${(triangleReach * triangleSlope).toFixed(8)});
+  return abs(dir.x) > 0.5 ? outline.x : outline.y;
 }
 vec2 loopAnchor(vec4 outline) { return vec2(outline.w > 0.5 ? max(outline.x - outline.y, 0.0) : 0.0, 0.0); }
 float badgeHeight(ivec2 t, vec4 style, float scale) {
@@ -284,7 +308,8 @@ vec2 badgeCenter(ivec2 t, vec2 xy, vec4 style, uint corner) {
     vec4 outline = nodeOutline(t, style, scale);
     return toScreen(xy) + side * (outline.xy - outline.z * ${boxBadgeInset.toFixed(6)});
   }
-  float reach = shape == 0u ? 0.70710678 : shape == 1u ? 0.86 : 0.6;
+  float reach = triangleStyle(style) ? (side.y < 0.0 ? ${triangleBadgeTop.toFixed(8)} : ${triangleBadgeBottom.toFixed(4)})
+    : shape == 0u ? 0.70710678 : shape == 1u ? 0.86 : 0.6;
   return toScreen(xy) + side * reach * nodeRadius(style, scale);
 }
 `
@@ -580,7 +605,9 @@ void main() {
   float outline = max(look.outlineWidth, 0.0);
   float aa = 0.5 / pixelRatio + 0.25;
   uint shape = flags & 3u;
-  vec2 reach = shape == 2u ? (extent * 1.2 + outline + halo + aa) * 1.4143
+  bool triangle = !boxed && !container && triangleStyle(style);
+  vec2 reach = triangle ? extent * vec2(${(triangleReach * triangleSlope).toFixed(8)}, ${triangleReach.toFixed(4)}) + outline + halo + aa
+    : shape == 2u ? (extent * 1.2 + outline + halo + aa) * 1.4143
     : (shape == 1u ? extent * 0.86 : extent) + outline + halo + aa;
   vec2 center = toScreen(xy);
   if (any(lessThan(center + reach, vec2(0.0))) || any(greaterThan(center - reach, viewport))) {
@@ -593,7 +620,7 @@ void main() {
   vHalo = haloBits;
   vOutlineWidth = outline;
   vOutline = paletteColor(look.outline);
-  vShape = boxed ? 3u : flags & 3u;
+  vShape = boxed ? 3u : triangle ? 4u : flags & 3u;
   vFill = paletteColor(look.fill);
   vStroke = paletteColor(look.stroke);
   vOpacity = look.opacity;
@@ -622,7 +649,7 @@ flat in vec4 vStroke;
 flat in vec4 vOutline;
 flat in float vOpacity;
 out vec4 fragColor;
-float shapeDistance(vec2 p, float r) {
+${triangleData}float shapeDistance(vec2 p, float r) {
   if (vShape == 0u) return length(p) - r;
   if (vShape == 3u) {
     vec2 q = abs(p) - vBox.xy + vBox.z;
@@ -632,6 +659,7 @@ float shapeDistance(vec2 p, float r) {
     vec2 q = abs(p) - vec2(r * 0.86);
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
   }
+  if (vShape == 4u) return triangleDistance(p, r);
   return (abs(p.x) + abs(p.y) - r * 1.2) * 0.70710678;
 }
 void main() {
@@ -736,7 +764,7 @@ void main() {
   vec2 dir = len > 0.0 ? delta / len : vec2(1.0, 0.0);
   vec2 normal = vec2(-dir.y, dir.x);
   float start = outlineReach(nodeOutline(s, texelFetch(nodeStyle, s, 0), scaleAt(a0)), dir);
-  float end = len - outlineReach(nodeOutline(e, texelFetch(nodeStyle, e, 0), scaleAt(d0)), dir);
+  float end = len - outlineReach(nodeOutline(e, texelFetch(nodeStyle, e, 0), scaleAt(d0)), -dir);
   float visible = end - start;
   uint arrow = (packed >> 2u) & 3u;
   float startHead = (arrow & 1u) != 0u && visible > line.width * 8.0 ? max(line.width * 4.0, 6.0) : 0.0;
@@ -1236,7 +1264,7 @@ void edgeGlyph(uint kind) {
       gl_Position = hidden;
       return;
     }
-    float radius = towardReach(end == 1u ? sourceOutline : targetOutline, chord);
+    float radius = end == 1u ? towardReach(sourceOutline, chord) : towardReach(targetOutline, -chord);
     float width = max(look.strokeWidth, 0.5);
     bool headed = (((topology.w >> 2u) & 3u) & end) != 0u;
     float extent = float((glyphKind >> 8u) & 4095u) * pixels / atlasFontSize;
@@ -1290,7 +1318,7 @@ void edgeGlyph(uint kind) {
     vec2 delta = d - a;
     float len = length(delta);
     vec2 dir = len > 0.0 ? delta / len : vec2(1.0, 0.0);
-    float shift = outlineReach(sourceOutline, dir) - outlineReach(targetOutline, dir);
+    float shift = outlineReach(sourceOutline, dir) - outlineReach(targetOutline, -dir);
     spot = (a + d) * 0.5 + dir * (shift * 0.5) + vec2(-dir.y, dir.x) * (style.z * len);
     axis = dir.x < -${uprightSlack.toFixed(4)} || (abs(dir.x) <= ${uprightSlack.toFixed(4)} && dir.y < 0.0) ? -dir : dir;
   }
@@ -1356,9 +1384,9 @@ void main() {
     : placement == 3u ? vec2(-1.0, 0.0)
     : vec2(0.0);
   float scale = scaleAt(xy);
-  vec2 extent = nodeOutline(t, style, scale).xy;
-  if ((flags & 3u) == 3u) extent = texelFetch(nodeBox, t, 0).xy * scale;
-  float edge = abs(dir.x) > 0.5 ? extent.x : extent.y;
+  vec4 outline = nodeOutline(t, style, scale);
+  if ((flags & 3u) == 3u) outline.xy = texelFetch(nodeBox, t, 0).xy * scale;
+  float edge = placedReach(outline, dir);
   float reach = placement == 4u ? 0.0 : edge + max(look.outlineWidth, 0.0) + ${labelGap.toFixed(1)};
   vec2 anchor = toScreen(xy) + dir * reach;
   bool inside = (glyphKind & ${insideGlyph}u) != 0u;

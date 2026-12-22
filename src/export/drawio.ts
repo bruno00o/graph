@@ -104,6 +104,8 @@ function nodeStyle(node: DiagramNode): string {
     style.push(['shape', 'ellipse'])
   } else if (node.shape === 'diamond') {
     style.push(['shape', 'rhombus'])
+  } else if (node.shape === 'triangle') {
+    style.push(['shape', 'triangle'], ['direction', 'north'])
   } else if (node.corner > 0) {
     style.push(['rounded', 1], ['absoluteArcSize', 1], ['arcSize', number(node.corner * 2)])
   } else {
@@ -111,6 +113,7 @@ function nodeStyle(node: DiagramNode): string {
   }
   if (node.shape === 'ellipse') style.push(['perimeter', 'ellipsePerimeter'])
   if (node.shape === 'diamond') style.push(['perimeter', 'rhombusPerimeter'])
+  if (node.shape === 'triangle') style.push(['perimeter', 'trianglePerimeter'])
   if (node.container) style.push(['container', 1], ['collapsible', 0])
   paint(style, 'fillColor', 'fillOpacity', node.fill)
   paint(style, 'strokeColor', 'strokeOpacity', node.strokeWidth > 0 ? node.stroke : null)
@@ -118,6 +121,8 @@ function nodeStyle(node: DiagramNode): string {
   if (node.opacity < 1) style.push(['opacity', percent(node.opacity)])
   if (node.label) {
     style.push(...placementStyles[node.placement])
+    const beside = node.placement !== 'bottom' && node.placement !== 'top'
+    if (beside && node.lift > 0) style.push(['spacingTop', number(node.lift * 2)])
     textStyle(style, node.label, false)
   }
   return styleOf(style)
@@ -139,6 +144,48 @@ function edgeStyle(edge: DiagramEdge): string {
   if (edge.opacity < 1) style.push(['opacity', percent(edge.opacity)])
   if (edge.label) textStyle(style, edge.label, true)
   return styleOf(style)
+}
+
+type Corner = readonly [number, number]
+
+function cutAt(points: readonly Corner[], axis: 0 | 1, limit: number, sign: 1 | -1): Corner[] {
+  const kept: Corner[] = []
+  points.forEach((point, at) => {
+    const next = points[(at + 1) % points.length] ?? point
+    const here = (limit - point[axis]) * sign
+    const there = (limit - next[axis]) * sign
+    if (here >= 0) kept.push(point)
+    if (here * there >= 0) return
+    const share = here / (here - there)
+    kept.push([point[0] + (next[0] - point[0]) * share, point[1] + (next[1] - point[1]) * share])
+  })
+  return kept
+}
+
+function triangleCut(node: DiagramNode, side: number) {
+  const half = side / 2
+  const low = node.height / 2 - node.lift
+  const wide = node.width / 2
+  let points: Corner[] = [
+    [0, low - node.height],
+    [wide, low],
+    [-wide, low],
+  ]
+  for (const axis of [0, 1] as const) {
+    points = cutAt(cutAt(points, axis, half, 1), axis, -half, -1)
+  }
+  const xs = points.map((point) => point[0])
+  const ys = points.map((point) => point[1])
+  const left = Math.min(...xs)
+  const top = Math.min(...ys)
+  const at = (value: number) => `${number((0.5 + value / side) * 100)}%`
+  return {
+    x: left,
+    y: top,
+    width: Math.max(...xs) - left,
+    height: Math.max(...ys) - top,
+    clip: `polygon(${points.map(([x, y]) => `${at(x)} ${at(y)}`).join(',')})`,
+  }
 }
 
 function clipOf(node: DiagramNode, side: number): string | null {
@@ -164,21 +211,24 @@ function picture(node: DiagramNode): string {
     ['imageAspect', 1],
     ['pointerEvents', 0],
   ]
-  const clip = clipOf(node, side)
+  const cut = node.shape === 'triangle' ? triangleCut(node, side) : null
+  const clip = cut ? cut.clip : clipOf(node, side)
+  const x = node.width / 2 + (cut?.x ?? -side / 2)
+  const y = node.height / 2 + node.lift + (cut?.y ?? -side / 2)
   if (clip) style.push(['clipPath', clip])
   if (node.opacity < 1) style.push(['opacity', percent(node.opacity)])
   return [
     `<mxCell id="${attribute(`i${node.id}`)}" value="" style="${attribute(styleOf(style))}"`,
     ` vertex="1" connectable="0" parent="${attribute(node.id)}">`,
-    `<mxGeometry x="${number((node.width - side) / 2)}" y="${number((node.height - side) / 2)}"`,
-    ` width="${number(side)}" height="${number(side)}" as="geometry"/></mxCell>`,
+    `<mxGeometry x="${number(x)}" y="${number(y)}"`,
+    ` width="${number(cut?.width ?? side)}" height="${number(cut?.height ?? side)}" as="geometry"/></mxCell>`,
   ].join('')
 }
 
 function vertex(node: DiagramNode): string {
   const parent = node.parent
   const left = node.x - node.width / 2 - (parent ? parent.x - parent.width / 2 : 0)
-  const top = node.y - node.height / 2 - (parent ? parent.y - parent.height / 2 : 0)
+  const top = node.y - node.lift - node.height / 2 - (parent ? parent.y - parent.height / 2 : 0)
   return [
     `<mxCell id="${attribute(node.id)}" value="${attribute(node.label?.text ?? '')}"`,
     ` style="${attribute(nodeStyle(node))}" vertex="1" parent="${parent ? attribute(parent.id) : '1'}">`,

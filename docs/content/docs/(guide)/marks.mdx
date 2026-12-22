@@ -38,7 +38,7 @@ Colors are CSS strings: hex values, `var(--graph-cat-3)`, `color-mix(…)`. They
 | `size` | channel | Number, through the `size` scale, or a diameter in pixels as a literal or with `raw()`; the height of a box |
 | `label` | channel | Text, or an object with `text` and its style. See [Labels](/docs/labels) |
 | `x`, `y` | channel | Position in world units, followed when it changes |
-| `shape` | style | `'circle'`, `'square'`, `'diamond'` or `'box'` |
+| `shape` | style | `'circle'`, `'square'`, `'diamond'`, `'triangle'` or `'box'` |
 | `width` | style | Width of a box: `'label'` (default) to fit its label, or a number |
 | `cornerRadius` | style | Corner radius of a box, a quarter of its height by default |
 | `fill` | style | Fill color, wins over `color` |
@@ -52,6 +52,8 @@ Colors are CSS strings: hex values, `var(--graph-cat-3)`, `color-mix(…)`. They
 | `units` | constant | `'world'` or `'screen'`. See [Screen units](#screen-units) |
 | `sizeScale` | constant | Nodes in screen units that grow a little with the zoom. See [Sizes and zoom](#sizes-and-zoom) |
 | `scales` | object | `color` and `size` scales of this mark alone. See [Scales](/docs/scales#scales-of-a-mark) |
+
+Shapes of the same `size` cover about the same area. A `'triangle'` points up with its center of gravity on the position of the node, so it reaches 1.5 times the radius at its corners and 0.75 at the middle of its sides; edges, labels, badges and rings follow its sides.
 
 Without a color or a size, nodes take the theme color `--graph-node` and a diameter of 16. Defaults and details are in [`nodes`](/docs/api/nodes#options). See the [node shapes](/examples/node-shapes) example.
 

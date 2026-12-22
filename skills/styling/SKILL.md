@@ -37,7 +37,7 @@ requires:
 
 # Style nodes and labels
 
-Load the core skill first (`intent load @bruno00o/graph#core`): data, keys, marks and states work as described there. This skill covers how a node looks: scales, labels, shapes, images, badges and themes. Edge looks (arrows, dashes, flows, ends, labels on edges) belong to the edges skill. The `shape` of a node (circle, square, diamond, box) is not the `shapes()` mark: free areas and lines with their own geometry belong to the shapes skill.
+Load the core skill first (`intent load @bruno00o/graph#core`): data, keys, marks and states work as described there. This skill covers how a node looks: scales, labels, shapes, images, badges and themes. Edge looks (arrows, dashes, flows, ends, labels on edges) belong to the edges skill. The `shape` of a node (circle, square, diamond, triangle, box) is not the `shapes()` mark: free areas and lines with their own geometry belong to the shapes skill.
 
 ## Setup
 
@@ -209,7 +209,7 @@ Example: [labels](https://bruno00o.github.io/graph/examples/labels).
 
 ### Shapes, boxes and contours
 
-`shape` is `'circle'` (default), `'square'`, `'diamond'` or `'box'`. A box is a rectangle with rounded corners whose label sits on it.
+`shape` is `'circle'` (default), `'square'`, `'diamond'`, `'triangle'` (points up, `size` is the circle of the same weight) or `'box'`. A box is a rectangle with rounded corners whose label sits on it.
 
 ```ts
 import { nodes } from '@bruno00o/graph'

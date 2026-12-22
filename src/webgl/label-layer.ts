@@ -1,5 +1,5 @@
 import type { EdgeColumns, NodeColumns } from '../core/columns'
-import { containerShape, noColor } from '../core/columns'
+import { containerShape, noColor, triangleShape } from '../core/columns'
 import {
   crossCubic,
   loopCurve,
@@ -31,8 +31,9 @@ import {
   nodeBox,
   nodeTrim,
   nodeUnit,
+  placedShare,
   textInside,
-  trimsAsBox,
+  trimsByAngle,
 } from '../core/node-shape'
 import type { Positions } from '../core/positions'
 import {
@@ -80,7 +81,7 @@ const edgeGap = 8
 const padUnits = platePadX * atlasFontSize
 const planPlacement = 7
 const planScreen = 8
-const planContainer = 16
+const planUneven = 16
 const planPlated = 32
 const maxExtentUnits = 4095
 const arcSamples = 16
@@ -309,7 +310,7 @@ function chordReach(
   dx: number,
   dy: number,
 ): number {
-  if (!trimsAsBox(nodes, index)) return screenRadius(nodes, index, zoom)
+  if (!trimsByAngle(nodes, index)) return screenRadius(nodes, index, zoom)
   const length = Math.hypot(dx, dy)
   return length > 0
     ? nodeTrim(nodes, index, zoom, dx / length, dy / length)
@@ -425,7 +426,7 @@ function pathAnchor(
       ? room * view.zoom
       : paths.length(index) * view.zoom -
         chordReach(nodes, source, view.zoom, tx - sx, ty - sy) -
-        chordReach(nodes, target, view.zoom, tx - sx, ty - sy)
+        chordReach(nodes, target, view.zoom, sx - tx, sy - ty)
   return true
 }
 
@@ -481,7 +482,7 @@ function arcAnchor(
   out.room =
     length -
     chordReach(nodes, source, scale(ay), dx - ax, dy - ay) -
-    chordReach(nodes, target, scale(dy), dx - ax, dy - ay)
+    chordReach(nodes, target, scale(dy), ax - dx, ay - dy)
   return true
 }
 
@@ -608,11 +609,11 @@ export function edgeAnchor(
   const ux = (tx - sx) / length
   const uy = (ty - sy) / length
   const targetZoom = globe ? globeScale(globe, positions.y(target)) : view.zoom
-  const sourceReach = trimsAsBox(nodes, source)
+  const sourceReach = trimsByAngle(nodes, source)
     ? nodeTrim(nodes, source, sourceZoom, ux, uy)
     : sourceRadius
-  const targetReach = trimsAsBox(nodes, target)
-    ? nodeTrim(nodes, target, targetZoom, ux, uy)
+  const targetReach = trimsByAngle(nodes, target)
+    ? nodeTrim(nodes, target, targetZoom, -ux, -uy)
     : screenRadius(nodes, target, targetZoom)
   const shift = (sourceReach - targetReach) / 2
   out.x = (sx + tx) / 2 + ux * shift - uy * bend * length
@@ -918,7 +919,7 @@ export class LabelLayer {
     lift: number,
   ): boolean {
     const meta = plan.meta[at] ?? 0
-    if ((meta & planContainer) !== 0) return false
+    if ((meta & planUneven) !== 0) return false
     const screenUnits = (meta & planScreen) !== 0
     const base = plan.pixels[at] ?? nodeLabelSize
     const pixels = lifted(base * (screenUnits ? 1 : shrink), base, level, labelMin)
@@ -1132,7 +1133,7 @@ export class LabelLayer {
               ? (box[index * 4 + (dx !== 0 ? 0 : 1)] ?? 0) * zoom
               : dx !== 0 && isBox(nodes, index)
                 ? nodeBox(nodes, index, nodeUnit(nodes, index, zoom), boxScratch).halfWidth
-                : screenRadius(nodes, index, zoom)) +
+                : screenRadius(nodes, index, zoom) * placedShare(nodes.shape[index], placement)) +
             outlineAt(index) +
             labelGap
       const scale = pixels / atlasFontSize
@@ -1231,8 +1232,9 @@ export class LabelLayer {
       if (!all && endLabelGap + arrow + half * 2 > room) return
       const node = (end === 1 ? edges.source[index] : edges.target[index]) ?? 0
       const zoom = globe ? globeScale(globe, positions.y(node)) : view.zoom
-      const chordX = positions.x(edges.target[index] ?? 0) - positions.x(edges.source[index] ?? 0)
-      const chordY = positions.y(edges.target[index] ?? 0) - positions.y(edges.source[index] ?? 0)
+      const other = (end === 1 ? edges.target[index] : edges.source[index]) ?? 0
+      const chordX = positions.x(other) - positions.x(node)
+      const chordY = positions.y(other) - positions.y(node)
       const reach = chordReach(nodes, node, zoom, chordX, chordY) + endLabelGap + arrow + half
       if (!endAnchor(frame, projection, index, end === 1, reach, endSpot)) return
       if (endSpot.x < -cullMargin || endSpot.x > width + cullMargin) return
@@ -1888,7 +1890,9 @@ export class LabelPlan {
       this.meta[at] =
         (nodes.labelPlacement[index] ?? 0) |
         (nodes.screenUnits[index] === 1 ? planScreen : 0) |
-        (nodes.shape[index] === containerShape ? planContainer : 0) |
+        (nodes.shape[index] === containerShape || nodes.shape[index] === triangleShape
+          ? planUneven
+          : 0) |
         ((nodes.labelBackground[index] ?? noColor) !== noColor ? planPlated : 0)
     }
     this.width.fill(Number.NaN, 0, length)

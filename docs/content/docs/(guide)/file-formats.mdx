@@ -103,7 +103,7 @@ nodes(file.nodes, { size: (node) => node.attributes.score })
 | GEXF `viz:position` | `x`, `y` |
 | GEXF `viz:size`, `viz:thickness` | `size` on nodes, `width` on edges |
 | GEXF `viz:color` | `color`, a CSS color: `#rrggbb`, or `rgba()` with an alpha |
-| GEXF `viz:shape` | `shape` (`disc` is `circle`, `square`, `diamond`), `image` for an image, `dash` on edges |
+| GEXF `viz:shape` | `shape` (`disc` is `circle`, `square`, `diamond`, `triangle`), `image` for an image, `dash` on edges |
 | GEXF `start`, `end`, `spells`, `timestamps`, `intervals` | `time`, and `spells` when an element exists more than once |
 | GEXF `pid`, nested `<nodes>` | `parent` |
 | GEXF `weight`, `kind` | `weight`, `type` |
@@ -176,7 +176,7 @@ const file = readCsv({ nodes: nodeTable, edges: edgeTable }, { separator: ';' })
 - **Clusters**, subgraphs whose name starts with `cluster`, keep their nodes but not their containment, and are reported as `unsupported` `cluster`.
 - **Ports** (`a:p1:p2`) name a side of a node: the edge keeps the node, and the port is reported as `unsupported` `port`.
 - **HTML-like labels** (`label=<...>`) keep their text without their tags, and are reported as `unsupported` `html-label`.
-- **Attributes** are spelled the Graphviz way: bare numbers become numbers and everything else is text, kept as written (only `\"` and a backslash before a line break are read in a quoted string). `label`, `fillcolor` and `color` (fillcolor wins), `shape` (`ellipse` is `circle`, `box`, `diamond`, `square`), `weight`, `penwidth` and `style` (`solid`, `dashed`, `dotted`) become fields; the others, the node `width` in inches included, stay in `attributes`.
+- **Attributes** are spelled the Graphviz way: bare numbers become numbers and everything else is text, kept as written (only `\"` and a backslash before a line break are read in a quoted string). `label`, `fillcolor` and `color` (fillcolor wins), `shape` (`ellipse` is `circle`, `box`, `diamond`, `square`, `triangle`), `weight`, `penwidth` and `style` (`solid`, `dashed`, `dotted`) become fields; the others, the node `width` in inches included, stay in `attributes`.
 - **Positions**: a node `pos` of `"x,y"`, with or without `!`, becomes `x` and `y` in points, with `y` turned to point down, so a file laid out by Graphviz keeps its drawing. Edge `pos` (the spline) stays in `attributes`.
 - **Labels** read their escapes: `\n`, `\l` and `\r` break the line, `\N` is the node name, `\E` the edge (`a->b`), `\T` and `\H` its ends, `\G` the graph name.
 

@@ -149,7 +149,8 @@ describe('readGexf', () => {
         <v:color r="0" g="0" b="255" a="0.5"/>
         <v:shape value="image" uri="https://example.org/b.png"/>
       </node>
-      <node id="c"><v:shape value="triangle"/><v:color hex="#00FF00"/></node>
+      <node id="c"><v:shape value="hexagon"/><v:color hex="#00FF00"/></node>
+      <node id="d"><v:shape value="triangle"/></node>
     </nodes>
     <edges>
       <edge source="a" target="b"><v:color r="1" g="2" b="3"/><v:thickness value="4"/><v:shape value="dashed"/></edge>
@@ -174,6 +175,7 @@ describe('readGexf', () => {
         attributes: {},
       },
       { id: 'c', color: '#00ff00', attributes: {} },
+      { id: 'd', shape: 'triangle', attributes: {} },
     ])
     expect(file.edges[0]).toEqual({
       id: 'a->b',
@@ -187,7 +189,7 @@ describe('readGexf', () => {
     })
     expect(file.issues).toEqual([
       { type: 'unsupported', feature: 'node-shape', count: 1, line: 15 },
-      { type: 'unsupported', feature: 'edge-shape', count: 1, line: 19 },
+      { type: 'unsupported', feature: 'edge-shape', count: 1, line: 20 },
     ])
   })
 

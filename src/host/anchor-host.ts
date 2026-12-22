@@ -3,7 +3,7 @@ import type { EdgePaths } from '../core/edge-paths'
 import { type GlobeCamera, globeScale, globeScreen } from '../core/globe'
 import type { GraphModel } from '../core/graph-model'
 import type { ContainerSource } from '../core/hull-layer'
-import { halfWidthOf, isBox, nodeUnit } from '../core/node-shape'
+import { halfWidthOf, isBox, nodeUnit, shapeExtent } from '../core/node-shape'
 import type { Positions } from '../core/positions'
 import type { Scene } from '../core/scene'
 import { isBuiltInState } from '../core/state-names'
@@ -92,17 +92,18 @@ export function createAnchorHost(context: AnchorContext): AnchorHost {
         }
         const boxes = nodes.shape[index] === containerShape ? context.containers()?.boxes : null
         const outline = nodes.outlineWidth[index] ?? 0
-        const radius = ((nodes.size[index] ?? 0) / 2) * nodeUnit(nodes, index, zoom) + outline
+        const inner = ((nodes.size[index] ?? 0) / 2) * nodeUnit(nodes, index, zoom)
+        const { side, top, bottom } = shapeExtent(nodes.shape[index])
         const halfWidth = boxes
           ? (boxes[index * 4] ?? 0) * zoom
           : isBox(nodes, index)
             ? halfWidthOf(nodes, index) * nodeUnit(nodes, index, zoom) + outline
-            : radius
-        const halfHeight = boxes ? (boxes[index * 4 + 1] ?? 0) * zoom : radius
+            : inner * side + outline
+        const boxed = boxes ? (boxes[index * 4 + 1] ?? 0) * zoom : 0
         box.x0 = x - halfWidth
         box.x1 = x + halfWidth
-        box.y0 = y - halfHeight
-        box.y1 = y + halfHeight
+        box.y0 = y - (boxes ? boxed : inner * top + outline)
+        box.y1 = y + (boxes ? boxed : inner * bottom + outline)
         box.scale = zoom
         return true
       },

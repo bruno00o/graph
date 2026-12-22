@@ -21,7 +21,7 @@ import {
   nodeDistance,
   nodeTrim,
   nodeUnit,
-  trimsAsBox,
+  trimsByAngle,
   worldLength,
 } from './node-shape'
 import type { Positions } from './positions'
@@ -655,7 +655,7 @@ export class PickIndex {
     const chordX = positions.x(to) - positions.x(from)
     const chordY = positions.y(to) - positions.y(from)
     const start = this.#trim(source, from, scale, chordX, chordY)
-    const finish = this.#trim(source, to, scale, chordX, chordY)
+    const finish = this.#trim(source, to, scale, -chordX, -chordY)
     const points =
       from === to
         ? sampleCubic(this.#loop(source, index, scale), pickSegments)
@@ -694,7 +694,7 @@ export class PickIndex {
 
   #trim(source: PickSource, index: number, zoom: number, dx: number, dy: number): number {
     const length = Math.hypot(dx, dy)
-    if (trimsAsBox(source.nodes, index) && length > 0) {
+    if (trimsByAngle(source.nodes, index) && length > 0) {
       return nodeTrim(source.nodes, index, zoom, dx / length, dy / length) / zoom
     }
     const size = (source.nodes.size[index] ?? 0) / 2
@@ -839,7 +839,7 @@ export class PickIndex {
   }
 
   #radius(source: PickSource, index: number, zoom: number, dx: number, dy: number): number {
-    if (trimsAsBox(source.nodes, index)) {
+    if (trimsByAngle(source.nodes, index)) {
       return Math.max(this.#trim(source, index, zoom, dx, dy), minimumPickRadius / zoom)
     }
     const size = (source.nodes.size[index] ?? 0) / 2
@@ -957,7 +957,7 @@ export class PickIndex {
       const along = ((x - ax) * dx + (y - ay) * dy) / length
       if (
         along < this.#radius(source, s, scale, dx, dy) ||
-        along > length - this.#radius(source, t, scale, dx, dy)
+        along > length - this.#radius(source, t, scale, -dx, -dy)
       ) {
         return
       }

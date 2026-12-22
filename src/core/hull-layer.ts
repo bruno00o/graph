@@ -10,7 +10,7 @@ import type {
   NodeMark,
 } from '../types'
 import { isKey, toAccessor } from './accessor'
-import { boxShape, containerShape, type NodeColumns, noColor } from './columns'
+import { boxShape, containerShape, type NodeColumns, noColor, triangleShape } from './columns'
 import type { GraphModel } from './graph-model'
 import {
   HullScratch,
@@ -20,6 +20,7 @@ import {
   outlineStride,
 } from './hull-geometry'
 import { readWeight, toColor } from './label-text'
+import { shapeExtent } from './node-shape'
 import type { Palette } from './palette'
 import type { Positions } from './positions'
 import { nodeShown, type Sight } from './visibility'
@@ -30,8 +31,14 @@ const defaultPadding = 16
 const defaultStrokeWidth = 1
 const fillShare = 12
 const snapshotStride = 4
+const triangleMark = -1
 const flat = 1e-6
 const plateau = 0.02
+
+function shapeMark(nodes: NodeColumns, index: number): number | undefined {
+  const shape = nodes.shape[index]
+  return shape === boxShape ? nodes.width[index] : shape === triangleShape ? triangleMark : 0
+}
 
 export interface HullSource {
   readonly model: GraphModel
@@ -439,8 +446,7 @@ export class HullLayer {
         snapshot[at] !== positions.xy[index * 2] ||
         snapshot[at + 1] !== positions.xy[index * 2 + 1] ||
         snapshot[at + 2] !== (box ? boxes[index * 4] : nodes.size[index]) ||
-        snapshot[at + 3] !==
-          (box ? boxes[index * 4 + 1] : nodes.shape[index] === boxShape ? nodes.width[index] : 0)
+        snapshot[at + 3] !== (box ? boxes[index * 4 + 1] : shapeMark(nodes, index))
       ) {
         return true
       }
@@ -455,7 +461,8 @@ export class HullLayer {
     const count = group.members.length
     let disks = 0
     for (const index of group.members) {
-      disks += boxes && nodes.shape[index] === containerShape ? 4 : 1
+      const shape = nodes.shape[index]
+      disks += (boxes && shape === containerShape) || shape === triangleShape ? 4 : 1
     }
     scratch.reserve(disks)
     const size = count * snapshotStride
@@ -518,11 +525,22 @@ export class HullLayer {
         screen = Math.max(screen, nodes.outlineWidth[index] ?? 0)
         continue
       }
-      add(x, y, onScreen ? 0 : nodeSize / 2)
+      const { side, top, bottom } = shapeExtent(nodes.shape[index])
+      const half = nodeSize / 2
+      if (nodes.shape[index] === triangleShape) snapshot[at + 3] = triangleMark
+      if (nodes.shape[index] === triangleShape && !onScreen) {
+        add(x, y - half * top, 0)
+        add(x - half * side, y + half * bottom, 0)
+        add(x + half * side, y + half * bottom, 0)
+        screen = Math.max(screen, nodes.outlineWidth[index] ?? 0)
+        continue
+      }
+      add(x, y, onScreen ? 0 : half)
+      const reach = half * top
       const rule = onScreen ? (nodes.sizeRule[index] ?? 0) : 0
-      if (rule !== 0) scaled.push(rule, nodeSize / 2, nodes.outlineWidth[index] ?? 0)
+      if (rule !== 0) scaled.push(rule, reach, nodes.outlineWidth[index] ?? 0)
       else {
-        screen = Math.max(screen, (onScreen ? nodeSize / 2 : 0) + (nodes.outlineWidth[index] ?? 0))
+        screen = Math.max(screen, (onScreen ? reach : 0) + (nodes.outlineWidth[index] ?? 0))
       }
     }
     scratch.count = disk
