@@ -1,5 +1,13 @@
 import { cancelTurn, defer, type Turn } from '../core/chain'
-import type { BundleGraph, BundleListener, BundleRun, EdgeBundling, LayoutWork } from '../types'
+import { report } from '../host/isolate'
+import type {
+  BundleGraph,
+  BundleListener,
+  BundlePaths,
+  BundleRun,
+  EdgeBundling,
+  LayoutWork,
+} from '../types'
 import { DensityBundler, type DensitySettings, densityDefaults } from './density'
 import type { FromWorker, ToWorker } from './protocol'
 import BundleWorker from './worker?worker&inline'
@@ -64,15 +72,24 @@ function inline(
   work?: LayoutWork,
 ): BundleRun {
   const budget = work?.slice ?? inlineBudget
-  const bundler = new DensityBundler(xy, ends, settings)
+  let bundler: DensityBundler | null = null
   let stopped = false
   let timer: Turn | undefined
   const loop = () => {
     if (stopped) return
-    const until = performance.now() + budget
-    do bundler.step()
-    while (!bundler.done && performance.now() < until)
-    if (bundler.done) listener.end(bundler.paths())
+    let paths: BundlePaths | null
+    try {
+      bundler ??= new DensityBundler(xy, ends, settings)
+      const until = performance.now() + budget
+      do bundler.step()
+      while (!bundler.done && performance.now() < until)
+      paths = bundler.done ? bundler.paths() : null
+    } catch (error) {
+      if (listener.fail) listener.fail(error)
+      else report(error)
+      return
+    }
+    if (paths) listener.end(paths)
     else timer = defer(loop)
   }
   timer = defer(loop)

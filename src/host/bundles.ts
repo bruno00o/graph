@@ -16,6 +16,7 @@ import type {
   LayoutWork,
 } from '../types'
 import { progress } from './frame-cost'
+import { report } from './isolate'
 
 export interface BundleContext {
   readonly edges: EdgeColumns
@@ -51,6 +52,11 @@ function sameSettings(a: EdgeBundling | EdgeRouting, b: EdgeBundling | EdgeRouti
     a.maxEdges === b.maxEdges &&
     shallowEqual(a.options as Record<string, unknown>, b.options as Record<string, unknown>)
   )
+}
+
+function sameMethod(a: Method, b: Method): boolean {
+  if (a.kind === 'route') return b.kind === 'route' && sameSettings(a.routing, b.routing)
+  return b.kind === 'bundle' && sameSettings(a.bundling, b.bundling)
 }
 
 function fits(paths: BundlePaths, count: number): boolean {
@@ -290,7 +296,9 @@ export class BundleHost {
       }
       this.#result = null
       this.fade()
+      this.#serial++
       this.#settle(false)
+      this.#context.running(false, this.#running)
       return
     }
     const capacity = Math.max(positions.capacity, this.#context.nodes.capacity)
@@ -317,7 +325,8 @@ export class BundleHost {
     const name = method.kind === 'route' ? 'routing' : 'bundling'
     this.#running = method.kind
     this.#context.running(true, method.kind)
-    if (this.#method !== method) {
+    if (serial !== this.#serial) return
+    if (!this.#method || !sameMethod(this.#method, method)) {
       this.#context.running(false, method.kind)
       return
     }
@@ -336,15 +345,30 @@ export class BundleHost {
         this.#ease(this.#result)
         this.#settle(true)
       },
+      fail: (error) => this.#fail(serial, error),
     }
-    let run: BundleRun
-    if (method.kind === 'route') {
-      this.#routedZoom = this.#context.zoom()
-      run = method.routing.start({ ...graph, ...this.#obstacles(capacity) }, listener)
-    } else {
-      run = method.bundling.start(graph, listener)
+    try {
+      let run: BundleRun
+      if (method.kind === 'route') {
+        this.#routedZoom = this.#context.zoom()
+        run = method.routing.start({ ...graph, ...this.#obstacles(capacity) }, listener)
+      } else {
+        run = method.bundling.start(graph, listener)
+      }
+      if (serial === this.#serial) this.#run = run
+    } catch (error) {
+      this.#fail(serial, error)
     }
-    if (serial === this.#serial) this.#run = run
+  }
+
+  #fail(serial: number, error: unknown): void {
+    if (serial === this.#serial) {
+      this.#run = null
+      this.#serial++
+      this.#settle(false)
+      this.#context.running(false, this.#running)
+    }
+    report(error)
   }
 
   #obstacles(capacity: number): {
