@@ -52,7 +52,7 @@ graph.looks.clear()
 
 - `set(name, { nodes, edges })`: each kind takes a `Map` from key to look, or a rule `{ keys, look }` where `look` is one look for every key or `(item, key) => look | null`. It replaces everything the name held, nodes and edges together: a kind left out has no look under the name any more. A `keys` that is a string does not compile.
 - The graph compares the new looks with the old ones key by key, by content, and draws again only the elements whose look changed. The same `Map` or rule object passed again does nothing.
-- A function look is called when it is set, and again each time its element is written: its item changes, `graph.refresh` rereads it, a history step applies. A function that throws counts as `null` and is reported.
+- A function look is called when it is set, and again each time its element is written: its item changes, `graph.refresh` rereads it, a history step applies. A function that throws counts as `null` and is reported once per batch of changes, never twice for the same item.
 - `clear(name)` removes the looks of a name, `clear()` those of every name.
 - `get(name)` gives `{ nodes, edges }` (and `shapes: []` with a shape mark), the keys given to it, with or without an element. `has(name, { kind, key })` tells whether a key was given one. Shapes take no look.
 - A key can take a look before its element exists: the element takes it when it arrives, and keeps it if it leaves and comes back.

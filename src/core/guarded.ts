@@ -1,4 +1,4 @@
-import type { Accessor } from '../types'
+import type { Accessor, AggregateEdge } from '../types'
 import { reportReading } from './report'
 
 type AnyRead = Accessor<never, unknown>
@@ -9,13 +9,27 @@ export function startBatch(): void {
   batch++
 }
 
+function aggregateIdOf(item: object): string | null {
+  if (!Object.isFrozen(item)) return null
+  try {
+    const { id, forward, backward } = item as Partial<AggregateEdge>
+    return typeof id === 'string' && forward && backward ? id : null
+  } catch {
+    return null
+  }
+}
+
+function identityOf(item: unknown): unknown {
+  return typeof item === 'object' && item !== null ? (aggregateIdOf(item) ?? item) : item
+}
+
 class Failures {
   #batch = -1
   #items: WeakSet<object> | null = null
   #values: Set<unknown> | null = null
 
   add(item: unknown, error: unknown): void {
-    if (!this.#remember(item) || this.#batch === batch) return
+    if (!this.#remember(identityOf(item)) || this.#batch === batch) return
     this.#batch = batch
     reportReading(error)
   }
@@ -35,16 +49,25 @@ class Failures {
 }
 
 const guards = new WeakMap<AnyRead, AnyRead>()
+const failed = new WeakMap<object, Failures>()
+
+export function failedOn(read: object, item: unknown, error: unknown): void {
+  let failures = failed.get(read)
+  if (!failures) {
+    failures = new Failures()
+    failed.set(read, failures)
+  }
+  failures.add(item, error)
+}
 
 export function guarded<T, V>(read: Accessor<T, V>): Accessor<T, V> {
   const known = guards.get(read)
   if (known) return known as Accessor<T, V>
-  const failures = new Failures()
   const safe = (item: T): V => {
     try {
       return read(item)
     } catch (error) {
-      failures.add(item, error)
+      failedOn(read, item, error)
       return undefined as V
     }
   }

@@ -356,3 +356,93 @@ describe('a live row an accessor cannot read', () => {
     expect(errors.length).toBeGreaterThan(0)
   })
 })
+
+describe('an unreadable look', () => {
+  const rows = (): Row[] => [row('a', 1), row('b', null), row('c', null), row('d', 4)]
+  const wires = (): Link[] => [link('e0', 'a', 'b', null), link('e1', 'a', 'd', null)]
+
+  function looked(points: LoadingSource<Row>, lines: LoadingSource<Link>) {
+    const graph = mount(
+      defineGraph({
+        marks: [nodes(points), edges(lines, { source: 'from', target: 'to' })],
+        layout: null,
+        looks: ['hot'],
+      }),
+    )
+    dom.flushFrames()
+    return graph
+  }
+
+  it('is reported once per function and batch, and never twice for the same item', () => {
+    const points = ready(rows())
+    const graph = looked(points, ready(wires()))
+    const size = (item: unknown) => ({ size: v(item as Row) })
+    const width = (item: unknown) => ({ width: v(item as Link) })
+    const keys = ['a', 'b', 'c', 'd']
+    graph.looks.set('hot', {
+      nodes: { keys, look: size },
+      edges: { keys: ['e0', 'e1'], look: width },
+    })
+    dom.flushFrames()
+    expect(errors).toHaveLength(2)
+    graph.looks.set('hot', { nodes: { keys: [...keys], look: size } })
+    dom.flushFrames()
+    expect(errors).toHaveLength(2)
+    points.add(row('f', null), row('g', null))
+    dom.flushFrames()
+    graph.looks.set('hot', { nodes: { keys: [...keys, 'f', 'g'], look: size } })
+    dom.flushFrames()
+    expect(errors).toHaveLength(3)
+    graph.destroy()
+  })
+})
+
+describe('a frozen item whose own fields throw', () => {
+  it('leaves the other items drawn', () => {
+    const broken = Object.freeze({
+      id: 'x',
+      get forward(): number {
+        throw new Error('forward')
+      },
+    })
+    const items = new LoadingSource<{ id: string; forward: number }>('ready')
+    const graph = mount(defineGraph({ marks: [nodes(items, { size: (item) => item.forward })] }))
+    items.add(broken, { id: 'y', forward: 3 })
+    dom.flushFrames()
+    expect(graph.shown().nodes).toEqual(['x', 'y'])
+    expect(errors).toHaveLength(1)
+    graph.destroy()
+  })
+})
+
+describe('a function of an aggregated edge', () => {
+  function merged(lines: LoadingSource<Link>, aggregate: object) {
+    const graph = mount(
+      defineGraph({
+        marks: [
+          nodes(ready([row('a', 1), row('b', 2), row('c', 3)])),
+          edges(lines, { source: 'from', target: 'to', merge: true, aggregate }),
+        ],
+        layout: null,
+      }),
+    )
+    dom.flushFrames()
+    return graph
+  }
+
+  it('is reported once for the aggregated edge, however many times it is built again', () => {
+    const lines = ready([link('e0', 'a', 'b', 1), link('e1', 'a', 'b', 2)])
+    const graph = merged(lines, { width: (item: unknown) => v(item as Row) })
+    expect(errors).toHaveLength(1)
+    for (let at = 2; at < 6; at++) {
+      lines.add(link(`e${at}`, 'a', 'b', at))
+      dom.flushFrames()
+    }
+    expect(graph.count().edges).toBe(6)
+    expect(errors).toHaveLength(1)
+    lines.add(link('f0', 'b', 'c', 1), link('f1', 'b', 'c', 2))
+    dom.flushFrames()
+    expect(errors).toHaveLength(2)
+    graph.destroy()
+  })
+})
