@@ -31,7 +31,7 @@ import type {
   GraphFile,
   GraphInput,
 } from './types'
-import { elementType, isListType, parseScalar, TypeGuess } from './values'
+import { elementType, isListType, ownEntry, parseScalar, TypeGuess } from './values'
 
 interface Table {
   readonly header: readonly string[]
@@ -179,7 +179,7 @@ function attributesOf(
   const result: Attribute[] = []
   table.header.forEach((name, column) => {
     if (skip.includes(column)) return
-    const type = types?.[name] ?? inferType(table, column)
+    const type = ownEntry(types ?? {}, name) ?? inferType(table, column)
     result.push({ column, name, type, field: field(name.toLowerCase()) })
   })
   return result

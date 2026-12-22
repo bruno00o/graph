@@ -28,6 +28,7 @@ import {
   formatScalar,
   isListType,
   maxDepth,
+  ownEntry,
   parseDecimal,
   parseScalar,
 } from './values'
@@ -193,7 +194,7 @@ class GexfReader {
       const title = attributeOf(child, 'title') ?? id
       const name = names.has(title) ? id : title
       names.add(name)
-      const type = gexfTypes[(attributeOf(child, 'type') ?? 'string').trim()] ?? 'string'
+      const type = ownEntry(gexfTypes, (attributeOf(child, 'type') ?? 'string').trim()) ?? 'string'
       const fallbackElement = child.children.find((item) => item.name === 'default')
       let fallback: AttributeValue | undefined
       if (fallbackElement !== undefined) {
@@ -370,8 +371,9 @@ class GexfReader {
         case 'shape': {
           const value = attributeOf(child, 'value')?.trim() ?? 'disc'
           const uri = attributeOf(child, 'uri')
+          const shape = ownEntry(nodeShapes, value)
           if (value === 'image' && uri !== undefined && uri !== '') draft.image = uri
-          else if (nodeShapes[value] !== undefined) draft.shape = nodeShapes[value]
+          else if (shape !== undefined) draft.shape = shape
           else this.builder.unsupported('node-shape', child.offset)
           break
         }

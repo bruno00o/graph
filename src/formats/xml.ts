@@ -1,5 +1,6 @@
 import { failAt } from './errors'
 import type { GraphFormat } from './types'
+import { ownEntry } from './values'
 
 export interface XmlElement {
   readonly name: string
@@ -89,7 +90,7 @@ function decode(format: GraphFormat, source: string, value: string, offset: numb
       }
       piece = String.fromCodePoint(code)
     } else {
-      piece = predefined[name]
+      piece = ownEntry(predefined, name)
       if (piece === undefined) failAt(format, source, offset, `unknown entity &${name};`)
     }
     result += value.slice(start, index) + piece

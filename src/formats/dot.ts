@@ -2,7 +2,7 @@ import { type EdgeDraft, FileBuilder, type NodeDraft } from './builder'
 import { failAt } from './errors'
 import { setField } from './set-field'
 import type { AttributeValue, FileAttributes, FileGraph, GraphFile, ReadOptions } from './types'
-import { parseDecimal } from './values'
+import { ownEntry, parseDecimal } from './values'
 
 interface Token {
   readonly kind: 'id' | 'num' | 'str' | 'html' | 'kw' | 'punct'
@@ -77,7 +77,7 @@ function htmlText(value: string): string {
           ? String.fromCodePoint(code)
           : all
       }
-      return entities[name] ?? all
+      return ownEntry(entities, name) ?? all
     })
     .trim()
 }
@@ -590,7 +590,7 @@ class DotReader {
       return true
     }
     if (name === 'shape' && typeof value === 'string') {
-      const shape = nodeShapes[value]
+      const shape = ownEntry(nodeShapes, value)
       if (shape !== undefined) {
         draft.shape = shape
         return true

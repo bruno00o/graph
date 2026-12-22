@@ -34,7 +34,7 @@ import type {
   ReadOptions,
   WriteOptions,
 } from './types'
-import { formatScalar, maxDepth, parseScalar, type ScalarType } from './values'
+import { formatScalar, maxDepth, ownEntry, parseScalar, type ScalarType } from './values'
 import { attributeOf, escapeAttribute, escapeText, parseXml, type XmlElement, xmlSafe } from './xml'
 
 type Domain = 'nodes' | 'edges' | 'graph'
@@ -95,9 +95,9 @@ class GraphmlReader {
   declare(element: XmlElement): void {
     const id = attributeOf(element, 'id')
     if (id === undefined) return
-    const domain = domains[attributeOf(element, 'for') ?? 'all'] ?? 'other'
+    const domain = ownEntry(domains, attributeOf(element, 'for') ?? 'all') ?? 'other'
     const typeName = attributeOf(element, 'attr.type')
-    const type = (typeName !== undefined ? typeNames[typeName.trim()] : undefined) ?? 'string'
+    const type = ownEntry(typeNames, typeName?.trim() ?? '') ?? 'string'
     const fallback = element.children.find((child) => child.name === 'default')
     if (element.children.some((child) => child.name !== 'default' && child.name !== 'desc')) {
       this.builder.unsupported('structured-data', element.offset)
