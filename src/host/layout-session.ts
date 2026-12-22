@@ -115,6 +115,12 @@ interface Launch {
   start(listener: LayoutListener): LayoutRun
 }
 
+interface Starting {
+  readonly auto: boolean
+  readonly movable: (index: number) => boolean
+  stopped: boolean
+}
+
 interface Outgoing {
   readonly version: number
   readonly start: Int32Array
@@ -157,6 +163,7 @@ function firstName(scopes: ReadonlyMap<number, Layout> | null): string {
 
 export class LayoutHost {
   session: LayoutSession | null = null
+  #starting: Starting | null = null
   #laidOut = false
   #relayout = false
   #waited = false
@@ -200,7 +207,7 @@ export class LayoutHost {
     const before = this.#layout === undefined ? previous : this.#layout
     this.#layout = layout
     if (!sameLayout(before, layout)) {
-      if (this.session?.auto) this.stop()
+      if (this.session?.auto || this.#starting?.auto) this.stop()
       this.#relayout = layout !== null || this.#scopes() !== null
     }
   }
@@ -557,12 +564,20 @@ export class LayoutHost {
 
   leave(): void {
     const current = this.session
-    if (!current) return
-    if (current.auto) {
+    const starting = this.#starting
+    if (!current && !starting) return
+    if (current?.auto) {
       const paused = this.#paused ?? new Set<number>()
       current.movable.forEach((flag, index) => {
         if (flag === 1) paused.add(index)
       })
+      this.#paused = paused
+    } else if (!current && starting?.auto) {
+      const paused = this.#paused ?? new Set<number>()
+      const { alive, capacity } = this.#source.scene.nodes
+      for (let index = 0; index < capacity; index++) {
+        if (alive[index] === 1 && starting.movable(index)) paused.add(index)
+      }
       this.#paused = paused
     }
     this.#leaving = true
@@ -935,11 +950,13 @@ export class LayoutHost {
         ? early
         : this.#prepare(layout, movable, scope, previous.auto, previous.replace, rerun)
     if (!launch) return false
+    this.#starting ??= { auto: previous.auto, movable, stopped: false }
+    const starting = this.#starting
     let moving = 0
     for (const flag of launch.movable) moving += flag
     if (moving * 2 > countAlive(scene.nodes.alive, scene.nodes.capacity)) {
       this.#source.bundles.fade()
-      if (this.#superseded()) {
+      if (starting.stopped || this.#superseded()) {
         this.#yield(launch.name, previous.resolve)
         return true
       }
@@ -972,6 +989,7 @@ export class LayoutHost {
       animation: 0,
       fitted: false,
     }
+    this.#starting = null
     this.session = current
     try {
       const run = launch.start(this.#listener(current))
@@ -1007,13 +1025,15 @@ export class LayoutHost {
           )
         : undefined
       const name = early?.name ?? layout?.name ?? firstName(scopes)
+      const starting: Starting = { auto, movable, stopped: false }
+      this.#starting = starting
       this.#source.patch({ layout: { running: true, progress: 0 } })
-      if (this.#superseded()) {
-        resolve(false)
+      if (starting.stopped || this.#superseded()) {
+        this.#drop(resolve)
         return
       }
       this.#source.emitter.emit('layoutstart', { name })
-      if (this.#superseded()) {
+      if (starting.stopped || this.#superseded()) {
         this.#yield(name, resolve)
         return
       }
@@ -1027,12 +1047,21 @@ export class LayoutHost {
     return this.session !== null || this.#source.destroyed()
   }
 
-  #yield(name: string, resolve: (completed: boolean) => void): void {
+  #drop(resolve: (completed: boolean) => void): void {
     resolve(false)
+    if (this.#superseded()) return
+    this.#starting = null
+    const progress = this.#source.state().layout.progress
+    this.#source.patch({ layout: { running: false, progress } })
+  }
+
+  #yield(name: string, resolve: (completed: boolean) => void): void {
+    this.#drop(resolve)
     this.#source.emitter.emit('layoutend', { name, completed: false })
   }
 
   #settle(name: string, settings: LayoutSettings, resolve: (completed: boolean) => void): void {
+    this.#starting = null
     resolve(true)
     if (settings.fit) this.#source.views.pendingFit = settings.fit
     this.#source.patch({ layout: { running: false, progress: 1 } })
@@ -1040,6 +1069,7 @@ export class LayoutHost {
   }
 
   stop(): void {
+    if (this.#starting) this.#starting.stopped = true
     const current = this.session
     if (!current) return
     current.run?.stop()

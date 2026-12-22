@@ -435,7 +435,7 @@ export interface GraphLayout<M extends Mark = Mark> {
    * graph is destroyed.
    */
   compute(layout?: Layout<NodeDatum<M>>, options?: LayoutComputeOptions): Promise<Map<Key, Point>>
-  /** Ends the current run and leaves nodes where they are. */
+  /** Ends the current run, or the one that is starting, and leaves nodes where they are. */
   stop(): void
 }
 

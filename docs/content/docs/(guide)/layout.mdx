@@ -355,7 +355,7 @@ function LayoutProgress() {
 | --- | --- |
 | `state.layout.running` | `true` while a run is in progress |
 | `state.layout.progress` | From 0 to 1 |
-| `layoutstart` | `{ name }`, when a run starts |
+| `layoutstart` | `{ name }`, when a run starts. `layout.stop()` called from its handler ends the run before the layout begins |
 | `layoutend` | `{ name, completed, error }`, when a run ends, stops or fails |
 
 Nodes that arrive during a run join it without a new `layoutstart`.
