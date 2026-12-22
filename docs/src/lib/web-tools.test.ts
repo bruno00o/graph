@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Example } from '../examples/types'
 
 interface RegisteredTool {
   readonly name: string
@@ -14,6 +15,44 @@ interface RegisteredTool {
 type WebTools = typeof import('./web-tools')
 
 const search = vi.fn()
+
+const catalog = vi.hoisted(() => {
+  const examples = [
+    {
+      slug: 'grid',
+      title: 'Grid',
+      description: 'Nodes on a grid.',
+      hint: 'Drag a node.',
+      category: 'layouts',
+      tags: ['Vanilla'],
+      api: ['force#options', 'define-graph'],
+      guides: ['guides/layouts#grid'],
+    },
+    {
+      slug: 'tree',
+      title: 'Tree',
+      description: 'Nodes in levels.',
+      hint: 'Open a branch.',
+      category: 'layouts',
+      tags: ['React'],
+      api: ['react'],
+      guides: [],
+    },
+    {
+      slug: 'hello',
+      title: 'Hello',
+      description: 'A first graph.',
+      hint: 'Zoom in.',
+      category: 'basics',
+      tags: ['React', 'TanStack DB'],
+      api: ['define-graph'],
+      guides: [],
+    },
+  ] satisfies Partial<Example>[]
+  return { examples, findExample: (slug: string) => examples.find((item) => item.slug === slug) }
+})
+
+vi.mock('../examples/catalog', () => catalog)
 
 vi.mock('fumadocs-core/search/client/orama-static', () => ({
   staticClient: () => ({ search }),
@@ -184,36 +223,36 @@ describe('read_docs_page', () => {
 })
 
 describe('examples', () => {
+  async function list(input: Record<string, unknown>): Promise<string[]> {
+    const out = await tool('list_examples').execute(input)
+    const parsed = JSON.parse(out.content[0]?.text ?? '{}')
+    expect(parsed.count).toBe(parsed.examples.length)
+    return parsed.examples.map((item: { slug: string }) => item.slug)
+  }
+
   it('filters the list by category and tag', async () => {
     install('document')
     tools.registerWebTools()
-    const all = JSON.parse((await tool('list_examples').execute({})).content[0]?.text ?? '{}')
-    const layouts = JSON.parse(
-      (await tool('list_examples').execute({ category: 'layouts' })).content[0]?.text ?? '{}',
-    )
-    const react = JSON.parse(
-      (await tool('list_examples').execute({ tag: 'react' })).content[0]?.text ?? '{}',
-    )
-    expect(all.count).toBeGreaterThan(layouts.count)
-    expect(layouts.count).toBeGreaterThan(0)
-    expect(
-      layouts.examples.every((item: { category: string }) => item.category === 'layouts'),
-    ).toBe(true)
-    expect(react.examples.every((item: { tags: string[] }) => item.tags.includes('React'))).toBe(
-      true,
-    )
+    expect(await list({})).toEqual(['grid', 'tree', 'hello'])
+    expect(await list({ category: 'layouts' })).toEqual(['grid', 'tree'])
+    expect(await list({ tag: 'react' })).toEqual(['tree', 'hello'])
+    expect(await list({ category: 'layouts', tag: 'react' })).toEqual(['tree'])
   })
 
   it('gives the address of an example and the Markdown pages it relates to', async () => {
     install('document')
     tools.registerWebTools()
-    const first = JSON.parse((await tool('list_examples').execute({})).content[0]?.text ?? '{}')
-      .examples[0]
-    const out = await tool('get_example').execute({ slug: first.slug })
+    const out = await tool('get_example').execute({ slug: 'grid' })
     const example = JSON.parse(out.content[0]?.text ?? '{}')
-    expect(example.url).toBe(`https://example.test/graph/examples/${first.slug}/`)
-    expect(example.api.every((url: string) => url.includes('/graph/docs/api/'))).toBe(true)
-    expect(example.api.length).toBeGreaterThan(0)
+    expect(example).toMatchObject({
+      url: 'https://example.test/graph/examples/grid/',
+      hint: 'Drag a node.',
+      guides: ['https://example.test/graph/docs/guides/layouts.md'],
+      api: [
+        'https://example.test/graph/docs/api/force.md',
+        'https://example.test/graph/docs/api/define-graph.md',
+      ],
+    })
   })
 
   it('reports an unknown slug as an error', async () => {
