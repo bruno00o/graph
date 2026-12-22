@@ -30,6 +30,9 @@ function failure(run: () => void): FormatError {
 
 const spaces = (count: number) => ' '.repeat(count)
 
+const each = (count: number, item: (index: number) => string, separator = '') =>
+  Array.from({ length: count }, (_, index) => item(index)).join(separator)
+
 describe('reading time', () => {
   it('stays short for a DOT position followed by many spaces', () => {
     expect(
@@ -75,6 +78,57 @@ describe('reading time', () => {
   it('stays short for an XML tag with many attributes', () => {
     const attributes = Array.from({ length: 60000 }, (_, index) => `a${index}=""`).join(' ')
     expect(duration(() => readGraphml(`<graphml ${attributes}/>`))).toBeLessThan(budget)
+  })
+
+  it('stays short for many DOT subgraphs under many default attributes', () => {
+    const defaults = each(8000, (index) => `a${index}=1`, ',')
+    const text = `graph { node [${defaults}] edge [${defaults}] ${'{node[x=1]}'.repeat(15000)} }`
+    expect(duration(() => readDot(text))).toBeLessThan(budget)
+  })
+
+  it('stays short for a strict DOT chain that repeats an edge with many attributes', () => {
+    const attributes = each(6000, (index) => `a${index}=1`, ',')
+    const text = `strict graph { ${'a--b--'.repeat(10000)}a [${attributes}] }`
+    expect(duration(() => readDot(text))).toBeLessThan(budget)
+  })
+
+  it('stays short for a DOT subgraph named again many times', () => {
+    const members = each(20000, (index) => `n${index}`, ' ')
+    const text = `graph { subgraph s { ${members} } ${'subgraph s;'.repeat(10000)} }`
+    expect(duration(() => readDot(text))).toBeLessThan(budget)
+  })
+
+  it('stays short for many GEXF attribute blocks', () => {
+    const blocks = each(
+      20000,
+      (index) => `<attributes class="node"><attribute id="${index}"/></attributes>`,
+    )
+    expect(duration(() => readGexf(`<gexf><graph>${blocks}</graph></gexf>`))).toBeLessThan(budget)
+  })
+
+  it('stays short for many GEXF attributes and many nodes', () => {
+    const attributes = each(50000, (index) => `<attribute id="${index}"/>`)
+    const nodes = each(50000, (index) => `<node id="${index}"/>`)
+    const text = `<gexf><graph><attributes class="node">${attributes}</attributes><nodes>${nodes}</nodes></graph></gexf>`
+    expect(duration(() => readGexf(text))).toBeLessThan(budget)
+  })
+
+  it('stays short when issues point back and forth in a long file', () => {
+    const nodes = '<node id="a">\n<data key="k">x</data></node>\n'.repeat(32000)
+    const text = `<graphml><key id="k" for="node" attr.type="int"/><graph>\n${nodes}</graph></graphml>`
+    expect(duration(() => readGraphml(text))).toBeLessThan(budget)
+  })
+
+  it('stays short for many issues on a long line', () => {
+    const timestamps = 'x,'.repeat(40000)
+    const text = `<gexf><graph><nodes><node id="a" timestamps="${timestamps}"/></nodes></graph></gexf>${spaces(8000000)}`
+    expect(duration(() => readGexf(text))).toBeLessThan(budget)
+  })
+
+  it('stays short for a CSV table of many columns and many short rows', () => {
+    const header = each(50000, (index) => `c${index}`, ',')
+    const nodes = `id,${header}\n${each(50000, (index) => `${index}\n`)}`
+    expect(duration(() => readCsv({ nodes, edges: 'source,target\n' }))).toBeLessThan(budget)
   })
 })
 

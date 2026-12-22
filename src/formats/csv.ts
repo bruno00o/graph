@@ -127,26 +127,38 @@ function columnIndex(header: readonly string[], name: string): number {
 
 const canonicalNumber = (cell: string) => String(Number(cell)) === cell
 
-function inferType(table: Table, column: number): AttributeType {
-  if (table.quoted[column] === true) return 'string'
-  let booleans = true
-  let numbers = true
-  const guess = new TypeGuess()
-  let seen = false
+interface Seen {
+  booleans: boolean
+  numbers: boolean
+  readonly guess: TypeGuess
+}
+
+function seenColumns(table: Table): (Seen | undefined)[] {
+  const columns: (Seen | undefined)[] = []
   for (const row of table.rows) {
-    const cell = row[column]
-    if (cell === undefined) continue
-    seen = true
-    if (booleans && cell !== 'true' && cell !== 'false') booleans = false
-    if (numbers) {
-      if (canonicalNumber(cell)) guess.add(Number(cell))
-      else numbers = false
+    const length = Math.min(row.length, table.header.length)
+    for (let column = 0; column < length; column++) {
+      const cell = row[column]
+      if (cell === undefined) continue
+      let seen = columns[column]
+      if (seen === undefined) {
+        seen = { booleans: true, numbers: true, guess: new TypeGuess() }
+        columns[column] = seen
+      }
+      if (seen.booleans && cell !== 'true' && cell !== 'false') seen.booleans = false
+      if (seen.numbers) {
+        if (canonicalNumber(cell)) seen.guess.add(Number(cell))
+        else seen.numbers = false
+      }
     }
-    if (!booleans && !numbers) return 'string'
   }
-  if (!seen) return 'string'
-  if (booleans) return 'boolean'
-  return numbers ? guess.type() : 'string'
+  return columns
+}
+
+function inferType(table: Table, column: number, seen: Seen | undefined): AttributeType {
+  if (table.quoted[column] === true || seen === undefined) return 'string'
+  if (seen.booleans) return 'boolean'
+  return seen.numbers ? seen.guess.type() : 'string'
 }
 
 function cellValue(type: AttributeType, cell: string): AttributeValue | undefined {
@@ -177,9 +189,10 @@ function attributesOf(
   field: (name: string) => string | undefined,
 ): Attribute[] {
   const result: Attribute[] = []
+  const seen = seenColumns(table)
   table.header.forEach((name, column) => {
     if (skip.includes(column)) return
-    const type = ownEntry(types ?? {}, name) ?? inferType(table, column)
+    const type = ownEntry(types ?? {}, name) ?? inferType(table, column, seen[column])
     result.push({ column, name, type, field: field(name.toLowerCase()) })
   })
   return result
@@ -225,6 +238,7 @@ export function readCsv<N extends object = FileAttributes, E extends object = Fi
     target: NodeDraft | EdgeDraft,
   ) => {
     for (const attribute of attributes) {
+      if (attribute.column >= cells.length) break
       const cell = cells[attribute.column]
       if (cell === undefined) continue
       let value = cellValue(attribute.type, cell)
