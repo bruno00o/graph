@@ -1,4 +1,5 @@
-import { isKey, toAccessor } from '../core/accessor'
+import { isKey } from '../core/accessor'
+import { guardedAccessor } from '../core/guarded'
 import type {
   HistoryCut,
   HistoryHost,
@@ -236,8 +237,8 @@ export class Track implements HistoryTrack {
     if (records.ends && step.mark !== this.#mark) {
       this.#mark = step.mark
       const options = (step.mark as EdgeMark<unknown>).options
-      this.#source = toAccessor<unknown, unknown>(options.source)
-      this.#target = toAccessor<unknown, unknown>(options.target)
+      this.#source = guardedAccessor<unknown, unknown>(options.source)
+      this.#target = guardedAccessor<unknown, unknown>(options.target)
     }
   }
 

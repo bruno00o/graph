@@ -14,7 +14,7 @@ import type {
   Mark,
   NodeMark,
 } from '../types'
-import { isKey, toAccessor } from './accessor'
+import { isKey } from './accessor'
 import { compileNodeMark, type Read } from './compile-mark'
 import { EdgeMerges } from './edge-merges'
 import type {
@@ -25,6 +25,7 @@ import type {
   NodeRecord,
 } from './graph-model'
 import { type Grouping, groupingOf } from './group-index'
+import { guarded, guardedAccessor } from './guarded'
 import { Hierarchy } from './hierarchy'
 import { historyTime } from './history'
 import { IndexSet } from './index-set'
@@ -73,7 +74,7 @@ function ruleOf(option: boolean | EdgeMergeOptions<unknown> | undefined): MergeR
   const given = option === true ? {} : option
   const min = given.min ?? defaultMin
   return {
-    by: given.by === undefined ? null : toAccessor<unknown, unknown>(given.by),
+    by: given.by === undefined ? null : guardedAccessor<unknown, unknown>(given.by),
     channel: given.by,
     directed: given.directed !== false,
     halves: given.directed === false && given.halves === true,
@@ -104,7 +105,10 @@ function sameLook(a: object | undefined, b: object | undefined): boolean {
 function timeReadOf(mark: EdgeMark<unknown>): Read | null {
   const options = mark.options
   if (options.aggregateMembers !== 'window') return null
-  return historyTime(options.history, options.time === undefined ? null : toAccessor(options.time))
+  return historyTime(
+    options.history,
+    options.time === undefined ? null : guardedAccessor(options.time),
+  )
 }
 
 function ignore(): void {}
@@ -187,7 +191,7 @@ function joined(read: Read): (aggregate: AggregateEdge) => unknown {
 }
 
 function lifted(value: unknown): unknown {
-  return typeof value === 'function' ? first(value as Read) : value
+  return typeof value === 'function' ? first(guarded(value as Read)) : value
 }
 
 const reversed: Readonly<Record<EdgeArrow, EdgeArrow>> = {
@@ -204,7 +208,7 @@ function joinedArrows(a: unknown, b: unknown): unknown {
 }
 
 function arrows(style: unknown): (aggregate: AggregateEdge) => unknown {
-  const read: Read = typeof style === 'function' ? (style as Read) : () => style
+  const read: Read = typeof style === 'function' ? guarded(style as Read) : () => style
   return ({ forward, backward }) => {
     const ahead = forward.count > 0 ? read(forward.data[0]) : 'none'
     if (backward.count === 0) return ahead
@@ -216,14 +220,14 @@ function arrows(style: unknown): (aggregate: AggregateEdge) => unknown {
 function liftedChannel(channel: unknown): unknown {
   if (channel === undefined || typeof channel === 'number') return channel
   const own = rawRead(channel)
-  return own ? raw(first(own)) : first(toAccessor(channel as string | Read))
+  return own ? raw(first(guarded(own))) : first(guardedAccessor(channel as string | Read))
 }
 
 function liftedLabel(label: EdgeOptions<unknown>['label']): unknown {
   if (label === undefined) return undefined
-  if (typeof label !== 'object') return single(toAccessor<unknown, unknown>(label))
+  if (typeof label !== 'object') return single(guardedAccessor<unknown, unknown>(label))
   const options = label as EdgeLabelOptions<unknown>
-  const text = toAccessor<unknown, unknown>(options.text)
+  const text = guardedAccessor<unknown, unknown>(options.text)
   return {
     text: single(text),
     background: lifted(options.background),
@@ -276,10 +280,11 @@ export function aggregateLook(mark: EdgeMark<unknown>): EdgeMark<unknown> {
   }
   const time = historyTime(
     options.history,
-    options.time === undefined ? null : toAccessor(options.time),
+    options.time === undefined ? null : guardedAccessor(options.time),
   )
   if (time) fallback.time = options.aggregateMembers === 'window' ? joined(time) : spanning(time)
-  if (options.waypoints !== undefined) fallback.waypoints = first(toAccessor(options.waypoints))
+  if (options.waypoints !== undefined)
+    fallback.waypoints = first(guardedAccessor(options.waypoints))
   if (options.label !== undefined) fallback.label = liftedLabel(options.label)
   if (options.ends !== undefined) fallback.ends = liftedEnds(options.ends)
   const look = Object.freeze({

@@ -4,6 +4,7 @@ import { compileEdgeMark } from '../core/compile-mark'
 import { type FollowContext, type FollowHost, followState } from '../core/follow'
 import type { GlobeCamera } from '../core/globe'
 import { createGraphModel, type GraphChanges, type GraphModel } from '../core/graph-model'
+import { startBatch } from '../core/guarded'
 import type { Hierarchy } from '../core/hierarchy'
 import { cutOf, noEntries } from '../core/history'
 import type { ContainerSource } from '../core/hull-layer'
@@ -20,6 +21,7 @@ import {
   RestoredPositions,
 } from '../core/positions'
 import { Projection, type ProjectionChanges } from '../core/projection'
+import { reportReading } from '../core/report'
 import type { Scene } from '../core/scene'
 import { createScene } from '../core/scene'
 import { type ShapeShift, shiftSlots } from '../core/shape-store'
@@ -89,7 +91,7 @@ import type {
 import { checkDuration, checkFactor, checkFit, checkView, finitePoint } from './inputs'
 import { type GraphInspection, type GraphProbe, registerGraph } from './inspect'
 import type { GraphInternals, GraphWatcher } from './internals'
-import { isolated, isolateSubscribers, report } from './isolate'
+import { isolated, isolateSubscribers } from './isolate'
 import { LayerControl, type LayerListener } from './layer-control'
 import { LayoutHost } from './layout-session'
 import { lensFrame } from './lens'
@@ -385,7 +387,7 @@ export function createGraphCore<
     if (restore.size === 0) restore = null
   }
   const buffers = new StateBuffers()
-  const looks = new LookRegistry(report)
+  const looks = new LookRegistry(reportReading)
   looks.define(definition.looks)
   scene.setLooks(looks)
   const projection = new Projection(model)
@@ -476,7 +478,7 @@ export function createGraphCore<
           mark: record.mark.name,
         } as never)
       } catch (error) {
-        report(error)
+        reportReading(error)
         return false
       }
     }
@@ -1209,6 +1211,7 @@ export function createGraphCore<
     if (!scheduler.needsFlush || flushing) return
     scheduler.needsFlush = false
     flushing = true
+    startBatch()
     try {
       flushChanges()
     } finally {

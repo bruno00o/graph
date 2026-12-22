@@ -1,4 +1,4 @@
-import { toAccessor } from '../core/accessor'
+import { guardedAccessor } from '../core/guarded'
 import {
   type HistoryHost,
   type HistoryMarkOptions,
@@ -105,12 +105,12 @@ class History {
 
   constructor(data: GraphData<unknown>, options: LooseOptions) {
     this.#data = data
-    const key = toAccessor<unknown, unknown>((options.key as string | undefined) ?? 'key')
-    const time = toAccessor<unknown, unknown>((options.time as string | undefined) ?? 'time')
-    const values = toAccessor<unknown, unknown>(
+    const key = guardedAccessor<unknown, unknown>((options.key as string | undefined) ?? 'key')
+    const time = guardedAccessor<unknown, unknown>((options.time as string | undefined) ?? 'time')
+    const values = guardedAccessor<unknown, unknown>(
       (options.values as string | Accessor<unknown, unknown> | undefined) ?? 'values',
     )
-    const present = toAccessor<unknown, unknown>(
+    const present = guardedAccessor<unknown, unknown>(
       (options.present as string | Accessor<unknown, unknown> | undefined) ?? 'present',
     )
     const into = options.into
@@ -120,7 +120,7 @@ class History {
     const before =
       options.before === undefined
         ? null
-        : toAccessor<unknown, unknown>(options.before as string | Accessor<unknown, unknown>)
+        : guardedAccessor<unknown, unknown>(options.before as string | Accessor<unknown, unknown>)
     this.#reader = {
       key,
       time: (entry) => toTime(time(entry)),

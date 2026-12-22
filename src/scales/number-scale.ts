@@ -1,3 +1,4 @@
+import { guarded } from '../core/guarded'
 import type { NumberScale, NumberScaleType } from '../types'
 import type { Extent } from './extent'
 
@@ -17,7 +18,7 @@ export function resolveNumberScale(
   fallback: { readonly type: NumberScaleType; readonly range: Extent },
 ): ResolvedNumberScale {
   if (typeof options === 'function') {
-    return { needsExtent: false, domain: null, map: (value) => options(value) }
+    return { needsExtent: false, domain: null, map: guarded(options) }
   }
   const transform = transforms[options?.type ?? fallback.type]
   const [r0, r1] = options?.range ?? fallback.range

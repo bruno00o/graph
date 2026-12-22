@@ -1,5 +1,6 @@
 import type { EdgeMark, HistoryEntry, Key, LiveSource, Mark, NodeMark, ShapeMark } from '../types'
-import { isKey, toAccessor } from './accessor'
+import { isKey } from './accessor'
+import { guardedAccessor } from './guarded'
 import type { HistoryCut, HistoryTrail, StepRecords } from './history'
 import { IndexPool } from './index-pool'
 import { IndexSet } from './index-set'
@@ -556,8 +557,8 @@ export function createGraphModel(options: GraphModelOptions = {}): GraphModel {
     }
     if (sole) {
       const options = sole.mark.options
-      const readFrom = toAccessor<unknown, unknown>(options.source)
-      const readTo = toAccessor<unknown, unknown>(options.target)
+      const readFrom = guardedAccessor<unknown, unknown>(options.source)
+      const readTo = guardedAccessor<unknown, unknown>(options.target)
       sole.items.forEach((datum, _, position) => {
         const source = readFrom(datum)
         const target = readTo(datum)
@@ -596,8 +597,8 @@ export function createGraphModel(options: GraphModelOptions = {}): GraphModel {
         const { mark, slot } = owner
         if (mark !== readMark) {
           readMark = mark
-          readSource = toAccessor<unknown, unknown>(mark.options.source)
-          readTarget = toAccessor<unknown, unknown>(mark.options.target)
+          readSource = guardedAccessor<unknown, unknown>(mark.options.source)
+          readTarget = guardedAccessor<unknown, unknown>(mark.options.target)
         }
         const sourceValue = readSource(datum)
         const targetValue = readTarget(datum)

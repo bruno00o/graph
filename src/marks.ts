@@ -1,5 +1,6 @@
 import { toAccessor } from './core/accessor'
 import { GroupIndex, GroupSource, type GroupSpec, registerGrouping } from './core/group-index'
+import { guardedAccessor } from './core/guarded'
 import { isLiveSource } from './core/live-source'
 import { checkSizeScale } from './core/size-scale'
 import { checkWidthScale } from './core/width-scale'
@@ -233,9 +234,9 @@ export function groups<T>(
   const { by, key, parent, min, folded, ...look } = options as GroupOptions<unknown>
   const spec: GroupSpec = {
     name: options.name ?? (typeof by === 'function' ? '' : String(by)),
-    by: toAccessor<unknown, unknown>(by),
+    by: guardedAccessor<unknown, unknown>(by),
     key: toAccessor<unknown, unknown>(key ?? 'id'),
-    parent: parent === undefined ? null : toAccessor<unknown, unknown>(parent),
+    parent: parent === undefined ? null : guardedAccessor<unknown, unknown>(parent),
     min: min !== undefined && Number.isFinite(min) ? Math.max(1, Math.floor(min)) : 1,
   }
   const derived = derive(data as GraphData<unknown>, spec, options as GroupOptions<unknown>)

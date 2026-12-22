@@ -1,7 +1,8 @@
-import { isKey, toAccessor } from '../core/accessor'
+import { isKey } from '../core/accessor'
 import { dashCodes, noColor } from '../core/columns'
-import { type CompiledLabelText, labelText } from '../core/compile-mark'
+import { type CompiledLabelText, labelText, styleChannel } from '../core/compile-mark'
 import type { ElementChanges, ShapeRecord } from '../core/graph-model'
+import { guardedAccessor } from '../core/guarded'
 import { historyTime } from '../core/history'
 import type { AnyIssue } from '../core/issues'
 import { readBackground, toText, writeLabelText } from '../core/label-text'
@@ -86,11 +87,6 @@ export class ShapeLabels implements ShapeLabelColumns {
 const noChanges: ElementChanges = { added: [], updated: [], removed: [] }
 const compiled = new WeakMap<object, CompiledShapeMark>()
 
-function style(value: unknown): Read | null {
-  if (value === undefined) return null
-  return typeof value === 'function' ? (value as Read) : () => value
-}
-
 function compileShapeMark(mark: ShapeMark<unknown>): CompiledShapeMark {
   const known = compiled.get(mark)
   if (known) return known
@@ -98,26 +94,26 @@ function compileShapeMark(mark: ShapeMark<unknown>): CompiledShapeMark {
   const label = options.label
   const text = typeof label === 'object' ? label : null
   const made: CompiledShapeMark = {
-    geometry: toAccessor<unknown, unknown>(
+    geometry: guardedAccessor<unknown, unknown>(
       (options.geometry as string | Read | undefined) ?? 'geometry',
     ),
     colored: options.color !== undefined,
-    fill: style(options.fill),
-    stroke: style(options.stroke),
-    strokeWidth: style(options.strokeWidth),
-    dash: style(options.dash),
-    opacity: style(options.opacity),
+    fill: styleChannel(options.fill),
+    stroke: styleChannel(options.stroke),
+    strokeWidth: styleChannel(options.strokeWidth),
+    dash: styleChannel(options.dash),
+    opacity: styleChannel(options.opacity),
     order:
       options.order === undefined
         ? null
-        : toAccessor<unknown, unknown>(options.order as string | Read),
-    minZoom: style(options.minZoom),
-    maxZoom: style(options.maxZoom),
+        : guardedAccessor<unknown, unknown>(options.order as string | Read),
+    minZoom: styleChannel(options.minZoom),
+    maxZoom: styleChannel(options.maxZoom),
     time: historyTime(
       options.history,
       options.time === undefined
         ? null
-        : toAccessor<unknown, unknown>(options.time as string | Read),
+        : guardedAccessor<unknown, unknown>(options.time as string | Read),
     ),
     pick:
       options.pick === false
@@ -128,18 +124,18 @@ function compileShapeMark(mark: ShapeMark<unknown>): CompiledShapeMark {
     label:
       label === undefined
         ? null
-        : toAccessor<unknown, unknown>(
+        : guardedAccessor<unknown, unknown>(
             (typeof label === 'object' ? label.text : label) as string | Read,
           ),
-    labelBackground: style(typeof label === 'object' ? label.background : undefined),
+    labelBackground: styleChannel(typeof label === 'object' ? label.background : undefined),
     labelText: labelText(text),
-    labelWrap: style(text?.wrap),
-    labelScale: style(text?.scale),
-    labelPlace: style(text?.place),
+    labelWrap: styleChannel(text?.wrap),
+    labelScale: styleChannel(text?.scale),
+    labelPlace: styleChannel(text?.place),
     node:
       options.node === undefined
         ? null
-        : toAccessor<unknown, unknown>(options.node as string | Read),
+        : guardedAccessor<unknown, unknown>(options.node as string | Read),
   }
   compiled.set(mark, made)
   return made
