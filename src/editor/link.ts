@@ -7,13 +7,13 @@ type Handed = ShapeEdit<Mark, WritableShapeGeometry>
 
 export interface GestureWatcher {
   moved(): void
-  cancelled(revert: () => readonly HandedChange[]): void
+  cancelled(revert: readonly HandedChange[]): void
 }
 
 export interface EditorLink {
   readonly graph: GraphInstance
   watch(watcher: GestureWatcher): () => void
-  current(): readonly HandedChange[]
+  handOver(): readonly HandedChange[]
   answer(edits: readonly Handed[]): void
   lose(edits: readonly Handed[]): void
 }

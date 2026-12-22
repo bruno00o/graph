@@ -371,6 +371,15 @@ interface Proposal {
   readonly shift?: Point | null | undefined
 }
 
+interface Written {
+  readonly mark: string | undefined
+  readonly datum: unknown
+  readonly versions: (() => Outline)[]
+  outline: Outline
+  seen: Outline | null
+  own: boolean
+}
+
 type Proposed = readonly [Key, Outline | null, (Point | null)?]
 
 interface Reach {
@@ -617,6 +626,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
   const listeners = new Set<(destroyed: boolean) => void>()
   const entries = new Map<Key, Entry>()
   const pending = new Map<Key, Pending>()
+  const written = new Map<Key, Written>()
   const timers = new Set<ReturnType<typeof setTimeout>>()
   const watchers = new Set<GestureWatcher>()
   let gesture: Gesture | null = null
@@ -937,6 +947,26 @@ export function createShapeEditor<S extends string, M extends Mark>(
     }
   }
 
+  function dataOutline(key: Key, entry: Entry): Outline {
+    const known = written.get(key)
+    if (!known) return entry.outline
+    if (known.seen !== entry.outline) {
+      known.seen = entry.outline
+      known.own = known.versions.some((version) => sameOutline(version(), entry.outline))
+    }
+    return known.own ? known.outline : entry.outline
+  }
+
+  function followWritten(key: Key): void {
+    const known = written.get(key)
+    const entry = known ? entryOf(key) : null
+    if (!known || !entry) return
+    known.outline = dataOutline(key, entry)
+    if (!gesture?.keys.includes(key) && sameOutline(known.outline, entry.outline)) {
+      written.delete(key)
+    }
+  }
+
   function snapshotOf(key: Key): Snapshot | null {
     const waiting = pending.get(key)
     const entry = entryOf(key)
@@ -960,7 +990,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
     if (!entry) return null
     const index = entry.record.index
     return {
-      outline: entry.outline,
+      outline: dataOutline(key, entry),
       order: orderAt(index),
       datum: entry.record.datum,
       pin: entry.pin,
@@ -1337,6 +1367,8 @@ export function createShapeEditor<S extends string, M extends Mark>(
     const batch = ++batches
     for (const { edit, outline, order, pin, look, shift = null } of proposals) {
       pending.set(edit.key, { edit, outline, batch, order, pin, look, shift })
+      const known = written.get(edit.key)
+      if (known && outline && !gesture?.keys.includes(edit.key)) known.outline = outline
     }
     if (record && historySize > 0) {
       undoStack.push(proposals.map((proposal) => proposal.step))
@@ -2044,36 +2076,60 @@ export function createShapeEditor<S extends string, M extends Mark>(
       lost.push(waiting.edit)
     }
     if (lost.length === 0) return
+    forgetWritten(lost)
     changed()
     emit('editlost', lost)
   }
 
-  function changeEdit(key: Key, outline: Outline): HandedChange | null {
-    const entry = entryOf(key)
-    if (!entry) return null
-    const { mark, datum } = entry.record
-    return { type: 'change', key, mark: mark.name, datum, geometry: writeEditable(outline) }
+  function forgetWritten(edits: readonly Handed[]): boolean {
+    let forgotten = false
+    for (const { key } of edits) {
+      if (pending.has(key) || gesture?.keys.includes(key)) continue
+      forgotten = written.delete(key) || forgotten
+    }
+    return forgotten
   }
 
-  function editsOf(outlines: Iterable<readonly [Key, Outline]>): HandedChange[] {
+  function handOver(): HandedChange[] {
+    const current = gesture
+    if (!current || !gestureStarted(current)) return []
     const edits: HandedChange[] = []
-    for (const [key, outline] of outlines) {
-      const edit = changeEdit(key, outline)
-      if (edit) edits.push(edit)
+    for (const key of current.keys) {
+      const entry = entryOf(key)
+      const outline = entry ? outlineOf(key, entry) : null
+      const before = snapshotOf(key)
+      if (!entry || !outline || !before) continue
+      const { mark, datum } = entry.record
+      const known = written.get(key)
+      const versions = known?.versions ?? []
+      versions.unshift(versionOf(current, key, outline))
+      written.set(key, {
+        mark: mark.name,
+        datum,
+        versions,
+        outline: before.outline,
+        seen: null,
+        own: false,
+      })
+      edits.push({ type: 'change', key, mark: mark.name, datum, geometry: writeEditable(outline) })
     }
     return edits
   }
 
-  function liveEdits(): HandedChange[] {
-    const current = gesture
-    if (!current || !gestureStarted(current)) return []
-    return editsOf(
-      current.keys.flatMap((key) => {
-        const entry = entryOf(key)
-        const outline = entry ? outlineOf(key, entry) : null
-        return outline ? [[key, outline] as const] : []
-      }),
-    )
+  function versionOf(current: Gesture, key: Key, outline: Outline): () => Outline {
+    const base = current.type === 'move' ? current.bases.get(key) : undefined
+    if (current.type !== 'move' || !base) return () => outline
+    const { dx, dy } = current
+    return () => translateOutline(base, dx, dy)
+  }
+
+  function revertOf(current: Gesture): HandedChange[] {
+    return current.keys.flatMap((key): HandedChange[] => {
+      const known = written.get(key)
+      if (!known) return []
+      const { mark, datum, outline } = known
+      return [{ type: 'change', key, mark, datum, geometry: writeEditable(outline) }]
+    })
   }
 
   function moved(): void {
@@ -2086,17 +2142,18 @@ export function createShapeEditor<S extends string, M extends Mark>(
     }
   }
 
-  function dropped(current: Gesture): void {
-    if (watchers.size === 0 || !gestureStarted(current)) return
-    const revert = () =>
-      editsOf(current.type === 'vertex' ? [[current.key, current.base]] : current.bases)
-    for (const watcher of [...watchers]) {
-      try {
-        watcher.cancelled(revert)
-      } catch (error) {
-        report(error)
-      }
+  function putBack(watcher: GestureWatcher, current: Gesture): void {
+    const revert = gestureStarted(current) ? revertOf(current) : []
+    if (revert.length === 0) return
+    try {
+      watcher.cancelled(revert)
+    } catch (error) {
+      report(error)
     }
+  }
+
+  function dropped(current: Gesture): void {
+    for (const watcher of [...watchers]) putBack(watcher, current)
   }
 
   function cancelGesture(): boolean {
@@ -2108,12 +2165,8 @@ export function createShapeEditor<S extends string, M extends Mark>(
     return true
   }
 
-  function releaseGesture(known: typeof marks): void {
-    const next = marks
-    if (!gesture || gesture.keys.every((key) => entryOf(key) !== null)) return
-    marks = known
-    cancelGesture()
-    marks = next
+  function releaseGesture(): void {
+    if (gesture?.keys.some((key) => entryOf(key) === null)) cancelGesture()
   }
 
   function pointerWorld(point: Point): Point | null {
@@ -2595,6 +2648,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
             ended = gesture
             gesture = null
           }
+          followWritten(key)
           if (typing?.key === key && !typing.added && list === changes.shapes.removed) {
             typing = null
           }
@@ -2603,6 +2657,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
       }
       if (touched || changes.shapes.added.length > 0) changed()
       if (ended) dropped(ended)
+      for (const { key } of changes.shapes.removed) written.delete(key)
     },
     surface() {
       if (destroyed) return
@@ -2659,6 +2714,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
     undoStack.length = 0
     redoStack.length = 0
     pending.clear()
+    written.clear()
     entries.clear()
     store.setState((state) =>
       state.gesture === null &&
@@ -2752,10 +2808,9 @@ export function createShapeEditor<S extends string, M extends Mark>(
       if (destroyed) return
       const merged = { ...given, ...next }
       const chosen = next.tool === undefined ? null : checkTool(next.tool, 'update')
-      const known = marks
       resolve(merged)
       given = merged
-      releaseGesture(known)
+      releaseGesture()
       if (destroyed) return
       checkBackground()
       entries.clear()
@@ -2778,16 +2833,17 @@ export function createShapeEditor<S extends string, M extends Mark>(
       if (destroyed) return () => {}
       watchers.add(watcher)
       return () => {
-        watchers.delete(watcher)
+        if (watchers.delete(watcher) && gesture) putBack(watcher, gesture)
       }
     },
-    current: liveEdits,
+    handOver,
     answer(edits) {
       if (settle(edits)) changed()
     },
     lose(edits) {
       if (destroyed || edits.length === 0) return
-      if (settle(edits)) changed()
+      const settled = settle(edits)
+      if (forgetWritten(edits) || settled) changed()
       emit('editlost', edits)
     },
   })

@@ -55,7 +55,7 @@ editor.on('editlost', ({ edits }) => console.log('not saved', edits.length))
 - In `create`, pick the fields you need instead of spreading `datum`: a row of a collection carries the virtual properties of TanStack DB (`$key`, `$origin` and others).
 - The write is optimistic. Without `mutationFn`, the collection persists through its own handlers. With `mutationFn`, it is called at the pace of `strategy` (100 ms throttle by default); a rejected mutation rolls the rows back, then the editor emits `editlost`.
 - `pendingState` names a free state declared in the definition, held by each shape from its write until it is done or has failed.
-- `live: true` also writes during the gesture, every 100 ms (a number sets the period). A cancelled gesture, a change of tool included, writes the shapes back as they were. Every client reads each write again: keep `live` for a few shapes at a time.
+- `live: true` also writes during the gesture, every 100 ms (a number sets the period). A cancelled gesture, a change of tool or a call to `stop` included, writes the shapes back as they were, and an undo goes back to before the gesture, not to its last write. Every client reads each write again: keep `live` for a few shapes at a time.
 - The last writer wins, shape by shape, with no merge of points.
 - An edit whose row is not in the collection is skipped.
 
