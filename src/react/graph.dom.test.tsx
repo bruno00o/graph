@@ -8,7 +8,7 @@ import type { ElementKeys } from '../host/events'
 import type { RenderInput } from '../host/renderer'
 import { grid } from '../layouts'
 import { edges, nodes } from '../marks'
-import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { type FakeDom, fakeRenderer, installDom, settleFrames } from '../testing/dom'
 import type { GraphDefinition, TimeWindowInput, View } from '../types'
 import { Graph, type GraphInstance, useGraph, useGraphEvent, useGraphState } from './index'
 
@@ -454,20 +454,19 @@ describe('<Graph>', () => {
   })
 
   it('runs no group layout again when rendered with an identical inline layout', async () => {
+    const settle = async () => {
+      const { graph } = captured
+      if (!graph) throw new Error('no graph')
+      await settleFrames(graph, () => act(() => dom.flushFrames()))
+    }
     render(<GroupedInline />)
-    await act(async () => {})
-    act(() => {
-      dom.flushFrames()
-    })
+    await settle()
     const starts: string[] = []
     captured.graph?.on('layoutstart', () => starts.push('start'))
     const before = captured.graph?.positions.get('b')
     render(<GroupedInline />)
     render(<GroupedInline />)
-    await act(async () => {})
-    act(() => {
-      dom.flushFrames()
-    })
+    await settle()
     expect(starts).toEqual([])
     expect(captured.graph?.positions.get('b')).toEqual(before)
   })
