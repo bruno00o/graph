@@ -239,6 +239,10 @@ class ChainFollow implements FollowHost {
     this.#advance()
   }
 
+  remeasured(): void {
+    if (this.#lists.size > 0) this.#full = true
+  }
+
   sync(): void {
     if (!this.#active) return
     const model = this.#model

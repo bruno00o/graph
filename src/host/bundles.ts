@@ -228,7 +228,7 @@ export class BundleHost {
     if (structural || routed || cleared) this.#schedule()
   }
 
-  frame(now: number): boolean {
+  follow(): void {
     const { positions } = this.#context
     if (positions.version !== this.#positionsVersion) {
       this.#positionsVersion = positions.version
@@ -240,7 +240,11 @@ export class BundleHost {
         this.#schedule()
       }
     }
-    if (this.#method?.kind === 'route' && this.#result) this.#follow()
+    if (this.#method?.kind === 'route' && this.#result) this.#rezoom()
+  }
+
+  frame(now: number): boolean {
+    this.follow()
     const animation = this.#animation
     if (!animation) return false
     const t =
@@ -302,7 +306,7 @@ export class BundleHost {
     return false
   }
 
-  #follow(): void {
+  #rezoom(): void {
     const zoom = this.#context.zoom()
     if (zoom === this.#shapedZoom || this.#animation || this.#context.busy()) return
     if (!this.#screenUnits()) {
