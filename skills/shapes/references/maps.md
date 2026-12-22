@@ -1,6 +1,6 @@
 # Shapes on a map
 
-`mountMapGraph` and `<MapGraph>` draw shapes under containers, hulls, edges and nodes, above the basemap, on a flat map and on the globe. They are picked, taken by the lasso, styled by states, labeled, and drawn by `exportMapPng` and by the SVG export (flat) like on any graph. Give geometry in degrees (GeoJSON, or `{ longitude, latitude }` points) and it lines up with the basemap and with nodes placed by `longitude` and `latitude`.
+`mountMapGraph` and `<MapGraph>` draw shapes above the basemap, under containers, hulls, edges and nodes. They are picked, styled by states, labeled, and drawn by `exportMapPng`, like on any graph.
 
 ```ts
 import { defineGraph, nodes, type ShapeGeometry } from '@bruno00o/graph'
@@ -37,8 +37,7 @@ graph.view.fit({ padding: 40 })
 
 Result: `reach` is a circle of 250 kilometers on the Earth and `coast` a polygon in degrees, both labeled with their id.
 
-- A circle centered on a place in degrees takes its radius in meters and becomes a polygon of 128 points that follows the surface of the Earth. A circle in world units keeps its radius in world units.
-- A shape in world units (`{ x, y }` points, a rectangle) stays in world units, as a node without `longitude` and `latitude` does. The world is 512 units wide, so a rectangle 100 units wide covers a fifth of the Earth.
-- A shape in degrees that crosses the antimeridian takes the short way and shows on both sides of a flat map, picked and lassoed on both sides. This holds off a map too, for shapes in degrees; never for circles or for shapes in world units. Nodes and their edges still show on one side.
-- On the globe, outlines and fills follow the surface (long edges are split into shorter ones, once per geometry), and the part behind the horizon is neither drawn nor picked.
-- A pinned shape follows its node on a map; its geometry is in world units around the node, where a radius of 2 spans about 1.4 degrees of longitude.
+- A circle centered on a place in degrees takes its radius in meters and follows the surface of the Earth. A circle in world units keeps its radius in world units.
+- A shape in degrees that crosses the antimeridian takes the short way and shows on both sides of a flat map, its label on one side only. Circles, shapes in world units, nodes and edges show on one side.
+- On the globe, outlines and fills follow the surface, and the part behind the horizon is neither drawn nor picked. A circle or a rectangle in world units, such as a pinned one, faces the screen.
+- A pinned shape follows its node on a map; its geometry is in world units around the node.

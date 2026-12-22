@@ -46,7 +46,7 @@ Load the core skill first (`intent load @bruno00o/graph#core`): data, marks, sta
    npm install @bruno00o/graph react react-dom
    ```
 
-2. Import the theme once, in your entry file. TypeScript checks this side-effect import against CSS module types: bundlers declare them (`vite/client`), otherwise add `declare module '*.css'` to a `.d.ts` file.
+2. Import the theme once, in your entry file (a TypeScript error on this import: core skill, Setup).
 
    ```ts no-check
    import '@bruno00o/graph/theme.css'
@@ -74,21 +74,23 @@ Load the core skill first (`intent load @bruno00o/graph#core`): data, marks, sta
    }
    ```
 
-   Result: `<Graph>` renders a `div` sized by `className` or `style`, with the graph inside. The `div` keeps a position that your class or style gives it (`absolute inset-0`); only when nothing positions it does the component make it `relative`. A new `definition` prop is applied with `update`: positions, view, selection and states stay.
+`<Graph>` renders a `div` sized by `className` or `style`, with the graph inside. The `div` keeps a position that your class or style gives it (`absolute inset-0`), and is `relative` otherwise. A new `definition` prop is applied with `update`: positions, view, selection and states stay.
 
 ## Core Patterns
 
 ### Keep the definition stable
 
 - Build the definition outside the component, or in `useMemo` keyed on the data arrays.
-- Hoist functions used in mark options (`label: (item) => ...`) out of the component. Options are compared by content, functions by identity: a function created in render restyles every item of its mark on every render.
-- Make a `historyFrom(...)` journal once (module level, or `useMemo` keyed on its entries) and give the same object to each definition: one built in render is a new history, indexed again with every element read again (time skill).
+- Hoist functions used in mark options out of the component. Options are compared by content, functions by identity: a function created in render restyles every item of its mark on every render.
+- Make a `historyFrom(...)` journal once (module level, or `useMemo` keyed on its entries): one built in render is indexed again, with every element read again (time skill).
 - Hoist the `entries` given to `<Legend>` or `useLegend` too: a rule function made in render reads every element again (tools skill).
-- Replace data arrays and changed items with new objects, as in the core skill. `setItems((items) => [...items, item])` is right; `items.push(item)` is not.
+- Replace data arrays and changed items with new objects: `setItems((items) => [...items, item])`, not `items.push(item)`.
 
 ### Handle events with props
 
-Event props (`onClick`, `onSelectionChange`, `onLayoutEnd`, `onLoadingChange`, ...) are typed from the definition and always call the latest function, so they need no `useCallback`. `onContextMenu` does not stop the browser menu: call `event.originalEvent.preventDefault()` to show your own. `onCountChange({ count })` (also on `<MapGraph>`) fires when the shown counts change, with the object of `graph.count()`: a status line such as "1,204 of 100,000 nodes shown" follows folding, zoom ranges, the time window, layers and `hide` states, and the graph counts only while the prop is given.
+- Every event of the graph has a prop: `onClick`, `onSelectionChange`, `onLayoutEnd`, `onLoadingChange`, `onCountChange` and so on. They are typed from the definition and always call the latest function, so they need no `useCallback`.
+- `onContextMenu` does not stop the browser menu: call `event.originalEvent.preventDefault()` to show your own.
+- For a status line such as "1,204 of 100,000 nodes shown", use `onCountChange({ count })` rather than polling `graph.count()`.
 
 ```tsx
 import { defineGraph, edges, nodes } from '@bruno00o/graph'
@@ -124,7 +126,14 @@ export function ClickedLabel() {
 
 ### Read and drive the graph from children
 
-Children of `<Graph>` render over the canvas and reach the graph through hooks: `useGraph()` returns the instance, `useGraphState(selector)` a slice of its state, `useGraphEvent(name, handler)` subscribes for the life of the component. A child cannot see the definition, so name the marks in the selector's parameter type, taken from the definition.
+Children of `<Graph>` render over the canvas and reach the graph through hooks:
+
+- `useGraph()` returns the instance.
+- `useGraphState(selector)` returns a slice of its state. Slices compare with `Object.is`, so a selector that builds an object or array needs `compare: shallow` from `@tanstack/store`.
+- `useGraphEvent(name, handler)` subscribes for the life of the component.
+- `<Anchor>` pins its children to a node, an edge or a point and follows the view without rendering again. It needs `react-dom`.
+
+A child cannot see the definition: name the marks in the selector's parameter type and in `useGraph<S, M>()`. These types are trusted, not checked, so take them from the definition.
 
 ```tsx
 import { defineGraph, edges, nodes } from '@bruno00o/graph'
@@ -178,13 +187,9 @@ export function App() {
 }
 ```
 
-- `useGraphState` compares slices with `Object.is`. A selector that builds an object or array needs `compare: shallow` from `@tanstack/store`, or the component renders on every state change.
-- `<Anchor>` pins its children to a node, an edge or a point and follows the view without rendering again. It needs `react-dom`.
-- `useGraph<S, M>()` and the selector types are trusted, not checked: take them from the definition.
-
 ### Show a loading overlay
 
-A live source that loads over time (a TanStack DB collection, a live query, `createExploration`) puts `data: { loading, failed }` in the graph state. Read it in a child of `<Graph>`, or listen with the `onLoadingChange` prop. `data` keeps its identity until `loading` or `failed` changes, so the default `Object.is` comparison is enough. The graph draws no indicator of its own, and its first automatic layout and fit wait for the sources (`waitForData`, core skill).
+A live source that loads over time puts `data: { loading, failed }` in the graph state. Read it in a child of `<Graph>`, or listen with `onLoadingChange`. `data` keeps its identity until it changes, so the selector needs no `compare`. The graph draws no indicator of its own, and its first automatic layout and fit wait for the sources (core skill).
 
 ```tsx
 import { defineGraph, type LiveSource, nodes } from '@bruno00o/graph'
@@ -227,7 +232,10 @@ export function LiveGraph() {
 
 ### Drive the graph from outside `<Graph>`
 
-A toolbar, panel or status bar elsewhere in the page gets the instance through the `ref` of `<Graph>`, kept in state, and passes it in the `graph` option of the hooks. The instance is `null` on the first render: the hooks then return `undefined` and subscribe to nothing, and follow the graph once it exists. With a typed `graph`, selectors and handlers need no annotation. The `graph` option of `useGraphState`, `useGraphEvent`, `useLegend` and `useTimeline`, and the `graph` prop of `<Legend>` and `<Timeline>`, also take a `GraphCore` made by `createGraph` (headless skill). The package exports no helper for the instance type of a definition: declare `InstanceOf` below once in your app.
+A toolbar, panel or status bar elsewhere in the page gets the instance through the `ref` of `<Graph>`, kept in state, and passes it in the `graph` option of the hooks.
+
+- The instance is `null` on the first render: the hooks then return `undefined` and subscribe to nothing, and follow the graph once it exists.
+- With a typed `graph`, selectors and handlers need no annotation. The package exports no helper for the instance type of a definition: declare `InstanceOf` below once in your app.
 
 ```tsx
 import { defineGraph, edges, type GraphDefinition, type GraphInstance, nodes } from '@bruno00o/graph'
@@ -276,7 +284,8 @@ export function Page() {
 }
 ```
 
-The `graph` option wins over the graph in context. `<Legend>`, `<Minimap>`, `<Timeline>`, `<Anchor>`, `useLegend` and `useTimeline` take the same `graph` prop or option: `null` waits for a graph, and `graph: false` on the timeline follows none (time skill).
+- `<Legend>`, `<Minimap>`, `<Timeline>`, `<Anchor>`, `useLegend` and `useTimeline` take the same `graph` prop or option. It wins over the graph in context, and `null` waits for a graph. `graph: false` on the timeline follows none (time skill).
+- `useGraphState`, `useGraphEvent`, `useLegend`, `useTimeline`, `<Legend>` and `<Timeline>` also take a `GraphCore` made by `createGraph` (headless skill).
 
 ### Control the selection or the view
 
@@ -305,17 +314,29 @@ export function ControlledGraph() {
 }
 ```
 
-Folded groups (`folded`, `onFoldChange`), hidden layers (`hiddenLayers`, `onLayerChange`), the time window (`time`, `onTimeChange`) and the open merged edges (`openMerges`, `onMergeChange`, groups skill) work the same way.
+These pairs work the same way: `folded` and `onFoldChange`, `hiddenLayers` and `onLayerChange`, `time` and `onTimeChange`, `openMerges` and `onMergeChange` (groups skill).
 
-`looks` sets the looks of the names declared in the definition (core skill, `references/looks.md`), with `graph.looks`, in a layout effect after the definition: `looks={{ loading }}` where `loading` is `{ nodes: { keys, look } }` or a `Map`. A name whose object is the same as at the last render is not set again, so keep each one in `useMemo` or state; a new object is compared key by key and redraws only the elements whose look changed. `null` clears a name. `<MapGraph>` takes the same prop.
+### Set looks from state
+
+`looks={{ loading }}` sets the looks of the names declared in the definition (core skill, `references/looks.md`), where `loading` is a `Map` or `{ nodes: { keys, look } }`.
+
+- Keep each value in `useMemo` or state: the same object is not set again, and a new one is compared key by key.
+- `null` clears a name. A name left out or `undefined` is left to `graph.looks`.
+- `<MapGraph>` takes the same prop.
 
 ### Move the graph onto a map and back
 
-`<Graph surface>` takes a surface from `useMapSurface(map)` (`@bruno00o/graph/map/react`), or `null` for its own canvas. A new `surface` and a new `definition` apply in one `update`, so give the definition of the side you move to in the same render; the instance, its children, the hooks and the companions stay mounted and keep their state, and the graph keeps its positions and view on each side. The map element is a child of `<Graph>`, hidden with `opacity` (never `display: none`) while the graph is on its canvas. Read the side with `useGraphState((state) => state.surface)` or `onSurfaceChange`. A map removed or a surface released sends the graph back to its canvas, and it stays there until the prop changes. Full recipe: map skill, `references/surfaces.md`.
+`<Graph surface>` takes a surface from `useMapSurface(map)` (`@bruno00o/graph/map/react`), or `null` for its own canvas.
+
+- Give the `surface` and the `definition` of the side you move to in the same render: they apply in one `update`. The instance, its children, hooks and companions stay mounted, and the graph keeps its positions and view on each side.
+- The map element is a child of `<Graph>`, hidden with `opacity` while the graph is on its canvas. `display: none` would take its size away.
+- Read the side with `useGraphState((state) => state.surface)` or `onSurfaceChange`. A map removed or a surface released sends the graph back to its canvas, and it stays there until the prop changes.
+
+Full recipe: map skill, `references/surfaces.md`.
 
 ### Many graphs on a page
 
-Chrome and Safari keep at most 16 WebGL contexts per page, one per graph. Give `suspended` to the graphs out of sight: each one frees its context, keeps its instance, children, overlays and state, shows a copy of its last frame, and draws again once the prop turns `false` (60 to 120 ms at 100,000 nodes, against 300 to 450 ms for a first mount). Given `true` at the mount, a graph creates no context until then. `onSuspendChange` and `useGraphState((state) => state.suspended)` read it; `keepFrame={false}` keeps no copy (the box stays empty until the graph resumes). `<MapGraph>` has neither prop.
+Chrome and Safari keep at most 16 WebGL contexts per page, one per graph. Give `suspended` to the graphs out of sight: each one frees its context, keeps its instance, children, overlays and state, shows a copy of its last frame, and draws again once the prop turns `false`.
 
 ```tsx
 import type { GraphDefinition } from '@bruno00o/graph'
@@ -344,15 +365,16 @@ export function Card({ definition }: { definition: GraphDefinition }) {
 }
 ```
 
-A graph whose context the browser took (more than 16 on the page) stays empty and gets it back only from `resume()`: call it through the `ref` when the graph comes into sight, or let the prop turn `false` (core skill, `references/rendering.md`).
+- `onSuspendChange` and `useGraphState((state) => state.suspended)` read it; `keepFrame={false}` keeps no copy. `<MapGraph>` has neither prop.
+- A graph whose context the browser took stays empty until `resume()`: call it through the `ref` when the graph comes into sight, or let the prop turn `false` (core skill, `references/rendering.md`).
 
 ### StrictMode and lifetime
 
-`<Graph>` mounts the graph once, in a layout effect, and destroys it on unmount. StrictMode mounts, destroys and mounts again: one instance remains, and the `ref` receives the live one. Do not call `mountGraph` in a component; if you must, do it in `useEffect` and call `destroy()` in its cleanup.
+`<Graph>` mounts the graph in a layout effect and destroys it on unmount. StrictMode mounts, destroys and mounts again: one instance remains, and the `ref` receives the live one. If you must call `mountGraph` in a component, do it in `useEffect` and call `destroy()` in its cleanup.
 
-The adapters also run under TanStack Redact (`redact()` from `@tanstack/redact/vite`). With server rendering, add `ssr: { noExternal: true }` or the server render mixes both runtimes. Under Redact, StrictMode does not mount twice: check double-mount behaviour under React.
-
-Props that start the graph are read once, at the mount, and StrictMode mounts twice: `initialView`, `initialTime`, `initialHiddenLayers`, `initialFolded`, `initialOpenMerges` and `initialPositions`. To bring nodes back where they were when the component mounts again, keep `graph.positions.snapshot()` before it unmounts and pass it as `initialPositions` (layouts skill): a `Map` or an array, never a one-shot iterator. `initialFolded` also takes a function of the group node, asked once for each group when it first has a child (groups skill); the function of the latest render is the one called.
+- `initialView`, `initialTime`, `initialHiddenLayers`, `initialFolded`, `initialOpenMerges` and `initialPositions` are read once, at the mount.
+- To bring nodes back where they were when the component mounts again, keep `graph.positions.snapshot()` before it unmounts and pass it as `initialPositions`: a `Map` or an array, not a one-shot iterator.
+- `initialFolded` also takes a function of the group node, asked once for each group when it first has a child (groups skill).
 
 ```tsx
 import type { Key, Point } from '@bruno00o/graph'
@@ -376,11 +398,13 @@ export function RestoredGraph({ saved }: { saved: Map<Key, Point> | undefined })
 }
 ```
 
+The adapters also run under TanStack Redact (`redact()` from `@tanstack/redact/vite`). With server rendering, add `ssr: { noExternal: true }`, or the server render mixes both runtimes. StrictMode does not mount twice under Redact, so check double-mount behaviour under React.
+
 ## Common Mistakes
 
 ### HIGH Creating option functions or the definition in render
 
-A definition rebuilt in render with an inline function (`label: (item) => item.name`) restyles every item of the mark on every render, and an unmemoized definition also reads the whole data again. Build it in `useMemo` keyed on the data, and hoist the functions. The same goes for `historyFrom(changes)` in render: a new history indexes its journal again and reads every element again. Source: [The Graph component](https://bruno00o.github.io/graph/docs/react#the-graph-component).
+A definition rebuilt in render with an inline function (`label: (item) => item.name`) restyles every item of the mark on every render, and `historyFrom(changes)` in render indexes its journal again. Build them in `useMemo` keyed on the data, and hoist the functions. Source: [The Graph component](https://bruno00o.github.io/graph/docs/react#the-graph-component).
 
 ### HIGH Calling the hooks outside `<Graph>` without `graph`
 
@@ -419,62 +443,40 @@ Annotate the parameter (`(state: GraphState<string, Marks>) => ...`), type `useG
 
 ### MEDIUM Reading the graph structure during render
 
-`graph.neighbors`, `graph.edgesOf`, `graph.datumOf`, `graph.history.of`, `graph.count` and `graph.issues` first apply pending data changes, which updates the store and renders the components that read it. Called while React renders, this can trigger React's "Cannot update a component while rendering a different component" warning. Call them in event handlers, effects or `useGraphEvent` handlers, and keep their results in state.
+`graph.neighbors`, `graph.edgesOf`, `graph.datumOf`, `graph.history.of`, `graph.count` and `graph.issues` first apply pending data changes, which updates the store. Called while React renders, this can trigger the "Cannot update a component while rendering a different component" warning. Call them in event handlers or effects, and keep their results in state.
 
 ### MEDIUM Switching to a controlled prop after mount
 
-`selection`, `view`, `folded`, `hiddenLayers`, `time` and `openMerges` decide at mount whether the graph is controlled. A prop that starts `undefined` and is set later does not take control. Initialize the state before the first render (`{ nodes: [] }`), or use `initialView`, `initialFolded`, `initialOpenMerges`, `initialTime`, `initialHiddenLayers` and `initialPositions` for a starting value without control.
+A `selection`, `view`, `folded`, `hiddenLayers`, `time` or `openMerges` prop that starts `undefined` and is set later does not take control. Initialize the state before the first render (`{ nodes: [] }`), or use the matching `initial...` prop for a starting value without control.
 
 ### MEDIUM Giving `initialPositions` an iterator that StrictMode consumes
 
-`initialPositions` is read at the mount, and StrictMode mounts, destroys and mounts again with the same prop. A one-shot iterator (`saved.entries()`, a generator) is spent by the first mount, so the second one restores nothing and the layout runs on every node. Pass the `Map` or an array.
-
-```tsx
-import type { Key, Point } from '@bruno00o/graph'
-import { defineGraph, nodes } from '@bruno00o/graph'
-import { Graph } from '@bruno00o/graph/react'
-
-type Item = { id: string }
-const items: Item[] = []
-const definition = defineGraph({ marks: [nodes(items)] })
-
-export function Restored({ saved }: { saved: Map<Key, Point> }) {
-  return (
-    <>
-      <Graph definition={definition} ariaLabel="Spent" initialPositions={saved.entries()} />
-      <Graph definition={definition} ariaLabel="Kept" initialPositions={saved} />
-    </>
-  )
-}
-```
+A one-shot iterator (`saved.entries()`, a generator) is spent by the first of the two mounts, so the second one restores nothing and the layout runs on every node. Pass the `Map` or an array.
 
 ### MEDIUM Swapping `<Graph>` for `<MapGraph>` to change side
 
-`<MapGraph>` mounts its own graph, and another `map`, `id` or `beforeId` mounts a new one. Rendering `<Graph>` on one side and `<MapGraph>` on the other destroys the graph at each switch: selection, positions, view, folded groups and companion state are lost. To move one graph, keep `<Graph>` and change its `surface` and `definition` together.
+`<MapGraph>` mounts its own graph, and another `map`, `id` or `beforeId` mounts a new one. Rendering `<Graph>` on one side and `<MapGraph>` on the other loses selection, positions, view, folded groups and companion state at each switch. Keep `<Graph>` and change its `surface` and `definition` together.
 
 ### MEDIUM Unmounting the graphs out of sight
 
-Rendering `{shown && <Graph ... />}` to stay under the context limit destroys the graph each time it leaves the screen: view, selection, positions and child state are lost, the layout runs again and the first frame is paid again. Keep `<Graph>` mounted and pass `suspended={!shown}`.
+Rendering `{shown && <Graph ... />}` to stay under the context limit loses view, selection, positions and child state, and runs the layout again. Keep `<Graph>` mounted and pass `suspended={!shown}`.
 
 ### MEDIUM Removing a name from `looks` to clear it
 
-A name left out of the `looks` prop, or set to `undefined`, is left to `graph.looks`: the elements keep the look it had. Pass `null` for the name to clear it (`looks={{ loading: done ? null : loading }}`).
+A name left out of the `looks` prop, or set to `undefined`, keeps the look it had. Pass `null` to clear it: `looks={{ loading: done ? null : loading }}`.
 
 ### MEDIUM A `<Graph>` without a height
 
-`<Graph>` fills its own `div`, which takes its size from `className` or `style`: a `div` positioned by your class (`absolute inset-0`) still needs a height from its parent. Without a height it draws nothing. Development builds warn once.
+`<Graph>` fills its own `div`, which takes its size from `className` or `style`. A `div` positioned by your class (`absolute inset-0`) still needs a height from its parent. Without a height it draws nothing, and development builds warn once.
 
 ## Completion
 
 The task is done when:
 
 - the graph draws at its expected size, and changing data props updates it without losing positions or view;
-- selectors that build objects or arrays pass `compare: shallow`, and option functions live outside render;
+- option functions live outside render, and selectors that build objects or arrays pass `compare: shallow`;
 - selectors and handlers are typed (`tsc` passes without `any` or casts on `datum`);
 - components outside `<Graph>` pass `graph` and handle the `null` first render;
-- positions restored at a remount are passed as `initialPositions`, as a `Map` or an array;
-- a graph that moves between a canvas and a map keeps one `<Graph>`, with `surface` and `definition` changing together;
-- a page of many graphs suspends those out of sight with `suspended` instead of unmounting them;
 - under StrictMode, the page shows one graph and no console error.
 
 ## References

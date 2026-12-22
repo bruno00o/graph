@@ -1,6 +1,5 @@
 # Follow the progress of a layout
 
-
 ```ts
 import type { GraphInstance } from '@bruno00o/graph'
 

@@ -1,13 +1,22 @@
 # Hulls
 
-A hull is a shape drawn under edges and nodes around a set of nodes: build it with `hull()` and list it in `hulls`. It follows its nodes; for an area or a line with geometry of its own, such as a zone with a hole, use a `shapes()` mark (shapes skill). It encloses one of:
+`hull()` encloses one of:
 
 - a list of keys: `hull({ nodes: ['a', 'b'] })`, missing keys skipped;
-- every node of a mark: `hull({ nodes: people })`, where `people` is **the same mark object** listed in `marks`;
-- the nodes of a mark grouped by a field or function: `hull({ nodes: people, by: 'group' })`, one hull per value, with color options that may be functions of the value;
-- the nodes in a state: `hull({ state: 'flagged' })`, which follows the state as it changes.
+- every node of a mark: `hull({ nodes: people })`, where `people` is the same mark object listed in `marks`;
+- the nodes of a mark grouped by a field or function: `hull({ nodes: people, by: 'group' })`, one hull per value, whose color options may be functions of the value;
+- the nodes in a state: `hull({ state: 'flagged' })`, which follows the state.
 
-Options: `shape` (`'rounded'` default, `'smooth'` bends the sides outward), `padding` (screen pixels, 16), `color` (outline, and a 12% fill), `fill`, `stroke`, `strokeWidth` (screen pixels, 1, `0` for no outline). Without colors a hull uses `--graph-group-fill` and `--graph-group-line`. A negative or non-finite `padding` or `strokeWidth` throws a `RangeError`. Hulls follow their nodes through layouts, drags and transitions, are convex, may cover nodes of other sets, and are drawn in exports. Use a hull for any set of nodes, overlapping sets and states; use group containers (the groups skill) when the structure is in the data and the reader folds it.
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `shape` | `'rounded'`, or `'smooth'` to bend the sides outward | `'rounded'` |
+| `padding` | Screen pixels around the nodes | 16 |
+| `color` | Outline, and a 12% fill | none |
+| `fill`, `stroke` | Each on its own | `--graph-group-fill`, `--graph-group-line` |
+| `strokeWidth` | Screen pixels, `0` for no outline | 1 |
+| `label` | Text drawn by the graph | none |
+
+A negative or non-finite `padding` or `strokeWidth` throws a `RangeError`. Hulls are convex, may cover nodes of other sets, and are drawn in exports.
 
 ```ts
 import { defineGraph, edges, hull, nodes } from '@bruno00o/graph'
@@ -40,7 +49,7 @@ const definition = defineGraph({
 
 ## Labels
 
-`label` names a hull with text drawn by the graph, in PNG and SVG exports too. It is the text, or `{ text, background, color, size, weight, font, maxWidth }`: `size` 12 pixels at zoom 1, `weight` 500, `background` a color, `true` for `--graph-label-background`, or nothing. With `by`, `text` can be a function of the group (`{ value, count, keys, data }`, the members drawn in the hull), and `color` a function of the value; it runs again when the members change. An empty string draws no label. A `size` that is not above 0, a negative `maxWidth` or a `weight` outside 1 to 1000 throws a `RangeError` from `hull()`.
+`label` is the text, or `{ text, background, color, size, weight, font, maxWidth }`: `size` 12 pixels at zoom 1, `weight` 500, `background` a color or `true` for `--graph-label-background`. With `by`, `text` can be a function of the group (`{ value, count, keys, data }`) and `color` a function of the value. An empty string draws no label. Numbers out of range throw a `RangeError`.
 
 ```ts
 import { defineGraph, hull, nodes } from '@bruno00o/graph'
@@ -59,10 +68,10 @@ export const definition = defineGraph({
 })
 ```
 
-- The label sits centered above the highest point of the hull, outside its outline and past its padding, so it does not cover the nodes. It follows the hull as its nodes move.
-- It keeps its size while the hull is at least as wide on screen as the text, shrinks with the hull when you zoom out further, and hides under 8 pixels like other labels. It hides with its hull (zoom range, time window, layer, a `hide` state, a folded group, the far side of the globe).
-- Labels give way to each other. Hull labels come after the labels of hovered, focused, raised and `'always'` elements and before the other node, edge and shape labels, the hull with the most nodes first.
-- Text that holds buttons or HTML belongs to an anchor on the same nodes (`graph.anchors.set(element, { nodes: keys, side: 'top' })`), not to a label.
+- The label sits above the highest point of the hull, outside its outline.
+- It shrinks once the hull is narrower on screen than the text, and hides under 8 pixels. It hides with its hull.
+- It gives way to the labels of hovered, focused, raised and `'always'` elements, and goes before the other labels.
+- For buttons or HTML, pin an element to the same nodes: `graph.anchors.set(element, { nodes: keys, side: 'top' })`.
 
 ### A function as the text of a hull without `by`
 

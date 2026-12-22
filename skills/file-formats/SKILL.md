@@ -33,13 +33,11 @@ requires:
 
 # Read and write graph files
 
-Load the core skill first (`intent load @bruno00o/graph#core`): a file becomes plain arrays that feed `nodes()` and `edges()`, and everything about keys, channels and updates is as in core. This skill covers `@bruno00o/graph/formats`.
+Load the core skill first (`intent load @bruno00o/graph#core`): a file becomes plain arrays that feed `nodes()` and `edges()`, with keys, channels and updates as in core. This skill covers `@bruno00o/graph/formats`.
 
-The entry point has no dependency, fetches nothing and touches no file: your code loads the text (`await response.text()`, `await file.text()`, `fs.readFile(path, 'utf8')`) and saves the text a writer returns. It runs in the browser, in a worker and in Node. It imports nothing from the rest of the library.
+The readers take text and the writers return text: your code loads and saves the files (`await response.text()`, `await file.text()`, `fs.readFile(path, 'utf8')`). They run in the browser, in a worker and in Node.
 
 ## Setup
-
-No setup: import from the sub-path.
 
 ```ts
 import { defineGraph, edges, mountGraph, nodes, raw } from '@bruno00o/graph'
@@ -68,7 +66,12 @@ const graph = mountGraph(document.body, { definition, ariaLabel: 'Imported graph
 console.log(file.issues.length, graph.count())
 ```
 
-Every reader returns the same `GraphFile`: `nodes` (`FileNode`, key `id`), `edges` (`FileEdge`, with `id`, `source`, `target`, `directed`), `graph` (what the file says about the graph: `directed`, `id`, `timeFormat`, `attributes`), `schema` (declared attributes) and `issues`. Node and edge fields are plain objects, so `nodes(file.nodes, ...)` needs no `id` option, and `edges(file.edges, ...)` still needs `source: 'source'` and `target: 'target'`.
+Every reader returns a `GraphFile`:
+
+- `nodes`: `FileNode[]`, with the default key `id`, so `nodes()` needs no `key` option.
+- `edges`: `FileEdge[]`, with `id`, `source`, `target`, `directed`. `edges()` still needs `source: 'source'` and `target: 'target'`.
+- `graph`: what the file says about the graph (`directed`, `id`, `timeFormat`, `attributes`).
+- `schema`: the declared attributes. `issues`: the problems found.
 
 ## Core Patterns
 
@@ -78,14 +81,12 @@ Every reader returns the same `GraphFile`: `nodes` (`FileNode`, key `id`), `edge
 | --- | --- | --- |
 | GraphML | `readGraphml(text, { fields })` | the XML text |
 | GEXF 1.2 and 1.3 | `readGexf(text)` | the XML text |
-| JSON Graph Format | `readJsonGraph(input, { graph, fields })`, `readJsonGraphs(input)` | the JSON text or the value it parses to |
+| JSON Graph Format | `readJsonGraph(input, { graph, fields })` for one graph (`graph` is an index or an `id`, default 0), `readJsonGraphs(input)` for all | the JSON text or the value it parses to |
 | DOT (Graphviz), read only | `readDot(text, { fields })` | the Graphviz text |
-| CSV | `readCsv({ nodes, edges }, options)` | the text of a node table and an edge table, or the edge table alone |
+| CSV | `readCsv({ nodes, edges }, options)`, or `readCsv(edges, options)` | the text of a node table and an edge table |
 
-- `readJsonGraph` reads one graph of a document: `graph` is an index or an `id`, default 0. `readJsonGraphs` returns an array with all of them. Version 1 documents (a list of nodes) are read too.
-- `readCsv` takes `{ nodes, edges }` (each a string, the nodes optional: without a node table, the nodes are the ends of the edges) or one string, the edge table. The node table needs an `id` column and the edge table `source` and `target`; `id`, `source` and `target` options name other columns, matched without case. `separator` (default `','`), `directed` (default `true`, when the table has no `directed` column) and `types` (column types by name) are the other options.
-- `readDot` reads `graph`, `digraph` and `strict` files with their subgraphs and default attributes. The attribute list of a chain (`a -> b -> c [color=red]`) goes to every edge of it, a subgraph at an end of an edge (`a -> { b c }`) stands for all its nodes, and defaults set inside a subgraph stay there. Ports, HTML-like labels and clusters are reported as `unsupported`; the nodes of a cluster are kept, its containment is not.
-- `detectFormat(text)` returns `'graphml'`, `'gexf'`, `'json-graph'`, `'dot'`, `'csv'` or `null`. It looks at the first characters only: text that starts with `{` is JSON Graph Format, with `<` it reads the root element, text that starts with `graph`, `digraph` or `strict` and a `{` (after its comments) is DOT, and anything else is called CSV, even if it is not a table. Use it when the type is unknown, and still handle `FormatError`.
+- CSV column names, column types and separators, and what DOT files keep: [references/csv-and-dot.md](references/csv-and-dot.md).
+- When the format is unknown, `detectFormat(text)` returns `'graphml'`, `'gexf'`, `'json-graph'`, `'dot'`, `'csv'` or `null` from the first characters. Prefer the file name or content type when you have it.
 
 ```ts
 import {
@@ -127,7 +128,7 @@ export function readAny(text: string): GraphFile | null {
 
 ### Handle problems and unreadable files
 
-A reader throws a `FormatError` (`format`, `line`, `column`, and a message that names them) only for a file it cannot read at all: XML that is not well formed, a root element of another format, JSON that does not parse, a CSV edge table without `source` or `target`, an unclosed quote. Every other problem goes to `file.issues` and the reader works around it. `issues` is empty for a clean file.
+A reader throws a `FormatError` (`format`, `line`, `column`, `message`) only for a file it cannot read at all: XML or JSON that does not parse, a root element of another format, a CSV edge table without `source` or `target`, an unclosed quote. Every other problem goes to `file.issues`, with its `line` when known:
 
 | `type` | When | What the reader did |
 | --- | --- | --- |
@@ -138,9 +139,9 @@ A reader throws a `FormatError` (`format`, `line`, `column`, and a message that 
 | `invalid-value` | a value that does not fit its declared type | kept the text |
 | `unknown-attribute` | a value for an undeclared attribute | kept the text |
 | `malformed-row` | a CSV row with more or fewer fields than the header | filled missing fields with nothing |
-| `unsupported` | hyperedges, ports, nested data, phylogenies, shapes with no equivalent, GEXF attributes that change over time | skipped it; counted once with the line of the first use |
+| `unsupported` | hyperedges, ports, nested data, phylogenies, clusters, shapes with no equivalent, GEXF attributes that change over time | skipped it; counted once with the line of the first use |
 
-Show the user a count by `type`, not a wall of messages. Issues with a `line` point to the line in the file.
+Show the user a count by `type`, not a list of messages.
 
 ### Map a file onto marks
 
@@ -158,10 +159,9 @@ Show the user a count by `type`, not a wall of messages. Issues with a `line` po
 | GEXF `weight` and `kind`, JSON Graph Format `relation`, attribute `type`, `weight` | `weight`, `type` |
 | DOT `label` (escapes `\n`, `\l`, `\N` read), `shape`, `penwidth`, `style` | `label`, `shape`, `width` on edges, `dash` |
 
-- Positions: `nodes(file.nodes, { x: 'x', y: 'y' })`. Positions that come from the data are never moved by a layout, so map `x` and `y` only when the file's positions are wanted. For a layout, leave them out.
-- Every field of `FileNode` and `FileEdge` other than `id` (and `source`, `target`, `directed` on edges) is optional (`x?: number`, never `null`), so a function reading one returns `number | undefined`.
-- Colors and sizes of a file are final values: wrap the accessor in `raw()` (`color: raw((node) => node.color ?? '...')`), otherwise `color` sends them through the categorical scale and palette colors replace them. `fill` and `stroke` styles also work for per-item colors, but a style function must return a string, never `undefined`: give a fallback (`stroke: (edge) => edge.color ?? 'var(--graph-edge)'`, `fill: (node) => node.color ?? 'var(--graph-node)'`).
-- Positions only when the file has them: test the data, then spread the options. A file without coordinates then gets the library's placement or a layout.
+- Apart from `id`, `source`, `target` and `directed`, every field is optional and never `null`.
+- **Colors and sizes** of a file are final values: wrap the accessor in `raw()`, as in the setup, or color with a `fill` or `stroke` style. A style function returns a string, never `undefined`: give a fallback (`fill: (node) => node.color ?? 'var(--graph-node)'`).
+- **Positions**: a layout never moves a node whose position comes from the data. Map `x` and `y` only to keep the drawing of the file, and only when the file has positions:
 
 ```ts
 import { nodes } from '@bruno00o/graph'
@@ -173,9 +173,10 @@ export function fileNodes(file: GraphFile) {
 }
 ```
 
-- A `parent` that names no node leaves the node at the top level and shows up as `missing-parent` in `graph.issues()` (see the core skill).
-- Time: `time: 'time'` on `nodes()` and `edges()`, and a time window from `initialTime`, `graph.time.set` or a timeline (see the time skill). An element of several GEXF spells has `time` from the start of the first to the end of the last, and `spells` with each of them: `time: (node) => node.spells ?? node.time` shows it only during its spells. A GEXF period includes its end, but the time window excludes it, so an element disappears at exactly the moment its period ends. Dates without a zone are read as UTC; with `timeformat` `double` or `integer` the numbers are kept.
-- Attributes that have no field stay in `attributes`, typed from the file's declarations (GraphML `<key>`, GEXF `<attributes>`, the JSON values), with declared defaults applied. Integers are numbers when exact, decimal strings beyond `Number.MAX_SAFE_INTEGER` (no digit is lost), and lists become arrays. Type them without casts by passing the attribute types to the reader; it is an assertion, the file is not checked.
+- **Parents**: a `parent` that names no node leaves the node at the top level, listed as `missing-parent` in `graph.issues()`.
+- **Time**: use `time: 'time'` with a time window (time skill). A GEXF period includes its end and the window excludes it, so an element disappears at the exact end of its period. Dates without a zone are read as UTC; with `timeformat` `double` or `integer` the numbers are kept.
+- **Ids** are strings. An edge without an id gets a stable one, `a->b` or `a--b`, then `a->b#2` for parallel edges.
+- **Attributes** with no field stay in `attributes`, typed from the declarations of the file, defaults applied. Integers beyond `Number.MAX_SAFE_INTEGER` are decimal strings, and lists are arrays. Pass the attribute types to the reader; this is an assertion, the file is not checked:
 
 ```ts
 import { nodes } from '@bruno00o/graph'
@@ -187,20 +188,11 @@ export function scored(text: string) {
 }
 ```
 
-- GraphML, JSON Graph Format and CSV have no slot of their own for these fields, so the readers take attributes with the same names (`label`, `x`, `y`, `size`, `color`, `shape`, `image`, `time`, `start`, `end`, and `parent` outside GraphML; on edges also `type`, `weight`, `width`, `dash`, `directed`) when the value fits. A value that does not fit stays in `attributes`. `fields: false` keeps every attribute as it is. That is also how a file written by `write*` reads back identically.
-- Ids are strings in `FileNode.id`, `FileEdge.source` and `target`. If other data you join uses numeric keys, `1` and `'1'` differ and edges wait forever: convert one side.
-- An edge without an id gets `a->b` (directed) or `a--b`, then `a->b#2`, `a->b#3` for parallel edges, never an id the file already uses; the same file always gives the same ids.
-- A CSV column is numbers when every unquoted value is a number written as JavaScript writes it (`007` stays text), booleans when every value is `true` or `false`, otherwise text. A quoted value is always text. An empty field is no value and `""` is an empty string. Use `types: { nodes: { zip: 'string' } }` to force a column.
+GraphML, JSON Graph Format, DOT and CSV have no slot of their own for most fields, so attributes with the name of a field are read into it when the value fits, and stay in `attributes` otherwise. `fields: false` keeps every attribute as it is.
 
 ### Write a graph back
 
-Every writer takes `{ nodes, edges, graph?, schema? }` and options, and returns the text (`writeCsv` returns `{ nodes, edges }`, two texts). The input can be a `GraphFile` from a reader, the data of your marks, or anything iterable.
-
-- Where to read: `nodes: { key, label, parent, x, y, size, color, shape, image, time, spells, attributes, types }` and `edges: { key, source, target, directed, label, type, weight, color, width, dash, time, spells, attributes, types }`, each a field name or a function; `null` leaves a part out. The defaults are the field names of `FileNode` and `FileEdge`, so a reader's result needs no option.
-- `positions: graph.positions.snapshot()` writes the node positions of the live graph and wins over `x` and `y`.
-- `attributes` is a list of field names or a function; by default the `attributes` object, otherwise every field no other option reads. Types come from `schema` when the values fit, otherwise from the values (integers, longs, doubles, booleans, lists, text); `types` sets them by name.
-- GEXF: `version: '1.2'` (default `'1.3'`), `timeFormat`; `viz` for position, size, color, shape; `pid` for `parent`. A color that is not hexadecimal, `rgb()` or `rgba()`, and the `box` shape, go to attributes. GraphML nests children in `<graph>`. JSON Graph Format: `indent` (default 2), fields in `metadata`; `writeJsonGraphs` writes several graphs. CSV: `separator`, `lineBreak` (default `'\r\n'`), `bom: true` for spreadsheets that need a byte order mark to read UTF-8; text that would read back as a number or boolean is quoted.
-- Writers throw a `TypeError` for a node without key or an edge without source or target.
+`writeGraphml`, `writeGexf`, `writeJsonGraph`, `writeJsonGraphs` and `writeCsv` take `{ nodes, edges, graph?, schema? }` and options. The input is a `GraphFile` or the data of your marks.
 
 ```ts
 import type { GraphInstance } from '@bruno00o/graph'
@@ -234,19 +226,19 @@ export function convert(graphml: string) {
 export const blob = new Blob([gexf], { type: 'application/xml' })
 ```
 
-A live graph does not carry its source file: keep the `GraphFile` (or the arrays you drew) next to the instance, and write from it with `positions: graph.positions.snapshot()`. The snapshot holds the positions of every node as drawn, laid out or dragged, whether or not the file had coordinates, and they are written in the units the graph uses. A `GraphInstance` can be passed around as a plain `GraphInstance` parameter.
-
-Reading what a writer wrote gives the same nodes, edges and attributes in every format. GraphML and CSV write lists and objects as JSON text, which reads back as text. Give a reader's `schema` back to the writer to keep the types.
+- The result of a reader needs no option. For your own items, name the fields with `nodes: { key, … }` and `edges: { key, source, target, … }`: field names or functions, `null` to leave a part out.
+- `positions: graph.positions.snapshot()` writes the positions as drawn and wins over `x` and `y`. A live graph does not carry its source: keep the `GraphFile` or the arrays next to it.
+- Every option, the types of attributes and what each format can hold: [references/writing.md](references/writing.md).
 
 ## Common Mistakes
 
 ### HIGH Reading a file's positions and then expecting a layout to move them
 
-Positions mapped through `x: 'x'` and `y: 'y'` come from the data, and a layout never moves nodes whose positions come from the data. A graph that keeps its file coordinates, in huge or tiny units, is this. Map `x` and `y` only to keep the file's drawing; leave them out and pass a `layout` to `defineGraph` to compute one.
+Positions mapped through `x: 'x'` and `y: 'y'` are data, and no layout moves them. Leave `x` and `y` out and pass a `layout` to `defineGraph` to compute an arrangement.
 
 ### HIGH Colors and sizes of a file passed to the scale
 
-`color: (node) => node.color` sends the CSS strings of the file through the categorical scale, so each distinct color becomes a palette color. Use `raw()` for the channel, or a `fill` style, and give a default for nodes without a color. The same goes for `size` in the units of the file.
+`color: (node) => node.color` sends the CSS strings of the file through the categorical scale, so each distinct color becomes a palette color. Use `raw()`, or a `fill` style, with a default for nodes without a color. The same goes for `size`. A constant in `color` does not compile:
 
 ```ts expect-error=TS2769
 import { nodes } from '@bruno00o/graph'
@@ -259,7 +251,7 @@ nodes(file.nodes, { color: 'red' })
 
 ### HIGH Passing something other than text
 
-Readers take the text of the file (and JSON also the parsed value). A `Response`, a `Blob` or a `Buffer` is not text: await `response.text()` or `file.text()`, or decode the buffer, before reading. In Node, read as UTF-8.
+A `Response`, a `Blob` or a `Buffer` is not text: await `response.text()` or `file.text()`, or decode the buffer as UTF-8, before reading.
 
 ```ts expect-error=TS2345
 import { readGraphml } from '@bruno00o/graph/formats'
@@ -271,19 +263,19 @@ readGraphml(response)
 
 ### MEDIUM Edge marks without `source` and `target`
 
-`edges(file.edges, {})` does not compile: the options `source` and `target` are required even though the fields are named `source` and `target`.
+`edges(file.edges, {})` does not compile: both options are required even though the fields have those names.
 
 ### MEDIUM Ignoring `issues`
 
-A reader never throws for bad data, so a half-read file looks fine. Check `file.issues`: `missing-node` edges stay as waiting edges (the graph's `count().pending`), `duplicate-id` rows are dropped, and `unsupported` parts (hyperedges, ports, dynamic attributes) are skipped. Surface counts to the user.
+A reader never throws for bad data, so a half-read file looks fine. Check `file.issues`: `missing-node` edges stay as waiting edges (`graph.count().pending`), `duplicate-id` elements are dropped, `unsupported` parts are skipped.
 
 ### MEDIUM Trusting `detectFormat` on arbitrary text
 
-Anything that is not JSON or XML is called `'csv'`. A file that cannot be parsed as such throws a `FormatError` or yields many `malformed-row` issues. Pick the reader from the file name or content type when you know it, and keep the `try`/`catch`.
+Anything that is not JSON, XML or DOT is called `'csv'`, a table or not. Keep the `try`/`catch` for `FormatError`, and expect many `malformed-row` issues from text that is not a table.
 
 ### MEDIUM Expecting DOT clusters to become groups
 
-`readDot` keeps the nodes of a `subgraph cluster_x { … }` but not their containment, and reports `unsupported` `cluster`: `parent` stays empty. A node default inside the cluster does stay in it, so a file you write can name the group on its nodes, and `groups()` folds them:
+`readDot` keeps the nodes of a `subgraph cluster_x { … }` but not their containment, and reports `unsupported` `cluster`: `parent` stays empty. If you write the file, name the group in a node default inside the cluster, and fold on it with `groups()`:
 
 ```ts
 import { groups, nodes } from '@bruno00o/graph'
@@ -299,19 +291,19 @@ const marks = [
 
 ### MEDIUM Mixing numeric and string ids
 
-File ids are strings. Edges that name `1` where the node id is `'1'` wait for a node that never comes. Keep both sides in one type.
+File ids are strings. Edges of your own data that name `1` where the node id is `'1'` wait for a node that never comes. Keep both sides in one type.
 
 ### MEDIUM Expecting `writeCsv` to return a string
 
-It returns `{ nodes, edges }`: two texts to save as two files. A node without key (`TypeError`) is the usual failure: name the key with `nodes: { key: 'field' }`.
+It returns `{ nodes, edges }`, two texts to save as two files.
 
 ### MEDIUM Expecting a round trip through a format with no slot
 
-A color the format cannot hold (GEXF without hexadecimal, `rgb()` or `rgba()`), or the `box` shape, is written as an attribute. Keep `fields` at its default when reading it back so the attribute returns to the field.
+A value the format cannot hold, such as a named color or the `box` shape in GEXF, is written as an attribute. Keep `fields` at its default when reading it back, so that the attribute returns to the field.
 
 ### MEDIUM Reading only `time` from elements of several spells
 
-A GEXF element that exists more than once has `time` from the start of its first spell to the end of its last: `time: 'time'` shows it in the gaps between them too. Read the list when there is one:
+A GEXF element that exists more than once has `time` from the start of its first spell to the end of its last, so `time: 'time'` shows it in the gaps too. Read the list when there is one:
 
 ```ts
 import { nodes } from '@bruno00o/graph'
@@ -327,11 +319,11 @@ const spells = nodes(file.nodes, { time: (node) => node.spells ?? node.time })
 
 The task is done when:
 
-- the text is loaded by your code and the right reader is chosen (or `detectFormat` with a `FormatError` handler);
-- `edges()` names `source: 'source'` and `target: 'target'`, and `nodes()` maps only the fields wanted (`x` and `y` only to keep the file layout);
-- file colors and sizes go through `raw()` or `fill`, not the scale;
-- `file.issues` is read and summarized, and `missing-node` edges are expected or explained;
-- written files come from `write*` with `positions`, `key`, `schema` or `types` set as needed, and a reader reads them back identically;
+- the text is loaded by your code and the right reader is chosen, with a `FormatError` handler;
+- `edges()` names `source` and `target`, and `nodes()` maps `x` and `y` only to keep the drawing of the file;
+- file colors and sizes go through `raw()` or a style, not the scale;
+- `file.issues` is read and summarized, and `missing-node` edges are explained;
+- written files read back with the same nodes, edges and attributes;
 - `tsc` accepts the code.
 
 ## References

@@ -80,7 +80,7 @@ Boundaries chosen from developer tasks, not from entry points:
 | 15  | Changing a look Map or rule in place                  | MEDIUM   | looks guide, `src/core/looks.ts`           | react          |
 | 16  | Expecting a look in the legend or a scale             | MEDIUM   | looks guide                                | tools, styling |
 
-### react (10)
+### react (11)
 
 | #   | Mistake                                            | Priority | Source                                       | Cross-skill       |
 | --- | -------------------------------------------------- | -------- | -------------------------------------------- | ----------------- |
@@ -94,6 +94,7 @@ Boundaries chosen from developer tasks, not from entry points:
 | 8   | Swapping `<Graph>` for `<MapGraph>` to change side | MEDIUM   | React guide, `src/react/graph.tsx`           | map               |
 | 9   | Unmounting the graphs out of sight                 | MEDIUM   | `graph-component` API, `src/react/graph.tsx` | core              |
 | 10  | Removing a name from `looks` to clear it           | MEDIUM   | `graph-component` API, `src/react/graph.tsx` | core              |
+| 11  | A Graph without a height                           | MEDIUM   | react guide                                  |                   |
 
 ### shapes (13)
 
@@ -234,7 +235,7 @@ Scope decisions:
 
 #### Failure mode inventory
 
-##### layouts (19)
+##### layouts (20)
 
 | #   | Mistake                                              | Priority | Source                            | Cross-skill |
 | --- | ---------------------------------------------------- | -------- | --------------------------------- | ----------- |
@@ -257,45 +258,56 @@ Scope decisions:
 | 17  | Expecting `edgeSpan` or `last` to act with `rank`    | MEDIUM   | layout guide                      |             |
 | 18  | Computing many small parts without ignoring the rest | MEDIUM   | layout guide, `layout-graph.ts`   |             |
 | 19  | Keeping a node index in a custom layout              | MEDIUM   | layout guide, `layout-slots.ts`   |             |
+| 20  | A `ranks` array made again on every render           | MEDIUM   | layout guide, rings.ts            |             |
 
-##### edges (15)
+##### edges (16)
 
-| #   | Mistake                                                               | Priority | Source                         | Cross-skill   |
-| --- | --------------------------------------------------------------------- | -------- | ------------------------------ | ------------- |
-| 1   | Setting `bundling` and `routing` together                             | HIGH     | bundling and routing guides    |               |
-| 2   | Importing bundling or routing from the main entry                     | HIGH     | bundling and routing APIs      |               |
-| 3   | Expecting waypoints, geodesic edges or loops to bundle or route       | HIGH     | bundling and marks guides      | map           |
-| 4   | Passing a constant color to `color`                                   | MEDIUM   | marks guide                    | core, styling |
-| 5   | Expecting a state to style one end of an edge                         | MEDIUM   | marks guide                    | interaction   |
-| 6   | Expecting bundles or routes immediately                               | MEDIUM   | bundling and routing guides    |               |
-| 7   | Edge labels that never show                                           | MEDIUM   | labels guide                   | styling       |
-| 8   | Expecting `minWidth` to act without `'shrink'`                        | MEDIUM   | marks guide, `width-scale.ts`  |               |
-| 9   | Expecting `minWidth` to widen a thin line                             | MEDIUM   | marks guide, `width-scale.ts`  | styling       |
-| 10  | Expecting `widthScale` to do something on a map                       | MEDIUM   | marks guide                    | map           |
-| 11  | Expecting the halo to shrink with the line                            | MEDIUM   | marks guide                    | interaction   |
-| 12  | Looking for `widthScale` on nodes, or giving it a wrong value         | MEDIUM   | marks guide, `width-scale.ts`  | styling       |
-| 13  | Combining `follow` with `waypoints` or `merge`, or `followLane` alone | HIGH     | marks guide, `define-graph.ts` |               |
-| 14  | Reading the trace of a followed edge before `settled()`               | MEDIUM   | marks guide, `follow-chain.ts` |               |
-| 15  | Treating `rank` as an offset or expecting a lane without `followLane` | MEDIUM   | marks guide, `follow-lanes.ts` |               |
+| #   | Mistake                                                               | Priority | Source                         | Cross-skill |
+| --- | --------------------------------------------------------------------- | -------- | ------------------------------ | ----------- |
+| 1   | Setting `bundling` and `routing` together                             | HIGH     | bundling and routing guides    |             |
+| 2   | Importing bundling or routing from the main entry                     | HIGH     | bundling and routing APIs      |             |
+| 3   | Expecting waypoints, geodesic edges or loops to bundle or route       | HIGH     | bundling and marks guides      | map         |
+| 4   | Expecting a state to style one end of an edge                         | MEDIUM   | marks guide                    | interaction |
+| 5   | Expecting bundles or routes immediately                               | MEDIUM   | bundling and routing guides    |             |
+| 6   | Edge labels that never show                                           | MEDIUM   | labels guide                   | styling     |
+| 7   | Expecting `minWidth` to act without `'shrink'`                        | MEDIUM   | marks guide, `width-scale.ts`  |             |
+| 8   | Expecting `minWidth` to widen a thin line                             | MEDIUM   | marks guide, `width-scale.ts`  | styling     |
+| 9   | Expecting `widthScale` to do something on a map                       | MEDIUM   | marks guide                    | map         |
+| 10  | Expecting the halo to shrink with the line                            | MEDIUM   | marks guide                    | interaction |
+| 11  | Looking for `widthScale` on nodes, or giving it a wrong value         | MEDIUM   | marks guide, `width-scale.ts`  | styling     |
+| 12  | Combining `follow` with `waypoints` or `merge`, or `followLane` alone | HIGH     | marks guide, `define-graph.ts` |             |
+| 13  | Reading the trace of a followed edge before `settled()`               | MEDIUM   | marks guide, `follow-chain.ts` |             |
+| 14  | Treating `rank` as an offset or expecting a lane without `followLane` | MEDIUM   | marks guide, `follow-lanes.ts` |             |
+| 15  | Routing with the wrong axis, or without the layout it expects         | MEDIUM   | routing guide                  |             |
+| 16  | Writing bridges for a map or for bundled paths                        | MEDIUM   | routing guide                  |             |
 
-##### groups (12)
+##### groups (21)
 
-| #   | Mistake                                         | Priority | Source                                          | Cross-skill |
-| --- | ----------------------------------------------- | -------- | ----------------------------------------------- | ----------- |
-| 1   | Setting `halves` without `directed: false`      | HIGH     | transformations guide, `src/core/projection.ts` |             |
-| 2   | Passing a string to `fold`, `unfold` or `set`   | HIGH     | `graph-instance.ts`                             |             |
-| 3   | Building the key of a `groups()` node by hand   | HIGH     | transformations guide, groups API               |             |
-| 4   | Expecting folding or merging to relayout        | HIGH     | transformations guide                           | layouts     |
-| 5   | Switching to a controlled `folded` after mount  | MEDIUM   | groups guide                                    | react       |
-| 6   | Rebuilding `by` functions in render             | MEDIUM   | groups API                                      | core, react |
-| 7   | Using `hide` to shrink the layout               | MEDIUM   | transformations guide                           | layouts     |
-| 8   | Expecting merged edges across marks             | MEDIUM   | transformations guide                           | multilayer  |
-| 9   | Identifying an aggregated edge by its first key | MEDIUM   | groups and transformations guides               | interaction |
-| 10  | Expecting `foldedAsOne` to merge without `by`   | MEDIUM   | transformations guide, `src/core/projection.ts` |             |
-| 11  | Expecting room from a run without `keys`        | MEDIUM   | groups guide, `layout-session.ts`               | layouts     |
-| 12  | Expecting `count` to follow the time window     | MEDIUM   | transformations guide, `member-times.ts`        | time        |
+| #   | Mistake                                                  | Priority | Source                                          | Cross-skill |
+| --- | -------------------------------------------------------- | -------- | ----------------------------------------------- | ----------- |
+| 1   | Setting `halves` without `directed: false`               | HIGH     | transformations guide, `src/core/projection.ts` |             |
+| 2   | Passing a string to `fold`, `unfold` or `set`            | HIGH     | `graph-instance.ts`                             |             |
+| 3   | Building the key of a `groups()` node by hand            | HIGH     | transformations guide, groups API               |             |
+| 4   | Expecting folding or merging to relayout                 | HIGH     | transformations guide                           | layouts     |
+| 5   | Switching to a controlled `folded` after mount           | MEDIUM   | groups guide                                    | react       |
+| 6   | Rebuilding `by` functions in render                      | MEDIUM   | groups API                                      | core, react |
+| 7   | Using `hide` to shrink the layout                        | MEDIUM   | transformations guide                           | layouts     |
+| 8   | Expecting merged edges across marks                      | MEDIUM   | transformations guide                           | multilayer  |
+| 9   | Identifying an aggregated edge by its first key          | MEDIUM   | groups and transformations guides               | interaction |
+| 10  | Expecting `foldedAsOne` to merge without `by`            | MEDIUM   | transformations guide, `src/core/projection.ts` |             |
+| 11  | Expecting room from a run without `keys`                 | MEDIUM   | groups guide, `layout-session.ts`               | layouts     |
+| 12  | Expecting `count` to follow the time window              | MEDIUM   | transformations guide, `member-times.ts`        | time        |
+| 13  | Reading `shownAs` as visibility                          | MEDIUM   | groups guide, folding.ts                        |             |
+| 14  | Passing a string to `merges.open`, `close` or `set`      | MEDIUM   | transformations guide, merge-control.ts         |             |
+| 15  | Expecting `merges` to open a folded group                | MEDIUM   | merge-control.ts                                |             |
+| 16  | Giving groups() a different array than the items mark    | MEDIUM   | groups API                                      |             |
+| 17  | Typing aggregate against the edge item                   | MEDIUM   | transformations guide                           |             |
+| 18  | Labels missing on an aggregated edge                     | MEDIUM   | transformations guide                           |             |
+| 19  | Groups on a map                                          | MEDIUM   | map guide                                       |             |
+| 20  | Expecting the old place back after moving a node by hand | MEDIUM   | groups guide, room.ts                           |             |
+| 21  | Exporting another window and expecting its counts        | MEDIUM   | transformations guide, export API               |             |
 
-##### multilayer (7)
+##### multilayer (9)
 
 | #   | Mistake                                             | Priority | Source                        | Cross-skill |
 | --- | --------------------------------------------------- | -------- | ----------------------------- | ----------- |
@@ -306,6 +318,8 @@ Scope decisions:
 | 5   | A layer name no mark gives                          | MEDIUM   | multilayer, TypeScript guides | core        |
 | 6   | Switching to controlled `hiddenLayers` after mount  | MEDIUM   | multilayer guide              | react       |
 | 7   | Walking support with mismatched key types           | MEDIUM   | support API                   |             |
+| 8   | Expecting toggling a layer to move the drawing      | MEDIUM   | multilayer guide              |             |
+| 9   | Forgetting destroy on a support finder              | MEDIUM   | support API                   |             |
 
 #### Tensions
 
@@ -341,10 +355,10 @@ Failure mode inventory:
 
 | Skill       | Mistakes | HIGH | Notes                                                                                                                               |
 | ----------- | -------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| view        | 17       | 5    | `fit` with a list, uncontrolled `update({ view })`, unanswered controlled view, stale `zoomClusters`, a layout that sees the groups |
+| view        | 24       | 5    | `fit` with a list, uncontrolled `update({ view })`, unanswered controlled view, stale `zoomClusters`, a layout that sees the groups |
 | interaction | 13       | 2    | lasso needs two options, unanswered controlled selection, per-node drag, elastic drag without `follow`                              |
-| map         | 15       | 3    | layout on a map, teardown order, view options on a map graph, snapshots, `spread`, Tailwind v4 utilities                            |
-| time        | 18       | 5    | string times, exclusive ends, an empty list of periods, a history built in render                                                   |
+| map         | 16       | 3    | layout on a map, teardown order, view options on a map graph, snapshots, `spread`, Tailwind v4 utilities                            |
+| time        | 19       | 5    | string times, exclusive ends, an empty list of periods, a history built in render                                                   |
 
 Cross-references proposed for the shared tables (the maintainer applies them after the batches merge):
 
@@ -366,11 +380,11 @@ Written: `tanstack-db`, `tanstack-query`, `cypher`, `file-formats`, `paths`, all
 
 | Skill          | Lines | Failure modes | Typechecked failures                                                                         |
 | -------------- | ----- | ------------- | -------------------------------------------------------------------------------------------- |
-| tanstack-db    | 473   | 10            | key option on a live mark, wrong field in where                                              |
-| tanstack-query | 425   | 7             | types not inferred from a plain object                                                       |
-| cypher         | 264   | 6             | untyped properties, edge mark without ends                                                   |
-| file-formats   | 342   | 10            | color literal, a Response instead of text                                                    |
-| paths          | 344   | 12            | unknown direction, misspelled weight, ways from the main entry, measures from the main entry |
+| tanstack-db    | 390   | 10            | key option on a live mark, wrong field in where                                              |
+| tanstack-query | 379   | 8             | types not inferred from a plain object                                                       |
+| cypher         | 288   | 10            | untyped properties, edge mark without ends                                                   |
+| file-formats   | 334   | 11            | color literal, a Response instead of text                                                    |
+| paths          | 290   | 12            | unknown direction, misspelled weight, ways from the main entry, measures from the main entry |
 
 Decisions:
 
@@ -524,9 +538,13 @@ Edges drawn along their carriers (`follow` and `followLane`, PRs 395, 397, 399, 
 
 Lanes per section of followed edges (PR 403), chains and lanes computed in slices (PRs 405, 406), `settled()` waiting for the traces (PR 408). Failure modes in `edges`: 14 rewritten (a trace read before `settled()`, replacing lanes expected only for equal carrier lists, now false) and 15 added (`rank` taken as an offset, a lane expected without `followLane`, the order during a drag), checked by a throwaway headless test: three lines on one carrier with ranks 5, 9 and 0 sit one gap apart, two lines sharing only the first carrier get separate lanes, opposite directions get separate lanes, a mark without `followLane` draws at the carrier's center, and the points are empty before `settled()`; the frozen order during a move is covered by `follow-shared.dom.test.ts`. Sentences changed: `edges` (lane rules per carrier, slices), `headless` and `core` (`settled()` waits for followed edges). `map`, `view` and `references/tilt.md` re-read: no sentence became false. No reference added.
 
+### Tightened skills
+
+Every skill was rewritten for the agent that reads it: one rule per bullet, the rule before its reason, each fact in one place, and measures only where they decide something. No option or trap changed. Rare cases left the skills for reference files: `layouts/custom-layout`, `edges/follow`, `edges/shrinking-widths`, `groups/two-way-lines`, `paths/ways-out`, `tanstack-db/persist-positions`, `file-formats/csv-and-dot`, `file-formats/writing`, `headless/fonts`, `export/diagrams` and `export/png-without-a-page`. A mistake moves with its subject, so the count of a skill includes those of its references. Failure modes removed: `edges` (a constant color in `color`, kept in `core` and `styling`) and `interaction` (a `wheelGlide` that is not a number, which the types say).
+
 ### Dash of a state
 
-`dash` in a state look. Failure mode removed: `styling` (one, 17 to 16: `dash` refused in a state look, now false). Sentences changed: `edges` and `shapes` (states that set a dash), `styling/references/partly-in-a-state.md` and `styling/references/restyle-a-few-elements.md`. No reference added.
+`dash` in a state look. Failure mode removed: `styling` (one, 17 to 16: `dash` refused in a state look, now false). Sentences changed: `core` and `interaction` (properties of a state look), `edges` (states that set a dash, a flow that keeps its dashes), `shapes`, `styling/references/partly-in-a-state.md` and `styling/references/restyle-a-few-elements.md`. No reference added.
 
 ## Coverage and batch history
 

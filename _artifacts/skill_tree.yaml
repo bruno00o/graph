@@ -167,6 +167,7 @@ skills:
       - references/chains.md
       - references/layer-edges.md
       - references/progress.md
+      - references/custom-layout.md
   - name: edges
     slug: edges
     domain: appearance
@@ -204,6 +205,9 @@ skills:
       automatic bend of parallel edges, and the bundling, routing and bridges of
       the definition, with their limits and the mistakes that leave edges
       straight or throw at definition time.
+    references:
+      - references/follow.md
+      - references/shrinking-widths.md
   - name: groups
     slug: groups
     domain: structure
@@ -245,6 +249,7 @@ skills:
       - references/group-room.md
       - references/windowed-aggregates.md
       - references/open-merges.md
+      - references/two-way-lines.md
   - name: multilayer
     slug: multilayer
     domain: structure
@@ -484,6 +489,7 @@ skills:
       pointing at nothing or load a whole collection.
     references:
       - references/journal.md
+      - references/persist-positions.md
   - name: tanstack-query
     slug: tanstack-query
     domain: data-integrations
@@ -565,6 +571,9 @@ skills:
       formats and the writers of four, the shape of what they return, how a file
       becomes marks, and how a graph becomes text again, with the mistakes that
       lose positions, colors, edges or digits.
+    references:
+      - references/csv-and-dot.md
+      - references/writing.md
   - name: paths
     slug: paths
     domain: structure
@@ -600,6 +609,7 @@ skills:
       with the mistakes that give no path, a thrown error or a wrong cost.
     references:
       - references/analysis.md
+      - references/ways-out.md
   - name: styling
     slug: styling
     domain: appearance
@@ -714,6 +724,9 @@ skills:
       exportVsdx: what each one draws or keeps, region, scale or exact size,
       pixel ratio, labels, grid and badges, background, states, time window and
       flows, downloading the result, and the errors and limits.
+    references:
+      - references/diagrams.md
+      - references/png-without-a-page.md
   - name: shapes
     slug: shapes
     domain: structure
@@ -827,6 +840,7 @@ skills:
       leave labels missing or boxes too small.
     references:
       - references/extracts-at-scale.md
+      - references/fonts.md
   - name: agent
     slug: agent
     domain: tools-and-output

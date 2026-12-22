@@ -41,20 +41,22 @@ requires:
 
 # Run a graph without a page
 
-Load the core skill first (`intent load @bruno00o/graph#core`): the definition, marks, keys and the instance API are the same. `createGraph` from `@bruno00o/graph/headless` builds a graph from the same definition as `mountGraph`, with no DOM, no WebGL and no worker of its own, so it runs in Node 24, other runtimes without a DOM, a page and Web Workers. Only `exportPng` draws with WebGL2, on an `OffscreenCanvas`, in a page or a worker. Use it to lay graphs out and write them as files on a server, in a script or a job, many at a time; to read positions, counts, paths and picks as numbers; and to test a definition. A graph that people look at and touch is `mountGraph` (core skill).
+Load the core skill first (`intent load @bruno00o/graph#core`): the definition, marks, keys and instance API are the same. `createGraph` from `@bruno00o/graph/headless` builds a graph from the definition you would give `mountGraph`, with no DOM, no WebGL and no worker of its own. It runs in Node 24, other runtimes without a DOM, pages and Web Workers.
 
-It returns a `GraphCore`: the graph without its element. `mountGraph` returns a `GraphInstance`, which extends `GraphCore` with `element`, `focus`, `anchors`, `lens`, `drawn`, `suspend`, `resume` and `drawsOnMap`. Everything else works as on a mounted graph: data and live sources, layouts, bundling and routing, view, selection, states, time, history, paths, the store and the events.
+Use it to lay graphs out and write them as files, to read positions, counts, paths and picks as numbers, and to test a definition. For a graph that people look at and touch, use `mountGraph` (core skill).
+
+It returns a `GraphCore`: the instance without its page members (`element`, `focus`, `anchors`, `lens`, `drawn`, `suspend`, `resume`, `drawsOnMap`). A `GraphInstance` extends it, so write helpers against `GraphCore` and run them in both places.
 
 ## Setup
 
-1. Install the package, and a rasterizer if you need PNG files. The library ships none; this skill uses `@resvg/resvg-js`.
+1. Install the package, and a rasterizer if you need PNG files in Node. The library ships none; this skill uses `@resvg/resvg-js`.
 
-   ```sh
-   npm install @bruno00o/graph @resvg/resvg-js
-   ```
+```sh
+npm install @bruno00o/graph @resvg/resvg-js
+```
 
-2. Keep a font file next to the code (`.ttf`, `.otf` or `.ttc`; a server has no `system-ui` font, and resvg draws no text without one).
-3. Read the font, create the graph with its family and its widths, wait for it, export, destroy.
+2. Keep a font file next to the code (`.ttf`, `.otf` or `.ttc`): a server has no `system-ui` font, and resvg draws no text without one.
+3. Read the font, create the graph with its family and widths, wait for it, export, destroy.
 
 ```ts
 import { readFile, writeFile } from 'node:fs/promises'
@@ -98,30 +100,31 @@ await writeFile('graph.svg', svg)
 await writeFile('graph.png', png)
 ```
 
-Result: an SVG 1,600 pixels wide, framed on the whole graph, and the PNG resvg draws from it, with label boxes sized for the font that draws them. `await` at the top level needs an ES module.
+Result: an SVG 1,600 pixels wide framed on the whole graph, and the PNG resvg draws from it, with label boxes sized for the font that draws them. `await` at the top level needs an ES module.
 
 ## Core Patterns
 
-### Options of `createGraph`
+### Set the size, the theme and the text measure
 
-`createGraph` takes the options of `mountGraph` that do not need a page (`definition`, `selection`, `folded`, `view`, `time`, `hiddenLayers`, `initial*`, `signal`, the controlled callbacks), without `ariaLabel`, `surface`, `suspended` and `keepFrame`, and adds four. See the [createGraph page](https://bruno00o.github.io/graph/docs/api/create-graph) for the table.
+`createGraph` takes the options of `mountGraph` that need no page (`definition`, `selection`, `folded`, `view`, `time`, `hiddenLayers`, `initial*`, `signal`, the controlled callbacks) and adds four:
 
 | Option | Meaning | Default |
 | --- | --- | --- |
-| `size` | `{ width, height }` in CSS pixels: `pick`, `view.toScreen`, `view.fit` and the first fit work on it, and `update({ size })` changes it | 1,024 x 768 |
-| `theme` | `'light'`, `'dark'`, or `{ base, colors, font }`: `colors` takes `GraphToken` names without `--graph-`, over a base | `'light'` |
-| `measureText` | `(text, weight, font) => width in em`, for label boxes, the choice of labels and the room a layout leaves for labels | The canvas, in the font of the theme, in a browser or a worker with `OffscreenCanvas`; Arial advance widths in Node, Deno and Bun |
+| `size` | `{ width, height }` in CSS pixels, used by `pick`, `view.toScreen` and `view.fit`; `update({ size })` changes it | 1,024 x 768 |
+| `theme` | `'light'`, `'dark'`, or `{ base, colors, font }`. `colors` takes `GraphToken` names without `--graph-`; a token left out comes from the base | `'light'` |
+| `measureText` | `(text, weight, font) => width in em` | The canvas in a browser or a worker with `OffscreenCanvas`; Arial widths in Node, Deno and Bun |
 | `title` | Title written into exports | none |
 
-A `size` that is not finite and above 0 throws a `RangeError`, at creation and in `update`. `theme` resolves `var(--graph-cat-3)`, `color-mix(in srgb, …)`, hex, names, `rgb()` and `hsl()` in your marks as a browser would, against the tokens of the theme; a token you leave out comes from the base. A color name that is not a `GraphToken` does not compile, and in development a name that is not a token and a color that cannot be read (drawn black) each warn.
+- Marks can use `var(--graph-cat-3)`, `color-mix(in srgb, …)`, hex, names, `rgb()` and `hsl()`. In development, an unknown token and a color that cannot be read (drawn black) each warn.
+- With `fitOnResize: true` in the `view` of the definition, `update({ size })` fits the graph again, as long as no `view.set` or `view.zoomBy` moved the view since the last fit.
 
 ### Wait with `settled()`
 
-A graph without a page keeps no frame loop. It does its work on the calling thread, in slices of 50 ms, never in a Web Worker, and gives the event loop back between slices. In a browser or a Web Worker, the slices and the checks of `settled()` follow one another through a `MessageChannel`, since browsers space chained timers (at least 4 ms each, about one a second in a hidden tab): a 2,000-node force layout takes 1.7 s instead of 19 s in a hidden tab. A visible page still pauses on a timer now and then so frames and timers keep running. Node, Deno and Bun keep their timers, and the result is the same bit for bit. Animations end at once: a `view.set` or `view.fit` with a `duration`, the glide of a layout result and a position that moves in the data all jump to their end, and edge bundling, routing and bridges start as soon as nothing moves. Followed edges draw the same points whatever the slicing.
+`await graph.settled()` before every export or read of positions. It resolves once data changes are applied, live sources have loaded (or the `waitForData` deadline is past), and layouts, bundling, routing, bridges, followed edges, shape fills and hulls are computed. `await graph.loaded()` waits for live data only.
 
-`await graph.settled()` resolves when data changes are applied, live sources have loaded or the `waitForData` deadline is past, no layout runs, no view or position animation runs, and bundling, routing, bridges, the traces of followed edges, the fills of large shapes and the hulls are computed. It checks again after each step, so a layout that a live source restarts keeps it waiting. Before each check it applies a pending fit and places the boxes of expanded groups, as `positions.get` and `positions.snapshot` do before reading: positions and view are the same whatever the slicing, groups included, with no frame to wait for. Frames and images do not count: there are none. Once the graph is destroyed it rejects with the reason of `signal`, also while it waits.
-
-Call it before every export or read of positions. A graph that is exported right after `createGraph` is a picture of a layout in progress. `await graph.loaded()` waits for live data only (core skill).
+- The work runs on the calling thread, in slices of 50 ms between which the event loop runs. The slicing never changes the result.
+- Nothing is animated: a `duration` on `view.set`, `view.fit`, `layout.run` or `positions.set` ends at once.
+- Once the graph is destroyed, `settled()` rejects with the reason of `signal`.
 
 ```ts
 import { defineGraph, nodes } from '@bruno00o/graph'
@@ -144,26 +147,27 @@ console.log(graph.count().nodes, placed.size, hit?.kind)
 graph.destroy()
 ```
 
-`positions.snapshot()` passes as is to `initialPositions` of a graph mounted later in a page, which then shows the same layout without running it. The CPU force layout is deterministic: the same definition gives the same positions on every run and every machine, since its untangle pass stops after a set amount of `work`. A time limit, `force({ untangle: { budget } })`, makes the result depend on the load of the machine.
+`positions.snapshot()` passes as is to `initialPositions` of a graph mounted later in a page, which shows the same arrangement without running the layout. The CPU force layout gives the same positions on every run and machine, unless you set a time limit with `force({ untangle: { budget } })`.
 
 ### Fit the labels to a font
 
-Label boxes, plates, cut labels, the choice of labels shown, the room `layers` keeps on the left and right of group containers and the bounds of the diagram exports all depend on the width of the text. In a browser or a worker with `OffscreenCanvas` and a 2D context, a graph without `measureText` measures with the canvas, in the font of its theme, as a mounted graph does, so its positions and frames match what the page draws; load web fonts before creating the graph, since widths measured before a font loads are kept, and pass `measureText` for the same widths on every machine. In Node, Deno and Bun nothing measures it: by default the graph uses the advance widths of Arial (Liberation Sans and Helvetica share them) for Latin letters, digits and signs, 1 em for wide CJK characters, 0.5 em for the rest, and counts bold 6 % wider. The default font family is `Arial, "Liberation Sans", Helvetica, sans-serif`.
+The width of the text decides label boxes, plates, cut labels, which labels show, the room `layers` keeps beside group containers, and the bounds of diagram exports.
 
-For text drawn in another font, `readFont(bytes, { face })` reads a TrueType or OpenType file (a `.ttc` takes the index `face`, 0 by default) and returns `{ family, width }`. Pass the family to `theme.font` and the width to `measureText`, and give the same file to the rasterizer: the text it draws then has the width the graph made room for. Measured with DejaVu Sans drawn by resvg, the default widths fall short of the drawn text by 11 % on the median (up to 20 %); the widths of the file are within 1 % for nine labels in ten and 5 % at most, mostly kerning, which `readFont` leaves out.
-
-- One file is one face. Labels are weight 500 by default, which resvg takes from the regular face when no medium one is loaded. For bold labels, load the bold file in resvg too, and write a `measureText` of your own that picks the widths of each file by its `weight` argument.
-- WOFF and WOFF2 are not read: use the TrueType file they come from. A file that is not a font, a truncated one, or one with no horizontal metrics throws a `TypeError` whose message starts with `readFont:`; a `face` the collection lacks throws a `RangeError`. A font that `readFont` returns never throws while it measures.
+- In Node, Deno and Bun, pass `theme: { font: font.family }` and `measureText: font.width` from `readFont(bytes)`, and give the same file to the rasterizer, as in the setup.
+- In a browser or a worker, the canvas measures in the font of the theme, as on a mounted graph. Load web fonts before creating the graph.
+- Bold labels, `.ttc` collections, the errors of `readFont` and the default widths: [references/fonts.md](references/fonts.md).
 
 ### Write files
 
-`@bruno00o/graph/export` takes a `GraphCore` for `exportSvg`, `exportDrawio` and `exportVsdx`. Options, regions, `size` and `zoom` are those of the export skill; read it for them.
+`@bruno00o/graph/export` takes a `GraphCore`. Regions, `size`, `zoom` and labels are those of the export skill.
 
-- `exportSvg(graph, options)`: a document written from the scene. `region: 'graph'` frames every node with its labels, and `size: { width }` sets the pixel width while the height follows the graph. Labels follow the rules of the screen: a label under 8 pixels in the image is left out, so a large graph fitted into a small image may show none; `labels: 'all'` draws them all. Fonts are not embedded, great-circle arcs are straight, and no map is drawn under nodes placed by `longitude` and `latitude`.
-- `exportDrawio` (text) and `exportVsdx` (a `Blob`): editable diagrams, with the labels bounded by the text measure of the graph.
-- `exportPng(graph, options)`: in a page or a Web Worker, drawn with WebGL2 on an `OffscreenCanvas`, at `pixelRatio` 1 by default, so `size` gives the pixels (export skill, with the worker recipe, fonts and images). In Node, Deno and Bun it rejects with a `TypeError` that points to the server-side extracts guide: rasterize the SVG there.
+| Function | Without a page |
+| --- | --- |
+| `exportSvg` | Works everywhere. Fonts are not embedded, great-circle arcs are straight, and no map is drawn |
+| `exportDrawio` (text), `exportVsdx` (a `Blob`) | Work everywhere |
+| `exportPng` | In a page or a Web Worker only, on an `OffscreenCanvas`, at `pixelRatio` 1 by default. In Node, Deno and Bun it rejects with a `TypeError`: rasterize the SVG |
 
-Pictures are not loaded without a page: `exportSvg` writes each image URL as it is and draws the picture square, and resvg loads only data URLs and local files. The `images` option reads them yourself, once per URL: return the URL to write and the size of the image, or `null` to leave it out.
+Pictures are not loaded: `exportSvg` writes each image URL as it is and draws the picture square, and resvg loads only data URLs and local files. Read them with the `images` option, called once per URL. Return the URL to write and the size of the image, or `null` to leave it out; an error thrown there rejects the export.
 
 ```ts
 import { readFile } from 'node:fs/promises'
@@ -185,23 +189,25 @@ const svg = await exportSvg(graph, {
 })
 ```
 
-The width and height of a PNG are the 32-bit numbers at bytes 16 and 20. An `images` function that throws or rejects makes `exportSvg` reject with its error. `createLegend`, `createTimeline` and `persistPositions` also take a `GraphCore`, as do the `graph` option of `useGraphState`, `useGraphEvent`, `useLegend` and `useTimeline` and the `graph` prop of `<Legend>` and `<Timeline>`.
+The width and height of a PNG are the 32-bit numbers at bytes 16 and 20.
 
-### Many extracts
+### Make many extracts
 
-Create one graph per extract and destroy it once exported. Each graph works on one thread, so spread the extracts over `worker_threads`, one graph at a time per thread, each thread reading the font once. The script, the numbers and the macOS caveat are in [references/extracts-at-scale.md](references/extracts-at-scale.md); the repository runs the same script on every change (`pnpm docs:extracts`).
+Create one graph per extract and destroy it once exported. Each graph works on one thread, so spread the extracts over `worker_threads`, one graph at a time per thread: [references/extracts-at-scale.md](references/extracts-at-scale.md).
 
-`watchGraphs({ added, removed })` (main entry) also sees the graphs of `createGraph`, as a `GraphCore`, so a script can reach every graph it made without threading the instances through its helpers. With `fitOnResize: true` in the `view` of the definition, a graph of `createGraph` fits again when `update({ size })` changes its size, as long as no `view.set` or `view.zoomBy` moved the view since the last fit, so a script that changes the size and exports gets a framed graph without a `view.fit` of its own.
+`watchGraphs({ added, removed })` (main entry) also sees the graphs of `createGraph`, so a script can reach every graph it made without passing the instances around.
 
-### What a graph without a page lacks
+### Know what needs a page
 
-Not available, and the types say so: `element`, `focus`, `anchors`, `lens`, `drawn`, `suspend`, `resume`, `drawsOnMap`, the minimap, the devtools panel, the shape editor, `showPresence`, the other React components and map surfaces. `store.state.focused`, `hovered` and `lens` stay `null`, and `surface` is `'none'`. A function that takes a `GraphCore` takes a mounted graph as well, so write helpers against `GraphCore` and run them in both places.
+- These take a `GraphCore`: `createLegend`, `createTimeline`, `persistPositions`, the `graph` option of `useGraphState`, `useGraphEvent`, `useLegend` and `useTimeline`, and the `graph` prop of `<Legend>` and `<Timeline>`.
+- These need a mounted graph, and the types say so: the minimap, the devtools panel, the shape editor, `showPresence`, the other React components and map surfaces.
+- In the store, `focused`, `hovered` and `lens` stay `null`, and `surface` is `'none'`.
 
 ## Common Mistakes
 
 ### HIGH Rasterizing the SVG without the font file
 
-resvg draws a label only with a font it has. With `loadSystemFonts: false` and no `fontFiles` it draws no text at all: nodes and edges appear, labels do not, and nothing warns. With its default, it reads the fonts of the machine: a slim container has none, and a laptop draws another font than the one the graph measured. Give it the font file and turn the system fonts off.
+With `loadSystemFonts: false` and no `fontFiles`, resvg draws nodes and edges but no text, and nothing warns. With its default it reads the fonts of the machine: a slim container has none, and a laptop draws another font than the one measured. Reading them is also slow, at every `new Resvg`. Give it the font file and turn the system fonts off.
 
 ```ts
 import { Resvg } from '@resvg/resvg-js'
@@ -218,15 +224,15 @@ const drawn = new Resvg(svg, {
 console.log(blank.length, drawn.length)
 ```
 
-`loadSystemFonts: true` reads every font of the system at each `new Resvg`: about 60 ms per image on macOS, and about a second for the first one. `defaultFontFamily` draws a label whose `font` names a family that is not loaded. Read `image.pixels` once into a variable if you test the image: each access of the getter copies the whole buffer.
+`defaultFontFamily` draws a label whose `font` names a family that is not loaded. If you test the image, read `image.pixels` once into a variable: each access copies the whole buffer.
 
 ### HIGH Exporting before the graph has settled
 
-The layout runs in slices after `createGraph` returns. An export or a read of positions made straight away sees the nodes where the first slices left them. Await `graph.settled()` first, and read the result in the same tick.
+The layout runs in slices after `createGraph` returns, so an export made straight away is a picture of a layout in progress. Await `graph.settled()`, and read the result in the same tick.
 
 ### HIGH Edges that never appear
 
-`edges()` needs `source` and `target` even in a script, even when the fields have those names. Without them the edges wait for ends that no one names: `count().edges` is 0, `count().pending` holds them all, and `issues()` is empty. The types refuse the call; plain JavaScript does not.
+`edges()` needs `source` and `target` even when the fields have those names. The types refuse the call, plain JavaScript does not: `count().edges` is then 0, `count().pending` holds every edge, and `issues()` is empty.
 
 ```ts expect-error=TS2769
 import { edges } from '@bruno00o/graph'
@@ -239,7 +245,7 @@ edges(links, { arrow: 'target' })
 
 ### HIGH Calling `exportPng` in Node
 
-The PNG export draws with WebGL2 on an `OffscreenCanvas`: it works in a page and in a worker, and rejects with a `TypeError` in Node, Deno or Bun, where the call still compiles. Export the SVG there and rasterize it; code shared by both sides can choose by `OffscreenCanvas`.
+The call compiles, then rejects with a `TypeError` in Node, Deno and Bun. Code shared by both sides can choose by `OffscreenCanvas`:
 
 ```ts
 import { exportPng, exportSvg } from '@bruno00o/graph/export'
@@ -256,35 +262,35 @@ const png =
 
 ### MEDIUM Boxes that do not fit the drawn text
 
-Without `measureText`, a graph in Node measures with Arial. Labels drawn in another font overflow their plates and are cut where the graph expected room: 11 % short on the median in DejaVu Sans. Read the font file, pass its family to `theme.font` and its widths to `measureText`, and give the same file to the rasterizer.
+In Node, a graph without `measureText` measures with Arial. Labels drawn in a wider font overflow their plates and are cut too late. Read the font file and pass its family and widths.
 
 ### MEDIUM Creating the graph before its web font has loaded
 
-In a browser or a worker, a graph without `measureText` measures its labels with the canvas, and keeps the widths measured before a font loads: a graph created while the face of `theme.font` is still loading makes its label boxes, the room of `layers` and the frame of its export for the fallback font. Await `new FontFace(family, url).load()`, add the face to `self.fonts` (or `document.fonts`), then create the graph.
+In a browser or a worker, widths measured before a font loads are kept, so label boxes and the export frame are made for the fallback font. Await `new FontFace(family, url).load()`, add the face to `self.fonts` (or `document.fonts`), then create the graph.
 
 ### MEDIUM Labels missing from a small image
 
-`labels: 'visible'` applies the screen rules, so in a small image of a large graph every label is under 8 pixels and none is written. Use `labels: 'all'`, a wider `size`, or a smaller `region`.
+`labels: 'visible'` applies the rules of the screen: in a small image of a large graph every label is under 8 pixels and none is written. Use `labels: 'all'`, a wider `size`, or a smaller `region`.
 
 ### MEDIUM Pictures that are square or missing
 
-Nodes with an `image` keep their URL and are drawn square, and resvg cannot fetch a web address. Read the files with the `images` option and give back a data URL and the size.
+Nodes with an `image` keep their URL, and resvg cannot fetch a web address. Give back a data URL and the size with the `images` option.
 
 ### MEDIUM Treating a big graph like a page
 
-Layouts, bundling and routing run on the calling thread: a graph of 20,000 nodes keeps the thread about 1.4 s, with the event loop served between slices of 50 ms. For many graphs, use one worker thread per core and one graph at a time in each, instead of `Promise.all` over graphs on one thread. The GPU engine of the force layout never runs: the CPU force layout does the work.
+A graph of 20,000 nodes keeps the calling thread busy for more than a second, and the GPU engine of `force` never runs. `Promise.all` over many graphs on one thread gains nothing: use worker threads.
 
 ### MEDIUM Waiting for an animation or a frame
 
-There is no frame loop and no `drawn()`. A `duration` on `view.set`, `view.fit`, `layout.run` or `positions.set` ends at once; read the result right after `settled()`.
+There is no frame loop and no `drawn()`. Read the result right after `settled()`.
 
 ### MEDIUM Keeping a graph after its export
 
-Destroy each graph once exported, and do not read it afterwards: reads return the last state, actions do nothing, and `settled()` rejects with the reason of `signal`. A graph that is never destroyed keeps its data, its scene and its layout state in memory, so a job that makes one graph per extract grows with every file.
+A graph that is never destroyed keeps its data, scene and layout state in memory, so a job grows with every file. Destroy it, and do not read it afterwards.
 
 ### MEDIUM A size that is not above 0
 
-`size` takes a finite width and height above 0. A size computed from data that came out 0, `NaN` or `Infinity` throws a `RangeError` at creation, and `update({ size })` throws the same and changes nothing. Check the numbers before they reach `createGraph`.
+A width or height that is 0, `NaN` or `Infinity` throws a `RangeError`, at creation and in `update({ size })`. Check a size computed from data.
 
 ```ts
 import { defineGraph, nodes } from '@bruno00o/graph'
@@ -303,16 +309,16 @@ graph.destroy()
 
 ### MEDIUM Measuring bold labels with the regular face
 
-`readFont` reads one face, so every weight gets the widths of that file: bold labels drawn from the bold file are wider than their boxes. Read the bold file too, load it in resvg, and pass a `measureText` that picks by `weight` ([references/extracts-at-scale.md](references/extracts-at-scale.md)).
+`readFont` reads one face, so bold labels drawn from the bold file are wider than their boxes. Read both files and pick by `weight` ([references/fonts.md](references/fonts.md)).
 
 ## Completion
 
 The task is done when:
 
 - the graph is made by `createGraph`, has `edges()` with `source` and `target`, and is awaited with `settled()` before any export or read;
-- the font file is read once per thread, its family is in `theme.font`, its widths are in `measureText`, and the rasterizer loads the same file with `loadSystemFonts: false`;
+- in Node, the family of the font file is in `theme.font`, its widths are in `measureText`, and the rasterizer loads the same file with `loadSystemFonts: false`;
 - images, if any, go through `images`;
-- no code calls `element`, `drawn` or another page member on the graph, nor `exportPng` in Node;
+- `exportPng` is not called in Node;
 - each graph is destroyed after its export, and many graphs run on `worker_threads`;
 - `tsc` accepts the code.
 
@@ -322,4 +328,3 @@ Every page has a Markdown version: add `.md` to its URL.
 
 - [Server-side extracts](https://bruno00o.github.io/graph/docs/server-side-extracts), [In a browser or a worker](https://bruno00o.github.io/graph/docs/server-side-extracts#in-a-browser-or-a-worker), [createGraph](https://bruno00o.github.io/graph/docs/api/create-graph), [readFont](https://bruno00o.github.io/graph/docs/api/read-font), [GraphCore](https://bruno00o.github.io/graph/docs/api/graph-core), [exportSvg, exportDrawio and exportVsdx](https://bruno00o.github.io/graph/docs/api/export)
 - [Browser support: without a browser](https://bruno00o.github.io/graph/docs/browser-support#without-a-browser)
-- Many extracts, measurements and the font on macOS: [references/extracts-at-scale.md](references/extracts-at-scale.md)
