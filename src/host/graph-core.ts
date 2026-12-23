@@ -1301,8 +1301,7 @@ function openCore<S extends string, M extends Mark, L extends string>(
       const holder = index >= 0 ? hierarchy.keys[hierarchy.representative(index)] : undefined
       focus.set(holder !== undefined ? picker.target('node', holder) : null)
     } else if (result.focused) {
-      patch({ focused: null })
-      emitter.emit('focuschange', { target: null })
+      focus.set(null)
     } else if (focused) {
       const fresh = picker.target(focused.kind, focused.key)
       if (fresh && (fresh.datum !== focused.datum || fresh.mark !== focused.mark)) {

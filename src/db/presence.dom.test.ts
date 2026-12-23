@@ -168,6 +168,7 @@ describe('showPresence', () => {
     const shown = [...graph.element.querySelectorAll<HTMLElement>('[data-graph-presence]')]
     expect(shown.map((cursor) => cursor.style.color)).toEqual(['red', ''])
     expect(shown.map((cursor) => cursor.style.position)).toEqual(['', ''])
+    expect(shown[0]?.style.getPropertyValue('forced-color-adjust')).toBe('none')
     graph.destroy()
   })
 

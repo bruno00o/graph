@@ -33,7 +33,7 @@ export class ThemeResolver {
     this.#probe = document.createElement('span')
     this.#probe.setAttribute('aria-hidden', 'true')
     this.#probe.style.cssText =
-      'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden'
+      'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;forced-color-adjust:none'
     host.append(this.#probe)
     const canvas = document.createElement('canvas')
     canvas.width = 1
@@ -87,6 +87,7 @@ export interface ThemeWatch {
 
 const themeAttributes = ['class', 'style', 'data-theme']
 const hostAttributes = ['class', 'data-theme']
+const themeQueries = ['(prefers-color-scheme: dark)', '(forced-colors: active)']
 
 function ancestry(host: HTMLElement): Element[] {
   const chain: Element[] = []
@@ -130,15 +131,19 @@ export function observeTheme(host: HTMLElement, onChange: () => void): ThemeWatc
     return true
   }
   rewatch()
-  const media = window.matchMedia?.('(prefers-color-scheme: dark)')
-  media?.addEventListener('change', onChange)
+  const releases = themeQueries.map((query) => {
+    const media = window.matchMedia?.(query)
+    const changed = () => onChange()
+    media?.addEventListener('change', changed)
+    return () => media?.removeEventListener('change', changed)
+  })
   return {
     check: () => {
       if (rewatch()) onChange()
     },
     stop: () => {
       observer.disconnect()
-      media?.removeEventListener('change', onChange)
+      for (const release of releases) release()
     },
   }
 }

@@ -90,6 +90,34 @@ describe('createGraphModel', () => {
     expect(model.node('a')?.mark).toBe(nodeMark)
   })
 
+  it('shows an array changed in place once a new mark holds it again', () => {
+    const model = createGraphModel()
+    const data = [item('a'), item('b'), item('c')]
+    const show = () => {
+      model.setMarks([nodes(data)])
+      return model.flush().nodes
+    }
+    show()
+    expect(show()).toEqual({ added: [], updated: [], removed: [] })
+    data[1] = item('b', 'changed')
+    expect(keys(show().updated)).toEqual(['b'])
+    data.push(item('d'))
+    expect(keys(show().added)).toEqual(['d'])
+    data.splice(0, 1)
+    expect(keys(show().removed)).toEqual(['a'])
+  })
+
+  it('reads one array again under another key', () => {
+    const model = createGraphModel()
+    const data = [item('a', 'x'), item('b', 'y')]
+    model.setMarks([nodes(data)])
+    model.flush()
+    model.setMarks([nodes(data, { key: 'group' })])
+    const byGroup = model.flush().nodes
+    expect(keys(byGroup.added)).toEqual(['x', 'y'])
+    expect(keys(byGroup.removed)).toEqual(['a', 'b'])
+  })
+
   it('reports nothing when a rebuilt mark sets options to undefined', () => {
     const model = createGraphModel()
     const data = [item('a'), item('b')]

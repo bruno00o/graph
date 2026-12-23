@@ -212,6 +212,10 @@ function inTriangle(p: Point, a: Point, b: Point, c: Point): boolean {
   return (ab >= 0 && bc >= 0 && ca >= 0) || (ab <= 0 && bc <= 0 && ca <= 0)
 }
 
+function activeAround(node: HTMLElement): Element | null {
+  return (node.getRootNode() as Partial<DocumentOrShadowRoot>).activeElement ?? null
+}
+
 function distanceTo(point: Point, rect: DOMRect): number {
   const dx = Math.max(rect.left - point.x, 0, point.x - rect.right)
   const dy = Math.max(rect.top - point.y, 0, point.y - rect.bottom)
@@ -415,17 +419,23 @@ export function createHoverPreview<S extends string, M extends Mark>(
   }
 
   function close(): void {
+    dismiss(element.contains(activeAround(element)))
+  }
+
+  function dismiss(refocus: boolean): void {
     cancel()
     corridor = null
     if (target === null) return
-    const focusInside = element.contains(document.activeElement)
     target = null
     pinned = false
     ticket++
     element.style.visibility = 'hidden'
     host.anchors.set(element, placement())
     inner?.suspend()
-    if (focusInside && !host.destroyed) host.element.focus({ preventScroll: true })
+    if (refocus && !host.destroyed) {
+      host.element.focus({ preventScroll: true })
+      if (waiting === 'focus') cancel()
+    }
     publish()
   }
 
@@ -500,8 +510,22 @@ export function createHoverPreview<S extends string, M extends Mark>(
     if (waiting === 'focus') cancel()
     if (source !== 'focus' || target === null) return
     queueMicrotask(() => {
-      if (source === 'focus' && target && !element.contains(document.activeElement)) close()
+      if (source === 'focus' && target && !focused && activeAround(host.element) === host.element) {
+        close()
+      }
     })
+  }
+
+  const onBlur = (event: FocusEvent) => {
+    if (source === 'focus' && target && !element.contains(event.relatedTarget as Node | null)) {
+      close()
+    }
+  }
+
+  const onFocusOut = (event: FocusEvent) => {
+    const next = event.relatedTarget as Node | null
+    if (source !== 'focus' || !target || !next) return
+    if (!element.contains(next) && !host.element.contains(next)) dismiss(false)
   }
 
   const subscription = graph.store.subscribe((state) => {
@@ -621,6 +645,8 @@ export function createHoverPreview<S extends string, M extends Mark>(
   window.addEventListener('pointercancel', onPointerUp, true)
   element.addEventListener('pointerenter', onEnter)
   element.addEventListener('pointerleave', onLeave)
+  element.addEventListener('focusout', onFocusOut)
+  host.element.addEventListener('blur', onBlur)
   window.addEventListener('keydown', onKeyDown, true)
 
   function offScreen(at: GraphElement): boolean {
@@ -673,6 +699,8 @@ export function createHoverPreview<S extends string, M extends Mark>(
     window.removeEventListener('pointercancel', onPointerUp, true)
     element.removeEventListener('pointerenter', onEnter)
     element.removeEventListener('pointerleave', onLeave)
+    element.removeEventListener('focusout', onFocusOut)
+    host.element.removeEventListener('blur', onBlur)
     window.removeEventListener('keydown', onKeyDown, true)
     previewed.delete(graph)
     host.anchors.remove(element)

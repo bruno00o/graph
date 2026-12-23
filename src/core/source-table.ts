@@ -79,6 +79,11 @@ function isLive<M extends AnyMark>(source: Source<M>): source is LiveState<M> {
   return source.live !== null
 }
 
+function sameKeysItems(source: Source<AnyMark>, mark: AnyMark): KeyMap<unknown> | null {
+  if (!isPacked(source) || !Array.isArray(mark.data)) return null
+  return source.items.withValues(mark.data, toAccessor<unknown, unknown>(mark.options.key ?? 'id'))
+}
+
 function holds(items: KeyedItems<unknown>, key: Key, datum: unknown): boolean {
   const known = items.get(key)
   return known === datum && (known !== undefined || items.has(key))
@@ -273,6 +278,13 @@ export class SourceTable<M extends AnyMark> {
         return
       }
       release(old)
+      if (isPacked(source) && isPacked(old) && source.items.sameKeys(old.items)) {
+        const known = old.items
+        source.items.forEach((datum, key, position) => {
+          if (known.valueAt(position) !== datum) this.#markDirty(key)
+        })
+        return
+      }
       old.items.forEach((_, key) => {
         if (!source.items.has(key)) this.#markDirty(key)
       })
@@ -431,6 +443,8 @@ export class SourceTable<M extends AnyMark> {
     if (old && (old.mark === mark || (old.live !== null && old.live === mark.data))) return old
     const data = mark.data
     if (!isLiveSource(data)) {
+      const items = old ? sameKeysItems(old, mark) : null
+      if (items) return createSource(slot, mark, null, items)
       const source = createSource(slot, mark, null, new KeyMap<unknown>())
       this.#collect(source, data)
       return source
