@@ -303,10 +303,12 @@ describe('mountTimeline with events', () => {
     expect(cursor?.hidden).toBe(true)
     expect(legend?.hidden).toBe(false)
     expect(legend?.getAttribute('aria-label')).toBe('Sortes')
-    const fills = new Set(
-      [...view.element.querySelectorAll('rect[fill]')].map((rect) => rect.getAttribute('fill')),
+    const colors = new Set(
+      [...view.element.querySelectorAll<SVGElement>('rect[fill=currentColor]')].map(
+        (rect) => rect.style.color,
+      ),
     )
-    expect(fills.has('var(--graph-cat-2)')).toBe(true)
+    expect(colors.has('var(--graph-cat-2)')).toBe(true)
     timeline.stepEvent()
     expect(cursor?.hidden).toBe(false)
     expect(cursor?.getAttribute('role')).toBe('slider')
@@ -335,6 +337,28 @@ describe('mountTimeline with events', () => {
     expect(legend?.hidden).toBe(true)
     view.destroy()
     timeline.destroy()
+  })
+
+  it('reads the color of a kind as a color only', () => {
+    const graph = mount()
+    const timeline = createTimeline(graph, {
+      events: history,
+      eventTime: 'at',
+      eventKind: 'type',
+      kindColors: { added: 'url(more.png)', changed: 'red' },
+      bins: 10,
+    })
+    const view = mountTimeline(timeline)
+    const swatch = (kind: string) =>
+      view.element.querySelector<HTMLElement>(`[data-kind=${kind}] > span`)?.style
+    expect(swatch('changed')?.backgroundColor).toBe('red')
+    expect(swatch('added')?.backgroundImage).toBe('')
+    const bars = [...view.element.querySelectorAll<SVGElement>('rect[fill]')]
+    expect(new Set(bars.map((bar) => bar.getAttribute('fill')))).toEqual(new Set(['currentColor']))
+    expect(bars.some((bar) => bar.style.color === 'red')).toBe(true)
+    view.destroy()
+    timeline.destroy()
+    graph.destroy()
   })
 
   it('places the cursor where the pointer presses and drags', () => {

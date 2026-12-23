@@ -267,8 +267,17 @@ export function mountTimeline<E>(
         if (kind.hidden || count === 0) return
         const height = (count / most) * 100
         top -= height
-        const bar = (fill: string) =>
-          svg('rect', { x: x + gap / 2, y: top, width: Math.max(0, width - gap), height, fill })
+        const bar = (color: string) => {
+          const rect = svg('rect', {
+            x: x + gap / 2,
+            y: top,
+            width: Math.max(0, width - gap),
+            height,
+            fill: 'currentColor',
+          })
+          rect.style.color = color
+          return rect
+        }
         base.append(bar(faded(kind.color)))
         inside.append(bar(kind.color))
       })
@@ -355,7 +364,7 @@ export function mountTimeline<E>(
       node.setAttribute('aria-pressed', String(!entry.hidden))
       node.style.opacity = entry.hidden ? '0.5' : ''
       const swatch = node.firstElementChild as HTMLElement | null
-      if (swatch) swatch.style.background = entry.color
+      if (swatch) swatch.style.backgroundColor = entry.color
     })
   }
 
