@@ -5,7 +5,19 @@ const realWeight = 1
 const mixedWeight = 2
 const virtualWeight = 8
 
-export function relaxNodes(graph: Layered, spacing: number): Float64Array {
+export interface Anchors {
+  readonly start: Float64Array
+  readonly held: Uint8Array
+  readonly still: Uint8Array
+}
+
+const anchorWeight = 10
+
+export function relaxNodes(
+  graph: Layered,
+  spacing: number,
+  anchors: Anchors | null = null,
+): Float64Array {
   const { count, slots, order, half, real, up, down, upper, lower, segWeight, componentSlots } =
     graph
   const x = new Float64Array(count)
@@ -32,7 +44,8 @@ export function relaxNodes(graph: Layered, spacing: number): Float64Array {
     }
     for (let at = from; at < to; at++) {
       const node = order[at] ?? 0
-      x[node] = (offset[node] ?? 0) - reach / 2
+      const start = anchors ? (anchors.start[node] ?? Number.NaN) : Number.NaN
+      x[node] = Number.isNaN(start) ? (offset[node] ?? 0) - reach / 2 : start
     }
   }
   const settle = (slot: number) => {
@@ -55,6 +68,10 @@ export function relaxNodes(graph: Layered, spacing: number): Float64Array {
         const w = pull(node, other) * (segWeight[segment] ?? 1)
         sum += w * (x[other] ?? 0)
         total += w
+      }
+      if (anchors?.held[node] === 1) {
+        sum += anchorWeight * (anchors.start[node] ?? 0)
+        total += anchorWeight
       }
       target[at - from] = (total > 0 ? sum / total : (x[node] ?? 0)) - (offset[node] ?? 0)
       weight[at - from] = total > 0 ? total : 1e-9
@@ -87,7 +104,7 @@ export function relaxNodes(graph: Layered, spacing: number): Float64Array {
   for (let c = 0; c + 1 < componentSlots.length; c++) {
     const first = componentSlots[c] ?? 0
     const last = componentSlots[c + 1] ?? 0
-    if (last - first < 2) continue
+    if (anchors?.still[c] === 1 || (last - first < 2 && !anchors)) continue
     for (let sweep = 0; sweep < sweeps; sweep++) {
       if (sweep % 2 === 0) for (let slot = first; slot < last; slot++) settle(slot)
       else for (let slot = last - 1; slot >= first; slot--) settle(slot)

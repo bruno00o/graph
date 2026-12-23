@@ -54,6 +54,23 @@ Examples: [layer direction and spacing](/examples/layer-spacing), and [layers fr
 
 The result is centered on the current center of the nodes it moves. Nodes with `x` and `y` in your data keep their place, and their edges are left out. A graph with 10,000 nodes and 15,000 edges is laid out in a few tens of milliseconds, and one with 50,000 nodes in a few hundred. Edges that skip many layers cost more. Groups add about half: 40 milliseconds instead of 28 for 10,000 nodes in about 100 groups nested three deep, half a second instead of a quarter for 50,000 nodes in 500 groups.
 
+### Keep nodes in place
+
+When nodes arrive, `layers` draws the whole graph again, and most nodes move. With `keepPositions`, the ones already placed stay as close as they can to where they are, which suits a graph that people unfold step by step:
+
+```ts
+const layout = layers({ keepPositions: true })
+
+graph.update({ definition: withMoreNodes }) // the drawing makes room for the new nodes
+await graph.layout.run()                    // a new drawing, as if everything arrived at once
+```
+
+- **Who moves.** Nodes keep their order within their layer, new ones slip in between, next to their neighbors, and the others shift by what it takes. Parts of the graph that nobody joins do not move, unless a part that grows needs their room. A new separate part goes past the drawing.
+- **What it costs.** The drawing depends on the order of arrivals, and gets wider and a little more tangled than a new one as they add up. `graph.layout.run()` makes a new drawing at a moment you choose. For a graph that loads in several batches, prefer [`waitForData`](/docs/data#layout-and-fit-on-complete-data).
+- **Moved by hand.** A node that people dragged keeps its place along its layer, and goes back to the line of the layer.
+- **Layers still change.** An edge that arrives can send a node to another layer: it then moves there.
+- **Not with groups yet.** While a group is unfolded, or when a group has a layout of its own, the option has no effect.
+
 ## Layers by rank
 
 When your data already says which layer a node belongs to, such as one layer per kind of node in an order you choose, give it as `rank`: a field name or a function of the item. The layers then come from the data, and the order inside each layer, the placement and the groups work as above.
@@ -121,7 +138,7 @@ radial({ root: 'hub' })
 
 The three are centered on the current center of the nodes they move. Their `spacing` is the gap left between the borders of the largest nodes, as in every layout here; it defaults to the largest diameter, and at least 24. A grid also takes one gap per direction, such as `grid({ spacing: { rows: 28, columns: 8 } })` to leave room for labels below the nodes. A fixed `center` or `root`, one with `x` and `y` in your data, stays where it is and the others gather around it. On a grid, columns are as wide as the widest [box](/docs/marks#boxes) and rows as tall as the tallest; rings, radial, `force` and `geo` see a box as the circle around it, so boxes never overlap but sit further apart than they would need to side by side.
 
-These layouts, and `layers`, are not incremental: when nodes arrive, every free node is laid out again, so the layers, the grid or the rings stay whole. See [`layers`, `grid`, `rings`, `radial`](/docs/api/layouts) for every option.
+These layouts, and `layers`, are not incremental: when nodes arrive, every free node is laid out again, so the layers, the grid or the rings stay whole. `layers` can [keep nodes in place](#keep-nodes-in-place). See [`layers`, `grid`, `rings`, `radial`](/docs/api/layouts) for every option.
 
 Examples: [grid sorted by a field](/examples/sorted-grid), [rings around a center](/examples/ranked-rings), and [radial tree from a root](/examples/radial-tree).
 
@@ -219,7 +236,7 @@ defineGraph({ marks, layout: force() })
 ## When it runs
 
 - **First nodes.** The layout runs on the first batch of nodes as soon as it arrives. Unless you passed `initialView`, the view keeps the graph framed while it settles, and once more at the end, as long as you do not pan or zoom.
-- **New nodes.** With `force`, nodes added later are laid out alone. They start next to their placed neighbors and settle there, while the rest of the graph stays still. Nodes that arrive during a run join it. With `layers`, `grid`, `rings`, `radial` and `geo`, every free node is laid out again.
+- **New nodes.** With `force`, nodes added later are laid out alone. They start next to their placed neighbors and settle there, while the rest of the graph stays still. Nodes that arrive during a run join it. With `layers`, `grid`, `rings`, `radial` and `geo`, every free node is laid out again; `layers` can [keep the placed ones where they are](#keep-nodes-in-place).
 - **Restored positions.** Nodes placed by [`initialPositions`](/docs/positions#restore-at-mount) count as laid out, so no run starts for them. The nodes that have no entry follow the rule of new nodes above.
 - **New layout.** A definition with another layout, or the same layout with other options, lays out every free node again on the next frame, starting from where the nodes are. Options are compared one by one, so calling `force({ edgeLength: 60 })` again in a render restarts nothing.
 - **No layout.** `layout: null`, the default, turns it off. An automatic run in progress stops, and nodes stay where they are.
@@ -480,7 +497,7 @@ export function circle(radius = 300): Layout {
 - When it fails after `start` returned, in a worker or a later task, it calls `listener.fail(error)` instead of `end`: the run ends with `completed: false` and this `error`, and nodes stay where they are. `fail` is optional on the listener type: when a listener has none, report the error and end with the positions the run started from. An error thrown by `start` itself ends the run the same way.
 - It returns `pin(index, x, y)`, called when a node is dragged or set during the run, and `stop()`, after which it must not call the listener again.
 - `name` and `options` decide whether a new definition lays out again: they are compared one by one.
-- `incremental: false` lays out every free node again when nodes arrive, instead of the new ones only.
+- `incremental: false` lays out every free node again when nodes arrive, instead of the new ones only. `placed` then gives where each node was, or was gliding to, and `NaN` for the ones that arrive: a layout can read it to move the others as little as possible. It is missing for every other run.
 - A node given an `x` or a `y` that is not finite, such as `NaN` from a division by zero, stays where it is, with one warning per run in development, and the others move.
 - `turns` tells how the result may be turned to face its neighbors when the layout places the members of a group: `'free'`, `'flip'` across the direction of its layers, or `'none'`, the default.
 - `follow(graph, held, pixel)`, optional, lets the nodes around dragged nodes follow them with `interaction.drag: 'elastic'`. It returns a `LayoutFollower` that the graph calls once per frame. See [Follow a drag](/docs/api/define-graph#follow-a-drag).

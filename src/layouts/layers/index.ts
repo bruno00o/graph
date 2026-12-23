@@ -7,11 +7,11 @@ import { reader } from '../readers'
 import { centroid, instant, isPlain, movers, rootKeys } from '../shared'
 import { adjacency, components, distinctEdges } from './adjacency'
 import { acyclicRanks } from './cycles'
+import { type Kept, keptOf, placeKept } from './keep'
 import { orderNested } from './nested-order'
 import {
   type Clusters,
   clustersOf,
-  type Extents,
   expandNested,
   extentsOf,
   type Nesting,
@@ -19,6 +19,7 @@ import {
   separations,
 } from './nesting'
 import { orderLayers } from './order'
+import { pack } from './pack'
 import { placeNodes } from './place'
 import { layerNodes, nestedLayers } from './ranks'
 import { relaxNodes } from './relax'
@@ -89,6 +90,14 @@ export interface LayersOptions<T = unknown, E = unknown> {
    * in both `root` and `last` goes on the first layer. Ignored with `rank`.
    */
   readonly last?: Key | KeyList | undefined
+  /**
+   * Whether nodes already placed stay as close as they can to where they are when others arrive.
+   * Nodes keep their order within their layer, and the ones that arrive slip in between. The
+   * drawing gathers more crossings than a new one would have: `graph.layout.run()` makes a new one.
+   * Without effect while a group is unfolded.
+   * @default false
+   */
+  readonly keepPositions?: boolean | undefined
 }
 
 function spanOf(value: unknown): number {
@@ -123,8 +132,6 @@ function pinnedOf(
   return { pinned, lasted }
 }
 
-const rowGrowth = 1.25
-
 interface Reads<T, E> {
   readonly rank: Accessor<T, unknown> | null
   readonly span: Accessor<E, unknown> | null
@@ -146,6 +153,7 @@ const sidesOf: Readonly<Record<LayersDirection, Sides>> = {
 interface Arranged {
   readonly placed: Float64Array
   readonly clusters: Clusters | null
+  readonly kept?: boolean
 }
 
 const crossingBudget = 50
@@ -230,6 +238,7 @@ function arrange<T, E>(
   })
   const nodeSpacing = gapOf(options.nodeSpacing, Math.max(largest, 8))
   const layerSpacing = gapOf(options.layerSpacing, Math.max(largest * 2, largest + 24))
+  const kept = options.keepPositions ? keptOf(graph, indices, options.direction ?? 'down') : null
   const ranked = reads.rank && rankedLayers(graph, indices, reads.rank)
   const { pinned, lasted } = ranked
     ? { pinned: new Uint8Array(indices.length), lasted: new Uint8Array(indices.length) }
@@ -290,7 +299,7 @@ function arrange<T, E>(
       return placeNested(layered, nest, nodeSpacing, layerSpacing, depth, clusters)
     }
     const layered = expand(count, ranked, component, successors, radius, successors.weights)
-    return placeFlat(layered, nodeSpacing, layerSpacing, depth)
+    return placeFlat(layered, nodeSpacing, layerSpacing, depth, kept)
   }
   const layoutFrom = new Int32Array(edgeCount)
   const layoutTo = new Int32Array(edgeCount)
@@ -380,7 +389,7 @@ function arrange<T, E>(
   if (lasts.length > 0) raiseLasts(layer, lasted, packing)
   const drawnAll = structureEdges(count, from, to, edgeCount, drawn, layer, weights)
   const layered = expand(count, layer, packing, drawnAll, radius, drawnAll.weights)
-  return placeFlat(layered, nodeSpacing, layerSpacing, depth)
+  return placeFlat(layered, nodeSpacing, layerSpacing, depth, kept)
 }
 
 function raiseLasts(layer: Int32Array, lasted: Uint8Array, component: Int32Array): void {
@@ -465,7 +474,12 @@ function placeFlat(
   nodeSpacing: number,
   layerSpacing: number,
   depth: Float64Array,
+  kept: Kept | null,
 ): Arranged {
+  if (kept) {
+    const placed = placeKept(layered, kept, nodeSpacing, layerSpacing, depth)
+    return { placed, clusters: null, kept: true }
+  }
   orderLayers(layered)
   sortAdjacency(layered)
   const across = relaxNodes(layered, nodeSpacing)
@@ -494,118 +508,6 @@ function placeNested(
   }
 }
 
-function pack(
-  layered: Layered,
-  across: Float64Array,
-  layerSpacing: number,
-  depth: Float64Array,
-  side: Uint8Array | null = null,
-  extents: Extents | null = null,
-): Float64Array {
-  const { real, slots, order, half, componentSlots } = layered
-  const componentCount = componentSlots.length - 1
-  const along = new Float64Array(slots.length - 1)
-  const width = new Float64Array(componentCount)
-  const height = new Float64Array(componentCount)
-  const left = new Float64Array(componentCount)
-  const lead = new Float64Array(componentCount)
-  const size = new Int32Array(componentCount)
-  for (let c = 0; c < componentCount; c++) {
-    const first = componentSlots[c] ?? 0
-    const last = componentSlots[c + 1] ?? 0
-    let min = Number.POSITIVE_INFINITY
-    let max = Number.NEGATIVE_INFINITY
-    let firstHalf = 0
-    let reach = 0
-    for (let slot = first; slot < last; slot++) {
-      let thick = 0
-      let tail = 0
-      for (let at = slots[slot] ?? 0; at < (slots[slot + 1] ?? 0); at++) {
-        const node = order[at] ?? 0
-        if (node >= real && (!side || side[node] === 0)) continue
-        if (extents) {
-          thick = Math.max(thick, extents.before[node] ?? 0)
-          tail = Math.max(tail, extents.after[node] ?? 0)
-          min = Math.min(min, (across[node] ?? 0) - (extents.left[node] ?? 0))
-          max = Math.max(max, (across[node] ?? 0) + (extents.right[node] ?? 0))
-        } else {
-          thick = Math.max(thick, node < real ? (depth[node] ?? 0) : (half[node] ?? 0))
-          min = Math.min(min, (across[node] ?? 0) - (half[node] ?? 0))
-          max = Math.max(max, (across[node] ?? 0) + (half[node] ?? 0))
-        }
-        if (node < real) size[c] = (size[c] ?? 0) + 1
-      }
-      along[slot] = slot === first ? 0 : reach + layerSpacing + thick
-      reach = (along[slot] ?? 0) + (extents ? tail : thick)
-      if (slot === first) firstHalf = thick
-    }
-    left[c] = min
-    lead[c] = extents ? firstHalf : 0
-    width[c] = max - min
-    height[c] = reach + firstHalf
-  }
-  const sorted = Array.from({ length: componentCount }, (_, c) => c)
-  sorted.sort((a, b) => (size[b] ?? 0) - (size[a] ?? 0) || a - b)
-  let widest = 0
-  let row = 0
-  for (let c = 0; c < componentCount; c++) {
-    widest = Math.max(widest, width[c] ?? 0)
-    row += (width[c] ?? 0) + layerSpacing
-  }
-  const offsetAcross = new Float64Array(componentCount)
-  const offsetAlong = new Float64Array(componentCount)
-  const shelve = (limit: number, write: boolean): [number, number] => {
-    let cursor = 0
-    let reach = 0
-    let shelf = 0
-    let shelfHeight = 0
-    for (const c of sorted) {
-      if (cursor > 0 && cursor + (width[c] ?? 0) > limit) {
-        shelf += shelfHeight + layerSpacing
-        cursor = 0
-        shelfHeight = 0
-      }
-      if (write) {
-        offsetAcross[c] = cursor - (left[c] ?? 0)
-        offsetAlong[c] = shelf + (lead[c] ?? 0)
-      }
-      reach = Math.max(reach, cursor + (width[c] ?? 0))
-      cursor += (width[c] ?? 0) + layerSpacing
-      shelfHeight = Math.max(shelfHeight, height[c] ?? 0)
-    }
-    return [reach, shelf + shelfHeight]
-  }
-  let best = widest
-  let bestSide = Number.POSITIVE_INFINITY
-  let bestArea = Number.POSITIVE_INFINITY
-  for (let limit = widest; ; limit *= rowGrowth) {
-    const [across, along] = shelve(limit, false)
-    const side = Math.max(across, along)
-    const area = across * along
-    if (side < bestSide || (side === bestSide && area < bestArea)) {
-      best = limit
-      bestSide = side
-      bestArea = area
-    }
-    if (limit >= row || limit <= 0) break
-  }
-  shelve(best, true)
-  const placed = new Float64Array(real * 2)
-  for (let c = 0; c < componentCount; c++) {
-    const first = componentSlots[c] ?? 0
-    const last = componentSlots[c + 1] ?? 0
-    for (let slot = first; slot < last; slot++) {
-      for (let at = slots[slot] ?? 0; at < (slots[slot + 1] ?? 0); at++) {
-        const node = order[at] ?? 0
-        if (node >= real) continue
-        placed[node * 2] = (across[node] ?? 0) + (offsetAcross[c] ?? 0)
-        placed[node * 2 + 1] = (along[slot] ?? 0) + (offsetAlong[c] ?? 0)
-      }
-    }
-  }
-  return placed
-}
-
 /**
  * A layout that draws a directed graph in layers, every edge between moving nodes pointing from one
  * layer to a later one. It ends at once, and nodes glide to their place. Fixed nodes stay put and
@@ -625,7 +527,7 @@ export function layers<T = unknown, E = unknown>(options: LayersOptions<T, E> = 
       const xy = Float32Array.from(graph.xy)
       const indices = movers(graph)
       if (indices.length === 0) return xy
-      const { placed, clusters } = arrange(graph, indices, options, reads)
+      const { placed, clusters, kept } = arrange(graph, indices, options, reads)
       const direction = options.direction ?? 'down'
       const sideways = direction === 'right' || direction === 'left'
       const flip = direction === 'up' || direction === 'left' ? -1 : 1
@@ -636,6 +538,13 @@ export function layers<T = unknown, E = unknown>(options: LayersOptions<T, E> = 
         const y = sideways ? across : along
         placed[at * 2] = x
         placed[at * 2 + 1] = y
+      }
+      if (kept) {
+        indices.forEach((index, at) => {
+          xy[index * 2] = placed[at * 2] ?? 0
+          xy[index * 2 + 1] = placed[at * 2 + 1] ?? 0
+        })
+        return xy
       }
       const [cx, cy] = centroid(graph, indices)
       let sumX = 0

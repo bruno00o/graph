@@ -24,7 +24,7 @@ Each returns a frozen [`Layout`](/docs/api/define-graph#layout) named `'layers'`
 - Every spacing option is a gap between node borders, in world units, as in `force`. `grid`, `rings` and `radial` give every node a place of the same size, so their `spacing` is the gap between two of the largest moved nodes: neighboring places are that diameter plus `spacing` apart. It defaults to the largest diameter, and at least 24. Default gaps come from the nodes only, never from [blocks](#blocks-and-containers).
 - A negative or non-finite spacing falls back to its default. `0` is allowed: the largest nodes touch.
 - The result ends without progress, in a microtask: nodes glide to it over `transitions.layout`, or the `duration` of the run.
-- When nodes arrive, every free node is laid out again.
+- When nodes arrive, every free node is laid out again. `layers` can keep the placed ones close to where they are, with [`keepPositions`](#kept-positions).
 - `geo` places every node by its coordinates, then pushes apart the containers of unfolded groups that overlap, 16 units from their neighbors.
 - `grid`, `rings` and `radial` lay unfolded groups out as blocks, from the deepest up: each group with the same layout, then its blocks in the group above, each standing in as one node the size of its container. Containers that still overlap are then pushed apart, 16 units from their neighbors. `layers` places groups in the same layers as the rest of the graph, see below. See [groups in layouts](/docs/layout#groups).
 
@@ -44,6 +44,17 @@ type LayersDirection = 'down' | 'up' | 'right' | 'left'
 - **Groups.** Unfolded groups get layers with the rest of the graph: each group spans the layers from its first member to its last, and the layering keeps that span short, the more so for groups with many members. On every layer, the members of a group are side by side, nested groups inside, and sibling groups keep the same order from one layer to the next. Each container leaves its `padding` around its members and the room of its label on the side where it is drawn, both on top of `nodeSpacing` and `layerSpacing`. An edge that skips layers stays inside the group of its source while that group lasts, then joins the group of its target, so it crosses borders on the ends of the containers. When some nodes do not move, or a container is a circle, containers are then pushed apart, 16 units from their neighbors.
 - Edges to nodes that do not move, because they have `x` and `y` in the data or were left out of the run, are ignored.
 - The same graph always gives the same result.
+
+### Kept positions
+
+With `keepPositions`, a run that starts because nodes arrived starts from the drawing on screen. The first run, a new layout and `graph.layout.run()` make a new drawing, and `graph.layout.compute()` computes one.
+
+- **Layers.** They are computed as without the option, so every edge still goes to a later layer.
+- **Order.** Placed nodes keep their order within a layer. The others go where they cross the fewest edges around them.
+- **Placement.** Each placed node is also drawn to its former place, harder than to a neighbor.
+- **Components.** A component whose nodes are all placed and still fit stays where it is, to the exact position. One that grows pushes its neighbors along the layers, down to half of `layerSpacing` between them. New components are packed in rows past the last layer of the drawing.
+- **Result.** It depends on the drawing it starts from, and nothing is centered again.
+- The option has no effect while a group is unfolded, nor in a graph whose groups have a layout of their own.
 
 ### Ranks
 
