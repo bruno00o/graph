@@ -3,7 +3,7 @@
   "baseline": "651f9b710b92a59b04c2b3fd7b84c1be53f8a920",
   "items": {
     "skill:skills/core/SKILL.md": {
-      "fingerprint": "c8af131bc3b21b189300f6ec5da4dec2ca2c088f66fe8247e00d62f58cf80d51",
+      "fingerprint": "4e22090d25a82977bc495ce137ccbf050659a53b755cb112b2f3914c9e8e07de",
       "snapshot": {
         "docs/content/docs/(guide)/browser-support.mdx": "97762a1b00bdf914332562346847ee29a0739a85ffbbb5a2468a658af474b8b1",
         "docs/content/docs/(guide)/data.mdx": "ad248544feb3d6ca484081417e60dd4e703ddfd22b452f95dabd1613b75644b0",
@@ -36,15 +36,15 @@
         "src/host/render-host.ts": "42c82280fbcb0e4d04f1abe6d1f8c7fb84c9024c384c95f7f49b82b09988f09f",
         "src/index.ts": "f0098bec04862a7b5e144874c966b9e0c695330eaa6b6d78b49a232082ab405c",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
-        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303",
+        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
       "outcome": "no-change",
-      "reason": "The states guide describes the new look of the focused node and the rule for an always label (PR 470). Core only introduces states and sends to the interaction skill, which holds both.",
+      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
       "evidence": [
         "skills/core/SKILL.md",
-        "docs/content/docs/(guide)/states.mdx"
+        "src/types.ts"
       ]
     },
     "skill:skills/react/SKILL.md": {
@@ -70,9 +70,9 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "7e2625372a2c8f1173169898926de3933d61453a336149ed2580a4fa927909c3",
+      "fingerprint": "bc349d4d09d6b4e922600cffb30e127a497e7015e9dbb069ba990d0eb87409bf",
       "snapshot": {
-        "_artifacts/domain_map.yaml": "9348fe94aed8b502fe475053f5c1874683e8d8de2ba3238690b527d9eb56c9eb",
+        "_artifacts/domain_map.yaml": "dfe916959f9e2d160fb25befc41fe3254e6331863bd05a70e4e754b701476c6d",
         "_artifacts/skill_spec.md": "0fdd28e3a17a0cdaf6e3e33a073d2637dbedef679233e80c3ffaad5c37c89438",
         "_artifacts/skill_tree.yaml": "d1d4ca975c65d1640caab7c2204600177da4823814b4ddaf7502592a22091794",
         "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
@@ -91,7 +91,7 @@
         "docs/content/docs/(guide)/installation.mdx": "ff2f10110ac0bd780ff4e99afd55dd4d3a248857ef02db4f4f9252c3945cbdda",
         "docs/content/docs/(guide)/interaction.mdx": "cef15b83d31eb3b7c227c3767d1914172e4a9ba090e571484c8a8f6074c44a2d",
         "docs/content/docs/(guide)/labels.mdx": "04854fecf1fced53c7f68830a98a48f06bd174b6dc4b0e32528ff0c68d96a946",
-        "docs/content/docs/(guide)/layout.mdx": "737ec8f8504bc9c4962290fe486ba086ce2d6c8b3f46d76b4dace6ed756ff438",
+        "docs/content/docs/(guide)/layout.mdx": "b2075c66d875c969ff5e19f94fc8763f4dd9f4d9ec351c5022b9cbafb19c2b15",
         "docs/content/docs/(guide)/lens.mdx": "175c2f78a9f174344d13cdc9b2383b50a40ecf65d00e189995182503676eaf5a",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
@@ -112,7 +112,7 @@
         "docs/content/docs/(guide)/tanstack-query.mdx": "6a1ad350d197965ebd20063e7f985c3346d525ee41142d957feab2909d475ba7",
         "docs/content/docs/(guide)/theming.mdx": "a4e59716eb1ba242d16bfc5c8bfaa91870ae4c53d9b83ab02acec4fef94f395c",
         "docs/content/docs/(guide)/time.mdx": "ead73e3680d88fb2b916273454080c5ce4d917a06dbbe5935f847a64d4ffab1d",
-        "docs/content/docs/(guide)/transformations.mdx": "a4f2088314b1b841858515f0b12d568b06efa17c92aee6039a35d370c58205cc",
+        "docs/content/docs/(guide)/transformations.mdx": "eb3f99882d4d34aeac820b64c573cea411fdbd4a178c0fec3c4f8d1ffc3e5677",
         "docs/content/docs/(guide)/typescript.mdx": "bb5c06e61c1b93743107e2f95cc8ad346cbccdc35893ba0104341e9968601967",
         "docs/content/docs/(guide)/vanilla.mdx": "7624f5a34109de6f5ce32cdc15a4eb1cba7417afd4e3d21cf49799d69e236d19",
         "docs/content/docs/(guide)/view.mdx": "7aafe9c99d9cbcc386f8afce9593080ed7523a85507e9526b146a5b1385ec7fc",
@@ -141,7 +141,7 @@
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
         "docs/content/docs/api/hooks.mdx": "3c84f384df7f631ccd2bceb7dea8c8c728eed4c65a1364b666bd4963867d949b",
         "docs/content/docs/api/hull.mdx": "3c192acfb729196c214dc96cb2390288b053d48fefa3dbbab51083d0aabe63ed",
-        "docs/content/docs/api/layouts.mdx": "3961a8ac2fe593da2fbbda4b5e74bd1a52e37c70803394e555f66051a017d370",
+        "docs/content/docs/api/layouts.mdx": "d511ae74643f6752885bf1f0974aeb090b077e974fafab44181063daf8acdcc4",
         "docs/content/docs/api/legend.mdx": "297430cb4b6da87891ebac13813c1e1bd56bbd4f31143b7cdb83b5060fe331fd",
         "docs/content/docs/api/map-graph.mdx": "d66fb7d76df8e3bf06d2a5ef2695539720fd5430ae2269a47f663c5a6581a7e3",
         "docs/content/docs/api/map.mdx": "a0b69b9c81db16361dde66d24d4837ea788c3a4a8b00e673b5d9953f580b821c",
@@ -184,7 +184,7 @@
         "skills/file-formats/SKILL.md": "baf35d4e54d5741d1d662570f8483c3cf0439836061a112bba020700339528d2",
         "skills/file-formats/references/csv-and-dot.md": "a907ef8330ae089ccbc23aa248a5c00c922122bca55da21d30707df5f7583b84",
         "skills/file-formats/references/writing.md": "ab36e83797fb73b249957cd892730ff312b155df3cde2779aa857f29f1e2c29b",
-        "skills/groups/SKILL.md": "41626a257b699607e1172b307fdc26485a8b6d9d607ac96636b2c310a6f85f4c",
+        "skills/groups/SKILL.md": "72f3661550ad7603ee395e493e606d729940e36213e6e0e5dac9b3423db135c9",
         "skills/groups/references/group-room.md": "0415864eaa9abdb89c730d74db5b4d37216a2aea13723b5b7934e719e66c3da1",
         "skills/groups/references/open-merges.md": "905927d5500585f18aa7f64073620cca110126a91ffb8db22ead6554415c58e0",
         "skills/groups/references/two-way-lines.md": "1cd873a885adfee05ebb6dd9a54c1994d4c152e8480817776cf14f96bf1a2c33",
@@ -196,9 +196,9 @@
         "skills/interaction/references/elastic-drag.md": "0b44c9207c5b6b347fa858aa705ee565d6c4430261731b9671157b699d3748d3",
         "skills/interaction/references/keyboard.md": "faf8dd5a8b2137e7aab960e5e83e87a5d205d080590b39bc78b923aa630b5c00",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
-        "skills/layouts/SKILL.md": "18823a40c906ba9235f64350f59f37ab51da2d7d9f09bb598bed6d8aca5d5d67",
+        "skills/layouts/SKILL.md": "bc38bf881aeb3a5b16c47e1978dec37406321d0962a3bdae383c37148908fc8c",
         "skills/layouts/references/chains.md": "006a575df80e6d83503f220b4b0f88e17936507d51e8fbc66d276fe8459005a3",
-        "skills/layouts/references/custom-layout.md": "e2f1c14f057afafdc9a990e89d9992628b83f58bee9ff1a93fab11eafe7be48e",
+        "skills/layouts/references/custom-layout.md": "c1818b426cec177c6cc2fb998bc4bec5751ca71a54d9d3211f108d0f364dfe4f",
         "skills/layouts/references/group-layouts.md": "728340b5fe471f3d7075b0495c216aa2db8e2b374238c3eae66a83202a61605a",
         "skills/layouts/references/layer-edges.md": "cf4118a35c5e828f80f58e6b023fb7d2cf41628ed0cfae98edd5f97f345fec8f",
         "skills/layouts/references/progress.md": "485ef4710d127c686773a8fa9963360451d2d052ef0c6b0a28a47444f9761c3a",
@@ -320,7 +320,7 @@
         "src/host/keyboard-input.ts": "a8fe9d8028121e239c792043eee78280ec6292175007998b85ec3310aa50dda1",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
         "src/host/layout-graph.ts": "9a3e77702d6ae3653ec1fa96d33622349127a3c0cdffb5a23f19b81855483e41",
-        "src/host/layout-session.ts": "705e924dfa486a37398843a521a0b0a3ef7eceb54659b94f53951564ae98c624",
+        "src/host/layout-session.ts": "e3fa3b34ffd415a2bf00d9dc3bb869b5403df6d43dccb3d3ba26c07e38505342",
         "src/host/lens.ts": "45dd963850a9921e3c00476ec1d247881ec5e949a7639db7295f824e8633921e",
         "src/host/picking.ts": "3c2788023c78c7bf1ee64c31b8a8cfcccee95205db8a644537da19dcdd65a298",
         "src/host/placement.ts": "a1cf5ac92e5392085feb20cefda934752dc989b77812a8a2cde817494dc638a8",
@@ -340,7 +340,7 @@
         "src/layouts/geo.ts": "176b8a93119500fea6605c263c77c751f3c9f930ce6da3bef0966c23c30cfd00",
         "src/layouts/grid.ts": "84d0b7733ae10c00c19ef19b67382de8d78e7738bfbde913952a2ec1127af70a",
         "src/layouts/index.ts": "8057ab910e50d7191fb1f23fd443820c619fd52c77279699feb62eb918df315c",
-        "src/layouts/layers/index.ts": "dddc9ac20479827d39b18287c58772c018edff634256d11c9c0e6d90b67c29e7",
+        "src/layouts/layers/index.ts": "aedc8ca1c29c31d91850364c4e4d96f92bf4fd6afe7b690b1de0c7388cce4e9f",
         "src/layouts/placed.ts": "01287525b6af76c53405fa516621c97b78e1b7fb3e3dcbeae918ff0264899e4b",
         "src/layouts/radial.ts": "bb91ec925dc66d29f7395e2f4e39d22ef368b6edecd3a209db4b4b117843a650",
         "src/layouts/rings.ts": "462a9603139947f60645319eb30eafa639860258238960f33773fa6c8602c2a0",
@@ -377,17 +377,17 @@
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "e697477c9651ad2e7cffbdb1ffceffdc6993b8b8d4f2d6dafaae235eee4bf4ff",
-        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303",
+        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
-      "outcome": "no-change",
-      "reason": "No new skill, reference or common mistake: two lines added to files already listed (PR 470).",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "outcome": "updated",
+      "reason": "Two mistakes of the domain map corrected: an instant layout is not incremental, and folding does not lay out again (PR 477). No new skill or reference.",
       "evidence": [
-        "_artifacts/skill_tree.yaml",
-        "_artifacts/domain_map.yaml"
+        "_artifacts/domain_map.yaml",
+        "_artifacts/skill_spec.md"
       ]
     },
     "source:docs/content/docs/(guide)/agent-skills.mdx": {
@@ -432,7 +432,7 @@
       ]
     },
     "skill:skills/edges/SKILL.md": {
-      "fingerprint": "b241eb66e773aafcbb80b478aae2172a20e2f88373025352ffc6fb9453f11fcd",
+      "fingerprint": "32615f764965dd9d1af1ca4f17dba4e2c47bddb4e0a627b8829c3d1ab1d1660f",
       "snapshot": {
         "docs/content/docs/(guide)/bundling.mdx": "b98a693a62698edf35ecda879a7b19e8660318b4027b7aa10c8c62ef164de5d9",
         "docs/content/docs/(guide)/labels.mdx": "04854fecf1fced53c7f68830a98a48f06bd174b6dc4b0e32528ff0c68d96a946",
@@ -450,15 +450,15 @@
         "src/host/follow.ts": "23a09d976cf1b4f0dd6cb6bc5692cc76a3f569c2e31e88b7cde29276657cb1fc",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
         "src/routing/index.ts": "3dc7cdd286110ee7bfc0cfb42611580d160f5afccdea7c6feeeaa93a4c0831ee",
-        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303",
+        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
       "outcome": "no-change",
-      "reason": "The labels guide adds the rule for an always label after an earlier true (PR 470). The label advice of this skill stands.",
+      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
       "evidence": [
         "skills/edges/SKILL.md",
-        "docs/content/docs/(guide)/labels.mdx"
+        "src/types.ts"
       ]
     },
     "skill:skills/export/SKILL.md": {
@@ -510,12 +510,12 @@
       ]
     },
     "skill:skills/groups/SKILL.md": {
-      "fingerprint": "16ca50f388a62306b6d5319b1c25dd9a025ba5e5a927d7204697025985302b7d",
+      "fingerprint": "910058f19b8a61e63d68b3b5823d9844b295341b3a2bcf8ad52a77d5af5c42ae",
       "snapshot": {
         "docs/content/docs/(guide)/groups.mdx": "b375fcb8e297b37af0514a74f6d743035334aba87a3b8151f724f2275031d8de",
-        "docs/content/docs/(guide)/transformations.mdx": "a4f2088314b1b841858515f0b12d568b06efa17c92aee6039a35d370c58205cc",
+        "docs/content/docs/(guide)/transformations.mdx": "eb3f99882d4d34aeac820b64c573cea411fdbd4a178c0fec3c4f8d1ffc3e5677",
         "docs/content/docs/api/groups.mdx": "da811fbd3e93e3d2fc4705bb607bf2a3cba4e246d10b2c8b9d8369ce0a79f5c6",
-        "skills/groups/SKILL.md": "41626a257b699607e1172b307fdc26485a8b6d9d607ac96636b2c310a6f85f4c",
+        "skills/groups/SKILL.md": "72f3661550ad7603ee395e493e606d729940e36213e6e0e5dac9b3423db135c9",
         "skills/groups/references/group-room.md": "0415864eaa9abdb89c730d74db5b4d37216a2aea13723b5b7934e719e66c3da1",
         "skills/groups/references/open-merges.md": "905927d5500585f18aa7f64073620cca110126a91ffb8db22ead6554415c58e0",
         "skills/groups/references/two-way-lines.md": "1cd873a885adfee05ebb6dd9a54c1994d4c152e8480817776cf14f96bf1a2c33",
@@ -530,18 +530,18 @@
         "src/host/picking.ts": "3c2788023c78c7bf1ee64c31b8a8cfcccee95205db8a644537da19dcdd65a298",
         "src/host/room.ts": "c2517058a75a98a2de8bcf944d65f22517305f47e92cb02f64df866114858a4a",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
-        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
+        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
-      "outcome": "no-change",
-      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "outcome": "updated",
+      "reason": "Says which layouts move the other nodes the first time a group unfolds, and points to keepPositions of layers (PR 477).",
       "evidence": [
         "skills/groups/SKILL.md",
-        "src/types.ts"
+        "docs/content/docs/(guide)/transformations.mdx"
       ]
     },
     "skill:skills/interaction/SKILL.md": {
-      "fingerprint": "6fdea3331d6ba811fae1a6b57523f4ece3bf961f8332092b4e397c79bbe30afd",
+      "fingerprint": "ae923da82b632ad80aeaa582537469b0a16cc7b0c0c585352f36464b8eeced10",
       "snapshot": {
         "docs/content/docs/(guide)/interaction.mdx": "cef15b83d31eb3b7c227c3767d1914172e4a9ba090e571484c8a8f6074c44a2d",
         "docs/content/docs/(guide)/states.mdx": "e03cf8b445dc4a6fbf9d75b297c206627be92535da4934d6fba9984a106c0a0c",
@@ -564,27 +564,27 @@
         "src/host/selection-control.ts": "a4758724ac15b068f070e95b166994a888e5af21726a6163cf3b0f809de07a66",
         "src/host/wheel-glide.ts": "d1fe92a37e3703e3f134f775f56c1f7cd6afcca705acbc1db236c674015ff87a",
         "src/layouts/force/follow.ts": "3952fde1d1a2546477efc5b48f72c2c8749ab8e6d94d2c36c8a902ee4feca485",
-        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
+        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
-      "outcome": "updated",
-      "reason": "Default look of the focused node, how to restyle it, and an always label that holds after an earlier true (PR 470).",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "outcome": "no-change",
+      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
       "evidence": [
         "skills/interaction/SKILL.md",
-        "skills/interaction/references/keyboard.md"
+        "src/types.ts"
       ]
     },
     "skill:skills/layouts/SKILL.md": {
-      "fingerprint": "e2d704e952961b687420707d4bb032778d9e17670dc63fd2d2e258838ba4bc3a",
+      "fingerprint": "b945abb7f052cf28b244047a7e1960d944518e3a2cf01f4c724601cc1556246a",
       "snapshot": {
-        "docs/content/docs/(guide)/layout.mdx": "737ec8f8504bc9c4962290fe486ba086ce2d6c8b3f46d76b4dace6ed756ff438",
+        "docs/content/docs/(guide)/layout.mdx": "b2075c66d875c969ff5e19f94fc8763f4dd9f4d9ec351c5022b9cbafb19c2b15",
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
         "docs/content/docs/api/chains.mdx": "e2ad8f72943ce3d7275c3055568bc7adcb2ab5d956e7a710e2f93cd5bc1356d6",
         "docs/content/docs/api/force.mdx": "ff6c85dd9895b88ec9cc389b746de6a99563a9aacf855440df6e52ebae15b037",
-        "docs/content/docs/api/layouts.mdx": "3961a8ac2fe593da2fbbda4b5e74bd1a52e37c70803394e555f66051a017d370",
-        "skills/layouts/SKILL.md": "18823a40c906ba9235f64350f59f37ab51da2d7d9f09bb598bed6d8aca5d5d67",
+        "docs/content/docs/api/layouts.mdx": "d511ae74643f6752885bf1f0974aeb090b077e974fafab44181063daf8acdcc4",
+        "skills/layouts/SKILL.md": "bc38bf881aeb3a5b16c47e1978dec37406321d0962a3bdae383c37148908fc8c",
         "skills/layouts/references/chains.md": "006a575df80e6d83503f220b4b0f88e17936507d51e8fbc66d276fe8459005a3",
-        "skills/layouts/references/custom-layout.md": "e2f1c14f057afafdc9a990e89d9992628b83f58bee9ff1a93fab11eafe7be48e",
+        "skills/layouts/references/custom-layout.md": "c1818b426cec177c6cc2fb998bc4bec5751ca71a54d9d3211f108d0f364dfe4f",
         "skills/layouts/references/group-layouts.md": "728340b5fe471f3d7075b0495c216aa2db8e2b374238c3eae66a83202a61605a",
         "skills/layouts/references/layer-edges.md": "cf4118a35c5e828f80f58e6b023fb7d2cf41628ed0cfae98edd5f97f345fec8f",
         "skills/layouts/references/progress.md": "485ef4710d127c686773a8fa9963360451d2d052ef0c6b0a28a47444f9761c3a",
@@ -593,29 +593,31 @@
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
         "src/host/layout-graph.ts": "9a3e77702d6ae3653ec1fa96d33622349127a3c0cdffb5a23f19b81855483e41",
-        "src/host/layout-session.ts": "705e924dfa486a37398843a521a0b0a3ef7eceb54659b94f53951564ae98c624",
+        "src/host/layout-session.ts": "e3fa3b34ffd415a2bf00d9dc3bb869b5403df6d43dccb3d3ba26c07e38505342",
         "src/layouts/chains/index.ts": "41030338e4fb324f2bcc929c6a44abef209ec95c3df632298582ea1d5e49e6b5",
         "src/layouts/force/index.ts": "fdd7f66486ff021e95bde1b12b9fef7a75b7465aa6a663f654b4f686f65e652b",
         "src/layouts/geo.ts": "176b8a93119500fea6605c263c77c751f3c9f930ce6da3bef0966c23c30cfd00",
         "src/layouts/grid.ts": "84d0b7733ae10c00c19ef19b67382de8d78e7738bfbde913952a2ec1127af70a",
         "src/layouts/index.ts": "8057ab910e50d7191fb1f23fd443820c619fd52c77279699feb62eb918df315c",
-        "src/layouts/layers/index.ts": "dddc9ac20479827d39b18287c58772c018edff634256d11c9c0e6d90b67c29e7",
+        "src/layouts/layers/index.ts": "aedc8ca1c29c31d91850364c4e4d96f92bf4fd6afe7b690b1de0c7388cce4e9f",
         "src/layouts/placed.ts": "01287525b6af76c53405fa516621c97b78e1b7fb3e3dcbeae918ff0264899e4b",
         "src/layouts/radial.ts": "bb91ec925dc66d29f7395e2f4e39d22ef368b6edecd3a209db4b4b117843a650",
         "src/layouts/rings.ts": "462a9603139947f60645319eb30eafa639860258238960f33773fa6c8602c2a0",
         "src/layouts/scopes.ts": "2e7d90ccf753d92f1682bd5c90af14dac9b6205e662bb1a174b40c6303e19a89",
-        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
+        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
-      "outcome": "no-change",
-      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "outcome": "updated",
+      "reason": "Teaches keepPositions of layers and graph.placed of a custom layout (PR 474 and 476), and which layouts move the other nodes when a group unfolds (PR 477).",
       "evidence": [
         "skills/layouts/SKILL.md",
+        "skills/layouts/references/custom-layout.md",
+        "src/layouts/layers/index.ts",
         "src/types.ts"
       ]
     },
     "skill:skills/map/SKILL.md": {
-      "fingerprint": "bdd7ccfbdbb983f256ec03c1e7a32e002d3b6a008c6ac36bf3405bd9eab45ffd",
+      "fingerprint": "af4b0e686758fc56f28968ea56a615a7cd9e6d8bfa74c202826381e582ee42f0",
       "snapshot": {
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
@@ -634,37 +636,37 @@
         "src/map/react.tsx": "e8f8e65a7a551a1e0849bb46228f1892ffd852d54671a0bcb0ddec3ec911b2f3",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303",
+        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
       "outcome": "no-change",
-      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
+      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
       "evidence": [
         "skills/map/SKILL.md",
         "src/types.ts"
       ]
     },
     "skill:skills/multilayer/SKILL.md": {
-      "fingerprint": "60404a2d187a98875755dbee3fd2f308f2a42e672d4239b02052f3f56eb3aac0",
+      "fingerprint": "6b12827cfa2c280e91ae3f90bb59113aec943de23370479c28c032d65f10c124",
       "snapshot": {
         "docs/content/docs/(guide)/multilayer.mdx": "188a4d9a20bf58bee98dfe181f11f42083d5dff19e11b23aa3d6632db450cbca",
         "docs/content/docs/api/support.mdx": "4289ed748764c7ac8ab7a04b7b577def3f58bcf1c13b6e9980d5f6e3c8f7c79e",
         "skills/multilayer/SKILL.md": "8bc874cb09b55de590f6f25326e2c360d6b6990b8fe661e8798c869ee1167b2d",
         "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
         "src/support.ts": "447f57be80e2a3915d79cbda6bed07c747ced73d2d754528bbc7a4c97aba3a83",
-        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
+        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
       "outcome": "no-change",
-      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
+      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
       "evidence": [
         "skills/multilayer/SKILL.md",
         "src/types.ts"
       ]
     },
     "skill:skills/paths/SKILL.md": {
-      "fingerprint": "fdd56cb293d1fd2eedb6bffd02851e05f66892d1c41a67a2b479579eaf9c18d5",
+      "fingerprint": "6ed224bf5248f1888b3011628f5da050b9bec5f9d373bc02bb08f5d4b88f4263",
       "snapshot": {
         "docs/content/docs/(guide)/analysis.mdx": "43806fae9759edda6ac67efb7235e6609260d9f61012479d7a230fc9f8e882a4",
         "docs/content/docs/(guide)/paths.mdx": "79762b1900e766831d6f3945c9c0c53d9155a91f59458ef9cd43099284fd2790",
@@ -676,19 +678,19 @@
         "skills/paths/references/ways-out.md": "3b459b9e28268f3f118e0669b664a2dba94901fc4dd6793f65eb3bd86e257722",
         "src/analysis/index.ts": "8915b4d517b85dae440469da5cfdc6b07484a832cea6d7568e0a3876ec3bcfbd",
         "src/paths.ts": "3752269ca343c394695cf0b355230b212653f3c9882a8b87754832b1a489c9d0",
-        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303",
+        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
       "outcome": "no-change",
-      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
+      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
       "evidence": [
         "skills/paths/SKILL.md",
         "src/types.ts"
       ]
     },
     "skill:skills/styling/SKILL.md": {
-      "fingerprint": "69120891670be9ddda7b8f78f4933fd465bd86c2c4b30d1c0d192bb4aa3095ac",
+      "fingerprint": "f545f5a5d2213d43acc248756e4fc2ff93c0b7b4680fcd965c52d31e42c4d4a0",
       "snapshot": {
         "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
         "docs/content/docs/(guide)/labels.mdx": "04854fecf1fced53c7f68830a98a48f06bd174b6dc4b0e32528ff0c68d96a946",
@@ -710,14 +712,14 @@
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
         "src/theme/theme.css": "e5964d13c844f3eff7782346b2bd2a40c61e612e09bc1174b260902c84410d41",
         "src/theme/tokens.ts": "9f2fccbd1edade262fdeaabb7944a9bcb66107ff7a3608cf8045b6be68be2827",
-        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
+        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
       "outcome": "no-change",
-      "reason": "The new ring and label belong to the focused state, covered by the interaction skill (PR 470). The label thresholds and the always value are described as they work.",
+      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
       "evidence": [
         "skills/styling/SKILL.md",
-        "src/theme/tokens.ts"
+        "src/types.ts"
       ]
     },
     "skill:skills/tanstack-db/SKILL.md": {
@@ -760,7 +762,7 @@
       ]
     },
     "skill:skills/time/SKILL.md": {
-      "fingerprint": "beab7b44fa79dfcdac0d96d53b4775a1b123b8ac02be60cced2fa4a5e34480b7",
+      "fingerprint": "6657b26d2d5e4ec6d51729feefb567c917e27825e555ba87194bd7b602522339",
       "snapshot": {
         "docs/content/docs/(guide)/time.mdx": "ead73e3680d88fb2b916273454080c5ce4d917a06dbbe5935f847a64d4ffab1d",
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
@@ -779,11 +781,11 @@
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "e697477c9651ad2e7cffbdb1ffceffdc6993b8b8d4f2d6dafaae235eee4bf4ff",
-        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
+        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
       "outcome": "no-change",
-      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
+      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
       "evidence": [
         "skills/time/SKILL.md",
         "src/types.ts"
@@ -830,7 +832,7 @@
       ]
     },
     "skill:skills/view/SKILL.md": {
-      "fingerprint": "4f73c2689731cd6eb967aa95d109279d4bcf89e0ef4bff61a90e497c245e520d",
+      "fingerprint": "ec925e03c10f8af766ab4b95b8493e0b0b92856f7d28c9f9c9c795b061bae61e",
       "snapshot": {
         "docs/content/docs/(guide)/view.mdx": "7aafe9c99d9cbcc386f8afce9593080ed7523a85507e9526b146a5b1385ec7fc",
         "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
@@ -853,11 +855,11 @@
         "src/tilt/gesture.ts": "065d232c2c99967cc561b724b0acbb1ff7faf8411b8ccac042fed85b37451470",
         "src/tilt/index.ts": "71c030e3b4251aafa88be14d63e9764a65366a23d98d78785609d15ceeeb2b4e",
         "src/tilt/options.ts": "20330519400411108c96dde979fcbc6e1c6ea20dec6a7a6ec83874b2cc215b92",
-        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
+        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
       "outcome": "no-change",
-      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
+      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
       "evidence": [
         "skills/view/SKILL.md",
         "src/types.ts"
@@ -1229,7 +1231,7 @@
       ]
     },
     "skill:skills/shapes/SKILL.md": {
-      "fingerprint": "2b69bc9688271f3f29c1f727346f66a1e245877e3d2c2e8dcd1563e6407776eb",
+      "fingerprint": "bd76f05382cc17f767402cdfb8cdef316fa245129d3bff54c4104b04d741715d",
       "snapshot": {
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/shapes.mdx": "00113d85975aa2f5b70623bb0de196987c684ea7c2547904d6b3b4ddd8a7ac19",
@@ -1248,11 +1250,11 @@
         "src/shapes/read.ts": "f8e38144e04dab502752e9ef1e45a8e001ffb81155ddf85c56665c345eabf3c0",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
+        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
       "outcome": "no-change",
-      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
+      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
       "evidence": [
         "skills/shapes/SKILL.md",
         "src/types.ts"
@@ -3071,15 +3073,15 @@
       ]
     },
     "source:src/layouts/layers/order.ts": {
-      "fingerprint": "cab8266bb069259578b3839e82c2dc2868b7aa4ee69b40767d4ffdf8ea412339",
+      "fingerprint": "451086efed366d5df4e2ac298e779ca4e159be5982f6dc1e1c98124b523fd08f",
       "snapshot": {
-        "src/layouts/layers/order.ts": "7d734e50bcecf1f47cd44f6a0e2dcbf00332fc882a3603e4e669702342374885"
+        "src/layouts/layers/order.ts": "a8be9165b6094c75a2fa705232984c55cd4d8b1a444778f24a9cbcbbe89b3ddb"
       },
-      "head": "9383a257a4afd650d6708aeabe79f00f8dae8919",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
       "outcome": "no-change",
-      "reason": "Internal module of layers, changed for edge spans, weights and last-layer nodes (PR 306); its public effect is taught by layouts (references/layer-edges.md).",
+      "reason": "Internal change for the keepPositions option of layers (PR 474 and 476). Without the option the positions are the same.",
       "evidence": [
-        "Diff of src/layouts/layers/order.ts since 0.38.0 read"
+        "src/layouts/layers/order.ts"
       ]
     },
     "source:src/layouts/layers/place.ts": {
@@ -3107,15 +3109,15 @@
       ]
     },
     "source:src/layouts/layers/relax.ts": {
-      "fingerprint": "c6eb55af14c0600284d80914554c38d9143d831c4e24f787fbceacf024820420",
+      "fingerprint": "ebd5b9a1aa93f7c1d2f3b9d65869c9497e2627a971b6578147d3891855aafb71",
       "snapshot": {
-        "src/layouts/layers/relax.ts": "8cdcecce49612fae0e02216f5fb6636dbd2b52fc3c1a27d02e4b45aed888deef"
+        "src/layouts/layers/relax.ts": "052676d4d46177e1a6845af5b12c65ff4f6320296a5530097c29a5a5d6e070c0"
       },
-      "head": "9383a257a4afd650d6708aeabe79f00f8dae8919",
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
       "outcome": "no-change",
-      "reason": "Internal module of layers, changed for edge spans, weights and last-layer nodes (PR 306); its public effect is taught by layouts (references/layer-edges.md).",
+      "reason": "Internal change for the keepPositions option of layers (PR 474 and 476). Without the option the positions are the same.",
       "evidence": [
-        "Diff of src/layouts/layers/relax.ts since 0.38.0 read"
+        "src/layouts/layers/relax.ts"
       ]
     },
     "source:src/layouts/layers/simplex.ts": {
@@ -3908,6 +3910,54 @@
       "reason": "Internal change for speed (PR 463 to 466), with no change of the public API or of the picture.",
       "evidence": [
         "src/webgl/mark-slices.ts"
+      ]
+    },
+    "source:src/layouts/layers/keep-nested.ts": {
+      "fingerprint": "8b9c3b97483d4c110efc7b7ec14269a5c6af25edd2771bdcf0b5d27b4c979b6b",
+      "snapshot": {
+        "src/layouts/layers/keep-nested.ts": "f54365036754405e686c41dcad8424e15f598fe1f158742d1037976d769cc063"
+      },
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "outcome": "no-change",
+      "reason": "New internal file behind the keepPositions option of layers, for graphs with unfolded groups (PR 476). The layouts skill teaches the option.",
+      "evidence": [
+        "src/layouts/layers/keep-nested.ts"
+      ]
+    },
+    "source:src/layouts/layers/keep.ts": {
+      "fingerprint": "a994bde105511439669ce770b0b46a8e7f24b27637d761460b86b480e974a109",
+      "snapshot": {
+        "src/layouts/layers/keep.ts": "b0da1faefcb14fa4f1c9cbb72a763e0e95c78e83c2ba0effe1898a07485df291"
+      },
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "outcome": "no-change",
+      "reason": "New internal file behind the keepPositions option of layers (PR 474 and 476). The layouts skill teaches the option.",
+      "evidence": [
+        "src/layouts/layers/keep.ts"
+      ]
+    },
+    "source:src/layouts/layers/pack.ts": {
+      "fingerprint": "79b69ca9b1e84448e55c25e06847a250f1685dada7e3908ac553a884fa74b34f",
+      "snapshot": {
+        "src/layouts/layers/pack.ts": "15acfc7c9f3ff1d054009029ecf5f47b86861f2cd867566b71d67a7efa4c1b3b"
+      },
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "outcome": "no-change",
+      "reason": "The packing of components in a file of its own, for the keepPositions option of layers (PR 474 and 476). Without the option the positions are the same.",
+      "evidence": [
+        "src/layouts/layers/pack.ts"
+      ]
+    },
+    "source:src/layouts/layers/spacing.ts": {
+      "fingerprint": "5df1c476bd38280816118a5c0830d4069b515be9a37d062fd1fa335d3dc8977c",
+      "snapshot": {
+        "src/layouts/layers/spacing.ts": "5456660a34546ca216f3ee71690ee030b1e730e65f07ecd0837b329af3f6e6df"
+      },
+      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "outcome": "no-change",
+      "reason": "New internal file behind the keepPositions option of layers, for graphs with unfolded groups (PR 476). The layouts skill teaches the option.",
+      "evidence": [
+        "src/layouts/layers/spacing.ts"
       ]
     }
   }
