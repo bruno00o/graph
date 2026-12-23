@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.9.2](https://github.com/bruno00o/graph/compare/1.9.1...1.9.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* bring shapes back to where a live gesture found them ([#440](https://github.com/bruno00o/graph/issues/440)) ([67a4603](https://github.com/bruno00o/graph/commit/67a4603d9be44e35870c287f2f05742de742a1e7))
+* click and select only the edges left in a merged edge ([#452](https://github.com/bruno00o/graph/issues/452)) ([b51b289](https://github.com/bruno00o/graph/commit/b51b28999656d131e5f82bf89d88c65b63417f85))
+* create, move and remove the window of a timeline with the keyboard alone ([#460](https://github.com/bruno00o/graph/issues/460)) ([2f0331c](https://github.com/bruno00o/graph/commit/2f0331c254c759d9cc8dd9850c871bbc73ef7212))
+* drop the paths of replaced edges and go on when a port fails to stop ([#448](https://github.com/bruno00o/graph/issues/448)) ([3f811eb](https://github.com/bruno00o/graph/commit/3f811eb699efd2f403cfcd5c088b6eb63d6a3b75))
+* find bridges while the graph keeps changing ([#447](https://github.com/bruno00o/graph/issues/447)) ([6dce570](https://github.com/bruno00o/graph/commit/6dce5705ba0cf2b5e0f54fb83b5c6fe3e258665a))
+* give the controls of the legend and the timeline a target of 24 pixels ([#461](https://github.com/bruno00o/graph/issues/461)) ([ce9c6c8](https://github.com/bruno00o/graph/commit/ce9c6c80abeea448f9f7130e9bf87a4868f5831c))
+* keep a node in place when its layout gives a position that is not finite ([#446](https://github.com/bruno00o/graph/issues/446)) ([533d768](https://github.com/bruno00o/graph/commit/533d7686fb9a1e9c07a73bc0cba2a096fc313d22))
+* keep the colors of a graph apart and readable when the system forces colors ([#455](https://github.com/bruno00o/graph/issues/455)) ([88d09bf](https://github.com/bruno00o/graph/commit/88d09bf4b04b3890cf9fa1a8d3fabd360ad9ad38))
+* lay out the other nodes when a layout option throws on one ([#441](https://github.com/bruno00o/graph/issues/441)) ([983a0dd](https://github.com/bruno00o/graph/commit/983a0dd589f8221cb4166072a637a2d4262ed488))
+* let tab enter a preview opened by the keyboard focus ([#457](https://github.com/bruno00o/graph/issues/457)) ([4e9b441](https://github.com/bruno00o/graph/commit/4e9b44141c79416be54d0516cda9b622bc10ef0d))
+* outline the graph again when no node keeps the keyboard focus ([#458](https://github.com/bruno00o/graph/issues/458)) ([de078fe](https://github.com/bruno00o/graph/commit/de078fe4c59a3bb5370b6c09ed265b2b59bb1c1d))
+* read dot numbers of more than 64 characters ([#445](https://github.com/bruno00o/graph/issues/445)) ([9072ae6](https://github.com/bruno00o/graph/commit/9072ae65f71d4bce708b6d94c797cd49f9039f2c))
+* read files with many subgraphs, attributes, issues or columns in linear time ([#444](https://github.com/bruno00o/graph/issues/444)) ([fcb1083](https://github.com/bruno00o/graph/commit/fcb108320ae10a3b2f9230455eb1d9da506f0f43))
+* read timeline and minimap colors as colors only ([#443](https://github.com/bruno00o/graph/issues/443)) ([b447d5a](https://github.com/bruno00o/graph/commit/b447d5a2da917aaf3910f398f03543a489fa9aa9))
+* report a look or an aggregated edge that throws once ([#450](https://github.com/bruno00o/graph/issues/450)) ([30253ab](https://github.com/bruno00o/graph/commit/30253abfab3a50f19cb4e845bb29de6629c92e77))
+* show the label of a large node whose center is off screen ([#451](https://github.com/bruno00o/graph/issues/451)) ([71c1574](https://github.com/bruno00o/graph/commit/71c1574c2ef3ea9f18861f9028b76014814d6c47))
+* stop a layout run from a handler of its start ([#449](https://github.com/bruno00o/graph/issues/449)) ([a384a74](https://github.com/bruno00o/graph/commit/a384a743e310977f8647895718fb24e28de9151a))
+* wait for edge paths after a move in settled ([#442](https://github.com/bruno00o/graph/issues/442)) ([8bcd38b](https://github.com/bruno00o/graph/commit/8bcd38bbda9fc842cd2a653159d81ba931c43411))
+* write attributes of any name and keep very deeply nested csv lists as text ([#439](https://github.com/bruno00o/graph/issues/439)) ([d0a4dc8](https://github.com/bruno00o/graph/commit/d0a4dc8675a689a96295ac047016be3b0eb99de8))
+
 ## [1.9.1](https://github.com/bruno00o/graph/compare/1.9.0...1.9.1) (2026-12-22)
 
 
