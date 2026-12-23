@@ -188,6 +188,7 @@ timeline.play()
 - Actions: `set`, `brush(a, b)`, `move(by)`, `nudge(end, count)`, `step(count)`, `clear`, `zoom(factor, at)`, `pan`, `fit`, `play`, `pause`, `toggle`, `update(options)`, `destroy`.
 - `mountTimeline` options: `labels` (accessible names: `play`, `start`, `end`, `window`, and `range(start, end)`), `ariaLabel`, `format(time, unit, use)`, `height` (48), `wheel` (zoom and pan the bar), `snap` (ends snap to bins, Alt frees them).
 - The timeline writes no text of its own: give `labels`. Ticks are written in the language of the page (`<html lang>`), or by your `format`.
+- By keyboard, the first arrow key on the bar creates the window, the arrows move it, and Delete or Backspace removes it.
 - Bins follow the local calendar (a day, a week starting Monday, a month, a year or a multiple). Elements without a time are not counted, and one with several periods counts once in a bin.
 - Destroying the graph destroys its timelines. `timeline.destroy()` leaves the window where it is, and `view.destroy()` removes the element only.
 

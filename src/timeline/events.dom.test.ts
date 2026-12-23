@@ -300,7 +300,8 @@ describe('mountTimeline with events', () => {
     document.body.append(view.element)
     const cursor = view.element.querySelector<HTMLElement>('[data-part=cursor]')
     const legend = view.element.querySelector<HTMLElement>('[data-part=kinds]')
-    expect(cursor?.hidden).toBe(true)
+    expect(cursor?.hidden).toBe(false)
+    expect(cursor?.style.pointerEvents).toBe('none')
     expect(legend?.hidden).toBe(false)
     expect(legend?.getAttribute('aria-label')).toBe('Sortes')
     const colors = new Set(

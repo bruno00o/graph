@@ -270,6 +270,78 @@ describe('mountTimeline', () => {
     timeline.destroy()
   })
 
+  it('creates, moves and removes the window with the keyboard alone', () => {
+    const graph = mount()
+    const timeline = createTimeline(graph, { bins: 50 })
+    const view = mountTimeline(timeline, {
+      labels: { window: 'Période' },
+      format: (time, unit, use) => `${use}:${unit}:${(time - origin) / day}`,
+    })
+    document.body.append(view.element)
+    const part = (name: string) => view.element.querySelector(`[data-part=${name}]`) as HTMLElement
+    const press = (key: string) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      document.activeElement?.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    const both = part('window')
+    const { bins } = timeline.store.state
+    const last = bins[bins.length - 1]
+    expect(both.hidden).toBe(false)
+    expect(both.style.pointerEvents).toBe('none')
+    expect(both.getAttribute('aria-label')).toBe('Période')
+    expect(both.getAttribute('aria-valuetext')).toBe('value:day:0, value:day:41')
+    both.focus()
+    expect(press('Delete')).toBe(false)
+    expect(press('ArrowRight')).toBe(true)
+    expect(graph.time.get()).toEqual({ start: bins[0]?.start, end: bins[0]?.end })
+    expect(both.style.pointerEvents).toBe('')
+    expect(both.style.cursor).toBe('grab')
+    press('ArrowRight')
+    expect(graph.time.get()).toEqual({ start: bins[1]?.start, end: bins[1]?.end })
+    expect(press('Delete')).toBe(true)
+    expect(graph.time.get()).toBeNull()
+    expect(document.activeElement).toBe(both)
+    press('End')
+    expect(graph.time.get()).toEqual({ start: last?.start, end: last?.end })
+    part('end').focus()
+    press('Backspace')
+    expect(graph.time.get()).toBeNull()
+    expect(document.activeElement).toBe(both)
+    view.destroy()
+    timeline.destroy()
+  })
+
+  it('creates and removes the moment of an instant timeline with the keyboard alone', () => {
+    const graph = mount()
+    const timeline = createTimeline(graph, { bins: 50, instant: true })
+    const view = mountTimeline(timeline, { labels: { cursor: 'Moment' } })
+    document.body.append(view.element)
+    const cursor = view.element.querySelector('[data-part=cursor]') as HTMLElement
+    const press = (key: string) =>
+      cursor.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    expect(cursor.hidden).toBe(false)
+    expect(view.element.querySelector<HTMLElement>('[data-part=window]')?.hidden).toBe(true)
+    const start = timeline.store.state.extent?.start
+    press('ArrowRight')
+    expect(graph.time.get()).toEqual({ start, end: start })
+    expect(cursor.style.width).toBe('12px')
+    press('Delete')
+    expect(graph.time.get()).toBeNull()
+    expect(cursor.hidden).toBe(false)
+    view.destroy()
+    timeline.destroy()
+  })
+
+  it('has no slider without a time to show', () => {
+    const timeline = createTimeline({ events: [] })
+    const view = mountTimeline(timeline)
+    const sliders = [...view.element.querySelectorAll<HTMLElement>('[role=slider]')]
+    expect(sliders.every((slider) => slider.hidden)).toBe(true)
+    view.destroy()
+    timeline.destroy()
+  })
+
   it('zooms by lines of the wheel and by a pinch on the bar', () => {
     const graph = mount()
     const timeline = createTimeline(graph, { bins: 50 })
