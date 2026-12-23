@@ -39,6 +39,10 @@ function find(selector: string, media: string | null = null): Block {
 
 const light = find(':root, .light, [data-theme="light"]')
 const dark = find('.dark, [data-theme="dark"]')
+const forced = find(
+  ':root, .light, .dark, [data-theme="light"], [data-theme="dark"]',
+  '(forced-colors: active)',
+)
 const system = find(':root:not(.light):not([data-theme="light"])', '(prefers-color-scheme: dark)')
 
 describe('theme.css', () => {
@@ -72,5 +76,31 @@ describe('theme.css', () => {
   it('keeps the font out of the light block so a nested light theme keeps an override', () => {
     expect(light.declarations.has('--graph-font')).toBe(false)
     expect(find(':root').declarations.has('--graph-font')).toBe(true)
+  })
+
+  it('draws every token but the categories in system colors when colors are forced', () => {
+    const tokens = [...light.declarations.keys()].filter((name) => name.startsWith('--graph-'))
+    const structural = tokens.filter((name) => !name.startsWith('--graph-cat-'))
+    expect([...forced.declarations.keys()].sort()).toEqual([...structural, 'color-scheme'].sort())
+    for (const name of structural) {
+      expect(forced.declarations.get(name)).toMatch(
+        /(Canvas|CanvasText|Highlight|HighlightText|transparent)\b.* !important$/,
+      )
+    }
+  })
+
+  it('takes the categories of the system scheme when colors are forced, whatever the page', () => {
+    const categories = (block: Block) =>
+      [...block.declarations].filter(([name]) => name.startsWith('--graph-cat-'))
+    const inLight = find(
+      '.dark, [data-theme="dark"]',
+      '(forced-colors: active) and (prefers-color-scheme: light)',
+    )
+    const inDark = find(
+      ':root, .light, [data-theme="light"]',
+      '(forced-colors: active) and (prefers-color-scheme: dark)',
+    )
+    expect([...inLight.declarations]).toEqual(categories(light))
+    expect([...inDark.declarations]).toEqual(categories(dark))
   })
 })
