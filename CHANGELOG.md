@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.9.3](https://github.com/bruno00o/graph/compare/1.9.2...1.9.3) (2026-12-23)
+
+
+### Performance Improvements
+
+* compile shaders together so that the first graph shows sooner ([#463](https://github.com/bruno00o/graph/issues/463)) ([948ebf2](https://github.com/bruno00o/graph/commit/948ebf27ecf428d9402fc13b2f145077f7cfe6b5))
+* draw curved, bundled and globe edges once however many marks there are ([#465](https://github.com/bruno00o/graph/issues/465)) ([0c7d942](https://github.com/bruno00o/graph/commit/0c7d9421b667fae0a9c9a96d24a85579c61755b6))
+* draw only the living elements of each mark ([#464](https://github.com/bruno00o/graph/issues/464)) ([2385a08](https://github.com/bruno00o/graph/commit/2385a08ac5e62c620cac1a59e9bcf07c405ea96b))
+* keep the index of the keys when an array lists them in the same order ([#466](https://github.com/bruno00o/graph/issues/466)) ([6c0f4cd](https://github.com/bruno00o/graph/commit/6c0f4cdacf7a6feab2a24788c57a8a2fd9a9ed42))
+
 ## [1.9.2](https://github.com/bruno00o/graph/compare/1.9.1...1.9.2) (2026-12-23)
 
 
