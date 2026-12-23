@@ -224,7 +224,8 @@ console.log(completed)
 
 The promise:
 
-- `true` when the run ends, `false` when it is stopped, aborted or replaced, when the graph is destroyed or when the layout throws. A throw goes to `reportError` and to the `error` of `layoutend`, and nodes stay where they were.
+- `true` when the run ends, `false` when it is stopped, aborted or replaced, when the graph is destroyed or when the layout throws. A throw goes to the `error` of `layoutend` and to `reportError`, or `console.error` in Node, Deno and Bun, and nodes stay where they were.
+- A function option (`order`, `rank`, `longitude`, `edgeWeight`, `exits`, the function of `placed`) that throws on an item does not fail the run: the item counts as one without a value, last for `order` and `rank`, and the error is reported once.
 - It rejects when there is no layout to run, on a map, or when an option is not valid.
 
 `graph.store.get().layout` holds `running` and `progress`, and `layoutstart` and `layoutend` fire around a run: a typed progress bar is in [references/progress.md](references/progress.md).

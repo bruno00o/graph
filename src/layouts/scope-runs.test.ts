@@ -59,6 +59,29 @@ describe('sliced', () => {
     expect(ends).toEqual([Float32Array.of(1, 2)])
   })
 
+  it('goes on with the next tasks when one throws, and reports its error', async () => {
+    const written: unknown[] = []
+    vi.spyOn(console, 'error').mockImplementation((error: unknown) => {
+      written.push(error)
+    })
+    const failure = new Error('boom')
+    const done: string[] = []
+    sliced({
+      step() {
+        throw failure
+      },
+    })
+    sliced({
+      step() {
+        done.push('next')
+        return true
+      },
+    })
+    await Promise.resolve()
+    expect(done).toEqual(['next'])
+    expect(written).toEqual([failure])
+  })
+
   it('hands the error of an instant run to the fail of its listener, and nothing else', async () => {
     const reported: unknown[] = []
     vi.stubGlobal('reportError', (error: unknown) => reported.push(error))
@@ -79,8 +102,10 @@ describe('sliced', () => {
   })
 
   it('ends an instant run with the positions it started from when its computation throws', async () => {
-    const reported: unknown[] = []
-    vi.stubGlobal('reportError', (error: unknown) => reported.push(error))
+    const written: unknown[] = []
+    vi.spyOn(console, 'error').mockImplementation((error: unknown) => {
+      written.push(error)
+    })
     const failure = new Error('boom')
     const ends: Float32Array[] = []
     instantRun(
@@ -91,7 +116,7 @@ describe('sliced', () => {
       { progress() {}, end: (xy) => ends.push(xy) },
     )
     await Promise.resolve()
-    expect(reported).toEqual([failure])
+    expect(written).toEqual([failure])
     expect(ends).toEqual([Float32Array.of(3, 4)])
   })
 })

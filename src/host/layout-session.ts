@@ -3,6 +3,7 @@ import { checkLists, type StringCheck, stringCheck } from '../core/key-list'
 import { type ArrangedPlaces, sameLayout, scopeEngine } from '../core/layout-scopes'
 import type { Positions } from '../core/positions'
 import type { Projection } from '../core/projection'
+import { reportReading } from '../core/report'
 import type { Scene } from '../core/scene'
 import type { Bounds } from '../core/view'
 import { dev } from '../dev'
@@ -30,7 +31,6 @@ import type {
   SurfaceCapabilities,
 } from './graph-instance'
 import { checkDuration, checkFit } from './inputs'
-import { report } from './isolate'
 import { type KeyedScope, keyedLayoutGraph, layoutGraph } from './layout-graph'
 import { positionEvent } from './position-event'
 import type { PositionMotion } from './position-motion'
@@ -915,7 +915,7 @@ export class LayoutHost {
       },
       fail: (error) => {
         if (this.session === current) this.#finish(current, false, { error })
-        report(error)
+        reportReading(error)
       },
     }
   }
@@ -979,7 +979,7 @@ export class LayoutHost {
       else run.stop()
     } catch (error) {
       this.#finish(current, false, { error })
-      report(error)
+      reportReading(error)
     }
     return true
   }

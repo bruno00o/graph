@@ -1,4 +1,3 @@
-import { toAccessor } from '../core/accessor'
 import { isCoordinate } from '../core/coordinate'
 import { projectLatitude, projectLongitude } from '../core/geo'
 import { groupGap, separateGroups } from '../core/group-separation'
@@ -7,6 +6,7 @@ import { slotsOf } from '../core/layout-slots'
 import { offsetAt } from '../core/spread'
 import type { Channel, GeoPoint, Layout, LayoutGraph } from '../types'
 import { CellTable, Occupancy } from './occupancy'
+import { reader, sortNodes } from './readers'
 import { degrees, instant, isPlain, movers, type NodeOrder } from './shared'
 
 /** Options of `geo`. */
@@ -258,16 +258,20 @@ function radiusAt(graph: LayoutGraph, index: number): number {
   return r > 0 && Number.isFinite(r) ? r : 0
 }
 
-function comparer<T>(
+function sorter<T>(
   graph: LayoutGraph<T>,
   order: NodeOrder<T> | undefined,
-): ((a: number, b: number) => number) | null {
+): ((group: Int32Array) => void) | null {
   if (order === 'degree') {
     const degree = degrees(graph)
-    return (a, b) => (degree[b] ?? 0) - (degree[a] ?? 0) || a - b
+    return (group) => {
+      group.sort((a, b) => (degree[b] ?? 0) - (degree[a] ?? 0) || a - b)
+    }
   }
   if (!order) return null
-  return (a, b) => order(graph.datum(a) as T, graph.datum(b) as T) || a - b
+  return (group) => {
+    sortNodes(graph, group, order)
+  }
 }
 
 function adjacency(graph: LayoutGraph): { start: Int32Array; next: Int32Array } {
@@ -397,7 +401,7 @@ interface Spread {
   readonly scale: number
   readonly typical: number
   readonly spacing: number
-  readonly compare: ((a: number, b: number) => number) | null
+  readonly sort: ((group: Int32Array) => void) | null
 }
 
 function spreadPlaces(
@@ -408,7 +412,7 @@ function spreadPlaces(
   xy: Float32Array,
   strays: number[],
 ): void {
-  const { places, middle, scale, typical, spacing, compare } = spread
+  const { places, middle, scale, typical, spacing, sort } = spread
   const { start, members } = places
   const crowd = crowdOf(places, scale, (typical + spacing) * crowdCell)
   const sizeOf = (id: number) => (start[id + 1] ?? 0) - (start[id] ?? 0)
@@ -422,7 +426,7 @@ function spreadPlaces(
       strays.push(...group)
       continue
     }
-    if (compare && group.length > 1) group.sort(compare)
+    if (sort && group.length > 1) sort(group)
     let largest = 0
     for (const index of group) largest = Math.max(largest, radiusAt(graph, index) * 2)
     group.forEach((index, at) => {
@@ -440,8 +444,8 @@ function spreadPlaces(
  * ends at once, and nodes glide to their place.
  */
 export function geo<T = unknown>(options: GeoOptions<T> = {}): Layout<T> {
-  const readLongitude = toAccessor<T, unknown>(options.longitude ?? 'longitude')
-  const readLatitude = toAccessor<T, unknown>(options.latitude ?? 'latitude')
+  const readLongitude = reader<T>(options.longitude ?? 'longitude')
+  const readLatitude = reader<T>(options.latitude ?? 'latitude')
   return instant(
     'geo',
     options,
@@ -499,7 +503,7 @@ export function geo<T = unknown>(options: GeoOptions<T> = {}): Layout<T> {
             : fittedScale(places, typical + spacing),
         typical,
         spacing,
-        compare: comparer(graph as LayoutGraph<T>, options.order),
+        sort: sorter(graph as LayoutGraph<T>, options.order),
       }
       spreadPlaces(graph, spread, occupancy, placed, xy, strays)
       if (strays.length > 0) {

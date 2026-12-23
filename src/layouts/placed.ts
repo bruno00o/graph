@@ -1,5 +1,6 @@
 import { isCoordinate } from '../core/coordinate'
 import type { Key, Layout, Point } from '../types'
+import { attempt } from './readers'
 import { instant } from './shared'
 
 /**
@@ -38,6 +39,7 @@ function meanOf<T>(
  * nodes glide to their place.
  */
 export function placed<T = unknown>(positions: PlacedPositions<T>): Layout<T> {
+  const place = typeof positions === 'function' ? attempt(positions) : null
   const entries =
     typeof positions === 'function'
       ? null
@@ -45,8 +47,8 @@ export function placed<T = unknown>(positions: PlacedPositions<T>): Layout<T> {
         ? (positions as ReadonlyMap<Key, Point>)
         : new Map<Key, Point>(positions)
   const read = (datum: T, key: Key | undefined): Point | null | undefined => {
-    if (entries) return key === undefined ? undefined : entries.get(key)
-    return (positions as (datum: T) => Point | null | undefined)(datum)
+    if (place) return place(datum)
+    return key === undefined ? undefined : entries?.get(key)
   }
   return instant(
     'placed',

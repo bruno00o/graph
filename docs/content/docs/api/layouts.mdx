@@ -71,7 +71,7 @@ With `rank`, the layers come from the data instead of the edges, and the rest of
 type NodeOrder<T> = 'degree' | ((a: T, b: T) => number)
 ```
 
-`'degree'` puts the nodes with the most edges first. A function compares the items of two nodes, as given to `nodes()`; ties keep the internal order. `T` is the item type of the node marks. `graph.layout.run` infers it from the definition; inside `defineGraph`, pass it as the type argument of `grid`, `rings` or `geo`, or annotate a parameter. The same goes for the `rank` of `layers` and the function given to `placed`.
+`'degree'` puts the nodes with the most edges first. A function compares the items of two nodes, as given to `nodes()`; ties keep the internal order, and an item it [throws on](/docs/data#an-option-that-throws) goes last. `T` is the item type of the node marks. `graph.layout.run` infers it from the definition; inside `defineGraph`, pass it as the type argument of `grid`, `rings` or `geo`, or annotate a parameter. The same goes for the `rank` of `layers` and the function given to `placed`.
 
 ## grid
 

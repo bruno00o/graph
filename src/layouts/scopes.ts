@@ -8,7 +8,7 @@ import {
   type ScopeRequest,
   sameLayout,
 } from '../core/layout-scopes'
-import { report } from '../host/isolate'
+import { reportReading } from '../core/report'
 import type {
   Key,
   Layout,
@@ -578,7 +578,7 @@ class Composite implements LayoutRun {
       },
       fail: (error) => {
         if (this.#stopped || ended) {
-          report(error)
+          reportReading(error)
           return
         }
         close()
@@ -601,7 +601,7 @@ class Composite implements LayoutRun {
       }
     } catch (error) {
       close()
-      if (this.#stopped) report(error)
+      if (this.#stopped) reportReading(error)
       else this.#fail(error)
     }
     return true
