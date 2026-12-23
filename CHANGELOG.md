@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.11.0](https://github.com/bruno00o/graph/compare/1.10.0...1.11.0) (2026-12-23)
+
+
+### Features
+
+* keep nodes in place in layers when a group unfolds ([#476](https://github.com/bruno00o/graph/issues/476)) ([becf840](https://github.com/bruno00o/graph/commit/becf840f3787bebd457ac24bb101a2f1e1dd63ac))
+* keep placed nodes where they are when others arrive in layers ([#474](https://github.com/bruno00o/graph/issues/474)) ([b2ef9ff](https://github.com/bruno00o/graph/commit/b2ef9ffb4a4f95e541314b2be1756b48b811d71c))
+
 ## [1.10.0](https://github.com/bruno00o/graph/compare/1.9.3...1.10.0) (2026-12-23)
 
 
