@@ -11,6 +11,7 @@ import type {
   SourceChange,
 } from '../types'
 import { createGraphModel } from './graph-model'
+import type { KeyMap } from './key-map'
 import { SourceTable } from './source-table'
 
 type Item = { id: string; group: string }
@@ -80,6 +81,59 @@ describe('SourceTable', () => {
     commit(table, [nodes(data)])
     expect(table.sole()).not.toBeNull()
     expect(table.pendingCount).toBe(10)
+  })
+
+  it('keeps the index of the keys when a new array holds them in the same order', () => {
+    const table = new SourceTable<NodeMark<unknown>>('nodes', () => {})
+    const row = (n: number, group = 'a'): Item => ({ id: `n${n}`, group })
+    const itemsOf = (data: readonly Item[]) => {
+      const plan = table.prepare([nodes(data) as NodeMark<unknown>])
+      table.commit(plan)
+      return plan.next[0]?.items as KeyMap<unknown>
+    }
+    const dirty = () => {
+      const seen: Key[] = []
+      table.drain()
+      table.forEachDirty((key) => seen.push(key))
+      table.clearDirty()
+      return seen
+    }
+    const data = [row(0), row(1), row(2)]
+    const first = itemsOf(data)
+    expect(dirty()).toEqual(['n0', 'n1', 'n2'])
+    const copied = itemsOf([...data])
+    expect(copied.sameKeys(first)).toBe(true)
+    expect(dirty()).toEqual([])
+    const changed = itemsOf(
+      [row(0), row(1, 'b'), row(2)].map((next, n) => (n === 1 ? next : (data[n] as Item))),
+    )
+    expect(changed.sameKeys(first)).toBe(true)
+    expect(dirty()).toEqual(['n1'])
+    const swapped = itemsOf([data[1] as Item, data[0] as Item, data[2] as Item])
+    expect(swapped.sameKeys(first)).toBe(false)
+    expect(dirty()).toEqual(['n1'])
+    const shorter = itemsOf([data[1] as Item, data[0] as Item])
+    expect(shorter.sameKeys(swapped)).toBe(false)
+    expect(dirty()).toEqual(['n2'])
+  })
+
+  it('drops the problems of an array once a new one holds only its valid items', () => {
+    const table = new SourceTable<NodeMark<unknown>>('nodes', () => {})
+    const row = (id: string): Item => ({ id, group: 'a' })
+    const data = [row('a'), row('b'), row('a')]
+    commit(table, [nodes(data)])
+    table.drain()
+    table.clearDirty()
+    const version = table.issueVersion
+    const found: unknown[] = []
+    table.collectIssues(found as never)
+    expect(found).toHaveLength(1)
+    commit(table, [nodes(data.slice(0, 2))])
+    expect(table.issueVersion).toBeGreaterThan(version)
+    expect(table.pending).toBe(false)
+    found.length = 0
+    table.collectIssues(found as never)
+    expect(found).toEqual([])
   })
 
   it('applies a long queue of live changes to its items before the flush', () => {
@@ -215,10 +269,15 @@ describe('marks, live sources and options against a reference', () => {
           else {
             const at = pick(nodeMarks.length)
             const mark = nodeMarks[at] as NodeMark<Item>
-            nodeMarks[at] =
-              mark.data instanceof Live
-                ? nodes(mark.data as Live<Item>, { ...mark.options })
-                : nodes(mark.data as readonly Item[], { ...mark.options })
+            const look = next() < 0.5 ? mark.options : (nodeLooks[pick(nodeLooks.length)]?.() ?? {})
+            if (mark.data instanceof Live) {
+              nodeMarks[at] = nodes(mark.data as Live<Item>, { ...look })
+            } else {
+              const data = mark.data as readonly Item[]
+              const renewed = (item: Item): Item =>
+                next() < 0.7 ? item : (rows[Number(item.id.slice(1))]?.[pick(2)] ?? item)
+              nodeMarks[at] = nodes(next() < 0.4 ? data : data.map(renewed), { ...look })
+            }
           }
           model.setMarks(marks())
         }

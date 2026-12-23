@@ -39,6 +39,34 @@ describe('KeyMap', () => {
     expect(positions).toHaveLength(500)
   })
 
+  it('gives new values to the same keys in the same order, and nothing else', () => {
+    type Row = { readonly id: Key; readonly n: number }
+    const row = (id: Key, n: number): Row => ({ id, n })
+    const map = new KeyMap<Row>()
+    for (const [n, id] of ['a', 1, 'a longer key'].entries()) map.set(id, row(id, n))
+    const read = (datum: Row | undefined) => datum?.id
+    const rows = [row('a', 10), row(1, 11), row('a longer key', 12)]
+    const next = map.withValues(rows, read)
+    expect(next && entries(next)).toEqual(rows.map((datum) => [datum.id, datum]))
+    expect(next?.sameKeys(map)).toBe(true)
+    expect(next?.get(1)).toBe(rows[1])
+    expect(next?.valueAt(2)).toBe(rows[2])
+    expect(map.get(1)?.n).toBe(1)
+    rows[1] = row(1, 20)
+    expect(next?.get(1)?.n).toBe(11)
+    const refused = [
+      rows.slice(0, 2),
+      [...rows, row('b', 13)],
+      [rows[1], rows[0], rows[2]] as Row[],
+      [rows[0], row('1', 11), rows[2]] as Row[],
+      [rows[0], rows[0], rows[2]] as Row[],
+    ]
+    for (const values of refused) expect(map.withValues(values, read)).toBeNull()
+    const other = new KeyMap<Row>()
+    for (const datum of rows) other.set(datum.id, datum)
+    expect(other.sameKeys(map)).toBe(false)
+  })
+
   it('matches a Map through random additions and clears', () => {
     let state = 3
     const next = () => {

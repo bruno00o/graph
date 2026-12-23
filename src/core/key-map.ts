@@ -39,7 +39,7 @@ export class NativeKeyMap<V> implements KeyedItems<V> {
 }
 
 export class KeyMap<V> implements KeyedItems<V> {
-  readonly #index = new KeyIndex()
+  #index = new KeyIndex()
   #keys: Key[] = []
   #values: V[] = []
 
@@ -81,6 +81,27 @@ export class KeyMap<V> implements KeyedItems<V> {
     const keys = this.#keys
     const values = this.#values
     for (let at = 0; at < keys.length; at++) visit(values[at] as V, keys[at] as Key, at)
+  }
+
+  withValues(values: readonly V[], keyOf: (value: V) => unknown): KeyMap<V> | null {
+    const keys = this.#keys
+    if (values.length !== keys.length) return null
+    for (let at = 0; at < keys.length; at++) {
+      if (keyOf(values[at] as V) !== keys[at]) return null
+    }
+    const next = new KeyMap<V>()
+    next.#index = this.#index
+    next.#keys = keys
+    next.#values = values.slice()
+    return next
+  }
+
+  sameKeys(other: KeyMap<V>): boolean {
+    return other.#keys === this.#keys
+  }
+
+  valueAt(position: number): V | undefined {
+    return this.#values[position]
   }
 
   copyIndex(target: KeyIndex): void {
