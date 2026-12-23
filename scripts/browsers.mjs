@@ -45,6 +45,7 @@ const examples = join(root, 'dist-examples')
 const buildExamples = ['pnpm', ['exec', 'vite', 'build']]
 const lowCapsPages = ['vanilla', 'routing', 'ends', 'bundling', 'layout', 'tilt']
 const noWebglPages = ['vanilla', 'react']
+const forcedPages = ['vanilla']
 const pngPages = ['headless-png']
 const queryPages = [
   { name: 'map-stack', page: 'map', query: 'stack' },
@@ -107,6 +108,15 @@ const suites = [
       examplePages(directory)
         .filter((entry) => noWebglPages.includes(entry.name))
         .map((entry) => ({ ...entry, webgl: false })),
+  },
+  {
+    name: 'forced',
+    directory: examples,
+    build: buildExamples,
+    pages: (directory) =>
+      examplePages(directory)
+        .filter((entry) => forcedPages.includes(entry.name))
+        .map((entry) => ({ ...entry, media: { forcedColors: 'active', colorScheme: 'dark' } })),
   },
   {
     name: 'docs',
@@ -225,6 +235,22 @@ function changedPixels(first, second) {
   return count
 }
 
+function hues(image) {
+  const { width, height, channels, pixels } = decodePng(image)
+  const seen = new Map()
+  for (let at = 0; at < width * height * channels; at += channels) {
+    const [r, g, b] = [pixels[at], pixels[at + 1], pixels[at + 2]]
+    const high = Math.max(r, g, b)
+    const range = high - Math.min(r, g, b)
+    if (range < 48) continue
+    const turn =
+      high === r ? (g - b) / range : high === g ? 2 + (b - r) / range : 4 + (r - g) / range
+    const hue = Math.floor(((turn + 6) % 6) * 2)
+    seen.set(hue, (seen.get(hue) ?? 0) + 1)
+  }
+  return [...seen.values()].filter((count) => count > 20).length
+}
+
 class Failure extends Error {}
 
 function refuseWebgl() {
@@ -280,6 +306,20 @@ async function drawnPixels(page) {
     return window.__harness.frames(2)
   })
   return changedPixels(shown, hidden)
+}
+
+async function keepsColors(page) {
+  const box = await page.evaluate(() => {
+    const { left, top, width, height } = window.__harness.canvas().getBoundingClientRect()
+    return { x: left, y: top, width, height }
+  })
+  const drawn = hues(await page.screenshot({ clip: box }))
+  if (drawn < 4) throw new Failure(`forced colors leave ${drawn} hues in the graph`)
+  const swatches = await page.evaluate(() => {
+    const nodes = document.querySelectorAll('[data-graph-legend] [data-item] > :first-child')
+    return new Set([...nodes].map((node) => getComputedStyle(node).backgroundColor)).size
+  })
+  if (swatches < 4) throw new Failure(`forced colors leave ${swatches} colors in the legend`)
 }
 
 async function wheelZooms(page) {
@@ -382,7 +422,7 @@ async function visit(browser, name, suite, entry) {
   const file = id.replace('/', '-')
   const errors = []
   const warnings = []
-  const context = await browser.newContext({ viewport, deviceScaleFactor: 1 })
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, ...entry.media })
   await isolate(context)
   await context.addInitScript(install)
   if (entry.webgl === false) await context.addInitScript(refuseWebgl)
@@ -426,6 +466,7 @@ async function visit(browser, name, suite, entry) {
       result.drawn = await drawnPixels(page)
       if (result.drawn < 100) throw new Failure(`canvas draws ${result.drawn} pixels`)
     }
+    if (entry.media?.forcedColors === 'active') await keepsColors(page)
     const node = await page.evaluate(() => window.__harness.find())
     if (!node) throw new Failure('no node to point at')
     let point = node

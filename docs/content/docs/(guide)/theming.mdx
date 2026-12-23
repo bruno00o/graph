@@ -19,7 +19,7 @@ The dark theme applies in three cases:
 
 The light theme applies to the root, and to any element with the `light` class or `data-theme="light"`.
 
-Switching themes rewrites no data on the GPU: the graph resolves its colors again when a class or a `data-theme` attribute changes on the graph element or above it, a `style` attribute changes above it, or the color scheme preference changes.
+Switching themes rewrites no data on the GPU: the graph resolves its colors again when a class or a `data-theme` attribute changes on the graph element or above it, a `style` attribute changes above it, or the color scheme or the forced colors preference changes.
 
 ## Nest a theme inside another
 
@@ -34,6 +34,22 @@ Both themes can be forced on any element, whatever the page or the system prefer
 ```
 
 The nearest ancestor with a theme wins. The graph watches `class` and `data-theme` on every ancestor, so adding or removing `light` or `dark` repaints it.
+
+## Forced colors
+
+With a contrast theme of the system (`forced-colors: active`), the browser replaces the colors of the page by those the person chose. The graph draws its text, edges, groups and selection in these system colors too: `Canvas`, `CanvasText` and `Highlight`. It does so in a page that forces `.light` or `.dark` as well, since the page behind the graph takes the system background.
+
+Categories keep their colors, in the light or the dark version that suits the system background, and so do the swatches of the legend and of the timeline. A color written as a value in your options, such as `#3d5a80`, is drawn as is.
+
+In this mode, the system colors win over the tokens you override on `:root` or on an element with a theme, except the categories. To choose them yourself, write `!important` in the same media query:
+
+```css
+@media (forced-colors: active) {
+  :root {
+    --graph-edge: CanvasText !important;
+  }
+}
+```
 
 ## Override a token
 
