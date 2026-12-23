@@ -264,7 +264,7 @@ export async function sideBySide(graph: GraphInstance, parts: readonly (readonly
 - **Nodes added later**: with `force`, only the new nodes run, next to their placed neighbors, while the rest stays still. With the other layouts every free node is laid out again. An array that grows in batches therefore ends up different from one given at once: when it is complete, call `graph.layout.run()`.
 - **Another layout, or other options**: every free node is laid out again on the next frame. Options are compared one by one, so `force({ edgeLength: 60 })` built again in a render restarts nothing.
 - **`layout: null`** (the default) stops an automatic run and leaves nodes where they are.
-- **A fold, an unfold, a change of `groups()` or `merge`**: only the new nodes are placed. `relayout: true` in the definition runs the whole layout again. `groupRoom: true` makes room for a group that grows (groups skill).
+- **A fold, an unfold, a change of `groups()` or `merge`**: nodes never shown before count as nodes added later, so only `force` leaves the others still, and nothing runs without such nodes. `relayout: true` in the definition runs the whole layout again. `groupRoom: true` makes room for a group that grows (groups skill).
 - **The view** follows only the first run. `view: { autoFit: 'layouts' }` frames every run, until the user pans or zooms.
 - **Without a page** (`createGraph`), layouts run on the calling thread, without a Web Worker or a GPU: `await graph.settled()` waits for the end (headless skill).
 

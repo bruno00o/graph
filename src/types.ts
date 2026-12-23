@@ -2635,7 +2635,8 @@ export interface GraphDefinitionOptions<
   /**
    * Runs the layout again over every node it may move after a fold or unfold, or when `groups()`
    * or the `merge` option of a mark changes, so that the drawing closes gaps and makes room. With
-   * `false`, only nodes that appear are placed, and an unfolded group pushes its neighbors aside.
+   * `false`, only nodes never shown before are placed, like nodes that arrive, and an unfolded
+   * group pushes its neighbors aside.
    * @default false
    */
   readonly relayout?: boolean | undefined
