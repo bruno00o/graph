@@ -3,7 +3,7 @@ import type { Layered } from './structure'
 const maxSweeps = 24
 const minSweeps = 4
 const budget = 4_000_000
-const patience = 4
+export const patience = 4
 
 export function sweepCount(graph: Layered): number {
   return Math.max(
@@ -12,7 +12,7 @@ export function sweepCount(graph: Layered): number {
   )
 }
 
-export function orderLayers(graph: Layered): void {
+export function orderLayers(graph: Layered, skipped: Uint8Array | null = null): void {
   const { slots, order, position, slotOf, componentSlots } = graph
   let widest = 0
   for (let slot = 0; slot + 1 < slots.length; slot++) {
@@ -28,7 +28,7 @@ export function orderLayers(graph: Layered): void {
   for (let c = 0; c + 1 < componentSlots.length; c++) {
     const first = componentSlots[c] ?? 0
     const last = componentSlots[c + 1] ?? 0
-    if (last - first < 2) continue
+    if (last - first < 2 || skipped?.[c] === 1) continue
     let fewest = crossings(graph, first, last, tree)
     if (fewest === 0) continue
     const from = slots[first] ?? 0

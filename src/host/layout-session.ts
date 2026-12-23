@@ -1,3 +1,4 @@
+import { containerShape } from '../core/columns'
 import { isCoordinate } from '../core/coordinate'
 import { holdStrays, type Places, warnStrays } from '../core/finite-positions'
 import { type GraphChanges, type GraphModel, linkStride } from '../core/graph-model'
@@ -47,6 +48,7 @@ export interface LayoutSettings {
   readonly replace: Layout | null
   readonly signal: AbortSignal | null
   readonly room: boolean
+  readonly placed: Float32Array | null
 }
 
 const others: readonly LayoutOthers[] = ['anchors', 'ignored']
@@ -172,6 +174,8 @@ export class LayoutHost {
   #waited = false
   #restoring = false
   readonly #late = new Set<number>()
+  readonly #unplaced = new Set<number>()
+  #unplacedAll = false
   readonly #source: LayoutSource
   readonly #check: StringCheck = stringCheck()
   readonly #computing = new Set<(reason: unknown) => void>()
@@ -448,6 +452,7 @@ export class LayoutHost {
     if (arranged && !arranged.empty) {
       for (const { index } of changes.nodes.removed) arranged.forget(index)
     }
+    for (const { index } of changes.nodes.removed) this.#unplaced.delete(index)
     for (const index of revealed.growing) this.#growth.add(index)
     this.#ledger?.forget(changes.nodes.removed)
     this.#forget(changes.nodes.removed)
@@ -526,7 +531,10 @@ export class LayoutHost {
     }
     if (added.length === 0 && !rerun) return
     if (!scopes && layout?.incremental === false) {
-      void this.begin(layout, () => true, true, this.#autoSettings())
+      this.#arrive(
+        layout,
+        added.map((ref) => ref.index),
+      )
       return
     }
     if (rooms) this.#arrivalRoom(changes, revealed, true)
@@ -618,7 +626,7 @@ export class LayoutHost {
     for (const index of fresh) if (alive[index] !== 1) fresh.delete(index)
     if (fresh.size === 0) return
     if (!scopes && layout?.incremental === false) {
-      void this.begin(layout, () => true, true, this.#autoSettings())
+      this.#arrive(layout, fresh)
       return
     }
     void this.begin(layout, (index) => fresh.has(index), true, this.#autoSettings())
@@ -642,7 +650,7 @@ export class LayoutHost {
     this.#lateRerun.clear()
     if (late.size === 0 && !rerun) return
     if (!scopes && layout?.incremental === false) {
-      void this.begin(layout, () => true, true, this.#autoSettings())
+      this.#arrive(layout, late)
       return
     }
     void this.begin(
@@ -663,8 +671,45 @@ export class LayoutHost {
     this.#relayout = false
     this.#laidOut = true
     this.#seed = first
+    this.#unplacedAll = true
     void this.begin(layout, () => true, true, this.#autoSettings())
     this.#seed = false
+  }
+
+  #arrive(layout: Layout, fresh: Iterable<number>): void {
+    for (const index of fresh) this.#unplaced.add(index)
+    void this.begin(layout, () => true, true, { ...this.#autoSettings(), placed: this.#places() })
+  }
+
+  #places(): Float32Array | null {
+    if (this.#unplacedAll) return null
+    const { scene, motion } = this.#source
+    const { alive, capacity } = scene.nodes
+    const settled = motion.settled()
+    const placed = new Float32Array(capacity * 2).fill(Number.NaN)
+    for (let index = 0; index < capacity; index++) {
+      if (alive[index] !== 1 || this.#unplaced.has(index)) continue
+      placed[index * 2] = settled.x(index)
+      placed[index * 2 + 1] = settled.y(index)
+    }
+    return placed
+  }
+
+  #whole(movable: Uint8Array): boolean {
+    const { scene, positions } = this.#source
+    const { alive, shape, capacity } = scene.nodes
+    for (let index = 0; index < capacity; index++) {
+      if (alive[index] !== 1 || movable[index] === 1 || shape[index] === containerShape) continue
+      if (Number.isNaN(positions.source[index * 2] ?? Number.NaN)) return false
+    }
+    return true
+  }
+
+  #delivered(current: LayoutSession): void {
+    if (this.#unplacedAll && this.#whole(current.movable)) this.#unplacedAll = false
+    for (const index of this.#unplaced) {
+      if (current.movable[index] === 1) this.#unplaced.delete(index)
+    }
   }
 
   #autoSettings(room = false): LayoutSettings {
@@ -675,6 +720,7 @@ export class LayoutHost {
       replace: null,
       signal: null,
       room,
+      placed: null,
     }
   }
 
@@ -864,11 +910,13 @@ export class LayoutHost {
     auto: boolean,
     replace: Layout | null,
     rerun: ReadonlySet<number> | null,
+    placed: Float32Array | null = null,
   ): Launch | null {
     const scopes = this.#scopes()
     if (scopes) return this.#plan(layout, movable, scope, scopes, auto, replace, rerun)
     if (!layout) return null
-    const graph = this.#graph(movable, scope)
+    const read = this.#graph(movable, scope)
+    const graph = placed ? { ...read, placed } : read
     if (!graph.movable.includes(1)) return null
     return {
       name: layout.name,
@@ -918,6 +966,7 @@ export class LayoutHost {
         if (this.session !== current) return
         const xy = held(given)
         current.progressed = true
+        this.#delivered(current)
         this.#carry(current, xy)
         this.#place(current, xy)
         this.#source.patch({ layout: { running: true, progress } })
@@ -927,6 +976,7 @@ export class LayoutHost {
       end: (given, options) => {
         if (this.session !== current) return
         const xy = held(given)
+        this.#delivered(current)
         const glides = current.inner !== null || options?.glide === true
         if (current.progressed && glides && current.duration > 0) {
           this.#glide(current, xy)
@@ -958,7 +1008,15 @@ export class LayoutHost {
     const launch =
       early !== undefined
         ? early
-        : this.#prepare(layout, movable, scope, previous.auto, previous.replace, rerun)
+        : this.#prepare(
+            layout,
+            movable,
+            scope,
+            previous.auto,
+            previous.replace,
+            rerun,
+            previous.placed,
+          )
     if (!launch) return false
     this.#starting ??= { auto: previous.auto, movable, stopped: false }
     const starting = this.#starting
@@ -988,6 +1046,7 @@ export class LayoutHost {
       replace: previous.replace,
       signal: previous.signal,
       room: previous.room,
+      placed: previous.placed,
       scope,
       scoped,
       rerun,
@@ -1325,6 +1384,7 @@ export class LayoutHost {
       replace: layout ?? null,
       signal: signal ?? null,
       room: runOptions.keys !== undefined && this.rooms(),
+      placed: null,
     }
     const done = this.begin(chosen, this.#keyed(runOptions.keys) ?? (() => true), false, settings)
     if (!signal) return done

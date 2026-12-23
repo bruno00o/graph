@@ -2220,6 +2220,13 @@ export interface LayoutGraph<T = unknown> {
   /** Current positions in world units, `x` then `y` for each index. */
   readonly xy: Float32Array
   /**
+   * Places to keep, given to a layout that is not incremental when nodes arrive and it runs again:
+   * where each node was, or was gliding to, `x` then `y` for each index, `NaN` for a node no run
+   * has placed yet. Missing for every other run, and for a graph whose groups have a layout of
+   * their own.
+   */
+  readonly placed?: Float32Array | undefined
+  /**
    * Radius of each node, in world units: for a `'box'` or a `'triangle'`, the radius of the circle
    * around it.
    */

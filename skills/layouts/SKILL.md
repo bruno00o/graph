@@ -62,7 +62,7 @@ Load the core skill first (`intent load @bruno00o/graph#core`): data, marks and 
 | Chains between exits drawn as arcs, branches in fans   | `chains` | `@bruno00o/graph/layouts/chains` |
 
 - `force` animates while it settles, in a Web Worker, and handles hundreds of thousands of nodes. The others report their result at once, on the main thread, and nodes glide to it.
-- `force` places only the new nodes when nodes arrive later; the others lay out every free node again.
+- `force` places only the new nodes when nodes arrive later; the others lay out every free node again. `layers({ keepPositions: true })` does so while moving the placed nodes as little as it can.
 - Read [references/chains.md](references/chains.md) to use `chains`, and [references/custom-layout.md](references/custom-layout.md) to write a layout of your own.
 
 ## Setup
@@ -124,6 +124,7 @@ const definition = defineGraph({
 - `root` (a key, or a list of keys) forces nodes onto the first layer; edges into them are turned around.
 - `layerSpacing` and `nodeSpacing` are gaps between node borders, in world units. Defaults: twice the largest diameter (at least diameter plus 24) between layers, the largest diameter (at least 8) inside a layer.
 - Separate components and lone nodes sit side by side, the largest first. The same graph always gives the same result.
+- `keepPositions: true` keeps placed nodes close to where they are when others arrive, for a graph unfolded step by step. Crossings add up over arrivals: call `graph.layout.run()` for a new drawing. It has no effect while a group is unfolded or when a group has a layout of its own.
 - `rank` takes the layers from a field or a function of the item instead of the edges. `edgeSpan`, `edgeWeight`, `edgeRanked` and `last` read the edges: layers to skip, heavy edges kept short, edges left out, nodes forced onto the last layer. Read [references/layer-edges.md](references/layer-edges.md) before using any of them.
 - With unfolded groups, `layers` keeps room beside a container for a label on its left or right, at the width it is drawn with. Without a page, that width depends on `measureText` (headless skill).
 
@@ -428,7 +429,7 @@ defineGraph({
 
 ### MEDIUM Expecting an instant layout to be incremental
 
-`layers`, `grid`, `rings`, `radial` and `geo` lay out every free node again when nodes arrive, so a streaming graph rearranges whole. For a streaming graph that must not rearrange, use `force`, or give nodes coordinates.
+`layers`, `grid`, `rings`, `radial` and `geo` lay out every free node again when nodes arrive, so a streaming graph rearranges whole. For one that must not rearrange, use `force`, `layers({ keepPositions: true })`, or give nodes coordinates.
 
 ### MEDIUM Expecting `layers` to draw an undirected graph well
 
