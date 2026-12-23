@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { EdgeColumns } from '../core/columns'
 import { EdgePaths } from '../core/edge-paths'
 import { EdgeWaypoints } from '../core/edge-waypoints'
 import { fixedCross } from './bundle-glsl'
 import { createBundlePass } from './bundle-pass'
+import { SliceArrays } from './mark-slices'
 
 interface Upload {
   readonly row: number
@@ -13,9 +15,18 @@ interface Upload {
 function setup() {
   const whole: Uint32Array[] = []
   const parts: Upload[] = []
+  const lists: Uint32Array[] = []
   const methods: Record<string, (...args: unknown[]) => unknown> = {
     createTexture: () => ({}),
     createBuffer: () => ({}),
+    createProgram: () => ({}),
+    createShader: () => ({}),
+    createVertexArray: () => ({}),
+    getProgramParameter: () => true,
+    getShaderParameter: () => true,
+    bufferData: (_target, data) => {
+      if (data instanceof Uint32Array && data.length > 0) lists.push(data.slice())
+    },
     texImage2D: (...args) => {
       const data = args[8]
       if (data instanceof Uint32Array) whole.push(data.slice())
@@ -41,13 +52,14 @@ function setup() {
     (source) => source,
     buffer,
     buffer,
+    new SliceArrays(gl),
   )
   const fixed = new EdgeWaypoints()
   fixed.reserve(4096)
   const paths = new EdgePaths()
   paths.reserve(4096)
   paths.fixed = fixed
-  return { pass, fixed, paths, whole, parts }
+  return { pass, fixed, paths, whole, parts, lists }
 }
 
 describe('bundle pass', () => {
@@ -74,6 +86,30 @@ describe('bundle pass', () => {
     expect(whole).toHaveLength(2)
     expect((whole[1]?.[12] ?? 0) & fixedCross).not.toBe(0)
     expect(parts).toHaveLength(2)
+  })
+
+  it('draws the edges of the asked mark only, also after an edge changes mark', () => {
+    const { pass, fixed, paths, lists } = setup()
+    const edges = new EdgeColumns()
+    edges.reserve(8)
+    for (const edge of [1, 2, 5]) fixed.set(edge, [{ x: 1, y: 2 }])
+    const drawn = (slot: number) => {
+      const found: number[] = []
+      pass.drawFixed(
+        (_program, _vao, count, _vertices, _piece, first = 0) => {
+          found.push(...(lists.at(-1) ?? new Uint32Array(0)).subarray(first, first + count))
+        },
+        slot,
+        false,
+      )
+      return found
+    }
+    edges.slot.set([0, 3, 0, 0, 0, 3])
+    pass.sync(paths, edges, undefined, 1)
+    expect([drawn(0), drawn(3), drawn(1)]).toEqual([[2], [1, 5], []])
+    edges.slot[1] = 0
+    pass.sync(paths, edges, undefined, 2)
+    expect([drawn(0), drawn(3)]).toEqual([[1, 2], [5]])
   })
 
   it('forgets the crossing of a cleared edge', () => {

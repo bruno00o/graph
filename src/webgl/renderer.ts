@@ -64,6 +64,7 @@ import {
   sortEdgesByWidth,
 } from './label-layer'
 import { freshenContexts, trackContext } from './live-contexts'
+import { MarkSlices, SliceArrays, type Slices } from './mark-slices'
 import {
   badgeFragment,
   badgeIconGlyph,
@@ -165,12 +166,6 @@ interface LensPass {
   readonly origin: WebGLUniformLocation | null
   readonly ring: WebGLUniformLocation | null
   readonly colors: WebGLUniformLocation | null
-}
-
-interface Slice {
-  readonly indices: WebGLBuffer
-  readonly location: number
-  first: number
 }
 
 function waitOf(a: number, b: number): number {
@@ -588,17 +583,13 @@ function createRenderer(
     badgeField(buffer, 'badgeImage', 20, gl.UNSIGNED_INT, 2),
     badgeField(buffer, 'badgeLook', 28, gl.FLOAT, 3),
   ]
-  const slices = new Map<WebGLVertexArrayObject, Slice>()
+  const slices = new SliceArrays(gl)
   const slicedArray = (
     program: WebGLProgram,
     corners: Attribute,
     indices: WebGLBuffer,
-  ): WebGLVertexArrayObject => {
-    const vao = vertexArray(program, [corners, instance(indices)])
-    const location = gl.getAttribLocation(program, 'instance')
-    slices.set(vao, { indices, location, first: 0 })
-    return vao
-  }
+  ): WebGLVertexArrayObject =>
+    slices.add(vertexArray(program, [corners, instance(indices)]), program, indices)
   const vertexArrays = {
     nodes: slicedArray(nodeProgram, corner(nodeCorner), nodeIndices),
     nodeOverlay: vertexArray(nodeProgram, [corner(nodeCorner), instance(nodeOverlayIndices)]),
@@ -625,6 +616,7 @@ function createRenderer(
     shader,
     edgeOverlayIndices,
     halfIndices,
+    slices,
     caps.maxTextureSize,
   )
   const arcCorner = arrayBuffer(bundleCorners(arcStations), gl.STATIC_DRAW)
@@ -643,6 +635,7 @@ function createRenderer(
   let spanSorted = new Float32Array(0)
   let spanLength = 0
   let spansStale = true
+  const spanSlices = new MarkSlices()
 
   function sortSpans(): void {
     spansStale = false
@@ -669,21 +662,23 @@ function createRenderer(
       spanOrder[spanLength++] = index
     }
     sortDescending(spanOrder, spanLength, spanValues)
+    const sorted = spanSlices.sort(spanOrder.subarray(0, spanLength), slotOf)
     if (spanSorted.length < spanLength) spanSorted = new Float32Array(spanOrder.length)
-    for (let at = 0; at < spanLength; at++) spanSorted[at] = spanValues[spanOrder[at] ?? 0] ?? 0
-    arrayData(spanIndices, spanOrder.subarray(0, spanLength), gl.DYNAMIC_DRAW)
+    for (let at = 0; at < spanLength; at++) spanSorted[at] = spanValues[sorted[at] ?? 0] ?? 0
+    arrayData(spanIndices, sorted, gl.DYNAMIC_DRAW)
   }
 
-  function spanCount(threshold: number): number {
+  function spanCount(threshold: number, slot: number): number {
     if (spansStale) sortSpans()
-    let low = 0
-    let high = spanLength
+    const first = spanSlices.first(slot)
+    let low = first
+    let high = first + spanSlices.count(slot)
     while (low < high) {
       const middle = (low + high) >>> 1
       if ((spanSorted[middle] ?? 0) > threshold) low = middle + 1
       else high = middle
     }
-    return low
+    return low - first
   }
 
   function arcs(): NonNullable<typeof arcPass> {
@@ -695,8 +690,8 @@ function createRenderer(
     const strip = corner(arcCorner)
     arcPass = {
       program,
-      geodesic: vertexArray(program, [strip, instance(geodesicIndices)]),
-      spans: vertexArray(program, [strip, instance(spanIndices)]),
+      geodesic: slicedArray(program, strip, geodesicIndices),
+      spans: slicedArray(program, strip, spanIndices),
       overlay: vertexArray(program, [strip, instance(edgeOverlayIndices)]),
       halves: vertexArray(program, [strip, instance(halfIndices)]),
     }
@@ -791,7 +786,7 @@ function createRenderer(
     vertexCounts.set(program, cornerCurve.length / 3)
     curvePass = {
       program,
-      main: vertexArray(program, [corner(curveCorner, 3), instance(curveIndices)]),
+      main: slicedArray(program, corner(curveCorner, 3), curveIndices),
       overlay: vertexArray(program, [corner(curveCorner, 3), instance(edgeOverlayIndices)]),
       halves: vertexArray(program, [corner(curveCorner, 3), instance(halfIndices)]),
     }
@@ -814,10 +809,14 @@ function createRenderer(
   let containerCount = 0
   let containerVersion = -1
   let edgeOverlayCount = 0
+  let marked = 0
+  const slotOf = (index: number): number => input?.scene.edges.slot[index] ?? 0
   const curved = new Set<number>()
+  const curvedSlices = new MarkSlices()
   let curvedFlags = new Uint8Array(0)
   let curvedChanged = false
   const geodesics = new Set<number>()
+  const geodesicSlices = new MarkSlices()
   let geodesicChanged = false
   const halved = new Set<number>()
   let halvedChanged = false
@@ -1119,7 +1118,12 @@ function createRenderer(
     const source = edges.source[index] ?? 0
     const target = edges.target[index] ?? 0
     const alive = edges.alive[index] === 1 && source < dataLimit && target < dataLimit ? 1 : 0
-    edgeList.set(index, alive === 1 ? (edges.slot[index] ?? 0) : -1)
+    const moved = edgeList.set(index, alive === 1 ? (edges.slot[index] ?? 0) : -1)
+    if (moved) {
+      marked++
+      if (curvedFlags[index] === 1) curvedChanged = true
+      if (geodesics.size > 0 && geodesics.has(index)) geodesicChanged = true
+    }
     edgeTopology.data[at] = source
     edgeTopology.data[at + 1] = target
     edgeTopology.data[at + 2] = edges.color[index] ?? 0
@@ -1466,11 +1470,13 @@ function createRenderer(
     }
     if (curvedChanged) {
       curvedChanged = false
-      arrayData(curveIndices, Uint32Array.from(curved), gl.DYNAMIC_DRAW)
+      const list = curvedSlices.sort(Uint32Array.from(curved), slotOf)
+      arrayData(curveIndices, list, gl.DYNAMIC_DRAW)
     }
     if (geodesicChanged) {
       geodesicChanged = false
-      arrayData(geodesicIndices, Uint32Array.from(geodesics), gl.DYNAMIC_DRAW)
+      const list = geodesicSlices.sort(Uint32Array.from(geodesics), slotOf)
+      arrayData(geodesicIndices, list, gl.DYNAMIC_DRAW)
     }
     if (halvedChanged) {
       halvedChanged = false
@@ -1800,12 +1806,7 @@ function createRenderer(
     if (flat?.handles(vao)) flat.draw(vao, used, vertices, count, first)
     else {
       gl.bindVertexArray(vao)
-      const slice = slices.get(vao)
-      if (slice && slice.first !== first) {
-        slice.first = first
-        gl.bindBuffer(gl.ARRAY_BUFFER, slice.indices)
-        gl.vertexAttribIPointer(slice.location, 1, gl.UNSIGNED_INT, 0, first * 4)
-      }
+      slices.seek(vao, first)
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, vertices, count)
     }
   }
@@ -1813,7 +1814,7 @@ function createRenderer(
   function drawMark(
     program: WebGLProgram,
     vao: WebGLVertexArrayObject,
-    list: DrawList,
+    list: Slices,
     slot: number,
   ): void {
     draw(program, vao, list.count(slot), slot, 0, undefined, list.first(slot))
@@ -1938,9 +1939,10 @@ function createRenderer(
     overlay: number,
     vertices: number,
     piece: number,
+    first = 0,
   ): void {
     arcPiece = piece
-    draw(program, vao, count, slot, overlay, vertices)
+    draw(program, vao, count, slot, overlay, vertices, first)
     arcPiece = 0
   }
 
@@ -1950,12 +1952,13 @@ function createRenderer(
     slot: number,
     overlay: number,
     globe: GlobeCamera | null,
+    first = 0,
   ): void {
     const program = arcs().program
-    draw(program, vao, count, slot, overlay)
+    draw(program, vao, count, slot, overlay, undefined, first)
     if (globe) return
     arcPiece = 1
-    draw(program, vao, count, slot, overlay)
+    draw(program, vao, count, slot, overlay, undefined, first)
     arcPiece = 0
   }
 
@@ -1997,7 +2000,7 @@ function createRenderer(
       globe,
       frame.tilt ?? null,
     )
-    const spans = globe ? spanCount(arcSpan(globe) * 0.9) : 0
+    const span = globe ? arcSpan(globe) * 0.9 : 0
     let stencilClean = false
     const edgeLayers = capEdges ? edgeLayerCap(frame.view.zoom) : 0
     bridgeShown = bridgeRadiusAt(bridgeRadius * 2, frame.view.zoom)
@@ -2015,10 +2018,11 @@ function createRenderer(
           return
         }
         drawMark(edgeProgram, vertexArrays.edges, edgeList, mark.slot)
-        if (curve) draw(curve.program, curve.main, curved.size, mark.slot, 0)
+        if (curve) drawMark(curve.program, curve.main, curvedSlices, mark.slot)
         bundles.drawFixed(
-          (program, vao, count, vertices, piece = 0) =>
-            drawPiece(program, vao, count, mark.slot, 0, vertices, piece),
+          (program, vao, count, vertices, piece = 0, first = 0) =>
+            drawPiece(program, vao, count, mark.slot, 0, vertices, piece, first),
+          mark.slot,
           false,
         )
         if (halvesUsed && halved.size > 0) {
@@ -2121,16 +2125,25 @@ function createRenderer(
         else drawMark(edgeProgram, vertexArrays.edges, edgeList, layer.slot)
         if (curved.size > 0) {
           const pass = curves()
-          draw(pass.program, pass.main, curved.size, layer.slot, 0)
+          drawMark(pass.program, pass.main, curvedSlices, layer.slot)
         }
         bundles.draw(
-          (program, vao, count, vertices, piece = 0) =>
-            drawPiece(program, vao, count, layer.slot, 0, vertices, piece),
+          (program, vao, count, vertices, piece = 0, first = 0) =>
+            drawPiece(program, vao, count, layer.slot, 0, vertices, piece, first),
+          layer.slot,
           jumping,
           globe === null,
         )
-        if (spans > 0) draw(arcs().program, arcs().spans, spans, layer.slot, 0)
-        if (geodesics.size > 0) drawGeodesics(arcs().geodesic, geodesics.size, layer.slot, 0, globe)
+        const spans = globe ? spanCount(span, layer.slot) : 0
+        if (spans > 0) {
+          const { program, spans: vao } = arcs()
+          draw(program, vao, spans, layer.slot, 0, undefined, spanSlices.first(layer.slot))
+        }
+        const great = geodesicSlices.count(layer.slot)
+        if (great > 0) {
+          const first = geodesicSlices.first(layer.slot)
+          drawGeodesics(arcs().geodesic, great, layer.slot, 0, globe, first)
+        }
         if (halvesUsed && halved.size > 0) {
           edgeHalf = 1
           drawEdgeList('halves', halved.size, layer.slot, 0, jumping, globe)
@@ -2297,7 +2310,7 @@ function createRenderer(
       syncTime(next)
       syncEnds(next)
       syncStates(next)
-      if (bundles.sync(next.bundles, next.scene.edges, next.positions)) {
+      if (bundles.sync(next.bundles, next.scene.edges, next.positions, marked)) {
         moveLabels()
         touch()
       }
