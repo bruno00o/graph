@@ -3,7 +3,7 @@
   "baseline": "651f9b710b92a59b04c2b3fd7b84c1be53f8a920",
   "items": {
     "skill:skills/core/SKILL.md": {
-      "fingerprint": "666a5b97fe85abd845a578e07066fd07b14444080725c374ce45c855e34a2e6a",
+      "fingerprint": "ef6764dd653b7b0b55f73a851b4cb4102b25e05fbf094e94dba4f1f76f80ad3e",
       "snapshot": {
         "docs/content/docs/(guide)/browser-support.mdx": "97762a1b00bdf914332562346847ee29a0739a85ffbbb5a2468a658af474b8b1",
         "docs/content/docs/(guide)/data.mdx": "ad248544feb3d6ca484081417e60dd4e703ddfd22b452f95dabd1613b75644b0",
@@ -26,7 +26,7 @@
         "src/core/live-source.ts": "c8238bcf8d17ae8be6bbc2a948e19f78be3b936f7f9a1089b6a5ff9d1ecbd856",
         "src/core/looks.ts": "343b6cc8dde3233f34b87f325bdf4e7f6ac1952a77725fc9f58b52273156650d",
         "src/core/raw.ts": "d04297fb30d75cc597292405bcf74258cb0e62df5eeecd29305829e20b0b1dff",
-        "src/core/source-table.ts": "3bc90f8855746a955ada1736dfe74de42da79f6b63867bd510ef376e836f405d",
+        "src/core/source-table.ts": "7d443d93a1f56ff7855563ce84450aaceb6f3cef2d8465ec7952cc279253df6e",
         "src/define-graph.ts": "54668b05b7a09eb0116ab4a5b281bc8b2163aa823502f446ff025dadcfe7aacd",
         "src/host/data-reads.ts": "eb28d5f7787ec7cae028331f4b4e0eb6585fda59d74284e705b725ff29dab368",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
@@ -39,12 +39,12 @@
         "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
-      "outcome": "updated",
-      "reason": "Layout options that throw on an item, looks reported once per batch (PR 441, 450).",
+      "head": "0c7d9421b667fae0a9c9a96d24a85579c61755b6",
+      "outcome": "no-change",
+      "reason": "An array with the same keys in the same order keeps their index (PR 466). An array given again is still read, and the advice to give new arrays stands.",
       "evidence": [
         "skills/core/SKILL.md",
-        "skills/core/references/looks.md"
+        "src/core/source-table.ts"
       ]
     },
     "skill:skills/react/SKILL.md": {
@@ -70,7 +70,7 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "db86e83c08a6efbb46a9b974541db84790f2bcbdecf0ff4d5a3b298424db4ab4",
+      "fingerprint": "9c9b22caa56e56fb4d5b833b6ec65e940b9712f3e5bacc31711e7d4e38ad1e83",
       "snapshot": {
         "_artifacts/domain_map.yaml": "9348fe94aed8b502fe475053f5c1874683e8d8de2ba3238690b527d9eb56c9eb",
         "_artifacts/skill_spec.md": "0fdd28e3a17a0cdaf6e3e33a073d2637dbedef679233e80c3ffaad5c37c89438",
@@ -263,7 +263,7 @@
         "src/core/shape-engine.ts": "13fbf9cfcfee36ee78374f49e175af0da2a6aa7c0fc3a1b04955a0df1b19fb1e",
         "src/core/shape-store.ts": "d40bcad9fd3805557e5ca61c74c21a992dc8192ba3b5856b958f4620b47f1c4c",
         "src/core/size-scale.ts": "22002efb8453a809507c66c2c8866f63e1980657ba00f81b8a5072a1a3aca677",
-        "src/core/source-table.ts": "3bc90f8855746a955ada1736dfe74de42da79f6b63867bd510ef376e836f405d",
+        "src/core/source-table.ts": "7d443d93a1f56ff7855563ce84450aaceb6f3cef2d8465ec7952cc279253df6e",
         "src/core/state-names.ts": "9227429acd1fff687819552f5046459b6af200358232158f87ee9ddf3709ca21",
         "src/core/tilt-engine.ts": "32f8ef5e1ab3d7b343f81268ff58d98a383476598cbaef8e6f96893777e1f2fd",
         "src/core/time-range.ts": "5f5585432c2ee6ada4efe50823419b31a0b6fa8d4e4d372d3d1e725e4ea1c864",
@@ -382,11 +382,11 @@
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
+      "head": "0c7d9421b667fae0a9c9a96d24a85579c61755b6",
       "outcome": "no-change",
-      "reason": "Fixes only: no new skill, domain or entry point. The eight skills changed keep their scope.",
+      "reason": "Speed only: no new skill, domain, entry point or option.",
       "evidence": [
-        "git diff --stat 1.9.1 HEAD -- skills _artifacts read"
+        "git diff --stat 1.9.2 HEAD -- skills _artifacts docs/content is empty"
       ]
     },
     "source:docs/content/docs/(guide)/agent-skills.mdx": {
@@ -1148,13 +1148,13 @@
       ]
     },
     "source:src/webgl/bundle-pass.ts": {
-      "fingerprint": "65495326c84c41e89eb157b946812d00a726d43b2da1dd938ccaf1e8a6e668cb",
+      "fingerprint": "098366126f90e0c473c6203f5c1db7d88d6665b9158718243a2179e1bf3d5dbd",
       "snapshot": {
-        "src/webgl/bundle-pass.ts": "4c0c923ba65714a49b3eb8d1ce149f9bf01c271a861af9b2ad4c7a145a7011cd"
+        "src/webgl/bundle-pass.ts": "c2a42935082d9078b6965ffe0ae386a8fb16790c3fb6f1ba13c87853732c12ed"
       },
-      "head": "176e7eea1a3d882cf444ca9103f0932520df258a",
+      "head": "0c7d9421b667fae0a9c9a96d24a85579c61755b6",
       "outcome": "no-change",
-      "reason": "Internal: followed edges that cross layers straighten while tilted, covered by the edges and view references.",
+      "reason": "Internal change for speed (PR 463 to 466), with no change of the public API or of the picture.",
       "evidence": [
         "src/webgl/bundle-pass.ts"
       ]
@@ -1172,26 +1172,25 @@
       ]
     },
     "source:src/webgl/gl.ts": {
-      "fingerprint": "5120fe9c6f6f2e683587627a2c8754735c9670405ad73b0ccf2c84d102076900",
+      "fingerprint": "d48dc8a74276f57b093f6d7a0b31ce056186ac7cef33bd96763509ed17ebf977",
       "snapshot": {
-        "src/webgl/gl.ts": "00e13af46629e17b34bfaca71a5771b0191faabf58c0f424d8ab69b79fed33dc"
+        "src/webgl/gl.ts": "e092a31a85060e3aba80ca149f7dc2d3bbe1d6c6f2f2b6b028458eb6f0e1dd84"
       },
-      "head": "fbc52f9a3d710398162b1190b41ca977d7678acc",
+      "head": "0c7d9421b667fae0a9c9a96d24a85579c61755b6",
       "outcome": "no-change",
-      "reason": "Implementation of PR 158 (data status, lifecycle) or PR 159 (half masks, picking, shaders, exports, legend); the public behavior is stated in core, tanstack-db, tanstack-query, react, layouts, view, groups, interaction and edges (PR 161).",
+      "reason": "Internal change for speed (PR 463 to 466), with no change of the public API or of the picture.",
       "evidence": [
-        "git diff 0.23.1..fbc52f9 -- src/webgl/gl.ts: internal to PR 158 or 159",
-        "intent validate skills in pnpm verify passes on main at fbc52f9: 18 skill files, every fence typechecked"
+        "src/webgl/gl.ts"
       ]
     },
     "source:src/webgl/renderer.ts": {
-      "fingerprint": "28b241e2bc2dca5323ece3729a2627ec546077be76b2194e7b6ece1ef3c994e1",
+      "fingerprint": "f3ff02952564c68de381d9a9318712f699baf61724e0818b56bdb7a16963c4ce",
       "snapshot": {
-        "src/webgl/renderer.ts": "02df1ec8995c763a6119cdde08430c84f187f1ac529501cd92edb9a06ee01968"
+        "src/webgl/renderer.ts": "7b7ebf5086aa30265b7e75810c47616832eafc1e11a05ee1699236b17eecdf93"
       },
-      "head": "176e7eea1a3d882cf444ca9103f0932520df258a",
+      "head": "0c7d9421b667fae0a9c9a96d24a85579c61755b6",
       "outcome": "no-change",
-      "reason": "Internal: triangle nodes, covered by the styling, export and file-formats skills.",
+      "reason": "Internal change for speed (PR 463 to 466), with no change of the public API or of the picture.",
       "evidence": [
         "src/webgl/renderer.ts"
       ]
@@ -1952,15 +1951,15 @@
       ]
     },
     "source:src/layouts/force/gpu.ts": {
-      "fingerprint": "61be6f56535219a61e95e4953b0b8e7dcce2bcedf822191226ee92cf7f5eec4f",
+      "fingerprint": "e7a607e2fbe395cd81d72df528bb324fda471161697d7f918d85426b5b53977e",
       "snapshot": {
-        "src/layouts/force/gpu.ts": "c76f71baf3bd23d95daea8e709fdba76203557c3590d9d10bcfab8d4ef54b676"
+        "src/layouts/force/gpu.ts": "5a85ba1fcebf705d82b5479aac6533d8fe427517773eb6a0a639baebcb68c651"
       },
-      "head": "9ffce69a968853e5464b4336ffd09655900c6caf",
+      "head": "0c7d9421b667fae0a9c9a96d24a85579c61755b6",
       "outcome": "no-change",
-      "reason": "Block mass on the GPU engine (PR 200); taught by the layouts skill.",
+      "reason": "Internal change for speed (PR 463 to 466), with no change of the public API or of the picture.",
       "evidence": [
-        "Diff of src/layouts/force/gpu.ts since 0.27.1 read in PRs 192 to 200"
+        "src/layouts/force/gpu.ts"
       ]
     },
     "source:src/layouts/force/simulation.ts": {
@@ -2336,15 +2335,15 @@
       ]
     },
     "source:src/webgl/flat-draws.ts": {
-      "fingerprint": "8e394675e605b9b2a67f2f343b27aa6ed778b8dd3553db3147a1a3563474efe2",
+      "fingerprint": "6c08763874a0faed7cbf6efc3e0c037b06bddf28275a88a5d00544c4164089e4",
       "snapshot": {
-        "src/webgl/flat-draws.ts": "0c967d5fb49bc4db7d991e8cea294dfa0949e70ede5dcdce442ee434fd5f918e"
+        "src/webgl/flat-draws.ts": "d3a4b13f4f21b2d4b7f427dbc497f97e406049dbe15bb7ab6236c5733ce469f3"
       },
-      "head": "f1f677d61349e84e9e5a9b449c634d61fde65c96",
+      "head": "0c7d9421b667fae0a9c9a96d24a85579c61755b6",
       "outcome": "no-change",
-      "reason": "Draws without instances in software (PR 227); taught by core references/rendering.md.",
+      "reason": "Internal change for speed (PR 463 to 466), with no change of the public API or of the picture.",
       "evidence": [
-        "Diff of src/webgl/flat-draws.ts since 0.29.0 read in PRs 220 to 228"
+        "src/webgl/flat-draws.ts"
       ]
     },
     "source:src/webgl/live-contexts.ts": {
@@ -3863,6 +3862,42 @@
       "reason": "Internal change of a fix whose user-facing behaviour is covered by the skills above.",
       "evidence": [
         "src/layouts/readers.ts"
+      ]
+    },
+    "source:src/core/key-map.ts": {
+      "fingerprint": "c153095d2c2990d982f1d596f7b2758d1b772e955a812c635a3ce1daf2a5731d",
+      "snapshot": {
+        "src/core/key-map.ts": "0cfe3bd7efd4b972aad41d7de7699061794716c76db8058b17d8a3544777166c"
+      },
+      "head": "0c7d9421b667fae0a9c9a96d24a85579c61755b6",
+      "outcome": "no-change",
+      "reason": "Internal change for speed (PR 463 to 466), with no change of the public API or of the picture.",
+      "evidence": [
+        "src/core/key-map.ts"
+      ]
+    },
+    "source:src/webgl/draw-list.ts": {
+      "fingerprint": "af4aa544470520e76420ed3955df9ad13ea3d43392ff01da724f05f8752c43d0",
+      "snapshot": {
+        "src/webgl/draw-list.ts": "a7d4b21b7609a8bd9ce3108377370fc35e1ecbbe26f435e5576cbba559be4bee"
+      },
+      "head": "0c7d9421b667fae0a9c9a96d24a85579c61755b6",
+      "outcome": "no-change",
+      "reason": "Internal change for speed (PR 463 to 466), with no change of the public API or of the picture.",
+      "evidence": [
+        "src/webgl/draw-list.ts"
+      ]
+    },
+    "source:src/webgl/mark-slices.ts": {
+      "fingerprint": "ca8bd68097d5a9b3e2c5b52c3868146e9b065f321cec5decdd5a3ebc0eff5358",
+      "snapshot": {
+        "src/webgl/mark-slices.ts": "8a8876328c8246760240a904d0492c3c60567b1f22b1a35b30cd3ebe8739b25a"
+      },
+      "head": "0c7d9421b667fae0a9c9a96d24a85579c61755b6",
+      "outcome": "no-change",
+      "reason": "Internal change for speed (PR 463 to 466), with no change of the public API or of the picture.",
+      "evidence": [
+        "src/webgl/mark-slices.ts"
       ]
     }
   }
