@@ -69,10 +69,10 @@ skills:
       - Draw sharper or cheaper with the pixel ratio, also when WebGL runs in software
     failure_modes:
       - mistake: Changing the data array or items in place
-        mechanism: The same mark object is not read twice and an item that is the same object counts as unchanged, so push or field assignment changes nothing on screen.
+        mechanism: The same array is not read twice, even in a new definition, and an item that is the same object counts as unchanged, so push or field assignment changes nothing on screen.
         wrong_pattern: |
           items.push(item)
-          graph.update({ definition })
+          graph.update({ definition: defineGraph({ marks: [nodes(items, itemOptions)] }) })
         correct_pattern: |
           items = [...items, item]
           graph.update({ definition: defineGraph({ marks: [nodes(items, itemOptions)] }) })

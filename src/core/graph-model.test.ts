@@ -90,6 +90,120 @@ describe('createGraphModel', () => {
     expect(model.node('a')?.mark).toBe(nodeMark)
   })
 
+  it('reads no key again when a rebuilt mark holds the same array and key', () => {
+    const model = createGraphModel()
+    const read = vi.fn((datum: Item | Link) => datum.id)
+    const data = [item('a'), item('b')]
+    const links = [link('ab', 'a', 'b')]
+    const marks = (color: 'group' | 'id') => [
+      nodes(data, { key: read, color }),
+      edges(links, { ...linkOptions, key: read }),
+    ]
+    model.setMarks(marks('group'))
+    model.setMarks(marks('group'))
+    model.flush()
+    expect(read).toHaveBeenCalledTimes(3)
+    model.setMarks(marks('group'))
+    expect(model.flush().nodes).toEqual({ added: [], updated: [], removed: [] })
+    model.setMarks(marks('id'))
+    const restyled = model.flush()
+    expect(keys(restyled.nodes.updated)).toEqual(['a', 'b'])
+    expect(restyled.edges.updated).toEqual([])
+    expect(read).toHaveBeenCalledTimes(3)
+  })
+
+  it('reads one array again under another key', () => {
+    const model = createGraphModel()
+    const data = [item('a', 'x'), item('b', 'y')]
+    model.setMarks([nodes(data)])
+    model.flush()
+    model.setMarks([nodes(data, { key: 'group' })])
+    const byGroup = model.flush().nodes
+    expect(keys(byGroup.added)).toEqual(['x', 'y'])
+    expect(keys(byGroup.removed)).toEqual(['a', 'b'])
+    let suffix = '1'
+    const marks = () => {
+      const end = suffix
+      return [nodes(data, { key: (datum) => `${datum.id}${end}` })]
+    }
+    model.setMarks(marks())
+    expect(keys(model.flush().nodes.added)).toEqual(['a1', 'b1'])
+    suffix = '2'
+    model.setMarks(marks())
+    expect(keys(model.flush().nodes.added)).toEqual(['a2', 'b2'])
+  })
+
+  it('reads an iterable that is not an array again in each new mark', () => {
+    const model = createGraphModel()
+    const rows = new Map([['a', item('a')]])
+    const data: Iterable<Item> = { [Symbol.iterator]: () => rows.values() }
+    const set = new Set([link('ab', 'a', 'b')])
+    model.setMarks([nodes(data), edges(set, linkOptions)])
+    model.flush()
+    rows.set('b', item('b'))
+    set.add(link('ba', 'b', 'a'))
+    model.setMarks([nodes(data), edges(set, linkOptions)])
+    const changes = model.flush()
+    expect(keys(changes.nodes.added)).toEqual(['b'])
+    expect(keys(changes.edges.added).toSorted()).toEqual(['ab', 'ba'])
+  })
+
+  it('reads a new array, not one changed in place, and warns about its length once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const model = createGraphModel()
+    const data = [item('a'), item('b')]
+    model.setMarks([nodes(data)])
+    model.flush()
+    data[1] = item('b', 'changed')
+    model.setMarks([nodes(data)])
+    expect(model.flush().nodes).toEqual({ added: [], updated: [], removed: [] })
+    expect(warn).not.toHaveBeenCalled()
+    data.push(item('c'))
+    model.setMarks([nodes(data)])
+    model.setMarks([nodes(data)])
+    expect(model.flush().nodes).toEqual({ added: [], updated: [], removed: [] })
+    expect(warn.mock.calls).toEqual([
+      [
+        'graph: the array of a nodes() mark changed in place, which is not read again: pass a new array',
+      ],
+    ])
+    model.setMarks([nodes([...data])])
+    const changes = model.flush().nodes
+    expect(keys(changes.added)).toEqual(['c'])
+    expect(keys(changes.updated)).toEqual(['b'])
+    warn.mockRestore()
+  })
+
+  it('keeps the problems of an array through rebuilt and reordered marks', () => {
+    const schedule = vi.fn()
+    const model = createGraphModel({ schedule })
+    const unkeyed = { group: 'x' } as unknown as Item
+    const left = [item('a', 'left'), item('a', 'again'), unkeyed]
+    const right = [item('a', 'right'), item('b')]
+    model.setMarks([nodes(left), nodes(right)])
+    model.flush()
+    const problems = issuesOf(model)
+    expect(problems.map((issue) => issue.type)).toEqual([
+      'duplicate-key',
+      'missing-key',
+      'duplicate-key',
+    ])
+    const version = model.issueVersion
+    schedule.mockClear()
+    model.setMarks([nodes(left), nodes(right)])
+    model.flush()
+    expect(model.issueVersion).toBe(version)
+    expect(schedule).not.toHaveBeenCalled()
+    expect(issuesOf(model)).toEqual(problems)
+    model.setMarks([nodes(right), nodes(left)])
+    expect(keys(model.flush().nodes.updated).toSorted()).toEqual(['a', 'b'])
+    expect(model.node('a')?.datum).toBe(right[0])
+    expect(issuesOf(model)).toHaveLength(3)
+    model.setMarks([nodes(right)])
+    model.flush()
+    expect(issuesOf(model)).toEqual([])
+  })
+
   it('reports nothing when a rebuilt mark sets options to undefined', () => {
     const model = createGraphModel()
     const data = [item('a'), item('b')]

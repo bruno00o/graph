@@ -1,4 +1,6 @@
+import { dev } from '../dev'
 import type {
+  Accessor,
   EdgeMark,
   HistoryEntry,
   Key,
@@ -45,6 +47,7 @@ export interface Source<M extends AnyMark> {
   mark: M
   readonly live: LiveSource<unknown> | null
   readonly items: KeyMap<unknown> | NativeKeyMap<unknown>
+  readonly length: number
   readonly queue: SourceChange<unknown>[]
   subscription: SourceSubscription | null
   retired: boolean
@@ -79,6 +82,22 @@ function isLive<M extends AnyMark>(source: Source<M>): source is LiveState<M> {
   return source.live !== null
 }
 
+function keyOption(mark: AnyMark): string | Accessor<unknown, unknown> {
+  return mark.options.key ?? 'id'
+}
+
+function lengthOf(mark: AnyMark): number {
+  return Array.isArray(mark.data) ? mark.data.length : 0
+}
+
+function keepsData<M extends AnyMark>(source: Source<M>, mark: M): boolean {
+  const data = mark.data
+  if (source.live !== null) return source.live === data
+  return (
+    Array.isArray(data) && source.mark.data === data && keyOption(source.mark) === keyOption(mark)
+  )
+}
+
 function holds(items: KeyedItems<unknown>, key: Key, datum: unknown): boolean {
   const known = items.get(key)
   return known === datum && (known !== undefined || items.has(key))
@@ -94,6 +113,7 @@ function createSource<
     mark,
     live,
     items,
+    length: lengthOf(mark),
     queue: [],
     subscription: null,
     retired: false,
@@ -143,6 +163,7 @@ export class SourceTable<M extends AnyMark> {
   #readinessVersion = 0
   #rowVersion = 0
   #steady = false
+  #warned = false
   #cut: HistoryCut = wholeHistory
 
   constructor(kind: ElementKind, notify: () => void) {
@@ -428,7 +449,10 @@ export class SourceTable<M extends AnyMark> {
   }
 
   #prepare(slot: number, mark: M, old: Source<M> | undefined): Source<M> {
-    if (old && (old.mark === mark || (old.live !== null && old.live === mark.data))) return old
+    if (old && (old.mark === mark || keepsData(old, mark))) {
+      if (dev && lengthOf(mark) !== old.length) this.#warnChanged()
+      return old
+    }
     const data = mark.data
     if (!isLiveSource(data)) {
       const source = createSource(slot, mark, null, new KeyMap<unknown>())
@@ -452,6 +476,14 @@ export class SourceTable<M extends AnyMark> {
       throw error
     }
     return source
+  }
+
+  #warnChanged(): void {
+    if (this.#warned) return
+    this.#warned = true
+    console.warn(
+      `graph: the array of a ${this.#kind}() mark changed in place, which is not read again: pass a new array`,
+    )
   }
 
   #swapHold(source: Source<M>, old: Source<M> | undefined, hold: HistoryTrack | null): void {
@@ -555,7 +587,7 @@ export class SourceTable<M extends AnyMark> {
 
   #collect(source: PackedSource<M>, data: Iterable<unknown>): void {
     const items = source.items
-    const keyOf = toAccessor<unknown, unknown>(source.mark.options.key ?? 'id')
+    const keyOf = toAccessor<unknown, unknown>(keyOption(source.mark))
     if (Array.isArray(data)) {
       items.reserve(data.length)
       if (this.#collectUnique(source, data, keyOf)) {

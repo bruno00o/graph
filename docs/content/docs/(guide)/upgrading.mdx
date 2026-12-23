@@ -5,6 +5,26 @@ description: What changes in your code from one version to the next.
 
 Versions before 1.0 may break the API in a minor release. Each change is listed here with what to do, and [Versioning](/docs/versioning) says what 1.0 promises. The full list of changes is in the [changelog](https://github.com/bruno00o/graph/blob/main/CHANGELOG.md).
 
+## 1.10.0
+
+### An array changed in place is not read again
+
+A new definition no longer reads an array that the previous one held at the same place, under the same `key`. Before, it read every key again, about 40 ms on 100,000 nodes and 200,000 edges even when nothing had changed.
+
+An array changed in place and given again in a new definition used to show its new items, although [Data](/docs/data#update-the-data) asks for a new array. It now shows none of them, and logs a warning in development when its length differs. Pass a new array:
+
+```ts
+// before: read again with each new definition
+items.push(item)
+graph.update({ definition: defineGraph({ marks: [nodes(items, itemOptions)] }) })
+
+// after
+items = [...items, item]
+graph.update({ definition: defineGraph({ marks: [nodes(items, itemOptions)] }) })
+```
+
+`graph.refresh` is no replacement: it reads again the items the graph already holds, not the array. A live source, and an iterable that is not an array, such as a `Set`, are read as before.
+
 ## 1.3.0
 
 ### `createGraph` measures text with the canvas in a browser

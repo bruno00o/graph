@@ -211,7 +211,10 @@ export interface LiveSource<T> {
   readonly on?: StatusListen | undefined
 }
 
-/** Data of a mark: an iterable, reconciled by key on each new definition, or a live source. */
+/**
+ * Data of a mark: an iterable, reconciled by key on each new definition, or a live source. An array
+ * is read once: give a new array to change the data, never the same one changed in place.
+ */
 export type GraphData<T> = Iterable<T> | LiveSource<T>
 
 /**

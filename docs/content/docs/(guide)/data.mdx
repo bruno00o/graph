@@ -180,7 +180,7 @@ The error goes to `reportError`, as for [handlers](/docs/api/events#errors-in-ha
 
 ## Update the data
 
-Never change an array in place: the graph does not read the same mark object twice. Build a new array and a new definition instead.
+Never change an array in place: the graph reads it once. The same array given again, in the same definition or in a new one, is taken as unchanged, so an item added to it, removed from it or replaced in it since does not show. Build a new array and a new definition instead.
 
 ```ts tab="Vanilla" tab-group="framework"
 items = [...items, { id: 'n5', label: 'Node 5', group: 'D', weight: 3 }]
@@ -196,6 +196,10 @@ return <Graph definition={definition} ariaLabel="Sample graph" />
 ```
 
 When a mark keeps its place and its options are equal, only the items that changed are rewritten. When options change, every item of that mark is restyled. Options are compared by content: plain objects and arrays written inline, such as `label: { text: 'name', size: 14 }` or `ends`, are equal when their values are, and a definition rebuilt on every render rewrites nothing. Functions compare by identity: declare them once, outside the component or in a `useMemo`, or each render restyles every item of the mark.
+
+An array that comes back at the same place, under the same `key`, is not read again, so a definition rebuilt around the same arrays and options costs the same at any size, and changing the nodes does not read the edges again. Another iterable, such as a `Set` or the values of a `Map`, is read again with each new definition.
+
+`graph.refresh` does not make up for an array changed in place: it reads again the items the graph already holds, not the array. In development, a warning tells when an array comes back with another length.
 
 With a live source, there is nothing to update: changes arrive through the subscription.
 

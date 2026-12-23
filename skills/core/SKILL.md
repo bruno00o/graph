@@ -378,15 +378,15 @@ Chrome and Safari keep at most 16 WebGL contexts per page, one per graph, and ta
 
 ### HIGH Changing the data array or its items in place
 
-The graph does not read the same mark object twice, and an item that is the same object as before counts as unchanged. A `push` or an assignment to a field changes nothing on screen:
+The graph reads an array once, even when a new definition gives it again, and an item that is the same object as before counts as unchanged. A `push` or an assignment to an item or a field changes nothing on screen:
 
 ```ts no-check
 items.push({ id: 'n4', label: 'Node 4' })
 items[0].label = 'Renamed'
-graph.update({ definition })
+graph.update({ definition: define() })
 ```
 
-Build new objects and a new definition instead, as in [Replace the data](#replace-the-data).
+Build new objects, a new array and a new definition instead, as in [Replace the data](#replace-the-data). `graph.refresh` does not read the array again.
 
 Source: [Update the data](https://bruno00o.github.io/graph/docs/data#update-the-data).
 
