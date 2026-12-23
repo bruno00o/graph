@@ -31,7 +31,14 @@ import type {
   GraphFile,
   GraphInput,
 } from './types'
-import { elementType, isListType, ownEntry, parseScalar, TypeGuess } from './values'
+import {
+  elementType,
+  isListType,
+  ownEntry,
+  parseScalar,
+  TypeGuess,
+  toAttributeValue,
+} from './values'
 
 interface Table {
   readonly header: readonly string[]
@@ -149,6 +156,10 @@ function inferType(table: Table, column: number): AttributeType {
   return numbers ? guess.type() : 'string'
 }
 
+function refuse(): never {
+  throw new RangeError()
+}
+
 function cellValue(type: AttributeType, cell: string): AttributeValue | undefined {
   if (!isListType(type)) {
     if (type === 'string') return cell
@@ -157,7 +168,7 @@ function cellValue(type: AttributeType, cell: string): AttributeValue | undefine
   }
   try {
     const value = JSON.parse(cell) as unknown
-    return Array.isArray(value) ? (value as AttributeValue[]) : undefined
+    return Array.isArray(value) ? toAttributeValue(value, refuse) : undefined
   } catch {
     return undefined
   }
