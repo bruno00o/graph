@@ -132,3 +132,76 @@
     color-scheme: dark;
   }
 }
+
+@media (forced-colors: active) {
+  :root,
+  .light,
+  .dark,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    --graph-paper: Canvas !important;
+    --graph-paper-raised: Canvas !important;
+    --graph-grid: color-mix(in srgb, CanvasText 20%, Canvas) !important;
+    --graph-grid-major: color-mix(in srgb, CanvasText 35%, Canvas) !important;
+    --graph-ink: CanvasText !important;
+    --graph-ink-muted: color-mix(in srgb, CanvasText 80%, Canvas) !important;
+    --graph-node: color-mix(in srgb, CanvasText 75%, Canvas) !important;
+    --graph-edge: color-mix(in srgb, CanvasText 60%, Canvas) !important;
+    --graph-group-fill: color-mix(in srgb, CanvasText 8%, Canvas) !important;
+    --graph-group-line: color-mix(in srgb, CanvasText 60%, Canvas) !important;
+    --graph-shape-fill: color-mix(in srgb, CanvasText 12%, transparent) !important;
+    --graph-shape-stroke: color-mix(in srgb, CanvasText 60%, Canvas) !important;
+    --graph-plane-fill: color-mix(in srgb, CanvasText 12%, transparent) !important;
+    --graph-plane-stroke: color-mix(in srgb, CanvasText 60%, Canvas) !important;
+    --graph-accent: Highlight !important;
+    --graph-on-accent: HighlightText !important;
+    --graph-focus-ring: Highlight !important;
+    --graph-halo: color-mix(in srgb, Highlight 40%, transparent) !important;
+    --graph-label-halo: Canvas !important;
+    --graph-label-background: Canvas !important;
+    --graph-node-ring: Canvas !important;
+    --graph-badge-fill: CanvasText !important;
+    --graph-badge-ink: Canvas !important;
+    --graph-lens-fill: Canvas !important;
+    --graph-lens-ring: color-mix(in srgb, CanvasText 80%, Canvas) !important;
+    --graph-lens-shadow: transparent !important;
+    color-scheme: light dark;
+  }
+}
+
+@media (forced-colors: active) and (prefers-color-scheme: light) {
+  .dark,
+  [data-theme="dark"] {
+    --graph-cat-1: #2769b7;
+    --graph-cat-2: #a47c13;
+    --graph-cat-3: #12867c;
+    --graph-cat-4: #9b357f;
+    --graph-cat-5: #4189ad;
+    --graph-cat-6: #448335;
+    --graph-cat-7: #5d4099;
+    --graph-cat-8: #745338;
+    --graph-cat-9: #b64464;
+    --graph-cat-10: #626a09;
+    --graph-cat-11: #7471d6;
+    --graph-cat-12: #a66bb9;
+  }
+}
+
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  :root,
+  .light,
+  [data-theme="light"] {
+    --graph-cat-1: #6fa7ee;
+    --graph-cat-2: #e7bf57;
+    --graph-cat-3: #5cc6b9;
+    --graph-cat-4: #e17eb9;
+    --graph-cat-5: #9cd3f1;
+    --graph-cat-6: #81ce70;
+    --graph-cat-7: #9e87e0;
+    --graph-cat-8: #aa8b74;
+    --graph-cat-9: #f98b9d;
+    --graph-cat-10: #96a142;
+    --graph-cat-11: #ababf8;
+    --graph-cat-12: #dfa5ec;
+  }
+}

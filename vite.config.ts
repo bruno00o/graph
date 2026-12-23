@@ -91,6 +91,7 @@ export default defineConfig({
         tilt: resolve(import.meta.dirname, 'examples/tilt/index.html'),
         transforms: resolve(import.meta.dirname, 'examples/transforms/index.html'),
         suspend: resolve(import.meta.dirname, 'examples/suspend/index.html'),
+        preview: resolve(import.meta.dirname, 'examples/preview/index.html'),
         'headless-png': resolve(import.meta.dirname, 'examples/headless-png/index.html'),
       },
     },

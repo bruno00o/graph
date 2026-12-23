@@ -361,7 +361,7 @@ export function mountMinimap<S extends string, M extends Mark>(
   const frame = document.createElement('div')
   frame.setAttribute('data-view', '')
   frame.style.cssText =
-    'position:absolute;left:0;top:0;box-sizing:border-box;pointer-events:none;visibility:hidden;border-radius:2px'
+    'position:absolute;left:0;top:0;box-sizing:border-box;pointer-events:none;visibility:hidden;border-radius:2px;forced-color-adjust:none'
   let canvas = createCanvas()
   let resolver: ThemeResolver | null = null
   const pending: Pending = { scene: true, colors: true, positions: true, masks: true, paint: true }

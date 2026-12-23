@@ -222,7 +222,7 @@ function defaultCursor(color: string): HTMLElement {
   const element = document.createElement('div')
   element.setAttribute('data-graph-presence', '')
   element.style.cssText =
-    'width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:currentColor;border:2px solid var(--graph-paper,#fff);box-shadow:0 0 0 1px currentColor'
+    'width:12px;height:12px;box-sizing:border-box;border-radius:50%;background:currentColor;border:2px solid var(--graph-paper,#fff);box-shadow:0 0 0 1px currentColor;forced-color-adjust:none'
   element.style.color = color
   return element
 }

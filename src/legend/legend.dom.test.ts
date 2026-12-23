@@ -388,6 +388,10 @@ describe('createLegend', () => {
       block.getAttribute('data-section'),
       block.getAttribute('data-mark'),
     ])
+    for (const block of view.element.querySelectorAll('section')) {
+      const heading = block.getAttribute('aria-labelledby')
+      expect(block.getAttribute('role')).toBe(heading ? 'group' : null)
+    }
     expect(blocks).toEqual([
       ['color', null],
       ['color', 'e0'],
@@ -434,6 +438,12 @@ describe('createLegend', () => {
     ])
     expect(view.element.textContent).toContain('Group')
     expect(view.element.querySelector('[data-section="size"]')?.textContent).toBe('159')
+    const symbols = [...view.element.querySelectorAll<HTMLElement>('li [aria-hidden]')]
+    expect(symbols.length).toBeGreaterThan(4)
+    for (const symbol of symbols) {
+      expect(symbol.style.getPropertyValue('forced-color-adjust')).toBe('none')
+    }
+    expect(buttons.map((button) => button.style.minHeight)).toEqual(Array(4).fill('24px'))
     const south = buttons[1] as HTMLButtonElement
     south.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
     expect(legend.store.state.hovered).toBe('c:string:south')

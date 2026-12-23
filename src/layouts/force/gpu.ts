@@ -1,6 +1,6 @@
 import { type GroupTree, groupTree } from '../../core/group-tree'
 import { isSoftware } from '../../webgl/caps'
-import { createCoverArray, createIndexArray, createProgram } from '../../webgl/gl'
+import { createCoverArray, createIndexArray, startPrograms } from '../../webgl/gl'
 import {
   boundsBlockFragment,
   boundsFragment,
@@ -200,14 +200,19 @@ export class GpuForce {
     )
     this.#cells = 1 << this.#levels
 
-    this.#programs = {
-      bounds: createProgram(gl, fullVertex, boundsBlockFragment, {}),
-      boundsReduce: createProgram(gl, fullVertex, boundsFragment, {}),
-      splat: createProgram(gl, splatVertex, valueFragment, {}),
-      reduce: createProgram(gl, fullVertex, reduceFragment, {}),
-      spring: createProgram(gl, springVertex, valueFragment, {}),
-      integrate: createProgram(gl, fullVertex, integrateFragment, {}),
-    }
+    const [bounds, boundsReduce, splat, reduce, spring, integrate] = startPrograms(
+      gl,
+      [
+        [fullVertex, boundsBlockFragment],
+        [fullVertex, boundsFragment],
+        [splatVertex, valueFragment],
+        [fullVertex, reduceFragment],
+        [springVertex, valueFragment],
+        [fullVertex, integrateFragment],
+      ],
+      {},
+    )()
+    this.#programs = { bounds, boundsReduce, splat, reduce, spring, integrate }
     this.#states = [
       this.#target(this.#width, this.#height, state),
       this.#target(this.#width, this.#height, state),
@@ -520,6 +525,15 @@ export class GpuForce {
     while (lanes < maxLanes && lanes * laneLoad < largest) lanes *= 2
     const laneWidth = Math.min(1024, tree.count * 2 * lanes)
     const laneHeight = Math.ceil((tree.count * 2 * lanes) / laneWidth)
+    const [splat, reduce, solve] = startPrograms(
+      gl,
+      [
+        [groupSplatVertex, valueFragment],
+        [fullVertex, groupReduceFragment],
+        [fullVertex, groupSolveFragment],
+      ],
+      {},
+    )()
     const pairArray = gl.createVertexArray()
     gl.bindVertexArray(pairArray)
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
@@ -536,9 +550,9 @@ export class GpuForce {
       lanes,
       laneWidth,
       laneHeight,
-      splat: createProgram(gl, groupSplatVertex, valueFragment, {}),
-      reduce: createProgram(gl, fullVertex, groupReduceFragment, {}),
-      solve: createProgram(gl, fullVertex, groupSolveFragment, {}),
+      splat,
+      reduce,
+      solve,
       sumLanes: this.#target(laneWidth, laneHeight, null),
       boxLanes: this.#target(laneWidth, laneHeight, null),
       springLanes: this.#target(laneWidth, laneHeight, null),

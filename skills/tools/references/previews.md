@@ -48,7 +48,7 @@ export function previewOf(graph: GraphCore, key: Key) {
 `createHoverPreview(graph, { element, inner, accept, delay, side, align, gap })` takes a mounted graph and moves `element` into its anchors, hidden. It is experimental: its shape may change in a minor version, while `subgraphOf` is stable.
 
 - It opens after 350 ms on a target (`delay.open`), closes 300 ms after the pointer left both the target and the element (`delay.close`), and moves to another target after 100 ms (`delay.switch`). Other targets on the way to the element do not move it.
-- A click, a tap or the keyboard focus opens it pinned. A press elsewhere, Escape or `close()` closes it, as does a drag, a pan, or its target going away.
+- A click, a tap or the keyboard focus opens it pinned. A press elsewhere, Escape or `close()` closes it, as does a drag, a pan, or its target going away. Tab enters a preview the focus opened, Shift+Tab comes back to the graph, and it closes once the focus leaves both.
 - `accept(target)` picks the targets among nodes and edges: folded groups by default. `preview.open({ kind, key }, { pin })` opens it on any shown node or edge.
 - `side` (`'top'`), `align` (`'center'`) and `gap` (12 pixels, at least 4) place it like an anchor with `keepInside: true`.
 - `inner` is the graph inside the element. The preview suspends it while closed and resumes it on opening: mount it with `suspended: true` and `keepFrame: false`, and update its definition in a subscriber of `preview.store`, which runs before it resumes.

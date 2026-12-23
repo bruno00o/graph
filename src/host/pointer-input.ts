@@ -579,7 +579,7 @@ export class PointerInput {
     if (event.button !== 0) return
     source.views.animation = null
     source.focus.remembered = null
-    source.focus.set(null)
+    source.focus.release()
     if (source.destroyed()) return
     const point = this.#local(event)
     source.lens.track(point)

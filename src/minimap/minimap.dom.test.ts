@@ -73,6 +73,7 @@ describe('mountMinimap', () => {
     const frame = minimap.element.querySelector('[data-view]') as HTMLElement
     expect(frame.style.visibility).toBe('visible')
     expect(frame.style.width).not.toBe('')
+    expect(frame.style.getPropertyValue('forced-color-adjust')).toBe('none')
     minimap.destroy()
     expect(minimap.element.isConnected).toBe(false)
   })

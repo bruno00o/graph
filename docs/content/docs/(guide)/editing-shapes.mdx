@@ -60,7 +60,7 @@ The selection is the selection of the graph: `graph.selection.get().shapes`, `se
 | Freehand | Drag: the stroke closes into an area when its ends meet, and stays a line otherwise |
 | Text | Drag or click two corners, like a rectangle, then type |
 
-Two clicks work everywhere a drag does, so that a shape never needs a drag. With a line or a polygon, Shift turns the next segment by steps of 15 degrees, Backspace, Delete or Cmd or Ctrl and Z take back the last point, and Escape drops the shape. A freehand stroke keeps a point every 2 pixels while drawing, then drops the points closer than half a pixel to its outline.
+Except for a freehand stroke, two clicks work everywhere a drag does. With a line or a polygon, Shift turns the next segment by steps of 15 degrees, Backspace, Delete or Cmd or Ctrl and Z take back the last point, and Escape drops the shape. A freehand stroke keeps a point every 2 pixels while drawing, then drops the points closer than half a pixel to its outline.
 
 While a drawing tool is active it takes every press, on shapes and nodes too, except with Space held, which still moves the view, and with another button than the main one. The double click that ends a line or a polygon reaches neither the `doubleclick` event nor a group to fold. Choose `'select'` to give the pointer back to the graph.
 
@@ -323,7 +323,15 @@ import { ShapeEditor } from '@bruno00o/graph/editor/react'
 
 ## Keyboard and accessibility
 
-Every move has a key: the arrows move the selected shapes and Delete removes them, so the editor does not need a drag, and every drawn shape takes clicks instead of a drag. The keys reach the editor while the graph element has the focus and a shape is selected, a shape is being drawn, or the key undoes, redoes or duplicates; the other keys go to the graph. A toolbar should give the focus back to the graph element once a tool is chosen, so that Enter and Escape reach the editor. The layer is hidden from assistive technologies. The text input is a `textarea` that takes the focus while it is open, then gives it back to the graph element: set `aria-label` on `view.input`, the view `mountShapeEditor` returns, to give it a name.
+The keyboard moves the selected shapes with the arrows, removes them with <kbd>Delete</kbd>, opens the text of one with <kbd>Enter</kbd>, copies them, and undoes or redoes an edit. The rest needs a pointer, or your own code:
+
+- **Selecting a shape**: no key goes from one shape to the next. List the shapes outside the graph, and select one with `graph.selection.set({ shapes: [key] })`.
+- **Resizing a shape, and moving or adding a point**: the handles need a drag. Number fields that write the geometry to your data do the same.
+- **Drawing**: the points are placed with the pointer; <kbd>Enter</kbd> and <kbd>Backspace</kbd> only end a line or a polygon and take back its last point. A button that adds a shape to your data avoids the pointer.
+
+With a pointer, every tool but the freehand one takes clicks instead of a drag.
+
+The keys reach the editor while the graph element has the focus and a shape is selected, a shape is being drawn, or the key undoes, redoes or duplicates; the other keys go to the graph. A toolbar should give the focus back to the graph element once a tool is chosen, so that Enter and Escape reach the editor. The layer is hidden from assistive technologies. The text input is a `textarea` that takes the focus while it is open, then gives it back to the graph element: set `aria-label` on `view.input`, the view `mountShapeEditor` returns, to give it a name.
 
 ## Cost
 
