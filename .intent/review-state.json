@@ -3,14 +3,14 @@
   "baseline": "651f9b710b92a59b04c2b3fd7b84c1be53f8a920",
   "items": {
     "skill:skills/core/SKILL.md": {
-      "fingerprint": "ef6764dd653b7b0b55f73a851b4cb4102b25e05fbf094e94dba4f1f76f80ad3e",
+      "fingerprint": "c8af131bc3b21b189300f6ec5da4dec2ca2c088f66fe8247e00d62f58cf80d51",
       "snapshot": {
         "docs/content/docs/(guide)/browser-support.mdx": "97762a1b00bdf914332562346847ee29a0739a85ffbbb5a2468a658af474b8b1",
         "docs/content/docs/(guide)/data.mdx": "ad248544feb3d6ca484081417e60dd4e703ddfd22b452f95dabd1613b75644b0",
         "docs/content/docs/(guide)/installation.mdx": "ff2f10110ac0bd780ff4e99afd55dd4d3a248857ef02db4f4f9252c3945cbdda",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
         "docs/content/docs/(guide)/quick-start.mdx": "d237e0b32f690a3f42e8e28f171d4ffc290e1692286222354f70665cd8884c67",
-        "docs/content/docs/(guide)/states.mdx": "987d38f42af2c23d375463375c5e4cb3859a143496b8b78f02903f0e70e8d0e1",
+        "docs/content/docs/(guide)/states.mdx": "e03cf8b445dc4a6fbf9d75b297c206627be92535da4934d6fba9984a106c0a0c",
         "docs/content/docs/(guide)/typescript.mdx": "bb5c06e61c1b93743107e2f95cc8ad346cbccdc35893ba0104341e9968601967",
         "docs/content/docs/(guide)/vanilla.mdx": "7624f5a34109de6f5ce32cdc15a4eb1cba7417afd4e3d21cf49799d69e236d19",
         "docs/content/docs/api/define-graph.mdx": "66039d513766c150a78e8a90b22d3c5930636b469d37df55caa673106629637e",
@@ -36,15 +36,15 @@
         "src/host/render-host.ts": "42c82280fbcb0e4d04f1abe6d1f8c7fb84c9024c384c95f7f49b82b09988f09f",
         "src/index.ts": "f0098bec04862a7b5e144874c966b9e0c695330eaa6b6d78b49a232082ab405c",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
-        "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5",
+        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "0c7d9421b667fae0a9c9a96d24a85579c61755b6",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
       "outcome": "no-change",
-      "reason": "An array with the same keys in the same order keeps their index (PR 466). An array given again is still read, and the advice to give new arrays stands.",
+      "reason": "The states guide describes the new look of the focused node and the rule for an always label (PR 470). Core only introduces states and sends to the interaction skill, which holds both.",
       "evidence": [
         "skills/core/SKILL.md",
-        "src/core/source-table.ts"
+        "docs/content/docs/(guide)/states.mdx"
       ]
     },
     "skill:skills/react/SKILL.md": {
@@ -70,7 +70,7 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "9c9b22caa56e56fb4d5b833b6ec65e940b9712f3e5bacc31711e7d4e38ad1e83",
+      "fingerprint": "7e2625372a2c8f1173169898926de3933d61453a336149ed2580a4fa927909c3",
       "snapshot": {
         "_artifacts/domain_map.yaml": "9348fe94aed8b502fe475053f5c1874683e8d8de2ba3238690b527d9eb56c9eb",
         "_artifacts/skill_spec.md": "0fdd28e3a17a0cdaf6e3e33a073d2637dbedef679233e80c3ffaad5c37c89438",
@@ -89,8 +89,8 @@
         "docs/content/docs/(guide)/groups.mdx": "b375fcb8e297b37af0514a74f6d743035334aba87a3b8151f724f2275031d8de",
         "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
         "docs/content/docs/(guide)/installation.mdx": "ff2f10110ac0bd780ff4e99afd55dd4d3a248857ef02db4f4f9252c3945cbdda",
-        "docs/content/docs/(guide)/interaction.mdx": "a8412639f168368570e105e3266640bb6eb58bead5cb2e5727241bbb6de9a5b5",
-        "docs/content/docs/(guide)/labels.mdx": "aab4ca7eb5e86a40ac64614e2455fa219745bb5edeea3571ae2e57a386d4caee",
+        "docs/content/docs/(guide)/interaction.mdx": "cef15b83d31eb3b7c227c3767d1914172e4a9ba090e571484c8a8f6074c44a2d",
+        "docs/content/docs/(guide)/labels.mdx": "04854fecf1fced53c7f68830a98a48f06bd174b6dc4b0e32528ff0c68d96a946",
         "docs/content/docs/(guide)/layout.mdx": "737ec8f8504bc9c4962290fe486ba086ce2d6c8b3f46d76b4dace6ed756ff438",
         "docs/content/docs/(guide)/lens.mdx": "175c2f78a9f174344d13cdc9b2383b50a40ecf65d00e189995182503676eaf5a",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
@@ -107,10 +107,10 @@
         "docs/content/docs/(guide)/scales.mdx": "953c8fa7e73d4a25a57abefe823325aa8c21c9252b5655b6360d953487d19bb6",
         "docs/content/docs/(guide)/server-side-extracts.mdx": "d4234fe4cc4dfa79cea0c5cd3b519fe108b31cdf5ab993fe32e0663f8f82ef63",
         "docs/content/docs/(guide)/shapes.mdx": "00113d85975aa2f5b70623bb0de196987c684ea7c2547904d6b3b4ddd8a7ac19",
-        "docs/content/docs/(guide)/states.mdx": "987d38f42af2c23d375463375c5e4cb3859a143496b8b78f02903f0e70e8d0e1",
+        "docs/content/docs/(guide)/states.mdx": "e03cf8b445dc4a6fbf9d75b297c206627be92535da4934d6fba9984a106c0a0c",
         "docs/content/docs/(guide)/tanstack-db.mdx": "f78c0196d05c18d5f27cab3e0215ca8a9c51b3328cb468a72d8ce50e7f043934",
         "docs/content/docs/(guide)/tanstack-query.mdx": "6a1ad350d197965ebd20063e7f985c3346d525ee41142d957feab2909d475ba7",
-        "docs/content/docs/(guide)/theming.mdx": "26976ec751149110e003e594490003cc8789b53c0d22edd676fd90e1a5ed595d",
+        "docs/content/docs/(guide)/theming.mdx": "a4e59716eb1ba242d16bfc5c8bfaa91870ae4c53d9b83ab02acec4fef94f395c",
         "docs/content/docs/(guide)/time.mdx": "ead73e3680d88fb2b916273454080c5ce4d917a06dbbe5935f847a64d4ffab1d",
         "docs/content/docs/(guide)/transformations.mdx": "a4f2088314b1b841858515f0b12d568b06efa17c92aee6039a35d370c58205cc",
         "docs/content/docs/(guide)/typescript.mdx": "bb5c06e61c1b93743107e2f95cc8ad346cbccdc35893ba0104341e9968601967",
@@ -192,9 +192,9 @@
         "skills/headless/SKILL.md": "4687c61cfece43638527bbcb465c7db7cf965ce5ad9f684cd13b5bd2571721d0",
         "skills/headless/references/extracts-at-scale.md": "33255a68c845452435737e793be51e9b2cae1118a6fd3cbf85e98d2ee728fb49",
         "skills/headless/references/fonts.md": "7d64e3803d53b7ba0d4f2cdb121b8f963d7cefe9d14e12c2a7aa24926538efff",
-        "skills/interaction/SKILL.md": "59e47440852d18b2690a119336f0af9055ed832189839fed556067da3ef39c75",
+        "skills/interaction/SKILL.md": "17de56ac4720fa92a47d7d8b3900ae62700d515a17896486407dbd3e133b5d12",
         "skills/interaction/references/elastic-drag.md": "0b44c9207c5b6b347fa858aa705ee565d6c4430261731b9671157b699d3748d3",
-        "skills/interaction/references/keyboard.md": "d0b7b9e5a9f6d7edd969525a550ae1fc73acfc18f215315a43122c7e3405475c",
+        "skills/interaction/references/keyboard.md": "faf8dd5a8b2137e7aab960e5e83e87a5d205d080590b39bc78b923aa630b5c00",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
         "skills/layouts/SKILL.md": "18823a40c906ba9235f64350f59f37ab51da2d7d9f09bb598bed6d8aca5d5d67",
         "skills/layouts/references/chains.md": "006a575df80e6d83503f220b4b0f88e17936507d51e8fbc66d276fe8459005a3",
@@ -370,23 +370,24 @@
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
         "src/support.ts": "447f57be80e2a3915d79cbda6bed07c747ced73d2d754528bbc7a4c97aba3a83",
         "src/theme/theme.css": "e5964d13c844f3eff7782346b2bd2a40c61e612e09bc1174b260902c84410d41",
-        "src/theme/tokens.ts": "6201ae723f26f7642cf5beefc1dca4784ab59721e11acb00a7538ecc15baeec4",
+        "src/theme/tokens.ts": "9f2fccbd1edade262fdeaabb7944a9bcb66107ff7a3608cf8045b6be68be2827",
         "src/tilt/gesture.ts": "065d232c2c99967cc561b724b0acbb1ff7faf8411b8ccac042fed85b37451470",
         "src/tilt/index.ts": "71c030e3b4251aafa88be14d63e9764a65366a23d98d78785609d15ceeeb2b4e",
         "src/tilt/options.ts": "20330519400411108c96dde979fcbc6e1c6ea20dec6a7a6ec83874b2cc215b92",
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "e697477c9651ad2e7cffbdb1ffceffdc6993b8b8d4f2d6dafaae235eee4bf4ff",
-        "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5",
+        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "0c7d9421b667fae0a9c9a96d24a85579c61755b6",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
       "outcome": "no-change",
-      "reason": "Speed only: no new skill, domain, entry point or option.",
+      "reason": "No new skill, reference or common mistake: two lines added to files already listed (PR 470).",
       "evidence": [
-        "git diff --stat 1.9.2 HEAD -- skills _artifacts docs/content is empty"
+        "_artifacts/skill_tree.yaml",
+        "_artifacts/domain_map.yaml"
       ]
     },
     "source:docs/content/docs/(guide)/agent-skills.mdx": {
@@ -431,10 +432,10 @@
       ]
     },
     "skill:skills/edges/SKILL.md": {
-      "fingerprint": "0d15caa96ddaae401805a5515f05b20feadae8ccec98b10c98cb082267e0c078",
+      "fingerprint": "b241eb66e773aafcbb80b478aae2172a20e2f88373025352ffc6fb9453f11fcd",
       "snapshot": {
         "docs/content/docs/(guide)/bundling.mdx": "b98a693a62698edf35ecda879a7b19e8660318b4027b7aa10c8c62ef164de5d9",
-        "docs/content/docs/(guide)/labels.mdx": "aab4ca7eb5e86a40ac64614e2455fa219745bb5edeea3571ae2e57a386d4caee",
+        "docs/content/docs/(guide)/labels.mdx": "04854fecf1fced53c7f68830a98a48f06bd174b6dc4b0e32528ff0c68d96a946",
         "docs/content/docs/(guide)/marks.mdx": "42a7715a96fa6a1e305bc8be5f6faf73c58a96dd1cb45d1e32d1ab6e91de27bd",
         "docs/content/docs/(guide)/routing.mdx": "cb282ec8d9a73469ed426f6a73d4867aa70963e9c2aa6306fbb5a997d4ea5eb4",
         "docs/content/docs/api/bundling.mdx": "da6d79979c997144343299a7a5083996fd91f383d8949973c3caf4d3cafcddf7",
@@ -449,15 +450,15 @@
         "src/host/follow.ts": "23a09d976cf1b4f0dd6cb6bc5692cc76a3f569c2e31e88b7cde29276657cb1fc",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
         "src/routing/index.ts": "3dc7cdd286110ee7bfc0cfb42611580d160f5afccdea7c6feeeaa93a4c0831ee",
-        "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5",
+        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
       "outcome": "no-change",
-      "reason": "The guide says when crossings are searched while data keeps changing (PR 447); the skill makes no claim on that pace.",
+      "reason": "The labels guide adds the rule for an always label after an earlier true (PR 470). The label advice of this skill stands.",
       "evidence": [
-        "docs/content/docs/(guide)/routing.mdx",
-        "src/host/follow.ts"
+        "skills/edges/SKILL.md",
+        "docs/content/docs/(guide)/labels.mdx"
       ]
     },
     "skill:skills/export/SKILL.md": {
@@ -509,7 +510,7 @@
       ]
     },
     "skill:skills/groups/SKILL.md": {
-      "fingerprint": "e1d813a81c5eabed8e106e940cb88a2226a1a3e9687dd9d55183ed7dd05bbcac",
+      "fingerprint": "16ca50f388a62306b6d5319b1c25dd9a025ba5e5a927d7204697025985302b7d",
       "snapshot": {
         "docs/content/docs/(guide)/groups.mdx": "b375fcb8e297b37af0514a74f6d743035334aba87a3b8151f724f2275031d8de",
         "docs/content/docs/(guide)/transformations.mdx": "a4f2088314b1b841858515f0b12d568b06efa17c92aee6039a35d370c58205cc",
@@ -529,26 +530,26 @@
         "src/host/picking.ts": "3c2788023c78c7bf1ee64c31b8a8cfcccee95205db8a644537da19dcdd65a298",
         "src/host/room.ts": "c2517058a75a98a2de8bcf944d65f22517305f47e92cb02f64df866114858a4a",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
-        "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5"
+        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
       "outcome": "no-change",
-      "reason": "Picking of merged edges and errors of aggregated edges fixed (PR 450, 452); the skill already describes the intended result.",
+      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
       "evidence": [
-        "src/host/folding.ts",
-        "src/host/picking.ts"
+        "skills/groups/SKILL.md",
+        "src/types.ts"
       ]
     },
     "skill:skills/interaction/SKILL.md": {
-      "fingerprint": "0574a9d4fa4f4f506af22cc7879cd4a6e3d31269f1f69bc8dc81830eba53c8a4",
+      "fingerprint": "6fdea3331d6ba811fae1a6b57523f4ece3bf961f8332092b4e397c79bbe30afd",
       "snapshot": {
-        "docs/content/docs/(guide)/interaction.mdx": "a8412639f168368570e105e3266640bb6eb58bead5cb2e5727241bbb6de9a5b5",
-        "docs/content/docs/(guide)/states.mdx": "987d38f42af2c23d375463375c5e4cb3859a143496b8b78f02903f0e70e8d0e1",
+        "docs/content/docs/(guide)/interaction.mdx": "cef15b83d31eb3b7c227c3767d1914172e4a9ba090e571484c8a8f6074c44a2d",
+        "docs/content/docs/(guide)/states.mdx": "e03cf8b445dc4a6fbf9d75b297c206627be92535da4934d6fba9984a106c0a0c",
         "docs/content/docs/api/define-graph.mdx": "66039d513766c150a78e8a90b22d3c5930636b469d37df55caa673106629637e",
         "docs/content/docs/api/events.mdx": "c6f28b485a8d1b6f9900b579b57891964914abf72f7ee84cfaee8a99dd99ed67",
-        "skills/interaction/SKILL.md": "59e47440852d18b2690a119336f0af9055ed832189839fed556067da3ef39c75",
+        "skills/interaction/SKILL.md": "17de56ac4720fa92a47d7d8b3900ae62700d515a17896486407dbd3e133b5d12",
         "skills/interaction/references/elastic-drag.md": "0b44c9207c5b6b347fa858aa705ee565d6c4430261731b9671157b699d3748d3",
-        "skills/interaction/references/keyboard.md": "d0b7b9e5a9f6d7edd969525a550ae1fc73acfc18f215315a43122c7e3405475c",
+        "skills/interaction/references/keyboard.md": "faf8dd5a8b2137e7aab960e5e83e87a5d205d080590b39bc78b923aa630b5c00",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
         "src/core/lasso.ts": "30064efdc38e378c728b8795c9fa90ad1e6eb4b30c558e22fb082bf037ab120a",
         "src/core/state-names.ts": "9227429acd1fff687819552f5046459b6af200358232158f87ee9ddf3709ca21",
@@ -563,17 +564,18 @@
         "src/host/selection-control.ts": "a4758724ac15b068f070e95b166994a888e5af21726a6163cf3b0f809de07a66",
         "src/host/wheel-glide.ts": "d1fe92a37e3703e3f134f775f56c1f7cd6afcca705acbc1db236c674015ff87a",
         "src/layouts/force/follow.ts": "3952fde1d1a2546477efc5b48f72c2c8749ab8e6d94d2c36c8a902ee4feca485",
-        "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5"
+        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
       "outcome": "updated",
-      "reason": "Outline of the graph without a focused node (PR 458).",
+      "reason": "Default look of the focused node, how to restyle it, and an always label that holds after an earlier true (PR 470).",
       "evidence": [
+        "skills/interaction/SKILL.md",
         "skills/interaction/references/keyboard.md"
       ]
     },
     "skill:skills/layouts/SKILL.md": {
-      "fingerprint": "fc48daf137ac86f0a089b278f3e1ee39a47427c1a530a2060ef969283678b608",
+      "fingerprint": "e2d704e952961b687420707d4bb032778d9e17670dc63fd2d2e258838ba4bc3a",
       "snapshot": {
         "docs/content/docs/(guide)/layout.mdx": "737ec8f8504bc9c4962290fe486ba086ce2d6c8b3f46d76b4dace6ed756ff438",
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
@@ -602,18 +604,18 @@
         "src/layouts/radial.ts": "bb91ec925dc66d29f7395e2f4e39d22ef368b6edecd3a209db4b4b117843a650",
         "src/layouts/rings.ts": "462a9603139947f60645319eb30eafa639860258238960f33773fa6c8602c2a0",
         "src/layouts/scopes.ts": "2e7d90ccf753d92f1682bd5c90af14dac9b6205e662bb1a174b40c6303e19a89",
-        "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5"
+        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
-      "outcome": "updated",
-      "reason": "Options that throw, positions that are not finite, where errors go (PR 441, 446).",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "outcome": "no-change",
+      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
       "evidence": [
         "skills/layouts/SKILL.md",
-        "skills/layouts/references/custom-layout.md"
+        "src/types.ts"
       ]
     },
     "skill:skills/map/SKILL.md": {
-      "fingerprint": "010f94a4543169c4affc8fa507a3bff9194feb98b341642a136335c29474a3fe",
+      "fingerprint": "bdd7ccfbdbb983f256ec03c1e7a32e002d3b6a008c6ac36bf3405bd9eab45ffd",
       "snapshot": {
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
@@ -632,36 +634,37 @@
         "src/map/react.tsx": "e8f8e65a7a551a1e0849bb46228f1892ffd852d54671a0bcb0ddec3ec911b2f3",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5",
+        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
       "outcome": "no-change",
-      "reason": "Only src/types.ts changed: JSDoc of LayoutListener, and layouts do nothing on a map.",
+      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
       "evidence": [
+        "skills/map/SKILL.md",
         "src/types.ts"
       ]
     },
     "skill:skills/multilayer/SKILL.md": {
-      "fingerprint": "eb6ff6c6aff8d6700a2eb38cdb037329e9f7f1d6967053330f50b2c787eb0061",
+      "fingerprint": "60404a2d187a98875755dbee3fd2f308f2a42e672d4239b02052f3f56eb3aac0",
       "snapshot": {
         "docs/content/docs/(guide)/multilayer.mdx": "188a4d9a20bf58bee98dfe181f11f42083d5dff19e11b23aa3d6632db450cbca",
         "docs/content/docs/api/support.mdx": "4289ed748764c7ac8ab7a04b7b577def3f58bcf1c13b6e9980d5f6e3c8f7c79e",
         "skills/multilayer/SKILL.md": "8bc874cb09b55de590f6f25326e2c360d6b6990b8fe661e8798c869ee1167b2d",
         "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
         "src/support.ts": "447f57be80e2a3915d79cbda6bed07c747ced73d2d754528bbc7a4c97aba3a83",
-        "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5"
+        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
       "outcome": "no-change",
-      "reason": "JSDoc of LayoutListener and wiring of the graph instance; layers are unchanged.",
+      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
       "evidence": [
-        "src/types.ts",
-        "src/host/graph-instance.ts"
+        "skills/multilayer/SKILL.md",
+        "src/types.ts"
       ]
     },
     "skill:skills/paths/SKILL.md": {
-      "fingerprint": "52339aacf9d4d786a1748dc8f9b8219ba7e9435f2701cb711b60e4d576323e71",
+      "fingerprint": "fdd56cb293d1fd2eedb6bffd02851e05f66892d1c41a67a2b479579eaf9c18d5",
       "snapshot": {
         "docs/content/docs/(guide)/analysis.mdx": "43806fae9759edda6ac67efb7235e6609260d9f61012479d7a230fc9f8e882a4",
         "docs/content/docs/(guide)/paths.mdx": "79762b1900e766831d6f3945c9c0c53d9155a91f59458ef9cd43099284fd2790",
@@ -673,26 +676,27 @@
         "skills/paths/references/ways-out.md": "3b459b9e28268f3f118e0669b664a2dba94901fc4dd6793f65eb3bd86e257722",
         "src/analysis/index.ts": "8915b4d517b85dae440469da5cfdc6b07484a832cea6d7568e0a3876ec3bcfbd",
         "src/paths.ts": "3752269ca343c394695cf0b355230b212653f3c9882a8b87754832b1a489c9d0",
-        "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5",
+        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
       "outcome": "no-change",
-      "reason": "Only src/types.ts changed: JSDoc of LayoutListener, outside paths.",
+      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
       "evidence": [
+        "skills/paths/SKILL.md",
         "src/types.ts"
       ]
     },
     "skill:skills/styling/SKILL.md": {
-      "fingerprint": "638b613418681ae9e419e05b351d39023749e335ebf6fcc6b980737c5976d6b7",
+      "fingerprint": "69120891670be9ddda7b8f78f4933fd465bd86c2c4b30d1c0d192bb4aa3095ac",
       "snapshot": {
         "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
-        "docs/content/docs/(guide)/labels.mdx": "aab4ca7eb5e86a40ac64614e2455fa219745bb5edeea3571ae2e57a386d4caee",
+        "docs/content/docs/(guide)/labels.mdx": "04854fecf1fced53c7f68830a98a48f06bd174b6dc4b0e32528ff0c68d96a946",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
         "docs/content/docs/(guide)/marks.mdx": "42a7715a96fa6a1e305bc8be5f6faf73c58a96dd1cb45d1e32d1ab6e91de27bd",
         "docs/content/docs/(guide)/scales.mdx": "953c8fa7e73d4a25a57abefe823325aa8c21c9252b5655b6360d953487d19bb6",
-        "docs/content/docs/(guide)/states.mdx": "987d38f42af2c23d375463375c5e4cb3859a143496b8b78f02903f0e70e8d0e1",
-        "docs/content/docs/(guide)/theming.mdx": "26976ec751149110e003e594490003cc8789b53c0d22edd676fd90e1a5ed595d",
+        "docs/content/docs/(guide)/states.mdx": "e03cf8b445dc4a6fbf9d75b297c206627be92535da4934d6fba9984a106c0a0c",
+        "docs/content/docs/(guide)/theming.mdx": "a4e59716eb1ba242d16bfc5c8bfaa91870ae4c53d9b83ab02acec4fef94f395c",
         "docs/content/docs/api/nodes.mdx": "b732e89e8bdd6609e2f928ab172bb5bf1fa69be476d7d688d526c7e8d000f012",
         "docs/content/docs/api/theme-tokens.mdx": "071446aa36742ca90800556efcd9942231db689e6a431644e017b3d7650a1cdf",
         "skills/styling/SKILL.md": "dfa47c2616201f8f3ba3adaa0cfdfb3ca7f094a103373bcbbb49a51725d23318",
@@ -705,14 +709,15 @@
         "src/core/size-scale.ts": "22002efb8453a809507c66c2c8866f63e1980657ba00f81b8a5072a1a3aca677",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
         "src/theme/theme.css": "e5964d13c844f3eff7782346b2bd2a40c61e612e09bc1174b260902c84410d41",
-        "src/theme/tokens.ts": "6201ae723f26f7642cf5beefc1dca4784ab59721e11acb00a7538ecc15baeec4",
-        "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5"
+        "src/theme/tokens.ts": "9f2fccbd1edade262fdeaabb7944a9bcb66107ff7a3608cf8045b6be68be2827",
+        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
-      "outcome": "updated",
-      "reason": "Colors under a contrast theme of the system (PR 455).",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "outcome": "no-change",
+      "reason": "The new ring and label belong to the focused state, covered by the interaction skill (PR 470). The label thresholds and the always value are described as they work.",
       "evidence": [
-        "skills/styling/SKILL.md"
+        "skills/styling/SKILL.md",
+        "src/theme/tokens.ts"
       ]
     },
     "skill:skills/tanstack-db/SKILL.md": {
@@ -755,7 +760,7 @@
       ]
     },
     "skill:skills/time/SKILL.md": {
-      "fingerprint": "aa91520b73e02b307becf925d00527c8ac9b93635174901b1244ac29c0d11b2c",
+      "fingerprint": "beab7b44fa79dfcdac0d96d53b4775a1b123b8ac02be60cced2fa4a5e34480b7",
       "snapshot": {
         "docs/content/docs/(guide)/time.mdx": "ead73e3680d88fb2b916273454080c5ce4d917a06dbbe5935f847a64d4ffab1d",
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
@@ -774,13 +779,14 @@
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "e697477c9651ad2e7cffbdb1ffceffdc6993b8b8d4f2d6dafaae235eee4bf4ff",
-        "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5"
+        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
-      "outcome": "updated",
-      "reason": "Timeline window created, moved and removed by keyboard (PR 460).",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "outcome": "no-change",
+      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
       "evidence": [
-        "skills/time/SKILL.md"
+        "skills/time/SKILL.md",
+        "src/types.ts"
       ]
     },
     "skill:skills/tools/SKILL.md": {
@@ -824,7 +830,7 @@
       ]
     },
     "skill:skills/view/SKILL.md": {
-      "fingerprint": "f0734e07bb38054430fa17a64a74f6af9b6b9e41be5439c9cf2ded0190ee4664",
+      "fingerprint": "4f73c2689731cd6eb967aa95d109279d4bcf89e0ef4bff61a90e497c245e520d",
       "snapshot": {
         "docs/content/docs/(guide)/view.mdx": "7aafe9c99d9cbcc386f8afce9593080ed7523a85507e9526b146a5b1385ec7fc",
         "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
@@ -847,13 +853,14 @@
         "src/tilt/gesture.ts": "065d232c2c99967cc561b724b0acbb1ff7faf8411b8ccac042fed85b37451470",
         "src/tilt/index.ts": "71c030e3b4251aafa88be14d63e9764a65366a23d98d78785609d15ceeeb2b4e",
         "src/tilt/options.ts": "20330519400411108c96dde979fcbc6e1c6ea20dec6a7a6ec83874b2cc215b92",
-        "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5"
+        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
       "outcome": "no-change",
-      "reason": "The guide says where the error of a layout goes; the view API is unchanged.",
+      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
       "evidence": [
-        "docs/content/docs/api/graph-instance.mdx"
+        "skills/view/SKILL.md",
+        "src/types.ts"
       ]
     },
     "source:docs/content/docs/api/index.mdx": {
@@ -980,15 +987,16 @@
       ]
     },
     "source:docs/content/docs/(guide)/upgrading.mdx": {
-      "fingerprint": "a47f997174460d0aabc7818317c6ea7036642e547cbf7af174ec945afce0bb50",
+      "fingerprint": "46e094312a9e76bd96048a3a7073dd6ad6220436e6bea54779f18e6bb4cb4652",
       "snapshot": {
-        "docs/content/docs/(guide)/upgrading.mdx": "2d73044f242f31d114eb477b1154569044cf13910aa74b3a655c40a7a844820b"
+        "docs/content/docs/(guide)/upgrading.mdx": "55cbd35e2e3eb33051da38bc476b0de6c8a355f100fb01bafdc7cce52c08ccb5"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
-      "outcome": "no-change",
-      "reason": "The section on layouts that throw now says that an option that throws no longer fails a run; taught in the layouts skill.",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "outcome": "updated",
+      "reason": "New 1.10.0 section with the old look of the focused node (PR 470), matched in the interaction skill.",
       "evidence": [
-        "docs/content/docs/(guide)/upgrading.mdx"
+        "docs/content/docs/(guide)/upgrading.mdx",
+        "skills/interaction/references/keyboard.md"
       ]
     },
     "source:src/core/columns.ts": {
@@ -1196,15 +1204,16 @@
       ]
     },
     "source:src/webgl/shaders.ts": {
-      "fingerprint": "035c2aee93ea17c66a2c29e90bcc5c806c0fd939a2af64501f862cb071830a06",
+      "fingerprint": "e5fbbb1381eff48d6057d9d2c5b817964c662d869b0f41e998bd4430ccf37906",
       "snapshot": {
-        "src/webgl/shaders.ts": "58b4a831cfaf431a2fd19a7d67e5823e344bd7d96a8e4f476cc538c25433ba6e"
+        "src/webgl/shaders.ts": "f1d96508aaa54c847d27fc494d79a5e718d05f792817cbab008fd87ad72cba69"
       },
-      "head": "176e7eea1a3d882cf444ca9103f0932520df258a",
-      "outcome": "no-change",
-      "reason": "Internal: triangle nodes, covered by the styling, export and file-formats skills; dash of a state, covered by the core, interaction, edges, shapes and styling skills.",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "outcome": "updated",
+      "reason": "Same label rule on the GPU (PR 470), stated in the interaction skill.",
       "evidence": [
-        "src/webgl/shaders.ts"
+        "src/webgl/shaders.ts",
+        "skills/interaction/SKILL.md"
       ]
     },
     "source:src/webgl/waypoint-shaders.ts": {
@@ -1220,7 +1229,7 @@
       ]
     },
     "skill:skills/shapes/SKILL.md": {
-      "fingerprint": "3fdc809aceae66493587565589f7a50cea6a13c090db59291a46e68328aa979d",
+      "fingerprint": "2b69bc9688271f3f29c1f727346f66a1e245877e3d2c2e8dcd1563e6407776eb",
       "snapshot": {
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/shapes.mdx": "00113d85975aa2f5b70623bb0de196987c684ea7c2547904d6b3b4ddd8a7ac19",
@@ -1239,14 +1248,14 @@
         "src/shapes/read.ts": "f8e38144e04dab502752e9ef1e45a8e001ffb81155ddf85c56665c345eabf3c0",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "deb5e866ee5eeed0ba3f24fb0208d9ad9de27f42614b0a303e05c00e0d5138c5"
+        "src/types.ts": "722610e1d0a1ef2fdcd3a22995d0ba22d142fb9c77b7b4e5671c19c0ed6f9303"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
       "outcome": "no-change",
-      "reason": "JSDoc of LayoutListener and wiring of the graph instance; shape marks are unchanged.",
+      "reason": "Only the comment of the label option of a state changed in the types: an always label also holds after an earlier true (PR 470). Nothing this skill says depends on it.",
       "evidence": [
-        "src/types.ts",
-        "src/host/graph-instance.ts"
+        "skills/shapes/SKILL.md",
+        "src/types.ts"
       ]
     },
     "source:docs/content/docs/api/meta.json": {
@@ -1660,15 +1669,16 @@
       ]
     },
     "source:src/webgl/label-levels.ts": {
-      "fingerprint": "b8ccfdb38c8197d493897df80bd3847b5240a3578cac9c3eb1166ea0a7cce91a",
+      "fingerprint": "a3fe88b889695344977e22ba643d311c9bced28712d346443deb646052c427c4",
       "snapshot": {
-        "src/webgl/label-levels.ts": "7a30a89056d1eb4727f30f816f15196064a09aaf96d39965ec2b8652ffbe3f85"
+        "src/webgl/label-levels.ts": "bc89fc30a88acc1f1606546c1beb466bcbb8846ace07537daab15b42b0df1e0a"
       },
-      "head": "ce4e77ddc158139baeb6c0e7b00a5a7b21d5c407",
-      "outcome": "no-change",
-      "reason": "Rendering internals of PRs 170, 172 or 174 (shape layer, strips, texture units, shape label program); no public API, nothing a skill teaches.",
+      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "outcome": "updated",
+      "reason": "An always label holds after an earlier true (PR 470), stated in the interaction skill.",
       "evidence": [
-        "Diff of src/webgl/label-levels.ts since 0.25.0 read in PRs 170, 172 and 174"
+        "src/webgl/label-levels.ts",
+        "skills/interaction/SKILL.md"
       ]
     },
     "source:src/webgl/texture-units.ts": {
