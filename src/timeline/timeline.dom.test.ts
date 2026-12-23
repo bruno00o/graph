@@ -342,6 +342,65 @@ describe('mountTimeline', () => {
     timeline.destroy()
   })
 
+  it('gives the handles a target of 24 pixels inside the bar, and leaves the window its center', () => {
+    const graph = mount()
+    const timeline = createTimeline(graph, { bins: 50 })
+    const view = mountTimeline(timeline)
+    document.body.append(view.element)
+    const { range } = timeline.store.state
+    if (!range) throw new Error('no range')
+    const at = (share: number) => range.start + share * (range.end - range.start)
+    const width = 500
+    const track = view.element.querySelector('[data-part=window]')?.parentElement as HTMLElement
+    Object.defineProperty(track, 'clientWidth', { value: width })
+    const reach = (name: 'start' | 'end', share: number) => {
+      const grip = view.element.querySelector(`[data-part=${name}] > div`) as HTMLElement
+      const size = Number.parseFloat(grip.style.width)
+      const middle = share * width
+      return name === 'start'
+        ? [
+            middle + 3 - Number.parseFloat(grip.style.right) - size,
+            middle + 3 - Number.parseFloat(grip.style.right),
+          ]
+        : [
+            middle - 3 + Number.parseFloat(grip.style.left),
+            middle - 3 + Number.parseFloat(grip.style.left) + size,
+          ]
+    }
+    const rounded = (values: readonly number[]) => values.map((value) => Math.round(value))
+    timeline.brush(at(0.4), at(0.6))
+    expect(rounded(reach('start', 0.4))).toEqual([180, 204])
+    expect(rounded(reach('end', 0.6))).toEqual([296, 320])
+    timeline.brush(at(0), at(1))
+    expect(rounded(reach('start', 0))).toEqual([-8, 16])
+    expect(rounded(reach('end', 1))).toEqual([484, 508])
+    timeline.brush(at(0), at(0.03))
+    expect(rounded(reach('start', 0))).toEqual([-8, 5])
+    expect(rounded(reach('end', 0.03))).toEqual([11, 35])
+    view.destroy()
+    timeline.destroy()
+  })
+
+  it('drags an end of the window from the target around its handle', () => {
+    const graph = mount()
+    const timeline = createTimeline(graph, { bins: 50 })
+    const view = mountTimeline(timeline, { snap: false })
+    document.body.append(view.element)
+    const { range } = timeline.store.state
+    if (!range) throw new Error('no range')
+    const at = (share: number) => range.start + share * (range.end - range.start)
+    const grip = view.element.querySelector('[data-part=end] > div') as HTMLElement
+    const track = grip.parentElement?.parentElement as HTMLElement
+    track.getBoundingClientRect = () => ({ left: 0, width: 500 }) as DOMRect
+    timeline.brush(at(0.4), at(0.6))
+    grip.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 310, button: 0 }))
+    track.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 400 }))
+    track.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: 400 }))
+    expect(graph.time.get()).toEqual({ start: at(0.4), end: at(0.8) })
+    view.destroy()
+    timeline.destroy()
+  })
+
   it('zooms by lines of the wheel and by a pinch on the bar', () => {
     const graph = mount()
     const timeline = createTimeline(graph, { bins: 50 })

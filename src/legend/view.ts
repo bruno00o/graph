@@ -183,6 +183,7 @@ export function mountLegend<S extends string, M extends Mark>(
     if (title !== undefined) {
       const heading = element('div', titleStyle, title)
       heading.id = `graph-legend-${++headings}`
+      block.setAttribute('role', 'group')
       block.setAttribute('aria-labelledby', heading.id)
       block.append(heading)
     }
@@ -200,6 +201,7 @@ export function mountLegend<S extends string, M extends Mark>(
     if (toggle) {
       ;(node as HTMLButtonElement).type = 'button'
       node.style.cursor = 'pointer'
+      node.style.minHeight = '24px'
     }
     if (id !== null) {
       node.setAttribute('data-item', id)

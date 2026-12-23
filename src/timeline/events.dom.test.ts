@@ -304,6 +304,7 @@ describe('mountTimeline with events', () => {
     expect(cursor?.style.pointerEvents).toBe('none')
     expect(legend?.hidden).toBe(false)
     expect(legend?.getAttribute('aria-label')).toBe('Sortes')
+    expect(legend?.querySelector('button')?.style.minHeight).toBe('24px')
     const colors = new Set(
       [...view.element.querySelectorAll<SVGElement>('rect[fill=currentColor]')].map(
         (rect) => rect.style.color,
