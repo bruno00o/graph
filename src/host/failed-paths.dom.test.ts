@@ -22,7 +22,12 @@ const items = [
   { id: 'b', x: 400, y: 300 },
 ]
 
-function definition(kind: Kind, start: Start, drawn: readonly Link[] = links) {
+function definition(
+  kind: Kind,
+  start: Start,
+  drawn: readonly Link[] = links,
+  stop: () => void = () => {},
+) {
   const port = {
     name: 'fake',
     options: {},
@@ -31,7 +36,7 @@ function definition(kind: Kind, start: Start, drawn: readonly Link[] = links) {
     maxEdges: 100,
     start(graph: RouteGraph, listener: BundleListener) {
       start(graph, listener)
-      return { stop: () => {} }
+      return { stop }
     },
   }
   return defineGraph({
@@ -161,6 +166,55 @@ describe.each(['bundling', 'routing'] as const)('a %s that fails', (kind) => {
     await expect(graph[kind].run()).resolves.toBe(true)
     expect(updated).toBe(true)
     expect(graph.store.get()[kind].running).toBe(false)
+  })
+})
+
+describe.each(['bundling', 'routing'] as const)('a %s that cannot stop', (kind) => {
+  const failure = new Error('no stop')
+  const stuck = () => {
+    throw failure
+  }
+
+  it('computes again after a move', async () => {
+    let starts = 0
+    const start: Start = (given, listener) => {
+      if (++starts > 1) straight(given, listener)
+    }
+    const graph = mount(definition(kind, start, links, stuck))
+    const done = graph[kind].run()
+    graph.positions.set([['b', { x: 500, y: 300 }]])
+    dom.flushFrames()
+    expect(graph.store.get()[kind].running).toBe(false)
+    settle()
+    await expect(done).resolves.toBe(true)
+    expect(starts).toBe(2)
+    expect(reported).toEqual([failure])
+  })
+
+  it('starts again when asked during a run', async () => {
+    let starts = 0
+    const start: Start = (given, listener) => {
+      if (++starts > 1) straight(given, listener)
+    }
+    const graph = mount(definition(kind, start, links, stuck))
+    const first = graph[kind].run()
+    await expect(graph[kind].run()).resolves.toBe(true)
+    await expect(first).resolves.toBe(true)
+    expect(reported).toEqual([failure])
+  })
+
+  it('ends when the definition drops it, and when the graph is destroyed', async () => {
+    const given = definition(kind, () => {}, links, stuck)
+    const graph = mount(given)
+    const dropped = graph[kind].run()
+    graph.update({ definition: defineGraph({ marks: given.marks }) })
+    await expect(dropped).resolves.toBe(false)
+    expect(graph.store.get()[kind].running).toBe(false)
+    graph.update({ definition: given })
+    const ended = graph[kind].run()
+    graph.destroy()
+    await expect(ended).resolves.toBe(false)
+    expect(reported).toEqual([failure, failure])
   })
 })
 

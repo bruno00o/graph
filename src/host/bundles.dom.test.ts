@@ -7,6 +7,7 @@ import type {
   BundleListener,
   BundlePaths,
   EdgeBundling,
+  EdgeRouting,
   Layout,
   LayoutGraph,
   LayoutListener,
@@ -337,5 +338,113 @@ describe('edge bundling in the host', () => {
     void graph.layout.run(layout, { keys: ['a', 'b', 'c'] })
     dom.flushFrames()
     expect(input?.bundles?.bundled).toBe(0)
+  })
+})
+
+describe('edges replaced at the indices of others', () => {
+  interface Drawn {
+    readonly items: readonly Item[]
+    readonly links: readonly Link[]
+    readonly bundling: EdgeBundling
+  }
+
+  const drawn = ({ items, links, bundling }: Drawn) =>
+    defineGraph({
+      marks: [
+        edges<Link>(links, { source: 'from', target: 'to' }),
+        nodes<Item>(items, { x: 'x', y: 'y' }),
+      ],
+      bundling,
+    })
+
+  const kept = items.slice(0, 2)
+  const without = { items: kept, links: links.slice(0, 1) }
+  const replaced = {
+    items: [...kept, { id: 'z', x: -300, y: -300 }],
+    links: [...links.slice(0, 1), { id: 'bz', from: 'b', to: 'z' }],
+  }
+  const others = {
+    'a new node and edge': replaced,
+    'the same edge to a new node': {
+      items: replaced.items,
+      links: [...links.slice(0, 1), { id: 'bc', from: 'b', to: 'z' }],
+    },
+  }
+
+  function replace(graph: GraphInstance, next: Omit<Drawn, 'bundling'>, bundling: EdgeBundling) {
+    graph.update({ definition: drawn({ ...without, bundling }) })
+    dom.flushFrames()
+    graph.update({ definition: drawn({ ...next, bundling }) })
+    dom.flushFrames()
+  }
+
+  it.each(Object.entries(others))('draws no late paths of others on %s', (_, next) => {
+    const { bundling, runs } = fakeBundling()
+    const start = { items, links: links.slice(0, 2), bundling }
+    const graph = mount(bundling)
+    graph.update({ definition: drawn(start) })
+    dom.flushFrames()
+    settle()
+    graph.positions.set([['a', { x: 1, y: 0 }]])
+    dom.flushFrames()
+    settle()
+    const run = runs.at(-1)
+    if (!run) throw new Error('no run')
+    expect(run.graph.edges).toHaveLength(2)
+    replace(graph, next, bundling)
+    expect(run.stopped).toBe(false)
+    run.listener.end(arches(run.graph, 100))
+    dom.flushFrames()
+    expect(input?.bundles?.bundled).toBe(1)
+  })
+
+  it.each(Object.entries(others))(
+    'draws no paths of others on %s with a new strength',
+    (_, next) => {
+      const { bundling, runs } = fakeBundling()
+      const graph = mount(bundling)
+      graph.update({ definition: drawn({ items, links: links.slice(0, 2), bundling }) })
+      dom.flushFrames()
+      settle()
+      const run = runs.at(-1)
+      if (!run) throw new Error('no run')
+      run.listener.end(arches(run.graph, 100))
+      dom.flushFrames()
+      expect(input?.bundles?.bundled).toBe(2)
+      replace(graph, next, bundling)
+      expect(input?.bundles?.bundled).toBe(1)
+      graph.update({ definition: drawn({ ...next, bundling: { ...bundling, strength: 0.5 } }) })
+      dom.flushFrames()
+      expect(input?.bundles?.bundled).toBe(1)
+    },
+  )
+
+  it('draws no routes of others when the zoom reshapes them', () => {
+    const { bundling, runs } = fakeBundling()
+    const routing: EdgeRouting = { ...bundling, radius: 0 }
+    const routed = (next: Omit<Drawn, 'bundling'>) =>
+      defineGraph({
+        marks: [
+          edges<Link>(next.links, { source: 'from', target: 'to' }),
+          nodes<Item>(next.items, { x: 'x', y: 'y', units: 'screen' }),
+        ],
+        routing,
+      })
+    const graph = mount(null)
+    graph.update({ definition: routed({ items, links: links.slice(0, 2) }) })
+    dom.flushFrames()
+    settle()
+    const run = runs.at(-1)
+    if (!run) throw new Error('no run')
+    run.listener.end(arches(run.graph, 100))
+    dom.flushFrames()
+    expect(input?.bundles?.bundled).toBe(2)
+    graph.update({ definition: routed(without) })
+    dom.flushFrames()
+    graph.update({ definition: routed(replaced) })
+    dom.flushFrames()
+    graph.view.set({ x: 200, y: 0, zoom: 1.1 })
+    dom.flushFrames()
+    expect(input?.bundles?.bundled).toBe(1)
   })
 })
