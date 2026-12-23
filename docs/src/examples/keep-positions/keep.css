@@ -1,0 +1,48 @@
+.keep {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: 100%;
+  background: var(--graph-paper);
+}
+
+.keep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--graph-ink) 13%, var(--graph-paper));
+}
+
+.keep-side {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+}
+
+.keep-side + .keep-side {
+  border-left: 1px solid color-mix(in srgb, var(--graph-ink) 13%, var(--graph-paper));
+}
+
+.keep-header {
+  display: grid;
+  padding: 10px 14px 0;
+  color: var(--graph-ink);
+  font-family: var(--graph-font);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.keep-header strong {
+  font-weight: 600;
+}
+
+.keep-header output {
+  color: var(--graph-ink-muted);
+}
+
+.keep-graph {
+  position: relative;
+  min-height: 0;
+}
