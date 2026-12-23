@@ -494,6 +494,131 @@ describe('a run started while another begins', () => {
     graph.destroy()
   })
 
+  it('stops the run that starts when a layoutstart handler calls stop', async () => {
+    const graph = free()
+    const before = graph.positions.snapshot()
+    const events = recorded(graph)
+    const off = graph.on('layoutstart', () => {
+      off()
+      graph.layout.stop()
+    })
+    expect(await graph.layout.run(fake('outer'), { fit: true })).toBe(false)
+    expect(named('outer')).toHaveLength(0)
+    expect(graph.store.get().layout).toEqual({ running: false, progress: 0 })
+    expect(events).toEqual(['start outer', 'end outer false'])
+    dom.flushFrames()
+    expect(graph.positions.snapshot()).toEqual(before)
+    const next = graph.layout.run(fake('next'), { duration: 0 })
+    finish(named('next')[0])
+    expect(await next).toBe(true)
+    expect(events.slice(2)).toEqual(['start next', 'end next true'])
+    graph.destroy()
+  })
+
+  it('stops the first automatic run from a layoutstart handler, and lays out arrivals', async () => {
+    const source = new LoadingSource<Item>('ready')
+    const graph = mount(
+      defineGraph({ marks: [nodes(source)], layout: fake('auto'), transitions: { layout: 0 } }),
+    )
+    const events = recorded(graph)
+    const off = graph.on('layoutstart', () => {
+      off()
+      graph.layout.stop()
+    })
+    source.add({ id: 'a' }, { id: 'b' })
+    dom.flushFrames()
+    expect(events).toEqual(['start auto', 'end auto false'])
+    expect(named('auto')).toHaveLength(0)
+    source.add({ id: 'c' })
+    dom.flushFrames()
+    expect(named('auto')).toHaveLength(1)
+    graph.destroy()
+  })
+
+  it('starts nothing when a store subscriber stops the run as it begins', async () => {
+    const graph = free()
+    const events = recorded(graph)
+    graph.store.subscribe(() => {
+      if (graph.store.state.layout.running) graph.layout.stop()
+    })
+    expect(await graph.layout.run(fake('outer'))).toBe(false)
+    expect(named('outer')).toHaveLength(0)
+    expect(events).toEqual([])
+    expect(graph.store.get().layout.running).toBe(false)
+    graph.destroy()
+  })
+
+  it('stops a run as it interrupts the bundling', async () => {
+    const bundling: EdgeBundling = {
+      name: 'long',
+      options: {},
+      strength: 1,
+      maxEdges: 100,
+      start: () => ({ stop: () => {} }),
+    }
+    const graph = mount(
+      defineGraph({
+        marks: [
+          nodes<Item>([{ id: 'a' }, { id: 'c' }]),
+          edges<Link>([{ id: 'ac', from: 'a', to: 'c' }], { source: 'from', target: 'to' }),
+        ],
+        layout: null,
+        bundling,
+      }),
+    )
+    const events = recorded(graph)
+    void graph.bundling.run()
+    expect(graph.store.get().bundling.running).toBe(true)
+    graph.store.subscribe(() => {
+      if (!graph.store.state.bundling.running) graph.layout.stop()
+    })
+    expect(await graph.layout.run(fake('outer'))).toBe(false)
+    expect(named('outer')).toHaveLength(0)
+    expect(events).toEqual(['start outer', 'end outer false'])
+    expect(graph.store.get().layout.running).toBe(false)
+    graph.destroy()
+  })
+
+  it('does not start a run on the map a layoutstart handler moves the graph to', async () => {
+    const graph = free()
+    const off = graph.on('layoutstart', () => {
+      off()
+      graph.update({ surface: mapSurface(fakeMap().map) })
+    })
+    expect(await graph.layout.run(fake('outer'))).toBe(false)
+    expect(named('outer')).toHaveLength(0)
+    expect(graph.store.get().layout.running).toBe(false)
+    graph.destroy()
+  })
+
+  it('takes an automatic run back from the map a layoutstart handler moved to', () => {
+    const source = new LoadingSource<Item>('ready')
+    const graph = mount(defineGraph({ marks: [nodes(source)], layout: fake('auto') }))
+    const off = graph.on('layoutstart', () => {
+      off()
+      graph.update({ surface: mapSurface(fakeMap().map) })
+    })
+    source.add({ id: 'a' }, { id: 'b' })
+    dom.flushFrames()
+    expect(named('auto')).toHaveLength(0)
+    graph.update({ surface: null })
+    dom.flushFrames()
+    expect(named('auto').map(({ graph: laid }) => laid.movable.filter(Boolean).length)).toEqual([2])
+    graph.destroy()
+  })
+
+  it('does not start an automatic layout a layoutstart handler takes away', () => {
+    const source = new LoadingSource<Item>('ready')
+    const build = (layout: Layout | null) => defineGraph({ marks: [nodes(source)], layout })
+    const graph = mount(build(fake('auto')))
+    graph.on('layoutstart', () => graph.update({ definition: build(null) }))
+    source.add({ id: 'a' }, { id: 'b' })
+    dom.flushFrames()
+    expect(named('auto')).toHaveLength(0)
+    expect(graph.store.get().layout.running).toBe(false)
+    graph.destroy()
+  })
+
   it('moves nothing for a run replaced as it hands over its result', async () => {
     const graph = free()
     const before = graph.positions.snapshot()
