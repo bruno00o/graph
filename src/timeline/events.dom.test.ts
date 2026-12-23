@@ -352,6 +352,7 @@ describe('mountTimeline with events', () => {
     const swatch = (kind: string) =>
       view.element.querySelector<HTMLElement>(`[data-kind=${kind}] > span`)?.style
     expect(swatch('changed')?.backgroundColor).toBe('red')
+    timeline.nudge('both', 1)
     const colored = [
       ...view.element.querySelectorAll<HTMLElement>('[data-kind] > [aria-hidden], [role=slider]'),
       ...view.element.querySelectorAll<SVGElement>('svg[preserveAspectRatio]'),
