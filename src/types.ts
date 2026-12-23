@@ -2222,7 +2222,8 @@ export interface LayoutGraph<T = unknown> {
   /**
    * Places to keep, given to a layout that is not incremental when nodes arrive and it runs again:
    * where each node was, or was gliding to, `x` then `y` for each index, `NaN` for a node no run
-   * has placed yet. Missing for every other run, and for a graph whose groups have a layout of
+   * has placed yet. An unfolded group has the place of its container, or of its node when it has
+   * just unfolded. Missing for every other run, and for a graph whose groups have a layout of
    * their own.
    */
   readonly placed?: Float32Array | undefined

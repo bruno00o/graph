@@ -124,7 +124,7 @@ const definition = defineGraph({
 - `root` (a key, or a list of keys) forces nodes onto the first layer; edges into them are turned around.
 - `layerSpacing` and `nodeSpacing` are gaps between node borders, in world units. Defaults: twice the largest diameter (at least diameter plus 24) between layers, the largest diameter (at least 8) inside a layer.
 - Separate components and lone nodes sit side by side, the largest first. The same graph always gives the same result.
-- `keepPositions: true` keeps placed nodes close to where they are when others arrive, for a graph unfolded step by step. Crossings add up over arrivals: call `graph.layout.run()` for a new drawing. It has no effect while a group is unfolded or when a group has a layout of its own.
+- `keepPositions: true` keeps placed nodes close to where they are when others arrive, for a graph unfolded step by step. Crossings add up over arrivals: call `graph.layout.run()` for a new drawing. A group that unfolds opens where its folded node was. It has no effect when a group has a layout of its own.
 - `rank` takes the layers from a field or a function of the item instead of the edges. `edgeSpan`, `edgeWeight`, `edgeRanked` and `last` read the edges: layers to skip, heavy edges kept short, edges left out, nodes forced onto the last layer. Read [references/layer-edges.md](references/layer-edges.md) before using any of them.
 - With unfolded groups, `layers` keeps room beside a container for a label on its left or right, at the width it is drawn with. Without a page, that width depends on `measureText` (headless skill).
 

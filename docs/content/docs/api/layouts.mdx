@@ -54,7 +54,8 @@ With `keepPositions`, a run that starts because nodes arrived starts from the dr
 - **Placement.** Each placed node is also drawn to its former place, harder than to a neighbor.
 - **Components.** A component whose nodes are all placed and still fit stays where it is, to the exact position. One that grows pushes its neighbors along the layers, down to half of `layerSpacing` between them. New components are packed in rows past the last layer of the drawing.
 - **Result.** It depends on the drawing it starts from, and nothing is centered again.
-- The option has no effect while a group is unfolded, nor in a graph whose groups have a layout of their own.
+- **Groups.** Containers keep their order too, by the middle of their placed members. A group that unfolds starts from the place of its folded node. In a component with an unfolded group, the nodes in the way are pushed to one side, the one that moves the fewest nodes.
+- The option has no effect in a graph whose groups have a layout of their own.
 
 ### Ranks
 
