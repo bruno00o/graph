@@ -1,3 +1,5 @@
+import { isCoordinate } from '../core/coordinate'
+import { holdStrays, type Places, warnStrays } from '../core/finite-positions'
 import { type GraphChanges, type GraphModel, linkStride } from '../core/graph-model'
 import { checkLists, type StringCheck, stringCheck } from '../core/key-list'
 import { type ArrangedPlaces, sameLayout, scopeEngine } from '../core/layout-scopes'
@@ -73,6 +75,7 @@ export interface LayoutSession extends LayoutSettings {
   carry: number
   carried: boolean
   progressed: boolean
+  strayed: boolean
   animation: number
   fitted: boolean
 }
@@ -889,10 +892,16 @@ export class LayoutHost {
   }
 
   #listener(current: LayoutSession): LayoutListener {
-    const views = this.#source.views
+    const { views, positions } = this.#source
+    const strayed = () => {
+      if (!current.strayed) warnStrays(current.name)
+      current.strayed = true
+    }
+    const held = (xy: Float32Array) => holdStrays(xy, current.movable, positions, strayed)
     return {
-      progress: (xy, progress) => {
+      progress: (given, progress) => {
         if (this.session !== current) return
+        const xy = held(given)
         current.progressed = true
         this.#carry(current, xy)
         this.#place(current, xy)
@@ -900,8 +909,9 @@ export class LayoutHost {
         views.frameLayout()
         this.#source.request()
       },
-      end: (xy, options) => {
+      end: (given, options) => {
         if (this.session !== current) return
+        const xy = held(given)
         const glides = current.inner !== null || options?.glide === true
         if (current.progressed && glides && current.duration > 0) {
           this.#glide(current, xy)
@@ -969,6 +979,7 @@ export class LayoutHost {
       carry: 0,
       carried: false,
       progressed: false,
+      strayed: false,
       animation: 0,
       fitted: false,
     }
@@ -1149,6 +1160,20 @@ export class LayoutHost {
     }
   }
 
+  #homes(keys: readonly (Key | undefined)[]): Places {
+    const { model, motion } = this.#source
+    const settled = motion.settled()
+    const indexOf = (at: number) => {
+      const key = keys[at]
+      return key === undefined ? -1 : (model.node(key)?.index ?? -1)
+    }
+    const read = (at: number, axis: 'x' | 'y') => {
+      const index = indexOf(at)
+      return index < 0 ? Number.NaN : settled[axis](index)
+    }
+    return { x: (at) => read(at, 'x'), y: (at) => read(at, 'y') }
+  }
+
   #compute(layout: Layout | undefined, options: LayoutComputeOptions): Promise<Map<Key, Point>> {
     const signal = options.signal
     if (signal?.aborted) return Promise.reject(signal.reason)
@@ -1211,7 +1236,11 @@ export class LayoutHost {
         run = launch.start({
           progress: () => {},
           end: (xy) => {
-            if (finish()) resolve(positionsOf(keys, launch.movable, xy))
+            if (!finish()) return
+            const held = holdStrays(xy, launch.movable, this.#homes(keys), () =>
+              warnStrays(launch.name),
+            )
+            resolve(positionsOf(keys, launch.movable, held))
           },
           fail: (error) => {
             if (finish()) reject(error)
@@ -1299,7 +1328,9 @@ function positionsOf(
   for (let index = 0; index < limit; index++) {
     const key = keys[index]
     if (movable[index] !== 1 || key === undefined) continue
-    positions.set(key, { x: xy[index * 2] ?? 0, y: xy[index * 2 + 1] ?? 0 })
+    const x = xy[index * 2]
+    const y = xy[index * 2 + 1]
+    if (isCoordinate(x) && isCoordinate(y)) positions.set(key, { x, y })
   }
   return positions
 }

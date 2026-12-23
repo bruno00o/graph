@@ -1,3 +1,6 @@
+import { dev } from '../dev'
+import { isCoordinate } from './coordinate'
+
 const goldenTurn = 2.399963229728653
 
 export interface PositionedGraph {
@@ -80,4 +83,36 @@ export function withFinitePositions<G extends PositionedGraph>(graph: G): G {
     xy: placed,
     edges: kept.length === graph.edges.length ? graph.edges : Uint32Array.from(kept),
   }
+}
+
+export interface Places {
+  x(index: number): number
+  y(index: number): number
+}
+
+export function warnStrays(name: string): void {
+  if (!dev) return
+  console.warn(
+    `graph: the layout "${name}" gave a position that is not finite to some nodes, which stay where they are`,
+  )
+}
+
+export function holdStrays(
+  xy: Float32Array,
+  movable: Uint8Array,
+  places: Places,
+  strayed: () => void,
+): Float32Array {
+  const count = Math.min(movable.length, Math.floor(xy.length / 2))
+  let held: Float32Array | null = null
+  for (let index = 0; index < count; index++) {
+    if (movable[index] !== 1) continue
+    if (isCoordinate(xy[index * 2]) && isCoordinate(xy[index * 2 + 1])) continue
+    held ??= Float32Array.from(xy)
+    held[index * 2] = places.x(index)
+    held[index * 2 + 1] = places.y(index)
+  }
+  if (!held) return xy
+  strayed()
+  return held
 }

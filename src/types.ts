@@ -2333,7 +2333,8 @@ export interface LayoutEndOptions {
 }
 
 /**
- * Receives the positions a layout computes. Every array holds `capacity × 2` numbers.
+ * Receives the positions a layout computes. Every array holds `capacity × 2` numbers. A node given
+ * an `x` or a `y` that is not finite stays where it is, with a warning in development.
  * @experimental A port of the graph, outside the semver promise: it may change in a minor version.
  */
 export interface LayoutListener {
