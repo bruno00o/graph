@@ -44,7 +44,8 @@ export class DrawList {
     if (next === 0) return
     this.#add(slot, 1)
     if (index >= this.#end) this.#end = index + 1
-    if (!this.#whole && !this.#ordered && this.#listed[index] !== next) this.#added.push(index)
+    if (this.#whole || this.#ordered || this.#added.length > few) return
+    if (this.#listed[index] !== next) this.#added.push(index)
   }
 
   settle(): Uint32Array | null {
