@@ -65,12 +65,8 @@ export interface BundlePass {
   readonly lanes: number
   readonly measured: number
   readonly bytes: number
-  sync(
-    paths: EdgePaths | null | undefined,
-    edges?: EdgeColumns,
-    positions?: Positions,
-    marked?: number,
-  ): boolean
+  sync(paths: EdgePaths | null | undefined, edges?: EdgeColumns, positions?: Positions): boolean
+  moved(edge: number): void
   highlight(edges: readonly number[]): void
   halve(edges: readonly number[]): void
   bind(): void
@@ -134,7 +130,8 @@ export function createBundlePass(
   let wrapping = false
   let wrapKey = ''
   let slots: Uint16Array = new Uint16Array(0)
-  let slotsVersion = 0
+  let shown: Uint32Array = new Uint32Array(0)
+  let misplaced = false
   const listed: Record<ListName, readonly number[]> = { overlay: [], halves: [] }
   const versions: Record<ListName, number> = { overlay: 0, halves: 0 }
   let fixedInfoVersion = 0
@@ -473,7 +470,11 @@ export function createBundlePass(
       return bytes
     },
 
-    sync(paths, edges, positions, marked = 0) {
+    moved(edge) {
+      if ((shown[edge * 4 + 1] ?? 0) > 1) misplaced = true
+    },
+
+    sync(paths, edges, positions) {
       const relativeRows = paths ? paths.data.length / 4 / pathTextureWidth : 0
       const fits = !paths || relativeRows <= maxRows
       if (!fits && paths.bundled > 0) {
@@ -502,11 +503,7 @@ export function createBundlePass(
       measured = nextMeasured
       fixedBase = fixedOn ? base * pathTextureWidth : 0
       slots = edges?.slot ?? slots
-      const remarked = marked !== slotsVersion
-      slotsVersion = marked
-      const sorted =
-        paths.version !== infoVersion || infoFixed !== fixedOn || infoBase !== fixedBase
-      if (sorted) {
+      if (paths.version !== infoVersion || infoFixed !== fixedOn || infoBase !== fixedBase) {
         infoVersion = paths.version
         infoFixed = fixedOn
         infoBase = fixedBase
@@ -514,16 +511,19 @@ export function createBundlePass(
         const info = fixed && fixedOn ? mergeInfo(paths, fixed, relative) : paths.info
         upload(pathTexture, gl.RGBA32UI, gl.RGBA_INTEGER, gl.UNSIGNED_INT, info)
         pathBytes = info.byteLength
+        shown = info
+        misplaced = false
         sort(paths)
         changed = true
       } else if (fixed && fixedOn && pathTexture && fixed.crossVersion !== crossKey) {
         patchCrossing(pathTexture, fixed)
         changed = true
       }
-      if (remarked && !sorted) {
+      if (misplaced) {
         for (const strip of [...(shared?.strips ?? []), ...(fixedLists?.strips ?? [])]) {
           if (strip.list.length > 0) place(strip, strip.list)
         }
+        misplaced = false
       }
       if (fixed && fixedOn) {
         const rows = base + fixedRows

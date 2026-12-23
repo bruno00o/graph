@@ -809,7 +809,6 @@ function createRenderer(
   let containerCount = 0
   let containerVersion = -1
   let edgeOverlayCount = 0
-  let marked = 0
   const slotOf = (index: number): number => input?.scene.edges.slot[index] ?? 0
   const curved = new Set<number>()
   const curvedSlices = new MarkSlices()
@@ -1120,7 +1119,7 @@ function createRenderer(
     const alive = edges.alive[index] === 1 && source < dataLimit && target < dataLimit ? 1 : 0
     const moved = edgeList.set(index, alive === 1 ? (edges.slot[index] ?? 0) : -1)
     if (moved) {
-      marked++
+      bundles.moved(index)
       if (curvedFlags[index] === 1) curvedChanged = true
       if (geodesics.size > 0 && geodesics.has(index)) geodesicChanged = true
     }
@@ -2310,7 +2309,7 @@ function createRenderer(
       syncTime(next)
       syncEnds(next)
       syncStates(next)
-      if (bundles.sync(next.bundles, next.scene.edges, next.positions, marked)) {
+      if (bundles.sync(next.bundles, next.scene.edges, next.positions)) {
         moveLabels()
         touch()
       }

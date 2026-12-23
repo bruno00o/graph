@@ -105,10 +105,15 @@ describe('bundle pass', () => {
       return found
     }
     edges.slot.set([0, 3, 0, 0, 0, 3])
-    pass.sync(paths, edges, undefined, 1)
+    pass.sync(paths, edges)
     expect([drawn(0), drawn(3), drawn(1)]).toEqual([[2], [1, 5], []])
+    const sent = lists.length
+    pass.moved(4)
+    pass.sync(paths, edges)
+    expect(lists.length).toBe(sent)
     edges.slot[1] = 0
-    pass.sync(paths, edges, undefined, 2)
+    pass.moved(1)
+    pass.sync(paths, edges)
     expect([drawn(0), drawn(3)]).toEqual([[1, 2], [5]])
   })
 
