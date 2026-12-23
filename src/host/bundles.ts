@@ -63,6 +63,8 @@ interface Input {
 
 interface Drawn extends PathResult {
   readonly xy: Float32Array
+  readonly keys: readonly (Key | undefined)[]
+  readonly endKeys: readonly (Key | undefined)[]
 }
 
 const zoomDrift = 1.5
@@ -228,7 +230,7 @@ export class BundleHost {
     if (structural || routed || cleared) this.#schedule()
   }
 
-  frame(now: number): boolean {
+  follow(): void {
     const { positions } = this.#context
     if (positions.version !== this.#positionsVersion) {
       this.#positionsVersion = positions.version
@@ -240,7 +242,11 @@ export class BundleHost {
         this.#schedule()
       }
     }
-    if (this.#method?.kind === 'route' && this.#result) this.#follow()
+    if (this.#method?.kind === 'route' && this.#result) this.#rezoom()
+  }
+
+  frame(now: number): boolean {
+    this.follow()
     const animation = this.#animation
     if (!animation) return false
     const t =
@@ -302,7 +308,7 @@ export class BundleHost {
     return false
   }
 
-  #follow(): void {
+  #rezoom(): void {
     const zoom = this.#context.zoom()
     if (zoom === this.#shapedZoom || this.#animation || this.#context.busy()) return
     if (!this.#screenUnits()) {
@@ -318,6 +324,7 @@ export class BundleHost {
     const result = this.#result
     if (!result) return
     this.#shape(result)
+    this.#clean(result)
     this.paths.mix = 1
     this.#context.request()
   }
@@ -327,13 +334,22 @@ export class BundleHost {
     this.#timer = undefined
     this.#waiting = null
     if (this.#run) {
-      this.#run.stop()
-      this.#run = null
+      this.#stop()
       this.#pending = null
       this.#serial++
       this.#context.running(false, this.#running)
     }
     if (outcome !== null) this.#settle(outcome)
+  }
+
+  #stop(): void {
+    const run = this.#run
+    this.#run = null
+    try {
+      run?.stop()
+    } catch (error) {
+      report(error)
+    }
   }
 
   #settle(outcome: boolean): void {
@@ -419,9 +435,11 @@ export class BundleHost {
     }
     const indices = Uint32Array.from(listed)
     const ends = new Uint32Array(listed.length * 2)
+    const endKeys: (Key | undefined)[] = []
     listed.forEach((edge, at) => {
       ends[at * 2] = edges.source[edge] ?? 0
       ends[at * 2 + 1] = edges.target[edge] ?? 0
+      endKeys.push(nodes.keys[ends[at * 2] ?? 0], nodes.keys[ends[at * 2 + 1] ?? 0])
     })
     const input: Input = {
       edges: indices,
@@ -439,8 +457,7 @@ export class BundleHost {
       return
     }
     if (this.#run) {
-      this.#run.stop()
-      this.#run = null
+      this.#stop()
       this.#patient = true
     }
     const graph: BundleGraph = {
@@ -479,7 +496,7 @@ export class BundleHost {
           this.#settle(false)
           return
         }
-        this.#result = { edges: indices, ends, paths, xy }
+        this.#result = { edges: indices, ends, paths, xy, keys: input.keys, endKeys }
         this.#ease(this.#result)
         this.#settle(true)
       },
@@ -567,10 +584,22 @@ export class BundleHost {
       const strength = method?.kind === 'bundle' ? method.bundling.strength : 1
       this.paths.start(result, strength, positions)
     }
+    this.#clean(result)
+    this.#animate()
+  }
+
+  #clean(result: Drawn): void {
+    const { edges, nodes } = this.#context
     const { version } = this.paths
     this.paths.validateAll(edges, this.#column())
+    result.edges.forEach((edge, at) => {
+      const own =
+        edges.keys[edge] === result.keys[at] &&
+        nodes.keys[result.ends[at * 2] ?? 0] === result.endKeys[at * 2] &&
+        nodes.keys[result.ends[at * 2 + 1] ?? 0] === result.endKeys[at * 2 + 1]
+      if (!own) this.paths.clear(edge)
+    })
     if (this.paths.version !== version) this.#last = null
-    this.#animate()
   }
 
   #animate(): void {

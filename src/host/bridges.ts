@@ -96,7 +96,7 @@ export class BridgeHost {
     this.changed()
   }
 
-  frame(): void {
+  follow(): void {
     if (!this.#options) return
     const { positions, paths } = this.#context
     const stamp = `${positions.version}:${paths.version}:${paths.pointsVersion}`

@@ -1,8 +1,11 @@
+import { isCoordinate } from '../core/coordinate'
+import { holdStrays, type Places, warnStrays } from '../core/finite-positions'
 import { type GraphChanges, type GraphModel, linkStride } from '../core/graph-model'
 import { checkLists, type StringCheck, stringCheck } from '../core/key-list'
 import { type ArrangedPlaces, sameLayout, scopeEngine } from '../core/layout-scopes'
 import type { Positions } from '../core/positions'
 import type { Projection } from '../core/projection'
+import { reportReading } from '../core/report'
 import type { Scene } from '../core/scene'
 import type { Bounds } from '../core/view'
 import { dev } from '../dev'
@@ -30,7 +33,6 @@ import type {
   SurfaceCapabilities,
 } from './graph-instance'
 import { checkDuration, checkFit } from './inputs'
-import { report } from './isolate'
 import { type KeyedScope, keyedLayoutGraph, layoutGraph } from './layout-graph'
 import { positionEvent } from './position-event'
 import type { PositionMotion } from './position-motion'
@@ -73,6 +75,7 @@ export interface LayoutSession extends LayoutSettings {
   carry: number
   carried: boolean
   progressed: boolean
+  strayed: boolean
   animation: number
   fitted: boolean
 }
@@ -113,6 +116,12 @@ interface Launch {
   readonly scoped?: boolean
   readonly keys?: readonly (Key | undefined)[]
   start(listener: LayoutListener): LayoutRun
+}
+
+interface Starting {
+  readonly auto: boolean
+  readonly movable: (index: number) => boolean
+  stopped: boolean
 }
 
 interface Outgoing {
@@ -157,6 +166,7 @@ function firstName(scopes: ReadonlyMap<number, Layout> | null): string {
 
 export class LayoutHost {
   session: LayoutSession | null = null
+  #starting: Starting | null = null
   #laidOut = false
   #relayout = false
   #waited = false
@@ -200,7 +210,7 @@ export class LayoutHost {
     const before = this.#layout === undefined ? previous : this.#layout
     this.#layout = layout
     if (!sameLayout(before, layout)) {
-      if (this.session?.auto) this.stop()
+      if (this.session?.auto || this.#starting?.auto) this.stop()
       this.#relayout = layout !== null || this.#scopes() !== null
     }
   }
@@ -557,12 +567,20 @@ export class LayoutHost {
 
   leave(): void {
     const current = this.session
-    if (!current) return
-    if (current.auto) {
+    const starting = this.#starting
+    if (!current && !starting) return
+    if (current?.auto) {
       const paused = this.#paused ?? new Set<number>()
       current.movable.forEach((flag, index) => {
         if (flag === 1) paused.add(index)
       })
+      this.#paused = paused
+    } else if (!current && starting?.auto) {
+      const paused = this.#paused ?? new Set<number>()
+      const { alive, capacity } = this.#source.scene.nodes
+      for (let index = 0; index < capacity; index++) {
+        if (alive[index] === 1 && starting.movable(index)) paused.add(index)
+      }
       this.#paused = paused
     }
     this.#leaving = true
@@ -889,10 +907,16 @@ export class LayoutHost {
   }
 
   #listener(current: LayoutSession): LayoutListener {
-    const views = this.#source.views
+    const { views, positions } = this.#source
+    const strayed = () => {
+      if (!current.strayed) warnStrays(current.name)
+      current.strayed = true
+    }
+    const held = (xy: Float32Array) => holdStrays(xy, current.movable, positions, strayed)
     return {
-      progress: (xy, progress) => {
+      progress: (given, progress) => {
         if (this.session !== current) return
+        const xy = held(given)
         current.progressed = true
         this.#carry(current, xy)
         this.#place(current, xy)
@@ -900,8 +924,9 @@ export class LayoutHost {
         views.frameLayout()
         this.#source.request()
       },
-      end: (xy, options) => {
+      end: (given, options) => {
         if (this.session !== current) return
+        const xy = held(given)
         const glides = current.inner !== null || options?.glide === true
         if (current.progressed && glides && current.duration > 0) {
           this.#glide(current, xy)
@@ -915,7 +940,7 @@ export class LayoutHost {
       },
       fail: (error) => {
         if (this.session === current) this.#finish(current, false, { error })
-        report(error)
+        reportReading(error)
       },
     }
   }
@@ -935,11 +960,13 @@ export class LayoutHost {
         ? early
         : this.#prepare(layout, movable, scope, previous.auto, previous.replace, rerun)
     if (!launch) return false
+    this.#starting ??= { auto: previous.auto, movable, stopped: false }
+    const starting = this.#starting
     let moving = 0
     for (const flag of launch.movable) moving += flag
     if (moving * 2 > countAlive(scene.nodes.alive, scene.nodes.capacity)) {
       this.#source.bundles.fade()
-      if (this.#superseded()) {
+      if (starting.stopped || this.#superseded()) {
         this.#yield(launch.name, previous.resolve)
         return true
       }
@@ -969,9 +996,11 @@ export class LayoutHost {
       carry: 0,
       carried: false,
       progressed: false,
+      strayed: false,
       animation: 0,
       fitted: false,
     }
+    this.#starting = null
     this.session = current
     try {
       const run = launch.start(this.#listener(current))
@@ -979,7 +1008,7 @@ export class LayoutHost {
       else run.stop()
     } catch (error) {
       this.#finish(current, false, { error })
-      report(error)
+      reportReading(error)
     }
     return true
   }
@@ -1007,13 +1036,15 @@ export class LayoutHost {
           )
         : undefined
       const name = early?.name ?? layout?.name ?? firstName(scopes)
+      const starting: Starting = { auto, movable, stopped: false }
+      this.#starting = starting
       this.#source.patch({ layout: { running: true, progress: 0 } })
-      if (this.#superseded()) {
-        resolve(false)
+      if (starting.stopped || this.#superseded()) {
+        this.#drop(resolve)
         return
       }
       this.#source.emitter.emit('layoutstart', { name })
-      if (this.#superseded()) {
+      if (starting.stopped || this.#superseded()) {
         this.#yield(name, resolve)
         return
       }
@@ -1027,12 +1058,21 @@ export class LayoutHost {
     return this.session !== null || this.#source.destroyed()
   }
 
-  #yield(name: string, resolve: (completed: boolean) => void): void {
+  #drop(resolve: (completed: boolean) => void): void {
     resolve(false)
+    if (this.#superseded()) return
+    this.#starting = null
+    const progress = this.#source.state().layout.progress
+    this.#source.patch({ layout: { running: false, progress } })
+  }
+
+  #yield(name: string, resolve: (completed: boolean) => void): void {
+    this.#drop(resolve)
     this.#source.emitter.emit('layoutend', { name, completed: false })
   }
 
   #settle(name: string, settings: LayoutSettings, resolve: (completed: boolean) => void): void {
+    this.#starting = null
     resolve(true)
     if (settings.fit) this.#source.views.pendingFit = settings.fit
     this.#source.patch({ layout: { running: false, progress: 1 } })
@@ -1040,6 +1080,7 @@ export class LayoutHost {
   }
 
   stop(): void {
+    if (this.#starting) this.#starting.stopped = true
     const current = this.session
     if (!current) return
     current.run?.stop()
@@ -1149,6 +1190,20 @@ export class LayoutHost {
     }
   }
 
+  #homes(keys: readonly (Key | undefined)[]): Places {
+    const { model, motion } = this.#source
+    const settled = motion.settled()
+    const indexOf = (at: number) => {
+      const key = keys[at]
+      return key === undefined ? -1 : (model.node(key)?.index ?? -1)
+    }
+    const read = (at: number, axis: 'x' | 'y') => {
+      const index = indexOf(at)
+      return index < 0 ? Number.NaN : settled[axis](index)
+    }
+    return { x: (at) => read(at, 'x'), y: (at) => read(at, 'y') }
+  }
+
   #compute(layout: Layout | undefined, options: LayoutComputeOptions): Promise<Map<Key, Point>> {
     const signal = options.signal
     if (signal?.aborted) return Promise.reject(signal.reason)
@@ -1211,7 +1266,11 @@ export class LayoutHost {
         run = launch.start({
           progress: () => {},
           end: (xy) => {
-            if (finish()) resolve(positionsOf(keys, launch.movable, xy))
+            if (!finish()) return
+            const held = holdStrays(xy, launch.movable, this.#homes(keys), () =>
+              warnStrays(launch.name),
+            )
+            resolve(positionsOf(keys, launch.movable, held))
           },
           fail: (error) => {
             if (finish()) reject(error)
@@ -1299,7 +1358,9 @@ function positionsOf(
   for (let index = 0; index < limit; index++) {
     const key = keys[index]
     if (movable[index] !== 1 || key === undefined) continue
-    positions.set(key, { x: xy[index * 2] ?? 0, y: xy[index * 2 + 1] ?? 0 })
+    const x = xy[index * 2]
+    const y = xy[index * 2 + 1]
+    if (isCoordinate(x) && isCoordinate(y)) positions.set(key, { x, y })
   }
   return positions
 }

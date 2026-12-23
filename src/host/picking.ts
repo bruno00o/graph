@@ -15,6 +15,7 @@ import { nodeShown, type Sight, shapeShown } from '../core/visibility'
 import type { Key, Point } from '../types'
 import type { HostCamera } from './camera'
 import type { ContainerBoxes } from './containers'
+import { mergedKeys } from './element-keys'
 import type { GraphTarget } from './events'
 
 const pickTolerance = 4
@@ -235,6 +236,21 @@ export class HostPicker {
       if (source !== undefined && target !== undefined) return { source, target }
     }
     return model.endpoints(key)
+  }
+
+  current(target: GraphTarget): GraphTarget | null {
+    const merged = mergedKeys(target)
+    if (!merged || target.kind !== 'edge') {
+      return this.target(target.kind, target.key) ? target : null
+    }
+    const { model, projection } = this.#source
+    const kept = merged.filter((key) => model.edge(key) !== undefined)
+    if (kept.length === merged.length) return target
+    const [first] = kept
+    if (first === undefined) return null
+    const index = projection.edgeIndexOf(first)
+    if (index < 0) return this.target('edge', first)
+    return this.#resolve({ kind: 'edge', index, end: target.end ?? null })
   }
 
   target(kind: GraphTarget['kind'], key: Key): GraphTarget | null {

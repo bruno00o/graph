@@ -1,9 +1,9 @@
-import { toAccessor } from '../../core/accessor'
 import { groupGap, separateGroups } from '../../core/group-separation'
 import { groupTree } from '../../core/group-tree'
 import { slotsOf } from '../../core/layout-slots'
 import { dev } from '../../dev'
-import type { Channel, Key, KeyList, Layout, LayoutGraph } from '../../types'
+import type { Accessor, Channel, Key, KeyList, Layout, LayoutGraph } from '../../types'
+import { reader } from '../readers'
 import { centroid, instant, isPlain, movers, rootKeys } from '../shared'
 import { adjacency, components, distinctEdges } from './adjacency'
 import { acyclicRanks } from './cycles'
@@ -125,6 +125,17 @@ function pinnedOf(
 
 const rowGrowth = 1.25
 
+interface Reads<T, E> {
+  readonly rank: Accessor<T, unknown> | null
+  readonly span: Accessor<E, unknown> | null
+  readonly weight: Accessor<E, unknown> | null
+  readonly drawn: Accessor<E, unknown> | null
+}
+
+function readOf<D>(channel: Channel<D, unknown> | undefined): Accessor<D, unknown> | null {
+  return channel === undefined ? null : reader<D>(channel)
+}
+
 const sidesOf: Readonly<Record<LayersDirection, Sides>> = {
   down: [0, 2, 3, 1],
   up: [2, 0, 3, 1],
@@ -161,9 +172,8 @@ function warnLongEdges(
 function rankedLayers<T>(
   graph: LayoutGraph,
   indices: readonly number[],
-  rank: Channel<T, number>,
+  read: Accessor<T, unknown>,
 ): Int32Array {
-  const read = toAccessor<T, unknown>(rank as string | ((datum: T) => unknown))
   const values = new Float64Array(indices.length)
   const sorted: number[] = []
   indices.forEach((index, at) => {
@@ -200,6 +210,7 @@ function arrange<T, E>(
   graph: LayoutGraph,
   indices: readonly number[],
   options: LayersOptions<T, E>,
+  reads: Reads<T, E>,
 ): Arranged {
   const count = indices.length
   const local = new Int32Array(graph.capacity).fill(-1)
@@ -219,22 +230,13 @@ function arrange<T, E>(
   })
   const nodeSpacing = gapOf(options.nodeSpacing, Math.max(largest, 8))
   const layerSpacing = gapOf(options.layerSpacing, Math.max(largest * 2, largest + 24))
-  const ranked = options.rank === undefined ? null : rankedLayers(graph, indices, options.rank)
+  const ranked = reads.rank && rankedLayers(graph, indices, reads.rank)
   const { pinned, lasted } = ranked
     ? { pinned: new Uint8Array(indices.length), lasted: new Uint8Array(indices.length) }
     : pinnedOf(graph, indices, options.root, options.last)
-  const spanRead =
-    options.edgeSpan === undefined
-      ? null
-      : toAccessor<E, unknown>(options.edgeSpan as string | ((datum: E) => unknown))
-  const weightRead =
-    options.edgeWeight === undefined
-      ? null
-      : toAccessor<E, unknown>(options.edgeWeight as string | ((datum: E) => unknown))
-  const drawnRead =
-    options.edgeRanked === undefined || ranked !== null
-      ? null
-      : toAccessor<E, unknown>(options.edgeRanked as string | ((datum: E) => unknown))
+  const spanRead = reads.span
+  const weightRead = reads.weight
+  const drawnRead = ranked === null ? reads.drawn : null
   const edgeTotal = graph.edges.length / 2
   const from = new Int32Array(edgeTotal)
   const to = new Int32Array(edgeTotal)
@@ -610,6 +612,12 @@ function pack(
  * push moving nodes aside across the layers; where they leave too little room, overlaps may remain.
  */
 export function layers<T = unknown, E = unknown>(options: LayersOptions<T, E> = {}): Layout<T> {
+  const reads: Reads<T, E> = {
+    rank: readOf(options.rank),
+    span: readOf(options.edgeSpan),
+    weight: readOf(options.edgeWeight),
+    drawn: readOf(options.edgeRanked),
+  }
   return instant(
     'layers',
     options,
@@ -617,7 +625,7 @@ export function layers<T = unknown, E = unknown>(options: LayersOptions<T, E> = 
       const xy = Float32Array.from(graph.xy)
       const indices = movers(graph)
       if (indices.length === 0) return xy
-      const { placed, clusters } = arrange(graph, indices, options)
+      const { placed, clusters } = arrange(graph, indices, options, reads)
       const direction = options.direction ?? 'down'
       const sideways = direction === 'right' || direction === 'left'
       const flip = direction === 'up' || direction === 'left' ? -1 : 1

@@ -78,7 +78,7 @@ export interface MinimapOptions {
    */
   readonly selectionColor?: string | null | undefined
   /**
-   * Background of the minimap.
+   * Background color of the minimap.
    * @default 'var(--graph-paper-raised)'
    */
   readonly background?: string | undefined
@@ -410,7 +410,8 @@ export function mountMinimap<S extends string, M extends Mark>(
     const place = corner
       ? `position:absolute;z-index:1;${corner.startsWith('top') ? 'top' : 'bottom'}:${settings.margin}px;${corner.endsWith('Left') ? 'left' : 'right'}:${settings.margin}px`
       : 'position:relative'
-    element.style.cssText = `${place};width:${settings.width}px;height:${settings.height}px;overflow:hidden;box-sizing:border-box;border:1px solid ${borderColor};border-radius:4px;background:${settings.background};touch-action:none;user-select:none;cursor:${settings.pan ? 'pointer' : 'default'}`
+    element.style.cssText = `${place};width:${settings.width}px;height:${settings.height}px;overflow:hidden;box-sizing:border-box;border:1px solid ${borderColor};border-radius:4px;touch-action:none;user-select:none;cursor:${settings.pan ? 'pointer' : 'default'}`
+    element.style.backgroundColor = settings.background
     frame.style.border = `1.5px solid ${settings.viewColor}`
     frame.style.boxShadow = `0 0 0 100vmax ${settings.mask}`
     if (corner) {

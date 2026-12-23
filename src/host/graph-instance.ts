@@ -435,7 +435,7 @@ export interface GraphLayout<M extends Mark = Mark> {
    * graph is destroyed.
    */
   compute(layout?: Layout<NodeDatum<M>>, options?: LayoutComputeOptions): Promise<Map<Key, Point>>
-  /** Ends the current run and leaves nodes where they are. */
+  /** Ends the current run, or the one that is starting, and leaves nodes where they are. */
   stop(): void
 }
 
@@ -936,9 +936,9 @@ export interface GraphCore<
   /**
    * Resolves once nothing is left to do: data changes applied, live sources loaded or the
    * `waitForData` deadline past, no layout run, no view or position animation, edge bundling,
-   * routing and bridges computed, shape fills triangulated and hulls ready, and any deferred work
-   * a later minor version adds. Frames do not count. Rejects with the reason of `signal` once the
-   * graph is destroyed, also while it waits.
+   * routing, bridges and followed edges computed for the current positions, shape fills
+   * triangulated and hulls ready, and any deferred work a later minor version adds. Frames do not
+   * count. Rejects with the reason of `signal` once the graph is destroyed, also while it waits.
    */
   settled(): Promise<void>
   /**

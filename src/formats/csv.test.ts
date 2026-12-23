@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FormatError, readCsv, writeCsv } from '.'
+import { FormatError, readCsv, writeCsv, writeGexf, writeGraphml, writeJsonGraph } from '.'
 
 describe('readCsv', () => {
   it('reads a node table and an edge table, typing columns from their values', () => {
@@ -158,5 +158,34 @@ describe('writeCsv', () => {
     expect(tables.nodes).toBe('﻿id\n"a;b"\n')
     expect(tables.edges).toBe('﻿source;target\n')
     expect(readCsv(tables, { separator: ';' }).nodes).toEqual([{ id: 'a;b', attributes: {} }])
+  })
+})
+
+describe('deeply nested CSV lists', () => {
+  const nested = (depth: number) => `${'['.repeat(depth)}${']'.repeat(depth)}`
+  const read = (cell: string) =>
+    readCsv(
+      { nodes: `id,v\na,${cell}\n`, edges: 'source,target\n' },
+      { types: { nodes: { v: 'string[]' } } },
+    )
+
+  it('reads a list nested 500 levels deep', () => {
+    const file = read(nested(500))
+    expect(file.nodes[0]?.attributes).toEqual({ v: JSON.parse(nested(500)) })
+    expect(file.issues).toEqual([])
+  })
+
+  it('keeps a deeper list as text, so that every writer takes the file', () => {
+    for (const depth of [501, 100000]) {
+      const cell = nested(depth)
+      const file = read(cell)
+      expect(file.nodes[0]?.attributes).toEqual({ v: cell })
+      expect(file.issues).toEqual([
+        { type: 'invalid-value', kind: 'nodes', name: 'v', value: cell, line: 2 },
+      ])
+      for (const write of [writeCsv, writeGexf, writeGraphml, writeJsonGraph]) {
+        expect(() => write(file)).not.toThrow()
+      }
+    }
   })
 })

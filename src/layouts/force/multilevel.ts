@@ -506,7 +506,11 @@ export function runMultilevel(
     listener.end(xy)
   }
 
-  void run()
+  run().catch((error: unknown) => {
+    if (stopped || !listener.fail) throw error
+    stopped = true
+    listener.fail(error)
+  })
   return {
     pin(index, x, y) {
       if (index < 0 || index >= graph.capacity || !Number.isFinite(x) || !Number.isFinite(y)) {

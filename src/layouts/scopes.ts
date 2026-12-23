@@ -1,4 +1,6 @@
 import { cancelTurn, defer, type Turn } from '../core/chain'
+import { isCoordinate } from '../core/coordinate'
+import { warnStrays } from '../core/finite-positions'
 import { groupGap, separateGroups } from '../core/group-separation'
 import { type GroupTree, groupTree } from '../core/group-tree'
 import {
@@ -8,7 +10,7 @@ import {
   type ScopeRequest,
   sameLayout,
 } from '../core/layout-scopes'
-import { report } from '../host/isolate'
+import { reportReading } from '../core/report'
 import type {
   Key,
   Layout,
@@ -385,6 +387,7 @@ class Composite implements LayoutRun {
   #later: Turn | undefined
   #stopped = false
   #base: Float32Array | null = null
+  #strayed = false
 
   constructor(
     structure: Structure,
@@ -567,7 +570,8 @@ class Composite implements LayoutRun {
     const listener: LayoutListener = {
       progress: (xy, progress) => {
         if (this.#stopped || ended || slot >= 0) return
-        this.#listener.progress(this.#compose(this.#base ?? this.#xy, unit, xy, true), progress)
+        const composed = this.#compose(this.#base ?? this.#xy, unit, xy, true, layout.name)
+        this.#listener.progress(composed, progress)
       },
       end: (xy) => {
         if (this.#stopped || ended) return
@@ -578,7 +582,7 @@ class Composite implements LayoutRun {
       },
       fail: (error) => {
         if (this.#stopped || ended) {
-          report(error)
+          reportReading(error)
           return
         }
         close()
@@ -601,7 +605,7 @@ class Composite implements LayoutRun {
       }
     } catch (error) {
       close()
-      if (this.#stopped) report(error)
+      if (this.#stopped) reportReading(error)
       else this.#fail(error)
     }
     return true
@@ -840,21 +844,42 @@ class Composite implements LayoutRun {
     }
   }
 
-  #compose(base: Float32Array, unit: Unit, result: Float32Array, copy: boolean): Float32Array {
+  #compose(
+    base: Float32Array,
+    unit: Unit,
+    result: Float32Array,
+    copy: boolean,
+    name: string,
+  ): Float32Array {
     const xy = copy ? Float32Array.from(base) : base
+    let strayed = false
     const structure = this.#structure
     unit.leaves.forEach((index, at) => {
       if (unit.movable[at] !== 1) return
-      xy[index * 2] = result[at * 2] ?? xy[index * 2] ?? 0
-      xy[index * 2 + 1] = result[at * 2 + 1] ?? xy[index * 2 + 1] ?? 0
+      const x = result[at * 2]
+      const y = result[at * 2 + 1]
+      if (!isCoordinate(x) || !isCoordinate(y)) {
+        strayed = true
+        return
+      }
+      xy[index * 2] = x
+      xy[index * 2 + 1] = y
     })
     unit.blocks.forEach((slot, offset) => {
       const at = unit.leaves.length + offset
       if (unit.movable[at] !== 1) return
       const dx = (result[at * 2] ?? 0) - (unit.origin[at * 2] ?? 0)
       const dy = (result[at * 2 + 1] ?? 0) - (unit.origin[at * 2 + 1] ?? 0)
-      if (!Number.isFinite(dx) || !Number.isFinite(dy)) return
-      for (const index of structure.members[slot] ?? []) {
+      const members = structure.members[slot] ?? []
+      const fits = members.every(
+        (index) =>
+          isCoordinate((xy[index * 2] ?? 0) + dx) && isCoordinate((xy[index * 2 + 1] ?? 0) + dy),
+      )
+      if (!fits) {
+        strayed = true
+        return
+      }
+      for (const index of members) {
         xy[index * 2] = (xy[index * 2] ?? 0) + dx
         xy[index * 2 + 1] = (xy[index * 2 + 1] ?? 0) + dy
       }
@@ -863,6 +888,10 @@ class Composite implements LayoutRun {
         this.#box[slot * 4 + 1] = (this.#box[slot * 4 + 1] ?? 0) + dy
       }
     })
+    if (strayed && !this.#strayed) {
+      this.#strayed = true
+      warnStrays(name)
+    }
     return xy
   }
 
@@ -873,7 +902,7 @@ class Composite implements LayoutRun {
     before: readonly [number, number] | null,
   ): void {
     const structure = this.#structure
-    this.#compose(this.#xy, unit, result, false)
+    this.#compose(this.#xy, unit, result, false, scope.layout?.name ?? '')
     if (!before || structure.moves[scope.slot] === 1 || !unit.movable.every((flag) => flag === 1))
       return
     const [x, y] = this.#measure(scope.slot)

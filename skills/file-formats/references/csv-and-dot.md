@@ -9,6 +9,7 @@
 - A column holds numbers when every unquoted value is written as JavaScript writes a number (`007` stays text), booleans when every value is `true` or `false`, and text otherwise. A quoted value is always text.
 - An empty field is no value, and `""` is an empty string.
 - `types: { nodes: { zip: 'string' } }` forces the type of a column.
+- A column given a list type holds JSON arrays. A cell that is not one, or that nests more than 500 levels deep, is an `invalid-value` and stays text.
 
 ## DOT
 

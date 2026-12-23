@@ -1,4 +1,5 @@
 import { containerShape } from '../core/columns'
+import { isCoordinate } from '../core/coordinate'
 import type { GraphChanges, GraphModel } from '../core/graph-model'
 import { groupingOf, groupKey, readGroupKey } from '../core/group-index'
 import { type StringCheck, stringCheck } from '../core/key-list'
@@ -120,8 +121,14 @@ export class FoldControl {
       }
       return true
     })
-    for (const member of members) visit(member, reader.x(member) + dx, reader.y(member) + dy)
-    this.shift(group, members, dx, dy)
+    const moved = members.filter((member) => {
+      const x = reader.x(member) + dx
+      const y = reader.y(member) + dy
+      if (!isCoordinate(x) || !isCoordinate(y)) return false
+      visit(member, x, y)
+      return true
+    })
+    this.shift(group, moved, dx, dy)
   }
 
   shift(group: number, members: readonly number[], dx: number, dy: number): void {

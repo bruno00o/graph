@@ -23,7 +23,7 @@ The members work as on a mounted graph: see [GraphInstance](/docs/api/graph-inst
 
 ## Settled
 
-`settled()` resolves once nothing is left to do: data changes applied, live sources loaded or the [`waitForData`](/docs/api/define-graph#wait-for-the-data) deadline past, no layout run, no view or position animation, edge bundling, edge routing and bridges computed, the fills of large shapes triangulated and the hulls ready. Frames do not count: on a mounted graph, `await graph.drawn()` afterwards waits for the frame that shows the result.
+`settled()` resolves once nothing is left to do: data changes applied, live sources loaded or the [`waitForData`](/docs/api/define-graph#wait-for-the-data) deadline past, no layout run, no view or position animation, edge bundling, edge routing, bridges and followed edges computed for the current positions, the fills of large shapes triangulated and the hulls ready. Frames do not count: on a mounted graph, `await graph.drawn()` afterwards waits for the frame that shows the result.
 
 ```ts
 const graph = createGraph({ definition })

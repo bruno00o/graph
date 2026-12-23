@@ -409,7 +409,7 @@ function openCore<S extends string, M extends Mark, L extends string>(
     if (restore.size === 0) restore = null
   }
   const buffers = new StateBuffers()
-  const looks = new LookRegistry(reportReading)
+  const looks = new LookRegistry()
   looks.define(definition.looks)
   scene.setLooks(looks)
   const projection = new Projection(model)
@@ -888,6 +888,9 @@ function openCore<S extends string, M extends Mark, L extends string>(
     reconstrain: () => views.resized(),
     remeasured: () => {
       sceneVersion++
+      bundles.changed(false, true)
+      traces?.remeasured()
+      bridges.changed()
     },
     sceneVersion: () => sceneVersion,
     drawNow,
@@ -1350,6 +1353,15 @@ function openCore<S extends string, M extends Mark, L extends string>(
     scene.shapes.time.select(filter)
   }
 
+  function followSight(): void {
+    if (!bundles.routes && !bridges.enabled) return
+    const detail = detailStep(scene.nodes, scene.edges, sight())
+    if (detail === shownDetail) return
+    shownDetail = detail
+    bundles.shownChanged()
+    bridges.shownChanged()
+  }
+
   function drawFrame(now: number): void {
     scheduler.started()
     if (destroyed) return
@@ -1368,17 +1380,11 @@ function openCore<S extends string, M extends Mark, L extends string>(
     const spreading = spread.frame(now)
     if (lens.wanted?.follow === 'focus') lens.update()
     if (destroyed) return
+    syncContainers()
     const easing = bundles.frame(now)
     followHost()?.frame()
-    bridges.frame()
-    if (bundles.routes || bridges.enabled) {
-      const detail = detailStep(scene.nodes, scene.edges, sight())
-      if (detail !== shownDetail) {
-        shownDetail = detail
-        bundles.shownChanged()
-        bridges.shownChanged()
-      }
-    }
+    bridges.follow()
+    followSight()
     if (buffers.hideVersion !== hideChecked) {
       hideChecked = buffers.hideVersion
       dropHidden()
@@ -1501,14 +1507,27 @@ function openCore<S extends string, M extends Mark, L extends string>(
     )
   }
 
+  function resting(): boolean {
+    if (!idle()) return false
+    selectTimes()
+    syncContainers()
+    bundles.follow()
+    bridges.follow()
+    followSight()
+    if (destroyed) return true
+    decorations.prepare()
+    return idle()
+  }
+
   function checkSettled(): void {
     settleCheck = undefined
     if (destroyed || settling.length === 0) return
     flushPending()
     if (destroyed) return
     views.settle()
-    syncContainers()
-    if (!idle()) {
+    const rested = resting()
+    if (destroyed) return
+    if (!rested) {
       const now = turns()
       const chain = now > checked
       settleCheck = defer(checkSettled, chain)
@@ -2215,7 +2234,7 @@ function openCore<S extends string, M extends Mark, L extends string>(
     idle: () => {
       if (destroyed) return true
       flushPending()
-      return idle()
+      return destroyed || resting()
     },
     agent: (run) => {
       acting++

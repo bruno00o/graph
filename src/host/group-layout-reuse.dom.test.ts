@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineGraph } from '../define-graph'
 import { enableScopes } from '../layouts/scopes'
 import { edges, nodes } from '../marks'
@@ -113,10 +113,12 @@ beforeAll(() => {
 beforeEach(() => {
   runs.length = 0
   dom = installDom()
+  vi.spyOn(performance, 'now').mockReturnValue(0)
 })
 
 afterEach(() => {
   dom.restore()
+  vi.restoreAllMocks()
 })
 
 describe('groups that did not change', () => {
