@@ -621,6 +621,7 @@ function openCore<S extends string, M extends Mark, L extends string>(
     zoom: () => store.get().view.zoom,
     boxes: routeBoxes,
     busy: () => layouts.session !== null || motion.active || pointer.hasDrag() || follow.active,
+    held: () => layouts.session !== null || pointer.hasDrag() || follow.active,
     request: () => request(),
     sight: () => sight(),
     quiet,
@@ -1358,7 +1359,7 @@ function openCore<S extends string, M extends Mark, L extends string>(
     if (detail === shownDetail) return
     shownDetail = detail
     bundles.shownChanged()
-    bridges.changed()
+    bridges.shownChanged()
   }
 
   function drawFrame(now: number): void {
