@@ -1710,7 +1710,8 @@ export interface StateLook {
   /**
    * Shows or hides the label while the state applies: `true`, `false`, or `'always'`, which also
    * shows it when it is smaller than 8 pixels or its node is under `minScreenSize`, at 8 pixels
-   * at least. An `'always'` label still gives way to labels it would cover.
+   * at least. An `'always'` label still gives way to labels it would cover. It also holds when a
+   * state earlier in the order says `true`.
    */
   readonly label?: boolean | 'always' | undefined
   /** Color of the main text of the label, for nodes and edges. */

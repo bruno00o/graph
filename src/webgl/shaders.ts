@@ -150,6 +150,7 @@ Look resolve(uint mask, Look look, int table) {
   bool strokeWidth = false;
   bool halo = false;
   bool label = false;
+  bool shown = false;
   bool fill = false;
   bool stroke = false;
   bool outline = false;
@@ -172,7 +173,11 @@ Look resolve(uint mask, Look look, int table) {
     if (!opacity && numbers.x >= 0.0) { look.opacity = base * numbers.x; opacity = true; }
     if (!strokeWidth && numbers.y >= 0.0) { look.strokeWidth = numbers.y; strokeWidth = true; }
     if (!halo && numbers.z >= 0.0) { look.halo = numbers.z; look.haloColor = more.z; halo = true; }
-    if (!label && numbers.w >= 0.0) { look.label = numbers.w; label = true; }
+    if (!label && numbers.w >= 0.0) {
+      if (!shown || numbers.w > 0.5) look.label = numbers.w;
+      shown = true;
+      label = numbers.w < 0.5 || numbers.w > 1.5;
+    }
     if (!fill && paint.x != none) { look.fill = paint.x; fill = true; }
     if (!stroke && paint.y != none) { look.stroke = paint.y; stroke = true; }
     if (!outline && paint.z != none) { look.outline = paint.z; outline = true; }

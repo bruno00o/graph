@@ -209,7 +209,7 @@ states: {
 }
 ```
 
-By default, a selected node gets an accent ring, a halo and its label; a hovered node an ink ring; a focused node a focus ring. A selected edge changes color and gets a halo but keeps its width.
+By default, a selected node gets an accent ring, a halo and its label; a hovered node an ink ring. A focused node gets a focus ring, a second ring in ink outside it, 3 pixels wide, and its label at every zoom, so it stands out inside a selection and in a large graph seen whole. A selected edge changes color and gets a halo but keeps its width.
 
 `fill` and `stroke` also take `null`: the element keeps its own color, which removes the color the built-in state would set. With `hovered: { stroke: null }`, a hovered node or edge stays in its mark color instead of taking the ink ring.
 
@@ -223,7 +223,7 @@ A style by kind merges with the default of that kind, and a kind left out keeps 
 
 ## Priority
 
-An element can be in several states at once. Each property comes from the first state that sets it, in this order: `selected`, `hovered`, `focused`, then your states in the order you declared them. The opacity of the winning state multiplies the element's own. A `null` `fill` or `stroke` counts as not set by that state: the next state in the order sets it, or the element keeps its own color.
+An element can be in several states at once. Each property comes from the first state that sets it, in this order: `selected`, `hovered`, `focused`, then your states in the order you declared them. The opacity of the winning state multiplies the element's own. A `null` `fill` or `stroke` counts as not set by that state: the next state in the order sets it, or the element keeps its own color. `label: 'always'` also holds after an earlier `label: true`: a landmark keeps its label at every zoom once selected.
 
 States draw over [looks](/docs/looks), which draw over the values of the marks.
 

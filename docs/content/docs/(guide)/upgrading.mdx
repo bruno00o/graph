@@ -5,6 +5,20 @@ description: What changes in your code from one version to the next.
 
 Versions before 1.0 may break the API in a minor release. Each change is listed here with what to do, and [Versioning](/docs/versioning) says what 1.0 promises. The full list of changes is in the [changelog](https://github.com/bruno00o/graph/blob/main/CHANGELOG.md).
 
+## 1.10.0
+
+### The focused node stands out more
+
+A node with the keyboard focus now has a ring in `--graph-ink` outside it, 3 pixels wide, and shows its label at every zoom. Before, it only had a ring in the color of the selection, and no label once zoomed out. To keep the old look:
+
+```ts
+states: {
+  focused: { nodes: { outlineWidth: 0, label: true } },
+}
+```
+
+`label: 'always'` of a state now also holds when a state earlier in the order says `label: true`, as `selected` and `hovered` do. A node of a state with `label: 'always'` keeps its label at every zoom once selected or hovered.
+
 ## 1.3.0
 
 ### `createGraph` measures text with the canvas in a browser

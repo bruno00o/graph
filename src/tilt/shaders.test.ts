@@ -18,41 +18,41 @@ import { planeFragment, planeVertex } from './plane-shaders'
 import { tiltHeader, tiltShader } from './shaders'
 
 const cases: readonly (readonly [string, string, string])[] = [
-  ['header', header, '9474c6df4544b1d6401ec6fd871e08d52b73a4fe6c0412b2363323019ae1a44f'],
-  ['nodeVertex', nodeVertex, '2fe759c58d6c641958c4a3e61ff1140654bd2c2a57b39ad2df253b273d7f1e6f'],
+  ['header', header, 'b7e6d3b13ae0e54451072507e817d55fe0b28756324326726ba7290696b9a8d0'],
+  ['nodeVertex', nodeVertex, '60687a40f5715b49a3141bf88e9d2a99386c9e3ad999bccc805c8f62769e3ecd'],
   [
     'nodeFragment',
     nodeFragment,
-    'bd6d4f56f9224628b1ecc3ec1da5b4f445b64ba7ca4218cbe2aa51473cf61ce6',
+    '13cb42eacf6f71d4ef9a7c27211b5c7a69533c84395a65bc0fbb499de2439820',
   ],
-  ['edgeVertex', edgeVertex, '5d27944f1d97e5c68e44b11b50b3e225c67039166dcbf5d44f0e38ff6a643347'],
+  ['edgeVertex', edgeVertex, '0ab95ccd1d34e1edfa82b487ba20ec3846b6c8bb150d936f2c1229c07f35f816'],
   [
     'clippedEdgeFragment',
     clippedEdgeFragment,
-    '538acb06aed3ffc5a23e97cfcee115765fa54d48c29810152f6eebbb7750c60e',
+    '8fccbe86316657a6d78f558c4c2721bbe0409edd8c261c53a42adcabe1701076',
   ],
-  ['curveVertex', curveVertex, '6b1813f3e495cda690fd70792eab3692e5393dac1f484f8e8d62519a698ac5e1'],
-  ['labelVertex', labelVertex, 'b2a6ab5968cd3a67050b253c773473d928a65c1543450fee3ef270c340500e21'],
+  ['curveVertex', curveVertex, '0e52544966e9e3466b976d713fe4f8007816d7909ea77398f13536ca3eb3278a'],
+  ['labelVertex', labelVertex, 'a52381513e75e252a9ca04f250f2086c30c413eb477ee616d1fa8341fc65da26'],
   [
     'labelVertexOf(false)',
     labelVertexOf(false),
-    'c949ca89ea17ee2af6d89d56c765738b0007c9b72713c881598715df5abb8caf',
+    '8cd12bd87cf7ecbd2075672a93bd30cbbcf5435ac94b1d010f5a3dcf00675ae6',
   ],
   [
     'labelFragment',
     labelFragment,
-    '475228ca937993a1ba2f4bf895679410082b746c9a46672e1ae083a7e25fee47',
+    'ac1f0c9c33a46cb6d1222755df0bfdbe7cba53b6b32b9ef01ff95f0060aedc4a',
   ],
-  ['badgeVertex', badgeVertex, '9867b5614e8d74edf1edcc37964e7697c16f1e70611b90bed0c045b9896e91ee'],
+  ['badgeVertex', badgeVertex, '316f3a1a53ae11986a6e1363ba1f8ea7752297ca51039e249181b3237d472a61'],
   [
     'badgeFragment',
     badgeFragment,
-    '61c16e8ed605bbbb58978f9b048be2433f07e7fd8abdf29ae95aedc7d19c6ac6',
+    'c2ec9e0329f464611227d850a842f17e480f932f7111814a3a620e319554daf0',
   ],
   [
     'waypointVertex',
     waypointVertex,
-    'ab143405e108fdc723067d7c908a2047c940c7fe21c551d5e0f38ae11d8f5377',
+    'fd48ff53440fbc699e14b03c24b37dac329f5345f544a7001e4cd5cec28112e1',
   ],
 ]
 

@@ -114,6 +114,20 @@ describe('labelLevel', () => {
     expect(labelLevel(0, flags, 0)).toBe(1)
     expect(labelLevel(1 << 4, flags, (1 << 3) | (1 << 4))).toBe(0)
   })
+
+  it('keeps the always of a later state under an earlier one that shows the label', () => {
+    const flags = new Int8Array(64).fill(-1)
+    flags[0] = 1
+    flags[2] = 2
+    flags[4] = 0
+    flags[5] = 2
+    expect(labelLevel(0b101, flags)).toBe(2)
+    expect(labelLevel(0b1, flags)).toBe(1)
+    expect(labelLevel((1 << 4) | (1 << 5), flags)).toBe(0)
+    expect(labelLevel(1 | (1 << 4) | (1 << 5), flags)).toBe(1)
+    flags[32 + 3] = 2
+    expect(labelLevel(1, flags, 1 << 3)).toBe(2)
+  })
 })
 
 describe('sortBySize', () => {

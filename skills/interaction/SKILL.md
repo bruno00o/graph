@@ -347,7 +347,7 @@ graph.states.clear('path')
 - By kind is `{ nodes, edges, shapes }`, each a full style, with `others` applying to that kind only. A style is by kind or for all, never mixed. A kind left out has no style, or its default for a built-in state.
 - `halo: true` is the `--graph-halo` glow, 6 pixels wide; `{ color, width }` gives a state its own, up to 255 pixels. The first state that sets a halo gives color and width together.
 - `raise: true` draws members above every mark, labels them first and picks them first, in exports too. It is `true` for `selected`, `hovered` and `focused`; `raise: false` draws them in place. A raised shape stays under containers, hulls, edges and nodes.
-- `label: 'always'` shows a label at every zoom (8 pixels at least, or its own size if smaller) and ignores `minScreenSize`. It still gives way to labels it would cover.
+- `label: 'always'` shows a label at every zoom (8 pixels at least, or its own size if smaller) and ignores `minScreenSize`. It still gives way to labels it would cover, and it holds after an earlier `label: true`.
 - `hide: true` takes members out of drawing, picking, exports and legend counts, with the edges of a hidden node (groups skill). `others: { hide: true }` keeps only the members while the state has one.
 - Built-in states take the same options, merged with their defaults property by property. `hovered: { others: { opacity: 0.3 } }` fades everything but the hovered element.
 - Priority: each property comes from the first state that sets it, in the order `selected`, `hovered`, `focused`, then your states in declaration order; `others` takes the rank of its state. The opacity of the winning state multiplies the element's own.

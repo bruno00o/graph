@@ -12,7 +12,6 @@ const definition = defineGraph({
     edges<Link>(links, { source: 'from', target: 'to' }),
     nodes<Item>(items, { x: 'x', y: 'y', color: 'group', size: 'weight', label: 'label' }),
   ],
-  states: { focused: { outlineWidth: 4, halo: true, label: true } },
   interaction: { keyboard: true },
 })
 

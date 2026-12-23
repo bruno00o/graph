@@ -140,6 +140,7 @@ export const defaults: Defaults = {
 }
 
 export const ringWidth = 2
+export const focusRingWidth = 3
 export const haloWidth = 6
 export const haloLimit = 255
 
@@ -155,7 +156,14 @@ export const builtInStyles: Readonly<Record<'nodes' | 'edges' | 'shapes', BuiltI
       raise: true,
     },
     hovered: { stroke: themeColor('ink'), strokeWidth: ringWidth, label: true, raise: true },
-    focused: { stroke: themeColor('focus-ring'), strokeWidth: ringWidth, label: true, raise: true },
+    focused: {
+      stroke: themeColor('focus-ring'),
+      strokeWidth: ringWidth,
+      outline: themeColor('ink'),
+      outlineWidth: focusRingWidth,
+      label: 'always',
+      raise: true,
+    },
   },
   edges: {
     selected: { stroke: themeColor('accent'), halo: true, raise: true },

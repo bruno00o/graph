@@ -12,11 +12,14 @@ export interface MeasuredBlock {
 
 export function labelLevel(mask: number, flags: Int8Array, others = 0): number {
   let bits = (mask | others) >>> 0
+  let shown = false
   while (bits !== 0) {
     const bit = 31 - Math.clz32(bits & -bits)
     bits &= bits - 1
     const flag = flags[((mask >>> bit) & 1) === 1 ? bit : maxStates + bit] ?? -1
-    if (flag >= 0) return flag
+    if (flag === labelAlways) return labelAlways
+    if (flag === 0) return shown ? 1 : 0
+    if (flag === 1) shown = true
   }
   return 1
 }
