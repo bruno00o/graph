@@ -353,6 +353,15 @@ describe('mountTimeline with events', () => {
     const swatch = (kind: string) =>
       view.element.querySelector<HTMLElement>(`[data-kind=${kind}] > span`)?.style
     expect(swatch('changed')?.backgroundColor).toBe('red')
+    timeline.nudge('both', 1)
+    const colored = [
+      ...view.element.querySelectorAll<HTMLElement>('[data-kind] > [aria-hidden], [role=slider]'),
+      ...view.element.querySelectorAll<SVGElement>('svg[preserveAspectRatio]'),
+    ]
+    expect(colored).toHaveLength(8)
+    for (const node of colored) {
+      expect(node.style.getPropertyValue('forced-color-adjust')).toBe('none')
+    }
     expect(swatch('added')?.backgroundImage).toBe('')
     const bars = [...view.element.querySelectorAll<SVGElement>('rect[fill]')]
     expect(new Set(bars.map((bar) => bar.getAttribute('fill')))).toEqual(new Set(['currentColor']))

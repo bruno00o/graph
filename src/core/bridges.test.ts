@@ -4,6 +4,7 @@ import { EdgeColumns } from './columns'
 import { Positions } from './positions'
 
 type Point = readonly [number, number]
+type Scene = ReturnType<typeof scene>
 
 function scene(points: readonly Point[], links: readonly (readonly [number, number])[]) {
   const positions = new Positions()
@@ -162,5 +163,35 @@ describe('bridgeRadiusAt', () => {
     expect(bridgeRadiusAt(8, 2)).toBe(4)
     expect(bridgeRadiusAt(8, 0.5)).toBe(2)
     expect(bridgeRadiusAt(8, 0.2)).toBe(0)
+  })
+})
+
+describe('the input of a search', () => {
+  const links = [
+    [0, 1],
+    [2, 3],
+  ] as const
+
+  function read(change: (drawn: Scene) => void, radius = 5, maxEdges = 1000) {
+    const drawn = scene(cross, links)
+    change(drawn)
+    const source = { ...drawn, paths: null, radius: () => radius, shown: () => true, maxEdges }
+    const finder = new BridgeFinder(source)
+    finder.collect()
+    return finder.input
+  }
+
+  it('is the same for the same crossings, and differs with anything a search reads', () => {
+    const input = read(() => {})
+    expect(read(() => {}).same(input)).toBe(true)
+    expect(read(({ positions }) => positions.set(3, 0, 90)).same(input)).toBe(false)
+    expect(
+      read(({ edges }) => {
+        edges.slot[1] = 1
+      }).same(input),
+    ).toBe(false)
+    expect(read(({ edges }) => edges.reserve(edges.capacity + 1)).same(input)).toBe(false)
+    expect(read(() => {}, 6).same(input)).toBe(false)
+    expect(read(() => {}, 5, 1).same(input)).toBe(false)
   })
 })

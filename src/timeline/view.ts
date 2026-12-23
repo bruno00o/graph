@@ -93,14 +93,15 @@ const border = `color-mix(in srgb, ${themeColor('ink')} 16%, transparent)`
 const rootStyle = `display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:2px;align-items:center;box-sizing:border-box;padding:6px 10px;border:1px solid ${border};border-radius:4px;background:${themeColor('paper-raised')};color:${themeColor('ink')};font:11px/1.3 ${themeColor('font')};max-width:100%;user-select:none;-webkit-user-select:none`
 const buttonStyle = `display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid ${border};border-radius:50%;background:none;color:inherit;cursor:pointer`
 const trackStyle = 'position:relative;touch-action:none;cursor:crosshair;min-width:0'
-const brushStyle = `position:absolute;top:0;bottom:0;box-sizing:border-box;min-width:2px;border-inline:1px solid ${themeColor('accent')};background:color-mix(in srgb, ${themeColor('accent')} 10%, transparent);cursor:grab;outline-offset:1px`
+const brushStyle = `position:absolute;top:0;bottom:0;box-sizing:border-box;min-width:2px;border-inline:1px solid ${themeColor('accent')};background:color-mix(in srgb, ${themeColor('accent')} 10%, transparent);cursor:grab;outline-offset:1px;forced-color-adjust:none`
 const wholeStyle = 'position:absolute;inset:0;pointer-events:none;outline-offset:1px'
-const handleStyle = `position:absolute;top:50%;width:8px;height:22px;margin-left:-4px;transform:translateY(-50%);box-sizing:border-box;border:1px solid ${themeColor('accent')};border-radius:3px;background:${themeColor('paper-raised')};cursor:ew-resize;outline-offset:1px`
-const cursorStyle = `position:absolute;top:0;bottom:0;width:12px;margin-left:-6px;background:linear-gradient(${themeColor('accent')},${themeColor('accent')}) center/2px 100% no-repeat;cursor:ew-resize;outline-offset:1px`
+const handleStyle = `position:absolute;top:50%;width:8px;height:22px;margin-left:-4px;transform:translateY(-50%);box-sizing:border-box;border:1px solid ${themeColor('accent')};border-radius:3px;background:${themeColor('paper-raised')};cursor:ew-resize;outline-offset:1px;forced-color-adjust:none`
+const cursorStyle = `position:absolute;top:0;bottom:0;width:12px;margin-left:-6px;background:linear-gradient(${themeColor('accent')},${themeColor('accent')}) center/2px 100% no-repeat;cursor:ew-resize;outline-offset:1px;forced-color-adjust:none`
 const legendStyle = 'grid-column:2;display:flex;flex-wrap:wrap;gap:2px 10px'
 const kindStyle =
   'display:inline-flex;align-items:center;gap:4px;padding:1px 2px;border:0;background:none;color:inherit;font:inherit;cursor:pointer'
-const swatchStyle = 'display:inline-block;width:8px;height:8px;border-radius:2px'
+const swatchStyle =
+  'display:inline-block;width:8px;height:8px;border-radius:2px;forced-color-adjust:none'
 const ticksStyle = `grid-column:2;position:relative;height:14px;overflow:hidden;color:${themeColor('ink-muted')}`
 const tickStyle = `position:absolute;top:0;padding-left:3px;border-left:1px solid ${border};white-space:nowrap`
 const fills = {
@@ -213,7 +214,7 @@ export function mountTimeline<E>(
     preserveAspectRatio: 'none',
     'aria-hidden': 'true',
   })
-  chart.style.cssText = 'display:block;width:100%;height:100%'
+  chart.style.cssText = 'display:block;width:100%;height:100%;forced-color-adjust:none'
   const clip = svg('clipPath', { id: clipId })
   const clipRect = svg('rect', { x: 0, y: 0, width: viewWidth, height: 100 })
   clip.append(clipRect)

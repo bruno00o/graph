@@ -434,6 +434,11 @@ describe('createLegend', () => {
     ])
     expect(view.element.textContent).toContain('Group')
     expect(view.element.querySelector('[data-section="size"]')?.textContent).toBe('159')
+    const symbols = [...view.element.querySelectorAll<HTMLElement>('li [aria-hidden]')]
+    expect(symbols.length).toBeGreaterThan(4)
+    for (const symbol of symbols) {
+      expect(symbol.style.getPropertyValue('forced-color-adjust')).toBe('none')
+    }
     const south = buttons[1] as HTMLButtonElement
     south.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
     expect(legend.store.state.hovered).toBe('c:string:south')

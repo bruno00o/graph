@@ -1,4 +1,4 @@
-import { BridgeFinder, BridgeSet } from '../core/bridges'
+import { BridgeFinder, type BridgeInput, BridgeSet } from '../core/bridges'
 import { cancelTurn, defer, type Turn } from '../core/chain'
 import { boxShape, type EdgeColumns, type NodeColumns, triangleShape } from '../core/columns'
 import type { EdgePaths } from '../core/edge-paths'
@@ -16,11 +16,14 @@ export interface BridgeContext {
   readonly zoom: () => number
   readonly boxes: () => Float32Array | null
   readonly busy: () => boolean
+  readonly held: () => boolean
   readonly request: () => void
   readonly sight: () => Sight
   readonly quiet: number
   readonly slice: number
 }
+
+const longestWait = 1000
 
 export class BridgeHost {
   readonly set: BridgeSet = new BridgeSet()
@@ -36,8 +39,12 @@ export class BridgeHost {
     trim: 0,
   }
   #options: ResolvedBridges | null = null
-  #timer: Turn | undefined
+  #timer: ReturnType<typeof setTimeout> | undefined
+  #turn: Turn | undefined
   #finder: BridgeFinder | null = null
+  #last: BridgeInput | null = null
+  #patient = false
+  #waiting: number | null = null
   #stamp = ''
   #warned = false
 
@@ -84,6 +91,11 @@ export class BridgeHost {
     if (this.#options) this.#schedule()
   }
 
+  shownChanged(): void {
+    this.#waiting = null
+    this.changed()
+  }
+
   follow(): void {
     if (!this.#options) return
     const { positions, paths } = this.#context
@@ -99,24 +111,56 @@ export class BridgeHost {
   }
 
   #stop(): void {
-    cancelTurn(this.#timer)
+    clearTimeout(this.#timer)
     this.#timer = undefined
+    this.#waiting = null
+    this.#last = null
+    this.#patient = false
+    this.#abandon()
+  }
+
+  #abandon(): void {
+    cancelTurn(this.#turn)
+    this.#turn = undefined
     this.#finder = null
   }
 
   #schedule(delay = this.#context.quiet): void {
-    if (!this.#options) return
-    this.#stop()
-    this.#timer = setTimeout(() => {
-      this.#timer = undefined
-      if (this.#context.busy()) this.#schedule()
-      else this.#start()
-    }, delay)
+    if (this.#finder && !this.#patient) {
+      this.#abandon()
+      this.#patient = true
+    }
+    const now = performance.now()
+    this.#waiting ??= now
+    this.#arm(Math.max(0, Math.min(delay, this.#waiting + longestWait - now)))
+  }
+
+  #arm(delay: number): void {
+    clearTimeout(this.#timer)
+    this.#timer = setTimeout(() => this.#due(), delay)
+  }
+
+  #due(): void {
+    this.#timer = undefined
+    if (this.#context.held() || this.#finder) {
+      this.#waiting = null
+      this.#schedule()
+      return
+    }
+    const now = performance.now()
+    const waited = now - (this.#waiting ?? now)
+    if (this.#context.busy() && waited < longestWait) {
+      this.#arm(this.#context.quiet)
+      return
+    }
+    if (waited >= longestWait) this.#patient = true
+    this.#start()
   }
 
   #start(): void {
     const options = this.#options
     if (!options) return
+    this.#waiting = null
     const { edges, nodes, positions, paths } = this.#context
     const boxes = this.#context.boxes()
     const zoom = this.#context.zoom()
@@ -134,16 +178,23 @@ export class BridgeHost {
         return outline.shape === boxShape ? outline.halfWidth : outline.radius
       },
     })
+    finder.collect()
+    if (this.#last?.same(finder.input)) {
+      this.#patient = false
+      return
+    }
     this.#finder = finder
     const loop = (): void => {
-      this.#timer = undefined
+      this.#turn = undefined
       if (this.#finder !== finder) return
       const done = finder.step(performance.now() + this.#context.slice, this.set)
       if (!done) {
-        this.#timer = defer(loop)
+        this.#turn = defer(loop)
         return
       }
       this.#finder = null
+      this.#last = finder.input
+      this.#patient = this.#timer !== undefined
       if (finder.over && dev && !this.#warned) {
         this.#warned = true
         console.warn(

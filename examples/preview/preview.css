@@ -1,0 +1,8 @@
+.preview {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--graph-ink-muted);
+  border-radius: 6px;
+  background: var(--graph-paper-raised);
+}
