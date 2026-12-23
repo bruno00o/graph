@@ -96,15 +96,17 @@ const border = `color-mix(in srgb, ${themeColor('ink')} 16%, transparent)`
 const rootStyle = `display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:2px;align-items:center;box-sizing:border-box;padding:6px 10px;border:1px solid ${border};border-radius:4px;background:${themeColor('paper-raised')};color:${themeColor('ink')};font:11px/1.3 ${themeColor('font')};max-width:100%;user-select:none;-webkit-user-select:none`
 const buttonStyle = `display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid ${border};border-radius:50%;background:none;color:inherit;cursor:pointer`
 const trackStyle = 'position:relative;touch-action:none;cursor:crosshair;min-width:0'
-const brushStyle = `position:absolute;top:0;bottom:0;box-sizing:border-box;min-width:2px;border-inline:1px solid ${themeColor('accent')};background:color-mix(in srgb, ${themeColor('accent')} 10%, transparent);cursor:grab;outline-offset:1px`
-const handleStyle = `position:absolute;top:50%;width:8px;height:22px;margin-left:-4px;transform:translateY(-50%);box-sizing:border-box;border:1px solid ${themeColor('accent')};border-radius:3px;background:${themeColor('paper-raised')};cursor:ew-resize;outline-offset:1px`
-const cursorStyle = `position:absolute;top:0;bottom:0;width:12px;margin-left:-6px;background:linear-gradient(${themeColor('accent')},${themeColor('accent')}) center/2px 100% no-repeat;cursor:ew-resize;outline-offset:1px`
+const brushStyle = `position:absolute;top:0;bottom:0;box-sizing:border-box;min-width:2px;border-inline:1px solid ${themeColor('accent')};background:color-mix(in srgb, ${themeColor('accent')} 10%, transparent);cursor:grab;outline-offset:1px;forced-color-adjust:none`
+const wholeStyle = 'position:absolute;inset:0;pointer-events:none;outline-offset:1px'
+const handleStyle = `position:absolute;top:50%;width:8px;height:22px;margin-left:-4px;transform:translateY(-50%);box-sizing:border-box;border:1px solid ${themeColor('accent')};border-radius:3px;background:${themeColor('paper-raised')};cursor:ew-resize;outline-offset:1px;forced-color-adjust:none`
+const cursorStyle = `position:absolute;top:0;bottom:0;width:12px;margin-left:-6px;background:linear-gradient(${themeColor('accent')},${themeColor('accent')}) center/2px 100% no-repeat;cursor:ew-resize;outline-offset:1px;forced-color-adjust:none`
 const gripStyle = `position:absolute;width:${targetSize}px;height:${targetSize}px`
 const targetStyle = `min-width:${targetSize}px;min-height:${targetSize}px`
 const legendStyle = 'grid-column:2;display:flex;flex-wrap:wrap;gap:2px 10px'
 const kindStyle =
   'display:inline-flex;align-items:center;gap:4px;padding:1px 2px;border:0;background:none;color:inherit;font:inherit;cursor:pointer'
-const swatchStyle = 'display:inline-block;width:8px;height:8px;border-radius:2px'
+const swatchStyle =
+  'display:inline-block;width:8px;height:8px;border-radius:2px;forced-color-adjust:none'
 const ticksStyle = `grid-column:2;position:relative;height:14px;overflow:hidden;color:${themeColor('ink-muted')}`
 const tickStyle = `position:absolute;top:0;padding-left:3px;border-left:1px solid ${border};white-space:nowrap`
 const fills = {
@@ -191,8 +193,8 @@ type Drag =
 /**
  * Renders a timeline in a plain element styled by the `--graph-…` tokens: a play button, a
  * histogram of nodes and edges over time, or of events stacked by kind, the window as a brush with
- * two handles or the moment as a cursor, and ticks. The window moves by pointer and keyboard; the
- * wheel zooms the bar.
+ * two handles or the moment as a cursor, and ticks. The window moves by pointer and keyboard, which
+ * also creates it with the arrows and removes it with Delete; the wheel zooms the bar.
  */
 export function mountTimeline<E>(
   timeline: Timeline<E>,
@@ -205,6 +207,7 @@ export function mountTimeline<E>(
   let shownTicks: TimelineState['ticks'] | null = null
   let shownKinds: readonly TimelineKind[] | null = null
   let kindButtons: HTMLButtonElement[] = []
+  let spread: HTMLElement | null = null
   const clipId = `graph-timeline-clip-${++clips}`
 
   const root = element('div', rootStyle)
@@ -222,7 +225,7 @@ export function mountTimeline<E>(
     preserveAspectRatio: 'none',
     'aria-hidden': 'true',
   })
-  chart.style.cssText = 'display:block;width:100%;height:100%'
+  chart.style.cssText = 'display:block;width:100%;height:100%;forced-color-adjust:none'
   const clip = svg('clipPath', { id: clipId })
   const clipRect = svg('rect', { x: 0, y: 0, width: viewWidth, height: 100 })
   clip.append(clipRect)
@@ -245,6 +248,7 @@ export function mountTimeline<E>(
   cursor.setAttribute('role', 'slider')
   cursor.setAttribute('aria-orientation', 'horizontal')
   cursor.setAttribute('data-part', 'cursor')
+  const sliders = [brush, startHandle, endHandle, cursor]
   brush.setAttribute('data-part', 'window')
   startHandle.setAttribute('data-part', 'start')
   endHandle.setAttribute('data-part', 'end')
@@ -382,6 +386,24 @@ export function mountTimeline<E>(
     })
   }
 
+  function show(shown: readonly HTMLElement[]): void {
+    const active = (root.getRootNode() as Partial<DocumentOrShadowRoot>).activeElement
+    const main = shown[0]
+    let lost = false
+    for (const node of sliders) {
+      node.hidden = !shown.includes(node)
+      if (node.hidden && node === active) lost = true
+    }
+    if (lost) main?.focus({ preventScroll: true })
+  }
+
+  function spreadOver(node: HTMLElement | null): void {
+    if (node === spread) return
+    if (spread) spread.style.cssText = spread === cursor ? cursorStyle : brushStyle
+    if (node) node.style.cssText = wholeStyle
+    spread = node
+  }
+
   function paint(state: TimelineState): void {
     const pressed = String(state.playing)
     if (button.getAttribute('aria-pressed') !== pressed) {
@@ -392,46 +414,49 @@ export function mountTimeline<E>(
     const window = state.window
     const range = state.range
     const extent = state.extent
+    const low = range && extent ? Math.min(extent.start, range.start) : 0
+    const high = range && extent ? Math.max(extent.end, range.end) : 0
+    const valueText = (time: number) => format(time, state.unit, 'value')
+    const join = settings.labels?.range ?? ((a: string, b: string) => `${a}, ${b}`)
     if (!window || !range || !extent) {
       clipRect.setAttribute('x', '0')
       clipRect.setAttribute('width', String(viewWidth))
-      for (const node of [brush, startHandle, endHandle, cursor]) node.hidden = true
+      const whole = range && extent ? (state.instant ? cursor : brush) : null
+      spreadOver(whole)
+      show(whole ? [whole] : [])
+      if (whole) setValue(whole, low, low, high, join(valueText(low), valueText(high)))
       return
     }
+    spreadOver(null)
     if (state.instant) {
-      for (const node of [brush, startHandle, endHandle]) node.hidden = true
+      show([cursor])
       const at = window.start ?? window.end ?? range.start
       const to = Math.max(0, Math.min(1, share(at, state)))
       clipRect.setAttribute('x', '0')
       clipRect.setAttribute('width', String(to * viewWidth))
-      cursor.hidden = false
       cursor.style.left = `${to * 100}%`
-      const low = Math.min(extent.start, range.start)
-      const high = Math.max(extent.end, range.end)
-      setValue(cursor, at, low, high, format(at, state.unit, 'value'))
+      setValue(cursor, at, low, high, valueText(at))
       return
     }
-    cursor.hidden = true
     const from = Math.max(0, Math.min(1, window.start === null ? 0 : share(window.start, state)))
     const to = Math.max(from, Math.min(1, window.end === null ? 1 : share(window.end, state)))
     clipRect.setAttribute('x', String(from * viewWidth))
     clipRect.setAttribute('width', String((to - from) * viewWidth))
-    brush.hidden = false
+    show([
+      brush,
+      ...(window.start === null ? [] : [startHandle]),
+      ...(window.end === null ? [] : [endHandle]),
+    ])
     brush.style.left = `${from * 100}%`
     brush.style.width = `${(to - from) * 100}%`
-    startHandle.hidden = window.start === null
-    endHandle.hidden = window.end === null
     startHandle.style.left = `${from * 100}%`
     endHandle.style.left = `${to * 100}%`
-    const low = Math.min(extent.start, range.start)
-    const high = Math.max(extent.end, range.end)
     const start = window.start ?? low
     const end = window.end ?? high
-    const startText = format(start, state.unit, 'value')
-    const endText = format(end, state.unit, 'value')
+    const startText = valueText(start)
+    const endText = valueText(end)
     setValue(startHandle, start, low, end, startText)
     setValue(endHandle, end, start, high, endText)
-    const join = settings.labels?.range ?? ((a: string, b: string) => `${a}, ${b}`)
     setValue(brush, start, low, high, join(startText, endText))
   }
 
@@ -637,9 +662,13 @@ export function mountTimeline<E>(
     else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') timeline.nudge(end, -1)
     else if (event.key === 'PageUp') timeline.nudge(end, pageStep)
     else if (event.key === 'PageDown') timeline.nudge(end, -pageStep)
-    else if ((event.key === 'Home' || event.key === 'End') && window && extent) {
+    else if (event.key === 'Delete' || event.key === 'Backspace') {
+      if (window) timeline.clear()
+      else handled = false
+    } else if ((event.key === 'Home' || event.key === 'End') && extent) {
       const target = event.key === 'Home' ? extent.start : extent.end
-      if (end === 'both') {
+      if (!window) timeline.nudge(end, event.key === 'Home' ? 1 : -1)
+      else if (end === 'both') {
         const at = event.key === 'Home' ? window.start : window.end
         if (at !== null) timeline.set(shifted(window, target - at))
       } else if (end === 'start') {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { observeTheme } from './theme'
+import { observeTheme, ThemeResolver } from './theme'
 
 function settle(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0))
@@ -62,6 +62,28 @@ describe('observeTheme', () => {
     expect(changed).toHaveBeenCalledTimes(2)
     watch.stop()
   })
+
+  it.each(['(prefers-color-scheme: dark)', '(forced-colors: active)'])(
+    'reads the theme again when %s changes',
+    (query) => {
+      const media = new Map<string, EventTarget>()
+      vi.stubGlobal('matchMedia', (asked: string) => {
+        const list = new EventTarget()
+        media.set(asked, list)
+        return list
+      })
+      const host = document.createElement('div')
+      document.body.append(host)
+      const changed = vi.fn()
+      const watch = observeTheme(host, changed)
+      media.get(query)?.dispatchEvent(new Event('change'))
+      expect(changed).toHaveBeenCalledTimes(1)
+      watch.stop()
+      media.get(query)?.dispatchEvent(new Event('change'))
+      expect(changed).toHaveBeenCalledTimes(1)
+      vi.unstubAllGlobals()
+    },
+  )
 
   it('watches without matchMedia', () => {
     vi.stubGlobal('matchMedia', undefined)
@@ -127,5 +149,16 @@ describe('observeTheme', () => {
     expect(changed).toHaveBeenCalledTimes(3)
     watch.stop()
     document.documentElement.classList.remove('dark')
+  })
+})
+
+describe('ThemeResolver', () => {
+  it('reads the colors of the page, not those the browser forces on its elements', () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const resolver = new ThemeResolver(host)
+    const probe = host.firstElementChild as HTMLElement
+    expect(probe.style.getPropertyValue('forced-color-adjust')).toBe('none')
+    resolver.destroy()
   })
 })

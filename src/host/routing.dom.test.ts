@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { BridgeFinder } from '../core/bridges'
 import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
@@ -609,5 +610,72 @@ describe('bridges in the host', () => {
     graph.view.set({ x: 100, y: 150, zoom: 1, pitch: 0.6 })
     dom.flushFrames()
     expect(warn).not.toHaveBeenCalledWith('graph: edge bridges are not drawn while tilted')
+  })
+})
+
+describe('bridges while the graph changes', () => {
+  beforeEach(() => {
+    vi.useRealTimers()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  })
+
+  function advance(ms: number): void {
+    vi.advanceTimersByTime(ms)
+    dom.runFrames(performance.now())
+  }
+
+  function moved(x: number): Item[] {
+    return items.map((item) => (item.id === 'b' ? { ...item, x } : item))
+  }
+
+  it.each([
+    ['colors', (step: number): Options => ({ color: step % 2 === 0 ? '#111111' : '#222222' })],
+    ['sizes', (step: number): Options => ({ size: 20 + (step % 5) })],
+    ['positions', (step: number): Options => ({ items: moved(400 + step) })],
+  ])('finds bridges while %s keep changing', (_, change) => {
+    const graph = mount({ bridges: true })
+    for (let step = 1; step <= 40; step++) {
+      graph.update({ definition: definition({ ...change(step), bridges: true }) })
+      for (let at = 0; at < 5; at++) advance(10)
+    }
+    expect(input?.bridges?.count).toBe(1)
+  })
+
+  it('ends a slow search while positions keep changing, then finds the last crossings', () => {
+    const step = BridgeFinder.prototype.step
+    const begun = new WeakMap<BridgeFinder, number>()
+    vi.spyOn(BridgeFinder.prototype, 'step').mockImplementation(function (
+      this: BridgeFinder,
+      ...given
+    ) {
+      const start = begun.get(this) ?? performance.now()
+      begun.set(this, start)
+      return performance.now() - start < 600 ? null : step.apply(this, given)
+    })
+    const graph = mount({ bridges: true })
+    for (let at = 1; at <= 30; at++) {
+      graph.update({ definition: definition({ items: moved(400 + at), bridges: true }) })
+      for (let turn = 0; turn < 10; turn++) advance(10)
+    }
+    expect(input?.bridges?.count).toBe(1)
+    const apart = items.map((item) => (item.id === 'd' ? { ...item, x: 200, y: 400 } : item))
+    graph.update({ definition: definition({ items: apart, bridges: true }) })
+    for (let turn = 0; turn < 200; turn++) advance(10)
+    expect(input?.bridges ?? null).toBeNull()
+  })
+
+  it('searches once for crossings that did not change', () => {
+    const step = vi.spyOn(BridgeFinder.prototype, 'step')
+    const graph = mount({ bridges: true })
+    for (let turn = 0; turn < 40; turn++) advance(10)
+    const searches = step.mock.calls.length
+    expect(searches).toBeGreaterThan(0)
+    graph.update({ definition: definition({ bridges: true, color: '#cc3300' }) })
+    for (let turn = 0; turn < 40; turn++) advance(10)
+    expect(step).toHaveBeenCalledTimes(searches)
+    graph.update({ definition: definition({ bridges: true, size: 30 }) })
+    for (let turn = 0; turn < 40; turn++) advance(10)
+    expect(step.mock.calls.length).toBeGreaterThan(searches)
+    expect(input?.bridges?.count).toBe(1)
   })
 })

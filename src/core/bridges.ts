@@ -62,6 +62,12 @@ class Growing {
   values: Float64Array = new Float64Array(1024)
   length = 0
 
+  same(other: Growing): boolean {
+    if (this.length !== other.length) return false
+    for (let at = 0; at < this.length; at++) if (this.values[at] !== other.values[at]) return false
+    return true
+  }
+
   push(value: number): void {
     if (this.length === this.values.length) {
       const next = new Float64Array(this.values.length * 2)
@@ -72,10 +78,32 @@ class Growing {
   }
 }
 
+const candidateStride = 7
+
+export class BridgeInput {
+  readonly coords: Growing = new Growing()
+  readonly owners: Growing = new Growing()
+  readonly candidates: Growing = new Growing()
+  capacity = 0
+  over = false
+
+  same(other: BridgeInput): boolean {
+    return (
+      this.over === other.over &&
+      this.capacity === other.capacity &&
+      this.owners.same(other.owners) &&
+      this.coords.same(other.coords) &&
+      this.candidates.same(other.candidates)
+    )
+  }
+}
+
 export class BridgeFinder {
   readonly #source: BridgeSource
-  readonly #coords = new Growing()
-  readonly #owners = new Growing()
+  readonly input: BridgeInput = new BridgeInput()
+  readonly #coords = this.input.coords
+  readonly #owners = this.input.owners
+  readonly #candidates = this.input.candidates
   readonly #found = new Growing()
   #axes: Uint8Array = new Uint8Array(0)
   #jumps: Uint8Array = new Uint8Array(0)
@@ -89,7 +117,7 @@ export class BridgeFinder {
   #cell = 0
   #tests = 0
   #segments = 0
-  #candidates = 0
+  #collected = false
   #originX = 0
   #originY = 0
   #size = 1
@@ -98,16 +126,19 @@ export class BridgeFinder {
   #starts: Int32Array = new Int32Array(0)
   #entries: Int32Array = new Int32Array(0)
   #result: BridgeSet | null = null
-  over = false
 
   constructor(source: BridgeSource) {
     this.#source = source
   }
 
+  get over(): boolean {
+    return this.input.over
+  }
+
   step(until: number, into: BridgeSet): BridgeSet | null {
     if (this.#result) return this.#result
     if (this.#phase === 0) {
-      this.#collect()
+      this.collect()
       if (this.over || this.#segments < 2) return this.#finish(into)
       this.#phase = this.#others > 0 ? 1 : 2
       if (this.#phase === 1) this.#grid()
@@ -221,12 +252,31 @@ export class BridgeFinder {
     }
   }
 
-  #collect(): void {
-    const { edges, positions, paths, maxEdges } = this.#source
+  collect(): void {
+    if (this.#collected) return
+    this.#collected = true
+    const { edges, positions, paths, maxEdges, radius } = this.#source
+    this.input.capacity = edges.capacity
     const point: PathPoint = { x: 0, y: 0 }
     const next: PathPoint = { x: 0, y: 0 }
     const coords = this.#coords
     const owners = this.#owners
+    const candidates = this.#candidates
+    let listed = 0
+    const list = (edge: number, source: number, target: number): boolean => {
+      if (listed === maxEdges) {
+        this.input.over = true
+        return false
+      }
+      listed++
+      candidates.push(edges.slot[edge] ?? 0)
+      for (const node of [source, target]) {
+        candidates.push(positions.x(node))
+        candidates.push(positions.y(node))
+        candidates.push(radius(node))
+      }
+      return true
+    }
     for (let edge = 0; edge < edges.capacity; edge++) {
       if (edges.alive[edge] !== 1 || edges.bridge[edge] !== 1) continue
       const source = edges.source[edge] ?? 0
@@ -239,10 +289,7 @@ export class BridgeFinder {
       const ty = positions.y(target)
       if (count > 1) {
         if (!paths || paths.lanes) continue
-        if (++this.#candidates > maxEdges) {
-          this.over = true
-          return
-        }
+        if (!list(edge, source, target)) return
         paths.point(edge, 0, sx, sy, tx, ty, 0, 1, point)
         for (let k = 1; k < count; k++) {
           paths.point(edge, k, sx, sy, tx, ty, 0, 1, next)
@@ -253,6 +300,7 @@ export class BridgeFinder {
             coords.push(next.y)
             owners.push(edge)
             owners.push(k - 1)
+            owners.push(listed - 1)
           }
           point.x = next.x
           point.y = next.y
@@ -260,18 +308,16 @@ export class BridgeFinder {
         continue
       }
       if ((edges.bend[edge] ?? 0) !== 0 || (sx === tx && sy === ty)) continue
-      if (++this.#candidates > maxEdges) {
-        this.over = true
-        return
-      }
+      if (!list(edge, source, target)) return
       coords.push(sx)
       coords.push(sy)
       coords.push(tx)
       coords.push(ty)
       owners.push(edge)
       owners.push(0)
+      owners.push(listed - 1)
     }
-    this.#segments = owners.length >> 1
+    this.#segments = owners.length / 3
     const values = coords.values
     const axes = new Uint8Array(this.#segments)
     let others = 0
@@ -424,7 +470,7 @@ export class BridgeFinder {
       const i = entries[a] ?? 0
       if (axes[i] !== 0) continue
       this.#tests += to - from
-      const edgeA = owners[i * 2] ?? 0
+      const edgeA = owners[i * 3] ?? 0
       const ax0 = coords[i * 4] ?? 0
       const ay0 = coords[i * 4 + 1] ?? 0
       const ax1 = coords[i * 4 + 2] ?? 0
@@ -434,7 +480,7 @@ export class BridgeFinder {
       for (let b = from; b < to; b++) {
         const j = entries[b] ?? 0
         if (b === a || (b < a && axes[j] === 0)) continue
-        const edgeB = owners[j * 2] ?? 0
+        const edgeB = owners[j * 3] ?? 0
         if (edgeA === edgeB) continue
         const bx0 = coords[j * 4] ?? 0
         const by0 = coords[j * 4 + 1] ?? 0
@@ -467,17 +513,19 @@ export class BridgeFinder {
   }
 
   #record(i: number, j: number, t: number, u: number, x: number, y: number): void {
-    const { edges, radius, positions } = this.#source
     const owners = this.#owners.values
+    const candidates = this.#candidates.values
     const axes = this.#axes
-    const edgeA = owners[i * 2] ?? 0
-    const edgeB = owners[j * 2] ?? 0
+    const edgeA = owners[i * 3] ?? 0
+    const edgeB = owners[j * 3] ?? 0
     if (edgeA === edgeB) return
+    const a = (owners[i * 3 + 2] ?? 0) * candidateStride
+    const b = (owners[j * 3 + 2] ?? 0) * candidateStride
     if (
-      inside(positions, radius, edges.source[edgeA] ?? 0, x, y) ||
-      inside(positions, radius, edges.target[edgeA] ?? 0, x, y) ||
-      inside(positions, radius, edges.source[edgeB] ?? 0, x, y) ||
-      inside(positions, radius, edges.target[edgeB] ?? 0, x, y)
+      inside(candidates, a + 1, x, y) ||
+      inside(candidates, a + 4, x, y) ||
+      inside(candidates, b + 1, x, y) ||
+      inside(candidates, b + 4, x, y)
     ) {
       return
     }
@@ -485,8 +533,8 @@ export class BridgeFinder {
     if (axes[i] === 1 && axes[j] === 2) jumpsA = true
     else if (axes[i] === 2 && axes[j] === 1) jumpsA = false
     else {
-      const slotA = edges.slot[edgeA] ?? 0
-      const slotB = edges.slot[edgeB] ?? 0
+      const slotA = candidates[a] ?? 0
+      const slotB = candidates[b] ?? 0
       jumpsA = slotA !== slotB ? slotA > slotB : edgeA > edgeB
     }
     const found = this.#found
@@ -500,15 +548,15 @@ export class BridgeFinder {
     jumps[jumper] = (jumps[jumper] ?? 0) + 1
     if (jumpsA) {
       found.push(edgeA)
-      found.push(owners[i * 2 + 1] ?? 0)
+      found.push(owners[i * 3 + 1] ?? 0)
       found.push(edgeB)
-      found.push(owners[j * 2 + 1] ?? 0)
+      found.push(owners[j * 3 + 1] ?? 0)
       found.push(t)
     } else {
       found.push(edgeB)
-      found.push(owners[j * 2 + 1] ?? 0)
+      found.push(owners[j * 3 + 1] ?? 0)
       found.push(edgeA)
-      found.push(owners[i * 2 + 1] ?? 0)
+      found.push(owners[i * 3 + 1] ?? 0)
       found.push(u)
     }
   }
@@ -570,15 +618,9 @@ export class BridgeFinder {
   }
 }
 
-function inside(
-  positions: Positions,
-  radius: (node: number) => number,
-  node: number,
-  x: number,
-  y: number,
-): boolean {
-  const r = radius(node)
-  const dx = x - positions.x(node)
-  const dy = y - positions.y(node)
+function inside(ends: Float64Array, at: number, x: number, y: number): boolean {
+  const dx = x - (ends[at] ?? 0)
+  const dy = y - (ends[at + 1] ?? 0)
+  const r = ends[at + 2] ?? 0
   return dx * dx + dy * dy < r * r
 }

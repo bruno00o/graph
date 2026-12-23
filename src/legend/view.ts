@@ -196,6 +196,7 @@ export function mountLegend<S extends string, M extends Mark>(
     const node = element(toggle ? 'button' : 'div', itemStyle)
     const row = element('li', 'margin:0')
     symbol.setAttribute('aria-hidden', 'true')
+    symbol.style.setProperty('forced-color-adjust', 'none')
     node.append(symbol, element('span', 'overflow-wrap:anywhere', label))
     if (toggle) {
       ;(node as HTMLButtonElement).type = 'button'
@@ -235,7 +236,7 @@ export function mountLegend<S extends string, M extends Mark>(
       return section('color', list(rows), mark)
     }
     const body = element('div', 'display:flex;flex-direction:column;gap:2px;min-width:120px')
-    const ramp = element('div', 'height:8px;border-radius:2px')
+    const ramp = element('div', 'height:8px;border-radius:2px;forced-color-adjust:none')
     ramp.setAttribute('aria-hidden', 'true')
     ramp.style.backgroundImage = 'linear-gradient(in oklab to right, red, red)'
     const space = ramp.style.backgroundImage ? 'in oklab ' : ''
