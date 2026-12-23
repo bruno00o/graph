@@ -88,6 +88,9 @@ const viewWidth = 1000
 const dragSlop = 3
 const pageStep = 10
 const wheelScale = 300
+const targetSize = 24
+const trackGap = 8
+const handleReach = 4
 let clips = 0
 const border = `color-mix(in srgb, ${themeColor('ink')} 16%, transparent)`
 const rootStyle = `display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:2px;align-items:center;box-sizing:border-box;padding:6px 10px;border:1px solid ${border};border-radius:4px;background:${themeColor('paper-raised')};color:${themeColor('ink')};font:11px/1.3 ${themeColor('font')};max-width:100%;user-select:none;-webkit-user-select:none`
@@ -96,6 +99,8 @@ const trackStyle = 'position:relative;touch-action:none;cursor:crosshair;min-wid
 const brushStyle = `position:absolute;top:0;bottom:0;box-sizing:border-box;min-width:2px;border-inline:1px solid ${themeColor('accent')};background:color-mix(in srgb, ${themeColor('accent')} 10%, transparent);cursor:grab;outline-offset:1px`
 const handleStyle = `position:absolute;top:50%;width:8px;height:22px;margin-left:-4px;transform:translateY(-50%);box-sizing:border-box;border:1px solid ${themeColor('accent')};border-radius:3px;background:${themeColor('paper-raised')};cursor:ew-resize;outline-offset:1px`
 const cursorStyle = `position:absolute;top:0;bottom:0;width:12px;margin-left:-6px;background:linear-gradient(${themeColor('accent')},${themeColor('accent')}) center/2px 100% no-repeat;cursor:ew-resize;outline-offset:1px`
+const gripStyle = `position:absolute;width:${targetSize}px;height:${targetSize}px`
+const targetStyle = `min-width:${targetSize}px;min-height:${targetSize}px`
 const legendStyle = 'grid-column:2;display:flex;flex-wrap:wrap;gap:2px 10px'
 const kindStyle =
   'display:inline-flex;align-items:center;gap:4px;padding:1px 2px;border:0;background:none;color:inherit;font:inherit;cursor:pointer'
@@ -170,6 +175,12 @@ function svg<K extends keyof SVGElementTagNameMap>(
   return node
 }
 
+function gripOf(node: HTMLElement): HTMLElement {
+  const grip = element('div', gripStyle)
+  node.append(grip)
+  return grip
+}
+
 type Drag =
   | { readonly kind: 'cursor' }
   | { readonly kind: 'start'; readonly other: number | null }
@@ -227,6 +238,9 @@ export function mountTimeline<E>(
     node.setAttribute('aria-orientation', 'horizontal')
   }
   const cursor = element('div', cursorStyle)
+  const startGrip = gripOf(startHandle)
+  const endGrip = gripOf(endHandle)
+  const cursorGrip = gripOf(cursor)
   cursor.tabIndex = 0
   cursor.setAttribute('role', 'slider')
   cursor.setAttribute('aria-orientation', 'horizontal')
@@ -346,7 +360,7 @@ export function mountTimeline<E>(
       previous.every((entry, index) => entry.kind === kinds[index]?.kind)
     if (!same) {
       kindButtons = kinds.map((entry) => {
-        const node = element('button', kindStyle)
+        const node = element('button', `${kindStyle};${targetStyle}`)
         node.type = 'button'
         node.setAttribute('data-kind', entry.kind)
         const swatch = element('span', swatchStyle)
@@ -421,6 +435,32 @@ export function mountTimeline<E>(
     setValue(brush, start, low, high, join(startText, endText))
   }
 
+  function placeGrips(state: TimelineState): void {
+    const window = state.window
+    if (!window || !state.range) return
+    const within = (time: number | null, open: number) =>
+      time === null ? open : Math.max(0, Math.min(1, share(time, state)))
+    const from = within(window.start, 0)
+    const to = within(window.end, 1)
+    const width = from < 0.1 || to > 0.9 ? track.clientWidth : Number.POSITIVE_INFINITY
+    const lack = (reach: number, room: number) => Math.max(0, reach - trackGap - room * width)
+    const inward = Math.max(0, ((to - from) * width) / 3 - handleReach)
+    const place = (grip: HTMLElement, side: 'left' | 'right', room: number) => {
+      const missing = lack(targetSize - handleReach, room)
+      const pulled = Math.min(inward, missing)
+      grip.style.cssText = `${gripStyle};top:-2px`
+      grip.style.width = `${targetSize - missing + pulled}px`
+      grip.style[side] = `${-1 - pulled}px`
+    }
+    place(startGrip, 'right', from)
+    place(endGrip, 'left', 1 - to)
+    const half = targetSize / 2
+    const shift = lack(half, from) - lack(half, 1 - from)
+    cursorGrip.style.cssText = `${gripStyle};height:100%;left:${shift - half + 6}px`
+  }
+
+  const onEnter = () => placeGrips(timeline.store.state)
+
   function render(): void {
     if (destroyed) return
     const state = timeline.store.state
@@ -434,6 +474,7 @@ export function mountTimeline<E>(
     }
     if (state.kinds !== shownKinds) drawKinds(state)
     paint(state)
+    placeGrips(state)
   }
 
   function applySettings(): void {
@@ -474,7 +515,7 @@ export function mountTimeline<E>(
   }
 
   function partOf(target: EventTarget | null): string | null {
-    const node = target as HTMLElement | null
+    const node = (target as HTMLElement | null)?.closest?.('[data-part]')
     return node && track.contains(node) ? node.getAttribute('data-part') : null
   }
 
@@ -626,6 +667,7 @@ export function mountTimeline<E>(
   track.addEventListener('pointercancel', onPointerUp)
   track.addEventListener('wheel', onWheel, { passive: false })
   track.addEventListener('keydown', onKeyDown)
+  root.addEventListener('pointerenter', onEnter)
   button.addEventListener('click', onClick)
   legend.addEventListener('click', onKind)
   const subscription = timeline.store.subscribe(render)
@@ -655,6 +697,7 @@ export function mountTimeline<E>(
       track.removeEventListener('wheel', onWheel)
       pinchGestures.stop()
       track.removeEventListener('keydown', onKeyDown)
+      root.removeEventListener('pointerenter', onEnter)
       button.removeEventListener('click', onClick)
       legend.removeEventListener('click', onKind)
       root.remove()
