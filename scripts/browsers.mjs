@@ -135,6 +135,7 @@ const suites = [
 const expectations = {
   'examples/explore': { select: false },
   'examples/filter': { select: false },
+  'examples/preview': { preview: true },
   ...Object.fromEntries(docs.map(({ slug, meta }) => [`docs/${slug}`, meta.harness ?? {}])),
 }
 expectations['docs/elastic-drag'] = { ...expectations['docs/elastic-drag'], elastic: true }
@@ -371,6 +372,50 @@ async function neighborsFollow(page, point, key) {
   }
 }
 
+async function previewTakesFocus(page, name) {
+  const option = name === 'webkit' && platform() === 'darwin' ? 'Alt+' : ''
+  const tab = `${option}Tab`
+  const back = `${option}Shift+Tab`
+  const open = async (step) => {
+    await page.evaluate(() => window.graph.focus.set({ kind: 'node', key: 'north' }))
+    if (!(await becomes(page, () => window.preview.store.state.target?.key === 'north'))) {
+      throw new Failure(`${step}: the focus did not open the preview`)
+    }
+  }
+  const press = async (key, where, shown) => {
+    await page.keyboard.press(key)
+    const state = await page.evaluate(async () => {
+      await new Promise((done) => setTimeout(done, 600))
+      const active = document.activeElement
+      return {
+        where: active.closest('.preview')
+          ? 'preview'
+          : active === window.graph.element
+            ? 'graph'
+            : 'page',
+        shown: window.preview.store.state.target !== null,
+      }
+    })
+    if (state.where !== where || state.shown !== shown) {
+      throw new Failure(
+        `${key}: the focus is on the ${state.where}, preview ${state.shown ? 'open' : 'closed'}`,
+      )
+    }
+  }
+  await open('enter')
+  await press(tab, 'preview', true)
+  await press(back, 'graph', true)
+  await press(tab, 'preview', true)
+  await press(tab, 'preview', true)
+  await press(tab, 'page', false)
+  await open('leave')
+  await press(back, 'page', false)
+  await open('escape')
+  await press(tab, 'preview', true)
+  await press('Escape', 'graph', false)
+  await page.evaluate(() => window.graph.focus.set(null))
+}
+
 async function visitPng(browser, name, suite, entry) {
   const id = `${suite.name}/${entry.name}`
   const errors = []
@@ -467,6 +512,7 @@ async function visit(browser, name, suite, entry) {
       if (result.drawn < 100) throw new Failure(`canvas draws ${result.drawn} pixels`)
     }
     if (entry.media?.forcedColors === 'active') await keepsColors(page)
+    if (expect.preview) await previewTakesFocus(page, name)
     const node = await page.evaluate(() => window.__harness.find())
     if (!node) throw new Failure('no node to point at')
     let point = node

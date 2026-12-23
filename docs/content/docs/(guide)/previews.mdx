@@ -100,7 +100,7 @@ Give the element its size and look in CSS. It sits on `side` of the target (`'to
 - The pointer leaves the target and the preview: it closes 300 ms later (`delay.close`). On the way from the target to the preview, the pointer can cross other groups without moving the preview there, as long as it heads to the preview.
 - While it is open, the pointer rests 100 ms on another target: the preview moves there (`delay.switch`).
 - A click or a tap opens it at once and pins it: it stays until a press elsewhere, Escape, or `close()`. A tap elsewhere closes it, which is the way out on a touch screen.
-- The keyboard focus on a target opens it after the same delay, pinned; Escape closes it wherever the focus is, before the graph sees the key, so the focus and the selection stay.
+- The keyboard focus on a target opens it after the same delay, pinned. Tab then enters it, Shift+Tab comes back to the graph, and it closes once the focus leaves both; Escape closes it wherever the focus is, before the graph sees the key, so the focus and the selection stay.
 - It closes when its target goes away: removed from the data, unfolded, hidden by the time window, a layer or a state, or off screen. It closes too when a drag, a lasso, a pan or a pinch starts, and does not open until the pointer is released.
 
 `accept` picks the targets: folded groups by default. Shapes never open a preview. `preview.open(element, { pin })` opens it from code on any node or edge the graph shows.

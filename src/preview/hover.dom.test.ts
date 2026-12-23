@@ -274,6 +274,53 @@ describe('createHoverPreview', () => {
     expect(graph.selection.get().nodes).toEqual([])
   })
 
+  it('stays open while the focus moves between the graph and the preview, and closes past them', () => {
+    const graph = mount()
+    const element = document.createElement('div')
+    const inside = document.createElement('button')
+    const outside = document.createElement('button')
+    element.append(inside)
+    document.body.append(outside)
+    const preview = createHoverPreview(graph, { element })
+    const open = () => {
+      graph.focus.set({ kind: 'node', key: 'g' })
+      vi.advanceTimersByTime(400)
+      expect(preview.store.state.target?.key).toBe('g')
+    }
+    open()
+    inside.focus()
+    vi.advanceTimersByTime(1000)
+    expect(preview.store.state.target?.key).toBe('g')
+    graph.element.focus()
+    vi.advanceTimersByTime(1000)
+    expect(preview.store.state.target?.key).toBe('g')
+    inside.focus()
+    outside.focus()
+    expect(preview.store.state.target).toBeNull()
+    expect(document.activeElement).toBe(outside)
+    open()
+    outside.focus()
+    expect(preview.store.state.target).toBeNull()
+  })
+
+  it('stays closed when Escape gives the focus back to the graph', () => {
+    const graph = mount()
+    const element = document.createElement('div')
+    const inside = document.createElement('button')
+    element.append(inside)
+    const preview = createHoverPreview(graph, { element })
+    graph.focus.set({ kind: 'node', key: 'g' })
+    vi.advanceTimersByTime(400)
+    inside.focus()
+    inside.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    )
+    expect(document.activeElement).toBe(graph.element)
+    vi.advanceTimersByTime(1000)
+    expect(preview.store.state.target).toBeNull()
+    expect(graph.store.state.focused?.key).toBe('g')
+  })
+
   it('closes when its target unfolds, goes away, or leaves the screen', async () => {
     const graph = mount()
     const preview = createHoverPreview(graph, { element: document.createElement('div') })
