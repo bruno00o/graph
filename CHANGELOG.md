@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/bruno00o/graph/compare/1.9.3...1.10.0) (2026-12-23)
+
+
+### Features
+
+* ring the focused node in ink and keep its label at every zoom ([#470](https://github.com/bruno00o/graph/issues/470)) ([4072942](https://github.com/bruno00o/graph/commit/4072942d6a0efe6422e6a98069ca498c0b91c6cb))
+
 ## [1.9.3](https://github.com/bruno00o/graph/compare/1.9.2...1.9.3) (2026-12-23)
 
 
