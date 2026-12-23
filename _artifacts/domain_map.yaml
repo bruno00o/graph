@@ -437,7 +437,7 @@ skills:
         priority: MEDIUM
         status: active
       - mistake: Expecting an instant layout to be incremental
-        mechanism: layers, grid, rings, radial and geo lay out every free node again when nodes arrive, where force places only the new ones.
+        mechanism: layers, grid, rings, radial and geo lay out every free node again when nodes arrive, where force places only the new ones; keepPositions of layers moves the placed nodes as little as it can.
         wrong_pattern: |
           layout: grid()
         correct_pattern: |
@@ -797,7 +797,7 @@ skills:
         priority: HIGH
         status: active
       - mistake: Expecting folding or merging to relayout
-        mechanism: A fold, an unfold or a change of groups() or merge places only the nodes that appear unless relayout is set.
+        mechanism: A fold, an unfold or a change of groups() or merge starts a layout only for nodes never shown before unless relayout is set.
         wrong_pattern: |
           defineGraph({ marks, layout: force() })
         correct_pattern: |
