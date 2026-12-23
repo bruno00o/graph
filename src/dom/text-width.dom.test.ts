@@ -41,6 +41,14 @@ describe('createTextWidths', () => {
     expect(widths.width('a👩‍💻🇫🇷', 500, null)).toBeCloseTo(1.5, 9)
   })
 
+  it('measures at once a line read from right to left', () => {
+    vi.stubGlobal('OffscreenCanvas', FakeCanvas)
+    const widths = createTextWidths('Sans')
+    expect(widths.width('שלום עולם', 500, null)).toBeCloseTo(0.5, 9)
+    expect(widths.width('Nœud عقدة', 500, null)).toBeCloseTo(0.5, 9)
+    expect(fonts).toHaveLength(2)
+  })
+
   it('keeps the advance of a character and follows the font of the theme', () => {
     vi.stubGlobal('OffscreenCanvas', FakeCanvas)
     const widths = createTextWidths('Sans')

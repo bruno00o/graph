@@ -7,7 +7,7 @@ const layerLimit = 256
 const maxInFlight = 6
 const compactFloor = 4096
 
-const enum State {
+enum State {
   Queued,
   Loading,
   Decoded,

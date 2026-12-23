@@ -3,6 +3,8 @@ import { atlasFontSize } from '../core/label-metrics'
 import { estimateTextWidth, type TextWidth } from '../core/label-width'
 import { textUnits } from '../core/text-units'
 
+const advancesLimit = 16384
+
 type MeasureContext = Pick<CanvasRenderingContext2D, 'font' | 'measureText'>
 
 function measureContext(): MeasureContext | null {
@@ -61,12 +63,13 @@ export function createTextWidths(font: string): TextWidths {
         let advance = advances.get(unit)
         if (advance === undefined) {
           advance = measure(unit, weight, family, face)
+          if (advances.size >= advancesLimit) advances.clear()
           advances.set(unit, advance)
         }
         return advance
       }
       let width = 0
-      for (const unit of textUnits(text, advanceOf)) width += advanceOf(unit)
+      for (const unit of textUnits(text, advanceOf, true)) width += advanceOf(unit)
       return width
     },
     reload(families) {

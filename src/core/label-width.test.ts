@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { secondaryFactor } from './label-metrics'
-import { estimateTextWidth, labelWidth, type TextWidth } from './label-width'
+import { cutText, estimateTextWidth, labelWidth, type TextWidth } from './label-width'
 import { textUnits as units } from './text-units'
 
 const calls: string[] = []
@@ -49,6 +49,12 @@ describe('labelWidth', () => {
       10,
     )
     expect(calls).toContain('a👍🏽b👩‍💻…')
+  })
+
+  it('cuts a line read from right to left on the width of the whole line', () => {
+    const joined: TextWidth = (text) => text.length * 0.5 + (text.endsWith('ל…') ? 0.5 : 0)
+    expect(cutText(joined, 'שלום עולם', 500, null, 2)).toBe('שלו…')
+    expect(cutText(joined, 'שלום עולם', 500, null, 1.6)).toBe('ש…')
   })
 
   it('estimates one character for a group', () => {

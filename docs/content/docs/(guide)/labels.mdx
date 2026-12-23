@@ -42,6 +42,12 @@ An accent written as a separate character, as in file names that come from macOS
 
 Emoji take the color of the label, so they show as a silhouette. For a picture in color, use an [image or a badge](/docs/images-and-badges).
 
+### Arabic, Hebrew and other right-to-left text
+
+A line that holds right-to-left letters is laid out by the browser: letters join, and Latin words and numbers keep their own direction. The line reads in the direction of its first letter, so `عقدة 12 Node` starts on the right and `Node 12 عقدة` on the left. Truncation puts the ellipsis at the end of the text, on the left for a right-to-left line. `placement` and the alignment of the lines do not change.
+
+Each such line takes its own room in the text texture, which holds about 800 different lines of two words on screen at a time. Beyond that, some labels are left out and development builds warn.
+
 ### Lines and truncation
 
 `\n` in the text, or in `secondary`, starts a new line. Lines are centered for `'bottom'`, `'top'` and `'center'`, aligned on the node side for `'right'` and `'left'`.

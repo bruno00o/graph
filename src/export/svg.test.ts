@@ -508,6 +508,27 @@ describe('writeSvg', () => {
     )
   })
 
+  it('writes the direction of a right-to-left label and keeps it on its side of the node', () => {
+    const written = (text: string, placement: 'right' | 'left' | 'bottom') =>
+      /<text [^>]*>/.exec(
+        render({
+          marks: [
+            nodes([{ id: 'a', x: 0, y: 0 }], {
+              x: 'x',
+              y: 'y',
+              label: { text: () => text, placement },
+            }),
+          ],
+        }),
+      )?.[0] ?? ''
+    expect(written('שלום 12', 'right')).toMatch(/text-anchor="end".* direction="rtl"/)
+    expect(written('שלום 12', 'left')).toContain('direction="rtl"')
+    expect(written('שלום 12', 'left')).not.toContain('text-anchor')
+    expect(written('שלום 12', 'bottom')).toMatch(/text-anchor="middle".* direction="rtl"/)
+    expect(written('Node 12 עולם', 'left')).toContain('text-anchor="end"')
+    expect(written('Node 12 עולם', 'left')).not.toContain('direction')
+  })
+
   it('shrinks the width, the dashes and the label gap of an edge below zoom 1', () => {
     const drawn = (
       zoom: number,
