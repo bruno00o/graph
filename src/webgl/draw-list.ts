@@ -46,7 +46,8 @@ export class DrawList implements Slices {
     if (next === 0) return true
     this.#add(slot, 1)
     if (index >= this.#end) this.#end = index + 1
-    if (!this.#whole && !this.#ordered && this.#listed[index] !== next) this.#added.push(index)
+    if (this.#whole || this.#ordered || this.#added.length > few) return true
+    if (this.#listed[index] !== next) this.#added.push(index)
     return true
   }
 
