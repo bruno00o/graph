@@ -1,6 +1,7 @@
 import TinySDF from '@mapbox/tiny-sdf'
 import { type LoadedFamilies, usesFamily } from '../core/font-family'
 import { atlasFontSize } from '../core/label-metrics'
+import { textUnits } from '../core/text-units'
 import { warnLimit } from './caps'
 
 export const atlasWidth = 1024
@@ -149,9 +150,9 @@ export class GlyphAtlas {
     const drops = this.#drops
     const glyphs: PlacedGlyph[] = []
     let pen = 0
-    for (const char of text) {
-      const glyph = this.#glyph(char, weight, font, face)
-      if (glyph.width > 0 && char.trim() !== '') {
+    for (const unit of this.#units(text, weight, font, face)) {
+      const glyph = this.#glyph(unit, weight, font, face)
+      if (glyph.width > 0 && unit.trim() !== '') {
         glyphs.push({ glyph, x: pen + glyph.left - glyphBuffer })
       }
       pen += glyph.advance
@@ -172,14 +173,14 @@ export class GlyphAtlas {
       const room = width - this.#glyph(ellipsis, weight, font, face).advance
       let pen = 0
       let end = 0
-      const chars = Array.from(text)
-      for (const char of chars) {
-        const advance = this.#glyph(char, weight, font, face).advance
+      const units = Array.from(this.#units(text, weight, font, face))
+      for (const unit of units) {
+        const advance = this.#glyph(unit, weight, font, face).advance
         if (pen + advance > room) break
         pen += advance
         end++
       }
-      result = `${chars.slice(0, end).join('').trimEnd()}${ellipsis}`
+      result = `${units.slice(0, end).join('').trimEnd()}${ellipsis}`
     }
     face.fitted.set(key, result)
     return result
@@ -225,15 +226,19 @@ export class GlyphAtlas {
     return face
   }
 
-  #glyph(char: string, weight: number, font: string | null, face: FontFace): Glyph {
-    const key = `${weight}\u0000${font ?? ''}\u0000${char}`
+  #units(text: string, weight: number, font: string | null, face: FontFace): Iterable<string> {
+    return textUnits(text, (unit) => this.#glyph(unit, weight, font, face).advance / atlasFontSize)
+  }
+
+  #glyph(unit: string, weight: number, font: string | null, face: FontFace): Glyph {
+    const key = `${weight}\u0000${font ?? ''}\u0000${unit}`
     const cached = this.#glyphs.get(key)
     if (cached) return cached
     if (this.#full) {
       const missing = this.#missing.get(key)
       if (missing && !this.#clearable) return this.#drop(missing)
     }
-    const drawn = face.renderer.draw(char)
+    const drawn = face.renderer.draw(unit)
     if (this.#penX + drawn.width > atlasWidth) {
       this.#penX = 0
       this.#penY += this.#rowHeight + 1

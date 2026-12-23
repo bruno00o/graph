@@ -1,4 +1,5 @@
 import { secondaryFactor } from './label-metrics'
+import { textUnits } from './text-units'
 
 /**
  * Width of one line of text in em, the font size taken as 1. `weight` is a CSS font weight, such
@@ -14,7 +15,7 @@ const estimatedAdvance = 0.6
 
 export const estimateTextWidth: TextWidth = (text) => {
   let count = 0
-  for (const _ of text) count++
+  for (const _ of textUnits(text)) count++
   return count * estimatedAdvance
 }
 
@@ -28,14 +29,14 @@ export function cutText(
   const room = limit - measure(ellipsis, weight, font)
   let pen = 0
   let end = 0
-  const chars = Array.from(text)
-  for (const char of chars) {
-    const advance = measure(char, weight, font)
+  const units = Array.from(textUnits(text, (unit) => measure(unit, weight, font)))
+  for (const unit of units) {
+    const advance = measure(unit, weight, font)
     if (pen + advance > room) break
     pen += advance
     end++
   }
-  return `${chars.slice(0, end).join('').trimEnd()}${ellipsis}`
+  return `${units.slice(0, end).join('').trimEnd()}${ellipsis}`
 }
 
 function fittedWidth(

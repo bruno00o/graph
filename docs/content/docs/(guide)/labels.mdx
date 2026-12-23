@@ -36,6 +36,12 @@ The text must be a string: an empty string, a number, `null` or `undefined` draw
 
 `minScreenSize` hides the labels of small nodes first. With `minScreenSize: 16`, a node of diameter 8 shows its label from zoom 2 onwards.
 
+### Accents and emoji
+
+An accent written as a separate character, as in file names that come from macOS, draws like the accented letter. An emoji made of several characters, such as a flag or a skin tone, is one sign, and truncation never cuts inside it.
+
+Emoji take the color of the label, so they show as a silhouette. For a picture in color, use an [image or a badge](/docs/images-and-badges).
+
 ### Lines and truncation
 
 `\n` in the text, or in `secondary`, starts a new line. Lines are centered for `'bottom'`, `'top'` and `'center'`, aligned on the node side for `'right'` and `'left'`.

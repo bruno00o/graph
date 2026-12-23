@@ -1,6 +1,7 @@
 import { type LoadedFamilies, usesFamily } from '../core/font-family'
 import { atlasFontSize } from '../core/label-metrics'
 import { estimateTextWidth, type TextWidth } from '../core/label-width'
+import { textUnits } from '../core/text-units'
 
 type MeasureContext = Pick<CanvasRenderingContext2D, 'font' | 'measureText'>
 
@@ -32,13 +33,13 @@ export function createTextWidths(font: string): TextWidths {
   let lastFamily = ''
   let lastFace = ''
   let lastAdvances = new Map<string, number>()
-  const measure = (char: string, weight: number, family: string, face: string): number => {
-    if (!context) return estimateTextWidth(char, weight, family)
+  const measure = (unit: string, weight: number, family: string, face: string): number => {
+    if (!context) return estimateTextWidth(unit, weight, family)
     if (current !== face) {
       context.font = face
       current = face
     }
-    return context.measureText(char).width / atlasFontSize
+    return context.measureText(unit).width / atlasFontSize
   }
   return {
     width: (text, weight, font) => {
@@ -56,15 +57,16 @@ export function createTextWidths(font: string): TextWidths {
       }
       const face = lastFace
       const advances = lastAdvances
-      let width = 0
-      for (const char of text) {
-        let advance = advances.get(char)
+      const advanceOf = (unit: string): number => {
+        let advance = advances.get(unit)
         if (advance === undefined) {
-          advance = measure(char, weight, family, face)
-          advances.set(char, advance)
+          advance = measure(unit, weight, family, face)
+          advances.set(unit, advance)
         }
-        width += advance
+        return advance
       }
+      let width = 0
+      for (const unit of textUnits(text, advanceOf)) width += advanceOf(unit)
       return width
     },
     reload(families) {

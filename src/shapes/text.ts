@@ -1,4 +1,5 @@
 import { worldSize } from '../core/geo'
+import { textUnits } from '../core/text-units'
 
 const earthRadius = 6_371_008.8
 
@@ -15,14 +16,14 @@ export function metersToWorld(meters: number, y: number): number {
 function breakWord(word: string, width: number, measure: MeasureText, lines: string[]): string {
   let line = ''
   let pen = 0
-  for (const char of word) {
-    const advance = measure(char)
+  for (const unit of textUnits(word)) {
+    const advance = measure(unit)
     if (line !== '' && pen + advance > width) {
       lines.push(line)
       line = ''
       pen = 0
     }
-    line += char
+    line += unit
     pen += advance
   }
   return line
