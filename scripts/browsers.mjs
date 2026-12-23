@@ -136,6 +136,7 @@ const expectations = {
   'examples/explore': { select: false },
   'examples/filter': { select: false },
   'examples/preview': { preview: true },
+  'examples/labels': { focusLabel: 'n2' },
   ...Object.fromEntries(docs.map(({ slug, meta }) => [`docs/${slug}`, meta.harness ?? {}])),
 }
 expectations['docs/elastic-drag'] = { ...expectations['docs/elastic-drag'], elastic: true }
@@ -416,6 +417,33 @@ async function previewTakesFocus(page, name) {
   await page.evaluate(() => window.graph.focus.set(null))
 }
 
+async function focusKeepsLabel(page, key) {
+  const clip = await page.evaluate(async (node) => {
+    const { graph } = window
+    const view = graph.view.get()
+    graph.view.set({ ...graph.positions.get(node), zoom: 0.3 })
+    graph.selection.set({ nodes: [node] })
+    await window.__harness.frames(2)
+    window.__harness.before = view
+    const { left, top } = window.__harness.canvas().getBoundingClientRect()
+    const { x, y } = graph.view.toScreen(graph.positions.get(node))
+    return { x: Math.round(left + x) + 24, y: Math.round(top + y) + 6, width: 24, height: 24 }
+  }, key)
+  await page.waitForTimeout(300)
+  const selected = await page.screenshot({ clip })
+  await page.evaluate((node) => window.graph.focus.set({ kind: 'node', key: node }), key)
+  await page.waitForTimeout(300)
+  const focused = await page.screenshot({ clip })
+  await page.evaluate(() => {
+    window.graph.focus.set(null)
+    window.graph.selection.clear()
+    window.graph.view.set(window.__harness.before)
+    return window.__harness.frames(2)
+  })
+  const drawn = changedPixels(selected, focused)
+  if (drawn < 20) throw new Failure(`the focus on a selected node draws ${drawn} label pixels`)
+}
+
 async function visitPng(browser, name, suite, entry) {
   const id = `${suite.name}/${entry.name}`
   const errors = []
@@ -513,6 +541,7 @@ async function visit(browser, name, suite, entry) {
     }
     if (entry.media?.forcedColors === 'active') await keepsColors(page)
     if (expect.preview) await previewTakesFocus(page, name)
+    if (expect.focusLabel) await focusKeepsLabel(page, expect.focusLabel)
     const node = await page.evaluate(() => window.__harness.find())
     if (!node) throw new Failure('no node to point at')
     let point = node

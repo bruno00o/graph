@@ -123,9 +123,9 @@ const definition = defineGraph({
 })
 ```
 
-The second line of a node label keeps `--graph-ink-muted`. When an element is in several states, the first one that sets the property wins. See [States](/docs/states#priority).
+The second line of a node label keeps `--graph-ink-muted`. When an element is in several states, the first one that sets the property wins, except that `label: 'always'` also holds after an earlier `label: true`. See [States](/docs/states#priority).
 
-`label: true` does not lift the [size threshold](#size-and-zoom): zoom out until the text is under 8 pixels and the label of a member hides like any other, hovered and focused elements included. A larger `size` keeps it readable from further away.
+`label: true` does not lift the [size threshold](#size-and-zoom): zoom out until the text is under 8 pixels and the label of a member hides like any other, hovered and selected elements included. The focused node is `'always'` by default. A larger `size` keeps it readable from further away.
 
 `label: 'always'` lifts the threshold and `minScreenSize` while the state applies: the label is drawn at 8 pixels at least, placed right after the labels of raised elements, and still gives way to a label it would cover. It works for node labels, edge labels, end labels and shape labels, and in exports.
 

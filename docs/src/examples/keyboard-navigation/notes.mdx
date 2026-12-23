@@ -1,6 +1,6 @@
 ## How it works
 
-`interaction: { keyboard: true }` makes the element focusable and moves the focus with the arrow keys, toward the nearest node in that direction. The built-in `focused` state is overridden with a wider outline, a halo and a label, so the focus is easy to follow.
+`interaction: { keyboard: true }` makes the element focusable and moves the focus with the arrow keys, toward the nearest node in that direction. The built-in `focused` state draws an ink ring around the node and shows its label at every zoom, so the focus is easy to follow.
 
 The example listens to `focuschange` and `selectionchange` to describe the focused node in the status. Right after mounting, `graph.focus.set` puts the focus on a node so the graph is ready for the keys.
 
