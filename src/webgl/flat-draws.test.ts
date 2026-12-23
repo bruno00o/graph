@@ -219,6 +219,42 @@ describe('flat draws', () => {
     expect(vertices(first, 0).slice(0, 3)).toEqual([corners[0], corners[1], corners[2]])
   })
 
+  it('draws a slice of the instances, in short and long draws', () => {
+    const { gl, draws, vertices } = fakeGl({ corner: 0, instance: 1 })
+    const copies = new BufferCopies()
+    const flat = new FlatDraws(gl, copies)
+    const cornerBuffer = gl.createBuffer()
+    copies.keep(cornerBuffer, new Float32Array(24))
+    const indexBuffer = gl.createBuffer()
+    copies.keep(
+      indexBuffer,
+      Uint32Array.from({ length: 60_000 }, (_, index) => index + 7),
+    )
+    const vao = gl.createVertexArray()
+    copies.arrays.set(vao, [
+      { name: 'corner', buffer: cornerBuffer, size: 2, type: gl.FLOAT, divisor: 0 },
+      {
+        name: 'instance',
+        buffer: indexBuffer,
+        size: 1,
+        type: gl.UNSIGNED_INT,
+        integer: true,
+        divisor: 1,
+      },
+    ])
+    const program = {} as WebGLProgram
+    const drawn = (from: number, count: number) => {
+      draws.length = 0
+      flat.draw(vao, program, 12, count, from)
+      const instances = draws.flatMap((draw) => vertices(draw, 1).filter((_, at) => at % 30 === 0))
+      return instances.map(([value]) => value)
+    }
+    expect(drawn(3, 2)).toEqual([10, 11])
+    const long = drawn(20_000, 40_000)
+    expect(draws.length).toBe(2)
+    expect(long).toEqual(Array.from({ length: 40_000 }, (_, index) => index + 20_007))
+  })
+
   it('draws the triangles given for a corner buffer', () => {
     const { gl, draws, vertices } = fakeGl({ corner: 0, instance: 1 })
     const copies = new BufferCopies()
