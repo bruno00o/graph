@@ -1,7 +1,9 @@
+import type { Slices } from './mark-slices'
+
 const few = 16
 const share = 4
 
-export class DrawList {
+export class DrawList implements Slices {
   #marks: Uint16Array = new Uint16Array(0)
   #listed: Uint16Array = new Uint16Array(0)
   #list: Uint32Array = new Uint32Array(0)
@@ -34,18 +36,19 @@ export class DrawList {
     if (!this.#whole && !this.#ordered) this.#widen()
   }
 
-  set(index: number, slot: number): void {
+  set(index: number, slot: number): boolean {
     const next = slot + 1
     const before = this.#marks[index]
-    if (before === undefined || before === next) return
+    if (before === undefined || before === next) return false
     this.#marks[index] = next
     this.#changed = true
     if (before > 0) this.#add(before - 1, -1)
-    if (next === 0) return
+    if (next === 0) return true
     this.#add(slot, 1)
     if (index >= this.#end) this.#end = index + 1
-    if (this.#whole || this.#ordered || this.#added.length > few) return
+    if (this.#whole || this.#ordered || this.#added.length > few) return true
     if (this.#listed[index] !== next) this.#added.push(index)
+    return true
   }
 
   settle(): Uint32Array | null {

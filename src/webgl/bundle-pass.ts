@@ -6,6 +6,7 @@ import { fixedCross, fixedFlag, fixedGeo, fixedStartMask } from './bundle-glsl'
 import { bundleCorners, bundleVertexOf } from './bundle-shaders'
 import { warnLimit } from './caps'
 import { type Attribute, createBuffer, createProgram, createVertexArray } from './gl'
+import { MarkSlices, type SliceArrays } from './mark-slices'
 import { clippedEdgeFragment, edgeFragmentOf } from './shaders'
 import { bundleUnits } from './texture-units'
 import { waypointVertex, waypointWindow, waypointWindowShift } from './waypoint-shaders'
@@ -16,13 +17,15 @@ type Draw = (
   count: number,
   vertices: number,
   piece?: number,
+  first?: number,
 ) => void
 
 interface Strip {
   readonly stations: number
   readonly corners: WebGLBuffer
   readonly indices: WebGLBuffer
-  count: number
+  readonly slices: MarkSlices
+  list: Uint32Array
 }
 
 interface Shared {
@@ -63,11 +66,12 @@ export interface BundlePass {
   readonly measured: number
   readonly bytes: number
   sync(paths: EdgePaths | null | undefined, edges?: EdgeColumns, positions?: Positions): boolean
+  moved(edge: number): void
   highlight(edges: readonly number[]): void
   halve(edges: readonly number[]): void
   bind(): void
-  draw(run: Draw, bridged: boolean, flat?: boolean): void
-  drawFixed(run: Draw, flat: boolean): void
+  draw(run: Draw, slot: number, bridged: boolean, flat?: boolean): void
+  drawFixed(run: Draw, slot: number, flat: boolean): void
   overlayFixed(run: Draw, flat: boolean): void
   halvesFixed(run: Draw, flat: boolean): void
   overlay(count: number, run: Draw, bridged: boolean, flat?: boolean): void
@@ -83,6 +87,8 @@ function bitsOf(value: number): number {
   return lengthWord[0] ?? 0
 }
 
+const edgeOfEntry = 2 ** waypointWindowShift - 1
+
 function windowsOf(count: number): number {
   return Math.ceil((count - 1) / waypointWindow)
 }
@@ -94,6 +100,7 @@ export function createBundlePass(
   shader: (source: string) => string,
   overlayIndices: WebGLBuffer,
   halfIndices: WebGLBuffer,
+  arrays: SliceArrays,
   maxRows: number = Number.POSITIVE_INFINITY,
 ): BundlePass {
   const variants: Array<Program | null> = [null, null]
@@ -122,6 +129,9 @@ export function createBundlePass(
   let fixedBase = 0
   let wrapping = false
   let wrapKey = ''
+  let slots: Uint16Array = new Uint16Array(0)
+  let shown: Uint32Array = new Uint32Array(0)
+  let misplaced = false
   const listed: Record<ListName, readonly number[]> = { overlay: [], halves: [] }
   const versions: Record<ListName, number> = { overlay: 0, halves: 0 }
   let fixedInfoVersion = 0
@@ -152,7 +162,8 @@ export function createBundlePass(
         stations,
         corners: createBuffer(gl, bundleCorners(stations), gl.STATIC_DRAW),
         indices: createBuffer(gl, new Uint32Array(0), gl.DYNAMIC_DRAW),
-        count: 0,
+        slices: new MarkSlices(),
+        list: new Uint32Array(0),
       })),
       overlay: createBuffer(gl, bundleCorners(maxPathPoints), gl.STATIC_DRAW),
     }
@@ -166,12 +177,44 @@ export function createBundlePass(
         stations: strip.stations,
         corners: strip.corners,
         indices: createBuffer(gl, new Uint32Array(0), gl.DYNAMIC_DRAW),
-        count: 0,
+        slices: new MarkSlices(),
+        list: new Uint32Array(0),
       })),
       overlay: { buffer: createBuffer(gl, new Uint32Array(0), gl.DYNAMIC_DRAW), count: 0, key: -1 },
       halves: { buffer: createBuffer(gl, new Uint32Array(0), gl.DYNAMIC_DRAW), count: 0, key: -1 },
     }
     return fixedLists
+  }
+
+  function stripArray(program: WebGLProgram, strip: Strip): WebGLVertexArrayObject {
+    const vao = createVertexArray(gl, program, [
+      attribute(strip.corners, 'corner', false),
+      attribute(strip.indices, 'instance', true),
+    ])
+    return arrays.add(vao, program, strip.indices)
+  }
+
+  const slotOf = (entry: number): number => slots[entry & edgeOfEntry] ?? 0
+
+  function place(strip: Strip, list: Uint32Array): void {
+    strip.list = list
+    gl.bindBuffer(gl.ARRAY_BUFFER, strip.indices)
+    gl.bufferData(gl.ARRAY_BUFFER, strip.slices.sort(list, slotOf), gl.DYNAMIC_DRAW)
+  }
+
+  function drawStrips(
+    pass: Program,
+    strips: readonly Strip[],
+    run: Draw,
+    slot: number,
+    piece: number,
+  ): void {
+    strips.forEach(({ slices, stations }, at) => {
+      const vao = pass.vaos[at]
+      const count = slices.count(slot)
+      if (count === 0 || !vao) return
+      run(pass.program, vao, count, stations * 2, piece, slices.first(slot))
+    })
   }
 
   function program(bridged: boolean): Program {
@@ -182,12 +225,7 @@ export function createBundlePass(
     const created = createProgram(gl, vertex, fragment, blocks)
     prepare(created, [vertex, fragment])
     const { strips, overlay: corners } = buffers()
-    const vaos = strips.map((strip) =>
-      createVertexArray(gl, created, [
-        attribute(strip.corners, 'corner', false),
-        attribute(strip.indices, 'instance', true),
-      ]),
-    )
+    const vaos = strips.map((strip) => stripArray(created, strip))
     const listOf = (indices: WebGLBuffer) =>
       createVertexArray(gl, created, [
         attribute(corners, 'corner', false),
@@ -211,12 +249,7 @@ export function createBundlePass(
     prepare(created, [vertex, fragment])
     const { overlay: corners } = buffers()
     const own = lists()
-    const vaos = own.strips.map((strip) =>
-      createVertexArray(gl, created, [
-        attribute(strip.corners, 'corner', false),
-        attribute(strip.indices, 'instance', true),
-      ]),
-    )
+    const vaos = own.strips.map((strip) => stripArray(created, strip))
     const listOf = (indices: WebGLBuffer) =>
       createVertexArray(gl, created, [
         attribute(corners, 'corner', false),
@@ -257,10 +290,7 @@ export function createBundlePass(
       lists[at < 0 ? lists.length - 1 : at]?.push(edge)
     }
     all.forEach((strip, at) => {
-      const list = lists[at] ?? []
-      strip.count = list.length
-      gl.bindBuffer(gl.ARRAY_BUFFER, strip.indices)
-      gl.bufferData(gl.ARRAY_BUFFER, Uint32Array.from(list), gl.DYNAMIC_DRAW)
+      place(strip, Uint32Array.from(lists[at] ?? []))
     })
   }
 
@@ -295,10 +325,7 @@ export function createBundlePass(
       }
     }
     lists().strips.forEach((strip, at) => {
-      const list = groups[at] ?? []
-      strip.count = list.length
-      gl.bindBuffer(gl.ARRAY_BUFFER, strip.indices)
-      gl.bufferData(gl.ARRAY_BUFFER, Uint32Array.from(list), gl.DYNAMIC_DRAW)
+      place(strip, Uint32Array.from(groups[at] ?? []))
     })
     fixedInfoVersion++
     crossKey = fixed.crossVersion
@@ -410,22 +437,19 @@ export function createBundlePass(
 
   function drawList(name: ListName, count: number, run: Draw, bridged: boolean, flat: boolean) {
     if (mix < 0 || !shared || count === 0) return
-    if (shared.strips.some((strip) => strip.count > 0) || !fixedOn) {
+    if (shared.strips.some(({ list }) => list.length > 0) || !fixedOn) {
       const pass = program(bridged)
       run(pass.program, pass[name], count, maxPathPoints * 2)
     }
     drawFixedList(name, run, flat)
   }
 
-  function drawFixed(run: Draw, flat: boolean): void {
+  function drawFixed(run: Draw, slot: number, flat: boolean): void {
     if (!fixedOn || !fixedLists) return
     const pass = waypoints()
     const pieces = flat && wrapping ? 2 : 1
     for (let piece = 0; piece < pieces; piece++) {
-      fixedLists.strips.forEach((strip, at) => {
-        const vao = pass.vaos[at]
-        if (strip.count > 0 && vao) run(pass.program, vao, strip.count, strip.stations * 2, piece)
-      })
+      drawStrips(pass, fixedLists.strips, run, slot, piece)
     }
   }
 
@@ -444,6 +468,10 @@ export function createBundlePass(
 
     get bytes() {
       return bytes
+    },
+
+    moved(edge) {
+      if ((shown[edge * 4 + 1] ?? 0) > 1) misplaced = true
     },
 
     sync(paths, edges, positions) {
@@ -474,6 +502,7 @@ export function createBundlePass(
       lanes = nextLanes
       measured = nextMeasured
       fixedBase = fixedOn ? base * pathTextureWidth : 0
+      slots = edges?.slot ?? slots
       if (paths.version !== infoVersion || infoFixed !== fixedOn || infoBase !== fixedBase) {
         infoVersion = paths.version
         infoFixed = fixedOn
@@ -482,11 +511,19 @@ export function createBundlePass(
         const info = fixed && fixedOn ? mergeInfo(paths, fixed, relative) : paths.info
         upload(pathTexture, gl.RGBA32UI, gl.RGBA_INTEGER, gl.UNSIGNED_INT, info)
         pathBytes = info.byteLength
+        shown = info
+        misplaced = false
         sort(paths)
         changed = true
       } else if (fixed && fixedOn && pathTexture && fixed.crossVersion !== crossKey) {
         patchCrossing(pathTexture, fixed)
         changed = true
+      }
+      if (misplaced) {
+        for (const strip of [...(shared?.strips ?? []), ...(fixedLists?.strips ?? [])]) {
+          if (strip.list.length > 0) place(strip, strip.list)
+        }
+        misplaced = false
       }
       if (fixed && fixedOn) {
         const rows = base + fixedRows
@@ -583,16 +620,12 @@ export function createBundlePass(
       gl.bindTexture(gl.TEXTURE_2D, stationTexture)
     },
 
-    draw(run, bridged, flat = true) {
+    draw(run, slot, bridged, flat = true) {
       if (mix < 0 || !shared) return
-      if (shared.strips.some((strip) => strip.count > 0)) {
-        const pass = program(bridged)
-        shared.strips.forEach((strip, at) => {
-          const vao = pass.vaos[at]
-          if (strip.count > 0 && vao) run(pass.program, vao, strip.count, strip.stations * 2)
-        })
+      if (shared.strips.some(({ list }) => list.length > 0)) {
+        drawStrips(program(bridged), shared.strips, run, slot, 0)
       }
-      drawFixed(run, flat)
+      drawFixed(run, slot, flat)
     },
 
     drawFixed,
