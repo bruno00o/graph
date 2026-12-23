@@ -8,6 +8,7 @@ import { centroid, instant, isPlain, movers, rootKeys } from '../shared'
 import { adjacency, components, distinctEdges } from './adjacency'
 import { acyclicRanks } from './cycles'
 import { type Kept, keptOf, placeKept } from './keep'
+import { placeKeptNested } from './keep-nested'
 import { orderNested } from './nested-order'
 import {
   type Clusters,
@@ -94,7 +95,7 @@ export interface LayersOptions<T = unknown, E = unknown> {
    * Whether nodes already placed stay as close as they can to where they are when others arrive.
    * Nodes keep their order within their layer, and the ones that arrive slip in between. The
    * drawing gathers more crossings than a new one would have: `graph.layout.run()` makes a new one.
-   * Without effect while a group is unfolded.
+   * Without effect in a graph whose groups have a layout of their own.
    * @default false
    */
   readonly keepPositions?: boolean | undefined
@@ -296,7 +297,7 @@ function arrange<T, E>(
         clusters,
         successors.weights,
       )
-      return placeNested(layered, nest, nodeSpacing, layerSpacing, depth, clusters)
+      return placeNested(layered, nest, nodeSpacing, layerSpacing, depth, clusters, kept)
     }
     const layered = expand(count, ranked, component, successors, radius, successors.weights)
     return placeFlat(layered, nodeSpacing, layerSpacing, depth, kept)
@@ -372,7 +373,7 @@ function arrange<T, E>(
       clusters,
       drawnAll.weights,
     )
-    return placeNested(layered, nest, nodeSpacing, layerSpacing, depth, clusters)
+    return placeNested(layered, nest, nodeSpacing, layerSpacing, depth, clusters, kept)
   }
   const component = components(count, successors)
   const layer = layerNodes(
@@ -493,7 +494,12 @@ function placeNested(
   layerSpacing: number,
   depth: Float64Array,
   clusters: Clusters,
+  kept: Kept | null,
 ): Arranged {
+  if (kept) {
+    const placed = placeKeptNested(layered, nest, kept, nodeSpacing, layerSpacing, depth)
+    return { placed, clusters, kept: true }
+  }
   orderNested(layered, nest)
   sortAdjacency(layered)
   const separation = separations(layered, nest, nodeSpacing)
@@ -539,22 +545,7 @@ export function layers<T = unknown, E = unknown>(options: LayersOptions<T, E> = 
         placed[at * 2] = x
         placed[at * 2 + 1] = y
       }
-      if (kept) {
-        indices.forEach((index, at) => {
-          xy[index * 2] = placed[at * 2] ?? 0
-          xy[index * 2 + 1] = placed[at * 2 + 1] ?? 0
-        })
-        return xy
-      }
-      const [cx, cy] = centroid(graph, indices)
-      let sumX = 0
-      let sumY = 0
-      for (let at = 0; at < indices.length; at++) {
-        sumX += placed[at * 2] ?? 0
-        sumY += placed[at * 2 + 1] ?? 0
-      }
-      const dx = cx - sumX / indices.length
-      const dy = cy - sumY / indices.length
+      const [dx, dy] = kept ? [0, 0] : recentered(graph, indices, placed)
       indices.forEach((index, at) => {
         xy[index * 2] = (placed[at * 2] ?? 0) + dx
         xy[index * 2 + 1] = (placed[at * 2 + 1] ?? 0) + dy
@@ -567,6 +558,21 @@ export function layers<T = unknown, E = unknown>(options: LayersOptions<T, E> = 
     false,
     'flip',
   )
+}
+
+function recentered(
+  graph: LayoutGraph,
+  indices: readonly number[],
+  placed: Float64Array,
+): readonly [number, number] {
+  const [cx, cy] = centroid(graph, indices)
+  let sumX = 0
+  let sumY = 0
+  for (let at = 0; at < indices.length; at++) {
+    sumX += placed[at * 2] ?? 0
+    sumY += placed[at * 2 + 1] ?? 0
+  }
+  return [cx - sumX / indices.length, cy - sumY / indices.length]
 }
 
 function countAlive(graph: LayoutGraph): number {

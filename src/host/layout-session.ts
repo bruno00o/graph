@@ -707,8 +707,11 @@ export class LayoutHost {
 
   #delivered(current: LayoutSession): void {
     if (this.#unplacedAll && this.#whole(current.movable)) this.#unplacedAll = false
+    const { shape } = this.#source.scene.nodes
     for (const index of this.#unplaced) {
-      if (current.movable[index] === 1) this.#unplaced.delete(index)
+      if (current.movable[index] === 1 || shape[index] === containerShape) {
+        this.#unplaced.delete(index)
+      }
     }
   }
 

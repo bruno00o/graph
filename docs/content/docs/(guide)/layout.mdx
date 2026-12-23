@@ -69,7 +69,7 @@ await graph.layout.run()                    // a new drawing, as if everything a
 - **What it costs.** The drawing depends on the order of arrivals, and gets wider and a little more tangled than a new one as they add up. `graph.layout.run()` makes a new drawing at a moment you choose. For a graph that loads in several batches, prefer [`waitForData`](/docs/data#layout-and-fit-on-complete-data).
 - **Moved by hand.** A node that people dragged keeps its place along its layer, and goes back to the line of the layer.
 - **Layers still change.** An edge that arrives can send a node to another layer: it then moves there.
-- **Not with groups yet.** While a group is unfolded, or when a group has a layout of its own, the option has no effect.
+- **With groups.** A group that people unfold opens where its node was, and the drawing makes room around it on the side that disturbs the fewest nodes. What sits below moves down when the group needs more layers. The option has no effect in a graph whose groups have a [layout of their own](#a-layout-per-group).
 
 ## Layers by rank
 
@@ -497,7 +497,7 @@ export function circle(radius = 300): Layout {
 - When it fails after `start` returned, in a worker or a later task, it calls `listener.fail(error)` instead of `end`: the run ends with `completed: false` and this `error`, and nodes stay where they are. `fail` is optional on the listener type: when a listener has none, report the error and end with the positions the run started from. An error thrown by `start` itself ends the run the same way.
 - It returns `pin(index, x, y)`, called when a node is dragged or set during the run, and `stop()`, after which it must not call the listener again.
 - `name` and `options` decide whether a new definition lays out again: they are compared one by one.
-- `incremental: false` lays out every free node again when nodes arrive, instead of the new ones only. `placed` then gives where each node was, or was gliding to, and `NaN` for the ones that arrive: a layout can read it to move the others as little as possible. It is missing for every other run.
+- `incremental: false` lays out every free node again when nodes arrive, instead of the new ones only. `placed` then gives where each node was, or was gliding to, and `NaN` for the ones that arrive: a layout can read it to move the others as little as possible. A group that has just unfolded has the place of its folded node. It is missing for every other run.
 - A node given an `x` or a `y` that is not finite, such as `NaN` from a division by zero, stays where it is, with one warning per run in development, and the others move.
 - `turns` tells how the result may be turned to face its neighbors when the layout places the members of a group: `'free'`, `'flip'` across the direction of its layers, or `'none'`, the default.
 - `follow(graph, held, pixel)`, optional, lets the nodes around dragged nodes follow them with `interaction.drag: 'elastic'`. It returns a `LayoutFollower` that the graph calls once per frame. See [Follow a drag](/docs/api/define-graph#follow-a-drag).

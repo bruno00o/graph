@@ -77,12 +77,16 @@ function mount(first: ReturnType<typeof definition>, places?: Map<Key, Point>): 
   return graph
 }
 
-function placedOf(graph: LayoutGraph | undefined): Record<string, [number, number] | null> | null {
+function placedOf(
+  graph: LayoutGraph | undefined,
+  containers = false,
+): Record<string, [number, number] | null> | null {
   if (!graph?.placed) return null
   const placed = graph.placed
   return Object.fromEntries(
     graph.keys.flatMap((key, index) => {
-      if (key === undefined || graph.alive[index] !== 1) return []
+      const container = containers && graph.groups?.order.includes(index)
+      if (key === undefined || (graph.alive[index] !== 1 && !container)) return []
       const x = placed[index * 2] ?? Number.NaN
       const y = placed[index * 2 + 1] ?? Number.NaN
       return [[String(key), Number.isNaN(x) ? null : [x, y]]]
@@ -114,7 +118,7 @@ describe('the places a layout that is not incremental may keep', () => {
     dom.flushFrames()
     await settleFrames(graph, dom.flushFrames)
     expect(given).toHaveLength(4)
-    expect(given.map(placedOf)).toEqual([null, null, null, null])
+    expect(given.map((graph) => placedOf(graph))).toEqual([null, null, null, null])
     graph.destroy()
   })
 
@@ -140,7 +144,7 @@ describe('the places a layout that is not incremental may keep', () => {
     graph.update({ definition: definition('abcd', layout) })
     dom.flushFrames()
     expect(given.length).toBeGreaterThan(1)
-    expect(given.map(placedOf)).toEqual(given.map(() => null))
+    expect(given.map((graph) => placedOf(graph))).toEqual(given.map(() => null))
     graph.destroy()
   })
 
@@ -186,6 +190,111 @@ describe('layers with keepPositions on a graph', () => {
     expect(Math.abs((after.get('b')?.x ?? 0) - (moved?.x ?? 0))).toBeLessThan(60)
     await graph.layout.run()
     expect(graph.positions.get('b')?.x).toBeLessThan(graph.positions.get('c')?.x ?? 0)
+    graph.destroy()
+  })
+})
+
+interface Member extends Item {
+  readonly parent?: string | undefined
+}
+
+function grouped(items: readonly Member[], links: string, layout: Layout) {
+  return defineGraph({
+    marks: [
+      nodes<Member>(items, { parent: 'parent' }),
+      edges<Link>(
+        links.split(' ').map((link) => ({ id: link, from: link[0] ?? '', to: link[1] ?? '' })),
+        { source: 'from', target: 'to' },
+      ),
+    ],
+    layout,
+    transitions: { layout: 0 },
+  })
+}
+
+function mountGroups(first: ReturnType<typeof grouped>, folded: string): GraphInstance {
+  const container = document.createElement('div')
+  document.body.append(container)
+  const graph = createGraphHost(
+    container,
+    { definition: first, ariaLabel: 'Sample graph', initialFolded: [...folded] },
+    fakeRenderer,
+  )
+  dom.flushFrames()
+  return graph
+}
+
+const twoGroups: readonly Member[] = [
+  { id: 'a' },
+  { id: 'g' },
+  { id: 'h' },
+  { id: 'b', parent: 'g' },
+  { id: 'c', parent: 'g' },
+  { id: 'i', parent: 'g' },
+  { id: 'd', parent: 'h' },
+  { id: 'e', parent: 'h' },
+  { id: 'j', parent: 'i' },
+]
+
+describe('the places given with groups', () => {
+  it('hold the place of the folded node for a group that unfolds, not for its members', async () => {
+    const graph = mountGroups(grouped(twoGroups, 'ab ad bc de', recorder()), 'gh')
+    await settleFrames(graph, dom.flushFrames)
+    const folded = graph.positions.get('g')
+    graph.groups.unfold(['g'])
+    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
+    expect(given).toHaveLength(2)
+    const placed = placedOf(given[1], true)
+    expect(placed).toMatchObject({
+      a: [0, 1000],
+      g: [folded?.x, folded?.y],
+      h: [200, 1000],
+      b: null,
+      c: null,
+    })
+    graph.destroy()
+  })
+
+  it('leave out a group that arrives unfolded, and keep it once folded', async () => {
+    const layout = recorder()
+    const first = [{ id: 'a' }, { id: 'z' }]
+    const graph = mountGroups(grouped(first, 'az', layout), '')
+    await settleFrames(graph, dom.flushFrames)
+    const more = [...first, { id: 'g' }, { id: 'b', parent: 'g' }, { id: 'c', parent: 'g' }]
+    graph.update({ definition: grouped(more, 'az ab bc', layout) })
+    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
+    expect(placedOf(given[1], true)).toMatchObject({ a: [0, 1000], g: null, b: null, c: null })
+    graph.groups.fold(['g'])
+    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
+    const folded = graph.positions.get('g')
+    graph.update({ definition: grouped([...more, { id: 'y' }], 'az ab bc ay', layout) })
+    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
+    expect(placedOf(given.at(-1))).toMatchObject({ g: [folded?.x, folded?.y], y: null })
+    graph.destroy()
+  })
+})
+
+describe('layers with keepPositions and groups on a graph', () => {
+  it('unfolds a group in place and leaves the other branch where it is', async () => {
+    const layout = layers({ keepPositions: true })
+    const links = 'ab ad bc de bj'
+    const graph = mountGroups(grouped(twoGroups, links, layout), 'g')
+    await settleFrames(graph, dom.flushFrames)
+    const before = graph.positions.snapshot()
+    graph.groups.unfold(['g'])
+    dom.flushFrames()
+    await settleFrames(graph, dom.flushFrames)
+    const after = graph.positions.snapshot()
+    const x = (key: string) => after.get(key)?.x ?? Number.NaN
+    const was = (key: string) => before.get(key)?.x ?? Number.NaN
+    const side = Math.sign(was('d') - was('g'))
+    expect(side).not.toBe(0)
+    for (const key of 'bcj') expect(Math.sign(x('d') - x(key))).toBe(side)
+    expect(Math.abs(x('b') - was('g'))).toBeLessThan(40)
     graph.destroy()
   })
 })

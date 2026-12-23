@@ -150,3 +150,71 @@ export function spread(xy: Float32Array, members: readonly number[]): number {
   }
   return total / members.length
 }
+
+type Corners = readonly [number, number, number, number]
+
+export function boxesOf(graph: LayoutGraph, xy: Float32Array): Map<number, Corners> {
+  const boxes = new Map<number, Corners>()
+  const groups = graph.groups
+  if (!groups) return boxes
+  for (const group of [...groups.order].reverse()) {
+    let box: Corners | null = null
+    for (let index = 0; index < graph.capacity; index++) {
+      if (groups.parent[index] !== group) continue
+      const r = graph.radius[index] ?? 0
+      const x = xy[index * 2] ?? 0
+      const y = xy[index * 2 + 1] ?? 0
+      const inner: Corners | null =
+        graph.alive[index] === 1 ? [x - r, y - r, x + r, y + r] : (boxes.get(index) ?? null)
+      if (!inner) continue
+      box = box
+        ? [
+            Math.min(box[0], inner[0]),
+            Math.min(box[1], inner[1]),
+            Math.max(box[2], inner[2]),
+            Math.max(box[3], inner[3]),
+          ]
+        : inner
+    }
+    const pad = groups.padding[group] ?? 0
+    if (box) boxes.set(group, [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad])
+  }
+  return boxes
+}
+
+function holders(graph: LayoutGraph, index: number): Set<number> {
+  const found = new Set<number>()
+  const parent = graph.groups?.parent
+  for (let at = parent?.[index] ?? -1; at >= 0; at = parent?.[at] ?? -1) found.add(at)
+  return found
+}
+
+export function collisions(graph: LayoutGraph, xy: Float32Array): string[] {
+  const boxes = boxesOf(graph, xy)
+  const strip = (group: number) => graph.groups?.labelSpace?.[group * 4] ?? 0
+  const titled = (group: number, box: Corners): Corners => [
+    box[0],
+    box[1] - strip(group),
+    box[2],
+    box[3],
+  ]
+  const overlap = (a: Corners, b: Corners) =>
+    a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
+  const found: string[] = []
+  for (const [a, boxA] of boxes) {
+    for (const [b, boxB] of boxes) {
+      if (a >= b || holders(graph, a).has(b) || holders(graph, b).has(a)) continue
+      if (overlap(titled(a, boxA), titled(b, boxB))) found.push(`groups ${a} and ${b}`)
+    }
+    for (let index = 0; index < graph.capacity; index++) {
+      if (graph.alive[index] !== 1 || holders(graph, index).has(a)) continue
+      const r = graph.radius[index] ?? 0
+      const x = xy[index * 2] ?? 0
+      const y = xy[index * 2 + 1] ?? 0
+      if (overlap(titled(a, boxA), [x - r, y - r, x + r, y + r])) {
+        found.push(`node ${index} in group ${a}`)
+      }
+    }
+  }
+  return found
+}

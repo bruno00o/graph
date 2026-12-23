@@ -1,4 +1,5 @@
 import type { LayoutGraph } from '../../types'
+import type { Extents } from './nesting'
 import { crossings, orderLayers, patience, sweepCount } from './order'
 import { type Rows, rowsOf, type Spans, shelve, spansOf } from './pack'
 import { relaxNodes } from './relax'
@@ -8,11 +9,18 @@ export interface Kept {
   readonly across: Float64Array
   readonly along: Float64Array
   readonly known: Uint8Array
+  readonly seeds: Seeds | null
 }
 
-const fresh = 0
-const grown = 1
-const still = 2
+export interface Seeds {
+  readonly across: Float64Array
+  readonly along: Float64Array
+}
+
+export const fresh = 0
+export const grown = 1
+export const still = 2
+export const opened = 3
 
 export function keptOf(
   graph: LayoutGraph,
@@ -36,7 +44,47 @@ export function keptOf(
     known[at] = 1
     count++
   })
-  return count > 0 ? { across, along, known } : null
+  if (count === 0) return null
+  return { across, along, known, seeds: seedsOf(graph, indices, known, sideways, flip) }
+}
+
+function seedsOf(
+  graph: LayoutGraph,
+  indices: readonly number[],
+  known: Uint8Array,
+  sideways: boolean,
+  flip: number,
+): Seeds | null {
+  const { placed, groups } = graph
+  if (!placed || !groups || groups.order.length === 0) return null
+  const held = new Uint8Array(graph.capacity)
+  indices.forEach((index, at) => {
+    if (known[at] !== 1) return
+    for (let group = groups.parent[index] ?? -1; group >= 0 && held[group] === 0; ) {
+      held[group] = 1
+      group = groups.parent[group] ?? -1
+    }
+  })
+  const across = new Float64Array(indices.length).fill(Number.NaN)
+  const along = new Float64Array(indices.length).fill(Number.NaN)
+  let found = false
+  indices.forEach((index, at) => {
+    if (known[at] === 1) return
+    for (let group = groups.parent[index] ?? -1; group >= 0; group = groups.parent[group] ?? -1) {
+      if (held[group] === 1) return
+      const x = placed[group * 2] ?? Number.NaN
+      const y = placed[group * 2 + 1] ?? Number.NaN
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue
+      across[at] = sideways ? y : x
+      along[at] = (sideways ? x : y) * flip
+      found = true
+    }
+  })
+  return found ? { across, along } : null
+}
+
+export function slackOf(layerSpacing: number, value: number): number {
+  return layerSpacing * 0.01 + Math.abs(value) * 1e-6
 }
 
 function medianOf(values: number[]): number {
@@ -44,22 +92,36 @@ function medianOf(values: number[]): number {
   return values[values.length >> 1] ?? 0
 }
 
-function offsetsOf(layered: Layered, kept: Kept, rows: Rows): Float64Array {
+export function offsetsOf(
+  layered: Layered,
+  kept: Kept,
+  rows: Rows,
+): { offsets: Float64Array; state: Uint8Array } {
   const { real, slots, order, componentSlots } = layered
   const offsets = new Float64Array(componentSlots.length - 1).fill(Number.NaN)
+  const state = new Uint8Array(offsets.length)
   for (let c = 0; c < offsets.length; c++) {
     const shifts: number[] = []
+    const seeded: number[] = []
+    const first = rows.along[componentSlots[c] ?? 0] ?? 0
+    const last = rows.along[(componentSlots[c + 1] ?? 0) - 1] ?? 0
     for (let slot = componentSlots[c] ?? 0; slot < (componentSlots[c + 1] ?? 0); slot++) {
       for (let at = slots[slot] ?? 0; at < (slots[slot + 1] ?? 0); at++) {
         const node = order[at] ?? 0
-        if (node < real && kept.known[node] === 1) {
+        if (node >= real) continue
+        const seed = kept.seeds?.along[node] ?? Number.NaN
+        if (kept.known[node] === 1) {
           shifts.push((kept.along[node] ?? 0) - (rows.along[slot] ?? 0))
+        } else if (!Number.isNaN(seed)) {
+          seeded.push(seed - (first + last) / 2)
         }
       }
     }
-    if (shifts.length > 0) offsets[c] = medianOf(shifts)
+    if (shifts.length === 0 && seeded.length === 0) continue
+    offsets[c] = medianOf(shifts.length > 0 ? shifts : seeded)
+    state[c] = shifts.length > 0 ? grown : opened
   }
-  return offsets
+  return { offsets, state }
 }
 
 function fits(
@@ -72,7 +134,7 @@ function fits(
   layerSpacing: number,
 ): boolean {
   const { real, slots, order, half, componentSlots } = layered
-  const slack = (value: number) => layerSpacing * 0.01 + Math.abs(value) * 1e-6
+  const slack = (value: number) => slackOf(layerSpacing, value)
   for (let slot = componentSlots[c] ?? 0; slot < (componentSlots[c + 1] ?? 0); slot++) {
     const line = (rows.along[slot] ?? 0) + offset
     const row: number[] = []
@@ -95,11 +157,12 @@ function fits(
   return true
 }
 
-function seedKeys(layered: Layered, kept: Kept, state: Uint8Array): Float64Array {
+export function seedKeys(layered: Layered, kept: Kept, state: Uint8Array): Float64Array {
   const { real, count, up, down, upper, lower, slots, order, slotOf, componentSlots } = layered
   const keys = new Float64Array(count).fill(Number.NaN)
   for (let node = 0; node < real; node++) {
-    if (kept.known[node] === 1) keys[node] = kept.across[node] ?? 0
+    keys[node] =
+      (kept.known[node] === 1 ? kept.across[node] : kept.seeds?.across[node]) ?? Number.NaN
   }
   const follow = (segment: number, downward: boolean): number => {
     let at = segment
@@ -127,7 +190,7 @@ function seedKeys(layered: Layered, kept: Kept, state: Uint8Array): Float64Array
     into.push(node)
   }
   for (let node = 0; node < real; node++) {
-    if (kept.known[node] !== 1) continue
+    if (unknown(node)) continue
     around(node, (other) => queue(other, wave))
   }
   while (wave.length > 0) {
@@ -332,7 +395,7 @@ function pushApart(
   const end = (c: number) => start(c) + (width[c] ?? 0)
   const top = (c: number) => (offsets[c] ?? 0) - (rows.head[c] ?? 0)
   const bottom = (c: number) => top(c) + (rows.height[c] ?? 0)
-  const moved = (c: number) => state[c] === grown || (pushed[c] ?? 0) !== 0
+  const moved = (c: number) => state[c] !== still || (pushed[c] ?? 0) !== 0
   const sorted = Array.from(state.keys())
     .filter((c) => state[c] !== fresh)
     .sort((a, b) => (left[a] ?? 0) - (left[b] ?? 0) || a - b)
@@ -358,44 +421,26 @@ function pushApart(
   return pushed
 }
 
-export function placeKept(
+export function placeParts(
   layered: Layered,
   kept: Kept,
-  nodeSpacing: number,
+  state: Uint8Array,
+  rows: Rows,
+  offsets: Float64Array,
+  across: Float64Array,
   layerSpacing: number,
-  depth: Float64Array,
+  side: Uint8Array | null = null,
+  extents: Extents | null = null,
 ): Float64Array {
   const { real, slots, order, componentSlots } = layered
-  const rows = rowsOf(layered, layerSpacing, depth)
-  const offsets = offsetsOf(layered, kept, rows)
-  const state = Uint8Array.from(offsets, (offset, c) =>
-    Number.isNaN(offset)
-      ? fresh
-      : fits(layered, kept, rows, c, offset, nodeSpacing, layerSpacing)
-        ? still
-        : grown,
-  )
-  orderLayers(
-    layered,
-    state.map((value) => (value === fresh ? 0 : 1)),
-  )
-  const keys = seedKeys(layered, kept, state)
-  sortByKeys(layered, keys, state)
-  orderAround(layered, kept, state)
-  sortAdjacency(layered)
-  const across = relaxNodes(layered, nodeSpacing, {
-    start: keys,
-    held: kept.known,
-    still: state.map((value) => (value === still ? 1 : 0)),
-  })
-  const spans = spansOf(layered, across)
+  const spans = spansOf(layered, across, side, extents)
   const pushed = pushApart(state, spans, rows, offsets, layerSpacing / 2)
   const added = Array.from(state.keys()).filter((c) => state[c] === fresh)
   let left = Number.POSITIVE_INFINITY
   let right = Number.NEGATIVE_INFINITY
   let bottom = Number.NEGATIVE_INFINITY
   let head = 0
-  for (const c of added) head = Math.max(head, rows.head[c] ?? 0)
+  for (const c of added) head = Math.max(head, (rows.head[c] ?? 0) - (rows.lead[c] ?? 0))
   for (let c = 0; c < state.length; c++) {
     if (state[c] === fresh) continue
     const start = (spans.left[c] ?? 0) + (pushed[c] ?? 0)
@@ -420,4 +465,33 @@ export function placeKept(
     }
   }
   return placed
+}
+
+export function placeKept(
+  layered: Layered,
+  kept: Kept,
+  nodeSpacing: number,
+  layerSpacing: number,
+  depth: Float64Array,
+): Float64Array {
+  const rows = rowsOf(layered, layerSpacing, depth)
+  const { offsets, state } = offsetsOf(layered, kept, rows)
+  for (let c = 0; c < state.length; c++) {
+    if (state[c] !== grown) continue
+    if (fits(layered, kept, rows, c, offsets[c] ?? 0, nodeSpacing, layerSpacing)) state[c] = still
+  }
+  orderLayers(
+    layered,
+    state.map((value) => (value === fresh ? 0 : 1)),
+  )
+  const keys = seedKeys(layered, kept, state)
+  sortByKeys(layered, keys, state)
+  orderAround(layered, kept, state)
+  sortAdjacency(layered)
+  const across = relaxNodes(layered, nodeSpacing, {
+    start: keys,
+    held: kept.known,
+    still: state.map((value) => (value === still ? 1 : 0)),
+  })
+  return placeParts(layered, kept, state, rows, offsets, across, layerSpacing)
 }
