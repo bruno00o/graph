@@ -30,10 +30,19 @@ function timeOf(next: () => number): unknown {
   return span()
 }
 
-function naive(value: unknown, filter: TimeFilter | null): boolean {
+interface Alone {
+  readonly value: unknown
+  readonly spans: TimeSpans
+}
+
+function alone(value: unknown): Alone {
   const spans = new TimeSpans()
   spans.reserve(1)
   spans.read(0, value)
+  return { value, spans }
+}
+
+function naive({ spans }: Alone, filter: TimeFilter | null): boolean {
   return !filter || spans.opacity(0, filter) > 0
 }
 
@@ -45,17 +54,15 @@ describe('MemberTimes', () => {
       for (let seed = from; seed < from + 10 && failures.length === 0; seed++) {
         const next = random(seed * 104729)
         const times = new MemberTimes()
-        const values = new Map<number, unknown>()
+        const values = new Map<number, Alone>()
         const fade = next() < 0.3 ? 2 : 0
         let width = 1 + Math.floor(next() * 10)
         let start = 0
         let filter: TimeFilter | null = timeFilter({ start, end: start + width }, fade)
         times.window(filter, () => {})
-        for (let index = 0; index < 600; index++) {
-          const value = timeOf(next)
-          values.set(index, value)
-          times.track(index, value)
-        }
+        const drawn = Array.from({ length: 600 }, () => timeOf(next))
+        for (const [index, value] of drawn.entries()) times.track(index, value)
+        for (const [index, value] of drawn.entries()) values.set(index, alone(value))
         const shown = new Map<number, boolean>()
         for (const index of values.keys()) shown.set(index, times.shown(index))
         for (let step = 0; step < 120 && failures.length === 0; step++) {
@@ -63,7 +70,7 @@ describe('MemberTimes', () => {
           if (roll < 0.15) {
             const index = Math.floor(next() * 700)
             const value = timeOf(next)
-            values.set(index, value)
+            values.set(index, alone(value))
             times.track(index, value)
             shown.set(index, times.shown(index))
           } else if (roll < 0.2) {
@@ -81,13 +88,14 @@ describe('MemberTimes', () => {
           }
           const flipped = new Set<number>()
           times.window(filter, (index) => flipped.add(index))
-          for (const [index, value] of values) {
-            const want = naive(value, filter)
+          for (const [index, member] of values) {
+            const again = (index + step) % 40 === 0
+            const want = naive(again ? alone(member.value) : member, filter)
             const got = times.shown(index)
             const before = shown.get(index)
             if (got !== want || flipped.has(index) !== (before !== want)) {
               failures.push(
-                `seed ${seed} step ${step} index ${index} ${JSON.stringify(value)} window ${filter?.start}-${filter?.end} want ${want} got ${got}`,
+                `seed ${seed} step ${step} index ${index} ${JSON.stringify(member.value)} window ${filter?.start}-${filter?.end} want ${want} got ${got}`,
               )
               break
             }

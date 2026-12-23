@@ -43,14 +43,14 @@ afterEach(() => {
 describe('layers with a rank', () => {
   it('warns in development when the ranks make edges cross very many layers', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    await run(graphOf(1200, 1200))
+    await run(graphOf(440, 440))
     expect(warn).toHaveBeenCalledTimes(1)
     expect(String(warn.mock.calls[0]?.[0])).toContain('rank')
   })
 
   it('stays quiet with a few distinct ranks', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    await run(graphOf(1200, 10))
+    await run(graphOf(440, 10))
     expect(warn).not.toHaveBeenCalled()
   })
 })

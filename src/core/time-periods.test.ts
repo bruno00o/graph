@@ -212,20 +212,20 @@ describe('TimeSpans fuzz', () => {
       const size = 24
       const spans = new TimeSpans()
       spans.reserve(size)
-      const values: unknown[] = []
-      for (let index = 0; index < size; index++) {
-        values[index] = randomValue(next)
-        spans.read(index, values[index])
+      const values: (number[] | null)[] = []
+      const read = (index: number) => {
+        const value = randomValue(next)
+        values[index] = periods(value)
+        spans.read(index, value)
       }
+      for (let index = 0; index < size; index++) read(index)
       const mirror = spans.packed.slice()
       let changes = spans.changes.cursor()
       let swaps = spans.swaps.cursor()
       for (let step = 0; step < 80; step++) {
         const action = next()
         if (action < 0.3) {
-          const index = Math.floor(next() * size)
-          values[index] = randomValue(next)
-          spans.read(index, values[index])
+          read(Math.floor(next() * size))
         }
         const window = randomWindow(next)
         if (next() < 0.85) spans.select(window)
@@ -237,17 +237,21 @@ describe('TimeSpans fuzz', () => {
         }
         changes = spans.changes.cursor()
         swaps = spans.swaps.cursor()
-        expect(mirror).toEqual(spans.packed)
+        if (!mirror.every((value, at) => Object.is(value, spans.packed[at]))) {
+          throw new Error(`seed ${seed} step ${step}: the logs miss a change`)
+        }
         if (!window) continue
         const placed = spans.placedFor === window
         for (let index = 0; index < size; index++) {
-          const bounds = periods(values[index])
-          const naive = window.fade > 0 ? naiveOpacity(bounds, window) : naiveShown(bounds, window)
-          const read = window.fade > 0 ? spans.opacity(index, window) : spans.shown(index, window)
-          expect(read, `seed ${seed} step ${step} index ${index}`).toBe(naive)
-          if (placed && bounds) {
-            const gpu = window.covers(spans.packed, index * 4)
-            expect(gpu).toBe(naiveShown(bounds, window))
+          const bounds = values[index] ?? null
+          const want = window.fade > 0 ? naiveOpacity(bounds, window) : naiveShown(bounds, window)
+          const got = window.fade > 0 ? spans.opacity(index, window) : spans.shown(index, window)
+          const drawn = !placed || !bounds || window.covers(spans.packed, index * 4)
+          const covered = !placed || !bounds || naiveShown(bounds, window)
+          if (!Object.is(got, want) || drawn !== covered) {
+            throw new Error(
+              `seed ${seed} step ${step} index ${index}: want ${want}, got ${got}, drawn ${drawn}`,
+            )
           }
         }
       }
