@@ -3,6 +3,7 @@ import { isKey } from './accessor'
 import { readImage } from './badges'
 import { arrowCodes, cornerCodes, dashCodes, shapeCodes } from './columns'
 import { flowSpeed } from './flow'
+import { failedOn } from './guarded'
 import { readWeight, toColor } from './label-text'
 import { sameOptions } from './same-options'
 
@@ -250,15 +251,10 @@ export class LookRegistry {
   #edgeSlots: Slot[] = []
   #nodeCount = 0
   #edgeCount = 0
-  readonly #report: (error: unknown) => void
   #lastNode: unknown = undefined
   #lastNodeParts: LookParts | null = null
   #lastEdge: unknown = undefined
   #lastEdgeParts: LookParts | null = null
-
-  constructor(report: (error: unknown) => void) {
-    this.#report = report
-  }
 
   get nodeCount(): number {
     return this.#nodeCount
@@ -330,7 +326,7 @@ export class LookRegistry {
     try {
       return entry(datum, key)
     } catch (error) {
-      this.#report(error)
+      failedOn(entry, datum ?? key, error)
       return null
     }
   }

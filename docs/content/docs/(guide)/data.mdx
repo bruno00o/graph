@@ -176,7 +176,7 @@ A function of a mark may throw on an incomplete item, such as `(item) => item.st
 
 The element takes its place back as soon as an update brings a complete item, or once `graph.refresh` reads it again.
 
-The error goes to `reportError`, as for [handlers](/docs/api/events#errors-in-handlers): one error per function and batch of changes, however many items fail, and never twice for the same item. Without a page, in Node, Deno or Bun, it is written with `console.error` instead, so that an incomplete item never stops a server. The functions of a scale and of a hull follow the same rule. A `key` function is the exception: without a key there is no element, so its error goes to the caller of `mountGraph` or `update`.
+The error goes to `reportError`, as for [handlers](/docs/api/events#errors-in-handlers): one error per function and batch of changes, however many items fail, and never twice for the same item. Without a page, in Node, Deno or Bun, it is written with `console.error` instead, so that an incomplete item never stops a server. The functions of a scale, of a hull and of a [look](/docs/looks) follow the same rule. An aggregated edge counts as one item for as long as it exists, even when its edges change. A `key` function is the exception: without a key there is no element, so its error goes to the caller of `mountGraph` or `update`.
 
 ## Update the data
 
