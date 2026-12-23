@@ -1,40 +1,67 @@
 export const textureWidth = 1024
 
+export type ProgramSource = readonly [vertex: string, fragment: string]
+
+interface StartedProgram {
+  readonly program: WebGLProgram
+  readonly shaders: readonly WebGLShader[]
+}
+
+function startProgram(gl: WebGL2RenderingContext, sources: ProgramSource): StartedProgram {
+  const program = gl.createProgram()
+  const types = [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER] as const
+  const shaders = types.map((type, at) => {
+    const shader = gl.createShader(type)
+    if (!shader) throw new Error('graph: cannot create a WebGL shader')
+    gl.shaderSource(shader, sources[at] ?? '')
+    gl.compileShader(shader)
+    gl.attachShader(program, shader)
+    return shader
+  })
+  gl.linkProgram(program)
+  return { program, shaders }
+}
+
+function checkProgram(gl: WebGL2RenderingContext, { program, shaders }: StartedProgram): void {
+  if (gl.getProgramParameter(program, gl.LINK_STATUS) || gl.isContextLost()) return
+  for (const shader of shaders) {
+    if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) continue
+    throw new Error(`graph: shader compilation failed\n${gl.getShaderInfoLog(shader) ?? ''}`)
+  }
+  throw new Error(`graph: program link failed\n${gl.getProgramInfoLog(program) ?? ''}`)
+}
+
+export function startPrograms<const S extends readonly ProgramSource[]>(
+  gl: WebGL2RenderingContext,
+  sources: S,
+  blocks: Readonly<Record<string, number>>,
+): () => { -readonly [K in keyof S]: WebGLProgram } {
+  const started = sources.map((source) => startProgram(gl, source))
+  return () => {
+    const programs = started.map((entry) => {
+      checkProgram(gl, entry)
+      const { program, shaders } = entry
+      for (const shader of shaders) {
+        gl.detachShader(program, shader)
+        gl.deleteShader(shader)
+      }
+      for (const [name, binding] of Object.entries(blocks)) {
+        const index = gl.getUniformBlockIndex(program, name)
+        if (index !== gl.INVALID_INDEX) gl.uniformBlockBinding(program, index, binding)
+      }
+      return program
+    })
+    return programs as { -readonly [K in keyof S]: WebGLProgram }
+  }
+}
+
 export function createProgram(
   gl: WebGL2RenderingContext,
   vertex: string,
   fragment: string,
   blocks: Readonly<Record<string, number>>,
 ): WebGLProgram {
-  const program = gl.createProgram()
-  const shaders: WebGLShader[] = []
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ] as const) {
-    const shader = gl.createShader(type)
-    if (!shader) throw new Error('graph: cannot create a WebGL shader')
-    gl.shaderSource(shader, source)
-    gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) {
-      throw new Error(`graph: shader compilation failed\n${gl.getShaderInfoLog(shader) ?? ''}`)
-    }
-    gl.attachShader(program, shader)
-    shaders.push(shader)
-  }
-  gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
-    throw new Error(`graph: program link failed\n${gl.getProgramInfoLog(program) ?? ''}`)
-  }
-  for (const shader of shaders) {
-    gl.detachShader(program, shader)
-    gl.deleteShader(shader)
-  }
-  for (const [name, binding] of Object.entries(blocks)) {
-    const index = gl.getUniformBlockIndex(program, name)
-    if (index !== gl.INVALID_INDEX) gl.uniformBlockBinding(program, index, binding)
-  }
-  return program
+  return startPrograms(gl, [[vertex, fragment]], blocks)()[0]
 }
 
 export interface TextureFormat {

@@ -46,6 +46,8 @@ import {
   createVertexArray,
   DataTexture,
   formats,
+  type ProgramSource,
+  startPrograms,
   type TextureFormat,
 } from './gl'
 import { GlState } from './gl-state'
@@ -279,11 +281,6 @@ function createRenderer(
 ): Renderer {
   const blocks = blockBindings(gl, shared)
   const shader = (source: string): string => engine?.shader?.(source) ?? source
-  const compile = (
-    vertex: string,
-    fragment: string,
-    bindings: Readonly<Record<string, number>>,
-  ): WebGLProgram => createProgram(gl, shader(vertex), shader(fragment), bindings)
   const capEdges = !shared && (gl.getContextAttributes()?.stencil ?? false)
   const format = formats(gl)
   const caps = readCaps(gl)
@@ -425,13 +422,18 @@ function createRenderer(
   let tableVersion = -1
   let highlightVersion = -1
 
-  const nodeProgram = compile(nodeVertex, nodeFragment, blocks)
-  const edgeProgram = compile(edgeVertex, clippedEdgeFragment, blocks)
-  const labelProgram = compile(labelVertex, labelFragment, blocks)
-  const badgeProgram = compile(badgeVertex, badgeFragment, blocks)
-  const glyphProgram = caps.software
-    ? compile(labelVertexOf(false), labelFragment, blocks)
-    : labelProgram
+  const [nodeProgram, edgeProgram, labelProgram, badgeProgram, plainLabelProgram] = startPrograms(
+    gl,
+    [
+      [shader(nodeVertex), shader(nodeFragment)],
+      [shader(edgeVertex), shader(clippedEdgeFragment)],
+      [shader(labelVertex), shader(labelFragment)],
+      [shader(badgeVertex), shader(badgeFragment)],
+      ...(caps.software ? [[shader(labelVertexOf(false)), shader(labelFragment)] as const] : []),
+    ],
+    blocks,
+  )()
+  const glyphProgram = plainLabelProgram ?? labelProgram
   const programs = [nodeProgram, edgeProgram, labelProgram, badgeProgram]
   if (glyphProgram !== labelProgram) programs.push(glyphProgram)
   const locations = new Map<
@@ -523,9 +525,9 @@ function createRenderer(
   const containerIndices = arrayBuffer(new Uint32Array(0), gl.DYNAMIC_DRAW)
   const badgeBuffer = arrayBuffer(new Uint8Array(0), gl.DYNAMIC_DRAW)
   const badgeGlyphBuffer = arrayBuffer(new Uint8Array(0), gl.DYNAMIC_DRAW)
-  const warmIndex = arrayBuffer(new Uint32Array(1), gl.STATIC_DRAW)
-  const warmGlyph = arrayBuffer(new Uint8Array(glyphStride), gl.STATIC_DRAW)
-  const warmBadge = arrayBuffer(new Uint8Array(badgeStride), gl.STATIC_DRAW)
+  const warmIndex = arrayBuffer(new Uint32Array(2), gl.STATIC_DRAW)
+  const warmGlyph = arrayBuffer(new Uint8Array(glyphStride * 2), gl.STATIC_DRAW)
+  const warmBadge = arrayBuffer(new Uint8Array(badgeStride * 2), gl.STATIC_DRAW)
   const buffers = [
     nodeCorner,
     edgeCorner,
@@ -769,12 +771,16 @@ function createRenderer(
     return changed
   }
 
-  function curves(): NonNullable<typeof curvePass> {
+  function startCurves(): { readonly sources: ProgramSource; finish(): [WebGLProgram] } {
+    const sources = [shader(curveVertex), shader(clippedEdgeFragment)] as const
+    return { sources, finish: startPrograms(gl, [sources], blocks) }
+  }
+
+  function curves(started?: ReturnType<typeof startCurves>): NonNullable<typeof curvePass> {
     if (curvePass) return curvePass
-    const vertex = shader(curveVertex)
-    const fragment = shader(clippedEdgeFragment)
-    const program = createProgram(gl, vertex, fragment, blocks)
-    prepare(program, [vertex, fragment])
+    const { sources, finish } = started ?? startCurves()
+    const [program] = finish()
+    prepare(program, sources)
     programs.push(program)
     vertexCounts.set(program, cornerCurve.length / 3)
     curvePass = {
@@ -2418,7 +2424,11 @@ function createRenderer(
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
       bind()
-      if (!warmed) warm()
+      if (!warmed) {
+        const started = curved.size > 0 ? startCurves() : null
+        warm()
+        if (started) curves(started)
+      }
       if (!lens || !inLens) {
         if (cache || lensTarget) releaseLens()
         gl.viewport(0, 0, width, height)
