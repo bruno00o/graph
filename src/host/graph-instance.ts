@@ -936,9 +936,9 @@ export interface GraphCore<
   /**
    * Resolves once nothing is left to do: data changes applied, live sources loaded or the
    * `waitForData` deadline past, no layout run, no view or position animation, edge bundling,
-   * routing and bridges computed, shape fills triangulated and hulls ready, and any deferred work
-   * a later minor version adds. Frames do not count. Rejects with the reason of `signal` once the
-   * graph is destroyed, also while it waits.
+   * routing, bridges and followed edges computed for the current positions, shape fills
+   * triangulated and hulls ready, and any deferred work a later minor version adds. Frames do not
+   * count. Rejects with the reason of `signal` once the graph is destroyed, also while it waits.
    */
   settled(): Promise<void>
   /**

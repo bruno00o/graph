@@ -84,7 +84,7 @@ export class BridgeHost {
     if (this.#options) this.#schedule()
   }
 
-  frame(): void {
+  follow(): void {
     if (!this.#options) return
     const { positions, paths } = this.#context
     const stamp = `${positions.version}:${paths.version}:${paths.pointsVersion}`

@@ -26,6 +26,7 @@ export interface FollowHost {
   setMarks(marks: readonly Mark[]): void
   apply(changes: GraphChanges): void
   changed(scene: GraphChanges): void
+  remeasured(): void
   frame(): void
   level(): void
   collectIssues(into: AnyIssue[]): void
