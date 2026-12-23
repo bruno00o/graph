@@ -41,25 +41,26 @@ export function failAt(format: GraphFormat, text: string, offset: number, messag
 
 export class LineCounter {
   readonly #text: string
-  #offset = 0
-  #line = 1
+  readonly #breaks: number[] = []
+  #next: number | undefined
 
   constructor(text: string) {
     this.#text = text
   }
 
   at(offset: number): number {
-    if (offset < this.#offset) {
-      this.#offset = 0
-      this.#line = 1
+    this.#next ??= this.#text.indexOf('\n')
+    while (this.#next !== -1 && this.#next < offset) {
+      this.#breaks.push(this.#next)
+      this.#next = this.#text.indexOf('\n', this.#next + 1)
     }
-    const text = this.#text
-    let next = text.indexOf('\n', this.#offset)
-    while (next !== -1 && next < offset) {
-      this.#line += 1
-      next = text.indexOf('\n', next + 1)
+    let low = 0
+    let high = this.#breaks.length
+    while (low < high) {
+      const middle = (low + high) >> 1
+      if ((this.#breaks[middle] as number) < offset) low = middle + 1
+      else high = middle
     }
-    this.#offset = offset
-    return this.#line
+    return low + 1
   }
 }

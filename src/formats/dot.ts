@@ -14,10 +14,36 @@ type Entry = [string, AttributeValue]
 
 type NameToken = Token & { readonly kind: 'id' | 'num' | 'str' | 'html' }
 
+class Defaults {
+  readonly #parent: Defaults | undefined
+  #own: Map<string, AttributeValue> | undefined
+  #entries: Entry[] | undefined
+
+  constructor(parent: Defaults | undefined) {
+    this.#parent = parent
+  }
+
+  set(name: string, value: AttributeValue): void {
+    this.#own ??= new Map()
+    this.#own.set(name, value)
+    this.#entries = undefined
+  }
+
+  entries(): Entry[] {
+    if (this.#entries === undefined) {
+      const inherited = this.#parent?.entries() ?? []
+      this.#entries =
+        this.#own === undefined ? inherited : [...new Map([...inherited, ...this.#own])]
+    }
+    return this.#entries
+  }
+}
+
 interface Scope {
-  readonly nodeDefaults: Map<string, AttributeValue>
-  readonly edgeDefaults: Map<string, AttributeValue>
+  readonly nodeDefaults: Defaults
+  readonly edgeDefaults: Defaults
   readonly members: Set<string>
+  readonly recalled: Set<string>
   readonly root: boolean
 }
 
@@ -25,6 +51,10 @@ interface NodeRef {
   readonly name: string
   readonly pos: number
 }
+
+type Operand =
+  | { readonly ref: NodeRef }
+  | { readonly members: ReadonlySet<string>; readonly pos: number }
 
 const keywords: ReadonlySet<string> = new Set([
   'graph',
@@ -328,9 +358,10 @@ class DotReader {
   #block(root: boolean): Set<string> {
     const parent = this.#scopes[this.#scopes.length - 1]
     const scope: Scope = {
-      nodeDefaults: new Map(parent?.nodeDefaults),
-      edgeDefaults: new Map(parent?.edgeDefaults),
+      nodeDefaults: new Defaults(parent?.nodeDefaults),
+      edgeDefaults: new Defaults(parent?.edgeDefaults),
       members: new Set(),
+      recalled: new Set(),
       root,
     }
     this.#scopes.push(scope)
@@ -375,28 +406,32 @@ class DotReader {
     }
     const first = this.#operand()
     if (this.#isPunct('->') || this.#isPunct('--')) {
-      this.#edges(first)
+      this.#edges(this.#refs(first))
       return
     }
     const entries = this.#attrLists(false)
-    if (first.subgraph) {
+    if ('members' in first) {
       if (entries.length > 0) {
         failAt('dot', this.#text, token.pos, 'a subgraph takes no attribute list')
       }
       return
     }
-    const ref = first.refs[0] as NodeRef
+    const { ref } = first
     this.#applyNode(this.#ensureNode(ref.name, ref.pos), entries)
   }
 
-  #operand(): { refs: NodeRef[]; subgraph: boolean } {
+  #refs(operand: Operand): NodeRef[] {
+    if (!('members' in operand)) return [operand.ref]
+    return [...operand.members].map((name) => ({ name, pos: operand.pos }))
+  }
+
+  #operand(): Operand {
     const token = this.#peek()
     if (
       (token?.kind === 'kw' && token.value === 'subgraph') ||
       (token?.kind === 'punct' && token.value === '{')
     ) {
-      const members = this.#subgraph()
-      return { refs: [...members].map((name) => ({ name, pos: token.pos })), subgraph: true }
+      return { members: this.#subgraph(), pos: token.pos }
     }
     if (!isName(token)) {
       failAt(
@@ -410,10 +445,10 @@ class DotReader {
     const name = this.#nameOf(token)
     this.#port()
     this.#ensureNode(name, token.pos)
-    return { refs: [{ name, pos: token.pos }], subgraph: false }
+    return { ref: { name, pos: token.pos } }
   }
 
-  #subgraph(): Set<string> {
+  #subgraph(): ReadonlySet<string> {
     const start = this.#peek() as Token
     let name: string | undefined
     if (start.kind === 'kw') {
@@ -424,9 +459,7 @@ class DotReader {
         this.#index += 1
       }
       if (!this.#isPunct('{')) {
-        const known = name === undefined ? undefined : this.#subgraphs.get(name)
-        if (known !== undefined) for (const member of known) this.#ensureNode(member, start.pos)
-        return new Set(known)
+        return name === undefined ? new Set() : this.#recall(name, start.pos)
       }
     }
     if (this.#scopes.length > maxSubgraphDepth) {
@@ -444,6 +477,17 @@ class DotReader {
     return members
   }
 
+  #recall(name: string, pos: number): ReadonlySet<string> {
+    const known = this.#subgraphs.get(name)
+    if (known === undefined) return new Set()
+    const { recalled } = this.#scope()
+    if (!recalled.has(name)) {
+      for (const member of known) this.#ensureNode(member, pos)
+      recalled.add(name)
+    }
+    return known
+  }
+
   #port(): void {
     while (this.#isPunct(':')) {
       this.#index += 1
@@ -456,8 +500,8 @@ class DotReader {
     }
   }
 
-  #edges(first: { refs: NodeRef[] }): void {
-    const operands = [first.refs]
+  #edges(first: NodeRef[]): void {
+    const operands = [first]
     const operators: number[] = []
     for (;;) {
       const operator = this.#peek()
@@ -472,31 +516,37 @@ class DotReader {
       }
       this.#index += 1
       operators.push(operator.pos)
-      operands.push(this.#operand().refs)
+      operands.push(this.#refs(this.#operand()))
     }
-    const entries = this.#attrLists(false)
+    const entries = [...new Map(this.#attrLists(false))]
+    const given = new Set<EdgeDraft>()
     for (let at = 0; at < operators.length; at += 1) {
       const pos = operators[at] as number
       for (const source of operands[at] as NodeRef[]) {
         for (const target of operands[at + 1] as NodeRef[]) {
-          this.#addEdge(source.name, target.name, entries, pos)
+          this.#addEdge(source.name, target.name, entries, pos, given)
         }
       }
     }
   }
 
-  #addEdge(source: string, target: string, entries: Entry[], pos: number): void {
+  #addEdge(
+    source: string,
+    target: string,
+    entries: Entry[],
+    pos: number,
+    given: Set<EdgeDraft>,
+  ): void {
     if (this.#strict) {
       const key = this.#directed
         ? `${source}\u0000${target}`
         : [source, target].sort().join('\u0000')
-      const existing = this.#strictEdges.get(key)
-      if (existing !== undefined) {
-        this.#applyEdge(existing, entries)
-        return
-      }
-      const draft = this.#newEdge(source, target, pos)
-      this.#strictEdges.set(key, draft)
+      let draft = this.#strictEdges.get(key)
+      if (draft === undefined) {
+        draft = this.#newEdge(source, target, pos)
+        this.#strictEdges.set(key, draft)
+      } else if (given.has(draft)) return
+      given.add(draft)
       this.#applyEdge(draft, entries)
       return
     }
@@ -505,13 +555,9 @@ class DotReader {
 
   #newEdge(source: string, target: string, pos: number): EdgeDraft {
     const draft: EdgeDraft = { source, target, directed: this.#directed, attributes: {} }
-    this.#applyEdge(draft, this.#defaults(this.#scope().edgeDefaults))
+    this.#applyEdge(draft, this.#scope().edgeDefaults.entries())
     this.#builder.addEdge(draft, pos)
     return draft
-  }
-
-  #defaults(map: Map<string, AttributeValue>): Entry[] {
-    return [...map]
   }
 
   #ensureNode(name: string, pos: number): NodeDraft {
@@ -521,7 +567,7 @@ class DotReader {
       draft = { id: name, attributes: {} }
       this.#nodes.set(name, draft)
       this.#nodePositions.set(name, pos)
-      this.#applyNode(draft, this.#defaults(this.#scope().nodeDefaults))
+      this.#applyNode(draft, this.#scope().nodeDefaults.entries())
     }
     return draft
   }

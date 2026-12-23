@@ -167,6 +167,8 @@ class GexfReader {
   readonly builder: FileBuilder
   readonly text: string
   readonly declared: Record<Kind, Map<string, Declared>> = { nodes: new Map(), edges: new Map() }
+  readonly names: Record<Kind, Map<string, number>> = { nodes: new Map(), edges: new Map() }
+  readonly defaults: Partial<Record<Kind, Declared[]>> = {}
   readonly schema: { nodes: AttributeDeclaration[]; edges: AttributeDeclaration[] } = {
     nodes: [],
     edges: [],
@@ -186,14 +188,17 @@ class GexfReader {
           ? 'edges'
           : undefined
     if (kind === undefined) return
-    const names = new Set([...this.declared[kind].values()].map((declared) => declared.name))
+    const names = this.names[kind]
+    const replaced: string[] = []
     for (const child of element.children) {
       if (child.name !== 'attribute') continue
       const id = attributeOf(child, 'id')
       if (id === undefined) continue
       const title = attributeOf(child, 'title') ?? id
       const name = names.has(title) ? id : title
-      names.add(name)
+      names.set(name, (names.get(name) ?? 0) + 1)
+      const previous = this.declared[kind].get(id)
+      if (previous !== undefined) replaced.push(previous.name)
       const type = ownEntry(gexfTypes, (attributeOf(child, 'type') ?? 'string').trim()) ?? 'string'
       const fallbackElement = child.children.find((item) => item.name === 'default')
       let fallback: AttributeValue | undefined
@@ -208,6 +213,11 @@ class GexfReader {
       this.schema[kind].push(
         fallback === undefined ? { name, type } : { name, type, default: fallback },
       )
+    }
+    for (const name of replaced) {
+      const count = names.get(name) as number
+      if (count === 1) names.delete(name)
+      else names.set(name, count - 1)
     }
   }
 
@@ -314,9 +324,10 @@ class GexfReader {
         assign(target, declaration.name, parsed ?? text)
       }
     }
-    for (const declaration of declared.values()) {
-      if (declaration.fallback !== undefined && !Object.hasOwn(target, declaration.name)) {
-        assign(target, declaration.name, declaration.fallback)
+    this.defaults[kind] ??= [...declared.values()].filter((item) => item.fallback !== undefined)
+    for (const declaration of this.defaults[kind]) {
+      if (!Object.hasOwn(target, declaration.name)) {
+        assign(target, declaration.name, declaration.fallback as AttributeValue)
       }
     }
   }
