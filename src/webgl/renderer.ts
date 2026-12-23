@@ -37,6 +37,7 @@ import { BufferCopies } from './buffer-copies'
 import { createBundlePass } from './bundle-pass'
 import { bundleCorners } from './bundle-shaders'
 import { readCaps, warnLimit } from './caps'
+import { DrawList } from './draw-list'
 import { EdgeCover, layerCap } from './edge-cover'
 import type { FlatDraws } from './flat-draws'
 import {
@@ -168,16 +169,16 @@ interface LensPass {
   readonly colors: WebGLUniformLocation | null
 }
 
+interface Slice {
+  readonly indices: WebGLBuffer
+  readonly location: number
+  first: number
+}
+
 function waitOf(a: number, b: number): number {
   if (a < 0) return b
   if (b < 0) return a
   return Math.min(a, b)
-}
-
-function iota(length: number): Uint32Array {
-  const values = new Uint32Array(length)
-  for (let index = 0; index < length; index++) values[index] = index
-  return values
 }
 
 export function timesShown(scene: RenderInput['scene'], used: boolean): boolean {
@@ -516,8 +517,8 @@ function createRenderer(
   const edgeCorner = arrayBuffer(cornerEdge, gl.STATIC_DRAW)
   const curveCorner = arrayBuffer(cornerCurve, gl.STATIC_DRAW)
   const labelCorner = arrayBuffer(cornerLabel, gl.STATIC_DRAW)
-  const nodeIndices = arrayBuffer(new Uint32Array(0), gl.STATIC_DRAW)
-  const edgeIndices = arrayBuffer(new Uint32Array(0), gl.STATIC_DRAW)
+  const nodeIndices = arrayBuffer(new Uint32Array(0), gl.DYNAMIC_DRAW)
+  const edgeIndices = arrayBuffer(new Uint32Array(0), gl.DYNAMIC_DRAW)
   const nodeOverlayIndices = arrayBuffer(new Uint32Array(0), gl.DYNAMIC_DRAW)
   const edgeOverlayIndices = arrayBuffer(new Uint32Array(0), gl.DYNAMIC_DRAW)
   const curveIndices = arrayBuffer(new Uint32Array(0), gl.DYNAMIC_DRAW)
@@ -589,11 +590,22 @@ function createRenderer(
     badgeField(buffer, 'badgeImage', 20, gl.UNSIGNED_INT, 2),
     badgeField(buffer, 'badgeLook', 28, gl.FLOAT, 3),
   ]
+  const slices = new Map<WebGLVertexArrayObject, Slice>()
+  const slicedArray = (
+    program: WebGLProgram,
+    corners: Attribute,
+    indices: WebGLBuffer,
+  ): WebGLVertexArrayObject => {
+    const vao = vertexArray(program, [corners, instance(indices)])
+    const location = gl.getAttribLocation(program, 'instance')
+    slices.set(vao, { indices, location, first: 0 })
+    return vao
+  }
   const vertexArrays = {
-    nodes: vertexArray(nodeProgram, [corner(nodeCorner), instance(nodeIndices)]),
+    nodes: slicedArray(nodeProgram, corner(nodeCorner), nodeIndices),
     nodeOverlay: vertexArray(nodeProgram, [corner(nodeCorner), instance(nodeOverlayIndices)]),
     containers: vertexArray(nodeProgram, [corner(nodeCorner), instance(containerIndices)]),
-    edges: vertexArray(edgeProgram, [corner(edgeCorner, 3), instance(edgeIndices)]),
+    edges: slicedArray(edgeProgram, corner(edgeCorner, 3), edgeIndices),
     edgeOverlay: vertexArray(edgeProgram, [corner(edgeCorner, 3), instance(edgeOverlayIndices)]),
     edgeHalves: vertexArray(edgeProgram, [corner(edgeCorner, 3), instance(halfIndices)]),
     badges: vertexArray(badgeProgram, badgeAttributes(badgeBuffer)),
@@ -724,7 +736,7 @@ function createRenderer(
     vertexCounts.set(program, cornerEdge.length / 3)
     bridgePass = {
       program,
-      main: vertexArray(program, [corner(edgeCorner, 3), instance(edgeIndices)]),
+      main: slicedArray(program, corner(edgeCorner, 3), edgeIndices),
       overlay: vertexArray(program, [corner(edgeCorner, 3), instance(edgeOverlayIndices)]),
       halves: vertexArray(program, [corner(edgeCorner, 3), instance(halfIndices)]),
     }
@@ -832,7 +844,8 @@ function createRenderer(
   let originX = 0
   let originY = 0
   let orderStale = true
-  let nodeDrawCount = 0
+  const nodeList = new DrawList()
+  const edgeList = new DrawList()
   let nodeOrderVersion = -1
   let contentVersion = 0
   let timeWindow: TimeFilter | null = null
@@ -980,6 +993,7 @@ function createRenderer(
 
   function packNode(nodes: NodeColumns, index: number): void {
     for (const set of labelSets) set.layer.forgetNode(index)
+    nodeList.set(index, nodes.alive[index] === 1 ? (nodes.slot[index] ?? 0) : -1)
     const at = index * 4
     const shape = nodes.shape[index] ?? 0
     const boxed = shape === boxShape
@@ -1111,6 +1125,7 @@ function createRenderer(
     const source = edges.source[index] ?? 0
     const target = edges.target[index] ?? 0
     const alive = edges.alive[index] === 1 && source < dataLimit && target < dataLimit ? 1 : 0
+    edgeList.set(index, alive === 1 ? (edges.slot[index] ?? 0) : -1)
     edgeTopology.data[at] = source
     edgeTopology.data[at + 1] = target
     edgeTopology.data[at + 2] = edges.color[index] ?? 0
@@ -1215,20 +1230,14 @@ function createRenderer(
       warnLimit('nodes', `this device draws at most ${dataLimit} nodes, the others are hidden`)
     }
     const grown = nodeTextures.map((texture) => texture.reserve(nodes.capacity)).some(Boolean)
-    const order = nodes.order
     if (nodes.capacity > nodeCapacity) {
       nodeCapacity = nodes.capacity
-      if (!order.used) {
-        arrayData(nodeIndices, iota(nodeCapacity), gl.STATIC_DRAW)
-        nodeDrawCount = Math.min(nodeCapacity, dataLimit)
-      }
+      nodeList.reserve(Math.min(nodeCapacity, dataLimit))
     }
-    if (order.used && order.version !== nodeOrderVersion) {
+    const order = nodes.order
+    const reordered = order.used && order.version !== nodeOrderVersion
+    if (reordered) {
       nodeOrderVersion = order.version
-      const list = order.list.subarray(0, order.length)
-      const drawn = nodeCapacity > dataLimit ? list.filter((index) => index < dataLimit) : list
-      arrayData(nodeIndices, drawn, gl.DYNAMIC_DRAW)
-      nodeDrawCount = drawn.length
       if (badged.size + next.states.badgedNodes.size > 1) badgesStale = true
       touch()
     }
@@ -1245,6 +1254,10 @@ function createRenderer(
         last = Math.max(last, index)
       }
     }
+    const drawn = order.used
+      ? nodeList.follow(order.list.subarray(0, order.length), reordered)
+      : nodeList.settle()
+    if (drawn) arrayData(nodeIndices, drawn, gl.DYNAMIC_DRAW)
     nodeStyle.upload(first, last)
     nodePaint.upload(first, last)
     nodeDecor.upload(first, last)
@@ -1434,7 +1447,7 @@ function createRenderer(
     }
     if (edges.capacity > edgeCapacity) {
       edgeCapacity = edges.capacity
-      arrayData(edgeIndices, iota(edgeCapacity), gl.STATIC_DRAW)
+      edgeList.reserve(Math.min(edgeCapacity, dataLimit))
     }
     let first = Number.POSITIVE_INFINITY
     let last = -1
@@ -1449,6 +1462,8 @@ function createRenderer(
         last = Math.max(last, index)
       }
     }
+    const drawn = edgeList.settle()
+    if (drawn) arrayData(edgeIndices, drawn, gl.DYNAMIC_DRAW)
     edgeTopology.upload(first, last)
     edgeStyle.upload(first, last)
     if (last >= first) {
@@ -1767,6 +1782,7 @@ function createRenderer(
     slot: number,
     overlay: number,
     vertices: number = vertexCounts.get(program) ?? 4,
+    first = 0,
   ): void {
     if (count === 0) return
     const used = endsUsed ? withEndsOf(program) : program
@@ -1787,11 +1803,26 @@ function createRenderer(
     if (location?.bridgeLook) gl.uniform2f(location.bridgeLook, bridgeShown, bridgeGap)
     if (location?.arcPiece) gl.uniform1f(location.arcPiece, arcPiece)
     if (location?.edgeHalf) gl.uniform1i(location.edgeHalf, edgeHalf)
-    if (flat?.handles(vao)) flat.draw(vao, used, vertices, count)
+    if (flat?.handles(vao)) flat.draw(vao, used, vertices, count, first)
     else {
       gl.bindVertexArray(vao)
+      const slice = slices.get(vao)
+      if (slice && slice.first !== first) {
+        slice.first = first
+        gl.bindBuffer(gl.ARRAY_BUFFER, slice.indices)
+        gl.vertexAttribIPointer(slice.location, 1, gl.UNSIGNED_INT, 0, first * 4)
+      }
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, vertices, count)
     }
+  }
+
+  function drawMark(
+    program: WebGLProgram,
+    vao: WebGLVertexArrayObject,
+    list: DrawList,
+    slot: number,
+  ): void {
+    draw(program, vao, list.count(slot), slot, 0, undefined, list.first(slot))
   }
 
   function warm(): void {
@@ -1983,14 +2014,13 @@ function createRenderer(
       const curve = curved.size > 0 ? curves() : null
       const marks = input?.scene.layers ?? []
       const label = set.layer
-      const drawMark = (mark: (typeof marks)[number]): void => {
+      const drawTilted = (mark: (typeof marks)[number]): void => {
         if (layerFilter && layerFilter[mark.kind][mark.slot] === 1) return
         if (mark.kind === 'nodes') {
-          draw(nodeProgram, vertexArrays.nodes, nodeDrawCount, mark.slot, 0)
+          drawMark(nodeProgram, vertexArrays.nodes, nodeList, mark.slot)
           return
         }
-        const count = Math.min(edgeCapacity, dataLimit)
-        draw(edgeProgram, vertexArrays.edges, count, mark.slot, 0)
+        drawMark(edgeProgram, vertexArrays.edges, edgeList, mark.slot)
         if (curve) draw(curve.program, curve.main, curved.size, mark.slot, 0)
         bundles.drawFixed(
           (program, vao, count, vertices, piece = 0) =>
@@ -2055,7 +2085,7 @@ function createRenderer(
           passHeight = height
           passKind = kind
         },
-        drawMark,
+        drawMark: drawTilted,
         drawLabels,
         drawPlaneLabels: () => {
           if (set.planes) draw(glyphProgram, set.planes, label.planeMain.count, 0, 0)
@@ -2093,9 +2123,8 @@ function createRenderer(
           gl.stencilFunc(gl.GREATER, edgeLayers, 0xff)
           gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR)
         }
-        const count = Math.min(edgeCapacity, dataLimit)
-        if (jumping) draw(bridged().program, bridged().main, count, layer.slot, 0)
-        else draw(edgeProgram, vertexArrays.edges, count, layer.slot, 0)
+        if (jumping) drawMark(bridged().program, bridged().main, edgeList, layer.slot)
+        else drawMark(edgeProgram, vertexArrays.edges, edgeList, layer.slot)
         if (curved.size > 0) {
           const pass = curves()
           draw(pass.program, pass.main, curved.size, layer.slot, 0)
@@ -2115,7 +2144,7 @@ function createRenderer(
         }
         if (edgeLayers > 0) gl.disable(gl.STENCIL_TEST)
       } else {
-        draw(nodeProgram, vertexArrays.nodes, nodeDrawCount, layer.slot, 0)
+        drawMark(nodeProgram, vertexArrays.nodes, nodeList, layer.slot)
         stencilClean = false
       }
     }

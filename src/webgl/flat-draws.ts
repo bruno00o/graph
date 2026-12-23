@@ -161,7 +161,13 @@ export class FlatDraws {
     return attributes?.every(({ buffer }) => this.#copies.buffers.has(buffer)) ?? false
   }
 
-  draw(vao: WebGLVertexArrayObject, program: WebGLProgram, vertices: number, count: number): void {
+  draw(
+    vao: WebGLVertexArrayObject,
+    program: WebGLProgram,
+    vertices: number,
+    count: number,
+    from = 0,
+  ): void {
     if (count <= 0 || vertices < 3) return
     const gl = this.#gl
     const layout = this.#layout(vao, program, vertices)
@@ -181,8 +187,8 @@ export class FlatDraws {
       for (const pointer of layout.pointers) {
         if (!pointer.perInstance) continue
         const expanded = this.#expand(pointer, vertices, true, 0, 0)
-        if (start + instances > expanded.records) return
-        this.#point(pointer, expanded.buffer, start * vertices * pointer.record)
+        if (from + start + instances > expanded.records) return
+        this.#point(pointer, expanded.buffer, (from + start) * vertices * pointer.record)
       }
       gl.drawElements(gl.TRIANGLES, instances * triangles.length, gl.UNSIGNED_INT, 0)
     }
