@@ -83,7 +83,10 @@ export interface PersistShapesOptions<
 
 /** What `persistShapes` returns. */
 export interface ShapePersistence {
-  /** Stops writing the edits of the editor. */
+  /**
+   * Stops writing the edits of the editor. With `live`, the shapes of a gesture in progress are
+   * written back as they were.
+   */
   stop(): void
 }
 
@@ -324,17 +327,14 @@ export function persistShapes<
     }
   }
 
-  let wrote = false
   const paced =
     wait === null
       ? null
       : pace(
           wait,
           () => {
-            const edits = link.current()
-            if (edits.length === 0) return
-            wrote = true
-            write(edits, false)
+            const edits = link.handOver()
+            if (edits.length > 0) write(edits, false)
           },
           liveRest,
         )
@@ -343,17 +343,12 @@ export function persistShapes<
       paced?.call()
     },
     cancelled(revert) {
-      paced?.cancel()
-      if (!wrote) return
-      wrote = false
-      write(revert(), false)
+      if (!paced) return
+      paced.cancel()
+      write(revert, false)
     },
   })
-  const unlisten = editor.on('edit', ({ edits }) => {
-    paced?.cancel()
-    wrote = false
-    write(edits, true)
-  })
+  const unlisten = editor.on('edit', ({ edits }) => write(edits, true))
   return {
     stop() {
       unlisten()

@@ -138,6 +138,261 @@ afterEach(() => {
 })
 
 describe('persistShapes', () => {
+  describe('after a live gesture', () => {
+    const box = start[0]?.geometry
+    const tri = start[1]?.geometry
+
+    function live(options: { readonly flush?: boolean } = {}) {
+      vi.useFakeTimers({ toFake: ['Date', 'performance'] })
+      const collection = zoneCollection()
+      const graph = mount(collection)
+      const editor = createShapeEditor(graph)
+      const persistence = persistShapes(editor, { collection, live: 0 })
+      const flush = () => {
+        if (options.flush !== false) dom.flushFrames()
+      }
+      const at = (id: string) => collection.get(id)?.geometry
+      const move = (from: readonly [number, number], ...to: (readonly [number, number])[]) => {
+        press(graph, from[0], from[1])
+        for (const [x, y] of to) {
+          pointer(graph, 'pointermove', x, y)
+          flush()
+        }
+      }
+      const release = (x: number, y: number) => {
+        pointer(graph, 'pointermove', x, y)
+        pointer(graph, 'pointerup', x, y)
+        flush()
+      }
+      return { collection, graph, editor, persistence, at, move, release }
+    }
+
+    it.each([true, false])('undoes and redoes a move, frames between writes: %s', (flush) => {
+      const { graph, editor, at, move, release } = live({ flush })
+      move([-200, -150], [-180, -150], [-150, -150])
+      release(-150, -150)
+      expect(at('box')).toMatchObject({ x: -200 })
+      expect(editor.store.state.canUndo).toBe(true)
+      dom.flushFrames()
+      editor.undo()
+      dom.flushFrames()
+      expect(at('box')).toEqual(box)
+      expect(editor.store.state).toMatchObject({ canUndo: false, canRedo: true, pending: [] })
+      editor.redo()
+      dom.flushFrames()
+      expect(at('box')).toMatchObject({ x: -200 })
+      editor.undo()
+      expect(at('box')).toEqual(box)
+      graph.destroy()
+    })
+
+    it('undoes one gesture after the other', () => {
+      const { graph, editor, at, move, release } = live()
+      move([-200, -150], [-180, -150], [-150, -150])
+      release(-150, -150)
+      move([-150, -150], [-130, -150], [-100, -150])
+      release(-90, -150)
+      expect(at('box')).toMatchObject({ x: -140 })
+      editor.undo()
+      dom.flushFrames()
+      expect(at('box')).toMatchObject({ x: -200 })
+      editor.undo()
+      dom.flushFrames()
+      expect(at('box')).toEqual(box)
+      editor.redo()
+      dom.flushFrames()
+      editor.redo()
+      dom.flushFrames()
+      expect(at('box')).toMatchObject({ x: -140 })
+      graph.destroy()
+    })
+
+    it.each([true, false])('keeps the history through a cancelled gesture: %s', (flush) => {
+      const { graph, editor, at, move, release } = live({ flush })
+      move([-200, -150], [-150, -150])
+      release(-150, -150)
+      dom.flushFrames()
+      move([-150, -150], [-130, -150], [-100, -150])
+      editor.cancel()
+      expect(at('box')).toMatchObject({ x: -200 })
+      dom.flushFrames()
+      expect(editor.store.state.canUndo).toBe(true)
+      editor.undo()
+      dom.flushFrames()
+      expect(at('box')).toEqual(box)
+      move([-200, -150], [-180, -150])
+      editor.cancel()
+      dom.flushFrames()
+      expect(editor.store.state.canRedo).toBe(true)
+      graph.destroy()
+    })
+
+    it('undoes a move of several shapes as one', () => {
+      const { graph, editor, at, move, release } = live()
+      graph.selection.set({ shapes: ['box', 'tri'] })
+      move([-200, -150], [-180, -150], [-150, -150])
+      release(-140, -150)
+      expect(at('tri')).not.toEqual(tri)
+      editor.undo()
+      expect([at('box'), at('tri')]).toEqual([box, tri])
+      graph.destroy()
+    })
+
+    it('undoes a resize and the move of a point', () => {
+      const { graph, editor, at, move, release } = live()
+      graph.selection.set({ shapes: ['box'] })
+      dom.flushFrames()
+      move([-150, -100], [-130, -90], [-100, -50])
+      release(-100, -50)
+      expect(at('box')).toEqual({ x: -250, y: -200, width: 150, height: 150 })
+      editor.undo()
+      dom.flushFrames()
+      expect(at('box')).toEqual(box)
+      graph.selection.set({ shapes: ['tri'] })
+      dom.flushFrames()
+      move([250, -200], [270, -210], [280, -220])
+      release(290, -230)
+      expect(at('tri')).not.toEqual(tri)
+      editor.undo()
+      dom.flushFrames()
+      expect(at('tri')).toEqual(tri)
+      editor.redo()
+      expect(at('tri')).toMatchObject({ rings: [[{}, { x: 290, y: -230 }, {}]] })
+      graph.destroy()
+    })
+
+    it('skips the undo of a shape that someone else changed after the release', () => {
+      const { collection, graph, editor, at, move, release } = live()
+      const theirs = { x: 0, y: 0, width: 10, height: 10 }
+      move([-200, -150], [-180, -150], [-150, -150])
+      release(-140, -150)
+      collection.update('box', (draft) => {
+        draft.geometry = theirs
+      })
+      dom.flushFrames()
+      expect(editor.store.state.canUndo).toBe(false)
+      editor.undo()
+      expect(at('box')).toEqual(theirs)
+      graph.destroy()
+    })
+
+    it('goes back to what someone else wrote during the gesture', () => {
+      const { collection, graph, editor, at, move, release } = live()
+      const theirs = { x: 0, y: 0, width: 10, height: 10 }
+      const write = () => {
+        collection.update('box', (draft) => {
+          draft.geometry = theirs
+        })
+        dom.flushFrames()
+      }
+      move([-200, -150], [-180, -150])
+      write()
+      pointer(graph, 'pointermove', -150, -150)
+      dom.flushFrames()
+      expect(at('box')).toMatchObject({ x: -200 })
+      release(-140, -150)
+      editor.undo()
+      dom.flushFrames()
+      expect(at('box')).toEqual(theirs)
+      move([5, 5], [20, 5])
+      collection.update('box', (draft) => {
+        draft.geometry = { x: 40, y: 40, width: 10, height: 10 }
+      })
+      dom.flushFrames()
+      editor.cancel()
+      expect(at('box')).toEqual({ x: 40, y: 40, width: 10, height: 10 })
+      graph.destroy()
+    })
+
+    it.each(['remove', 'duplicate', 'raise'] as const)(
+      'puts the shape back on cancel after the %s of another one',
+      (method) => {
+        const { graph, editor, at, move } = live()
+        move([-200, -150], [-150, -150])
+        editor[method](['tri'])
+        dom.flushFrames()
+        expect(editor.store.state.gesture?.keys).toEqual(['box'])
+        editor.cancel()
+        expect(at('box')).toEqual(box)
+        graph.destroy()
+      },
+    )
+
+    it('brings a shape removed during its own gesture back where it was', () => {
+      const { collection, graph, editor, at, move } = live()
+      move([-200, -150], [-150, -150])
+      editor.remove(['box'])
+      dom.flushFrames()
+      expect(collection.has('box')).toBe(false)
+      expect(editor.store.state.gesture).toBeNull()
+      editor.undo()
+      dom.flushFrames()
+      expect(at('box')).toEqual(box)
+      graph.destroy()
+    })
+
+    it('puts the shape back when its mark leaves the definition', () => {
+      const { graph, editor, at, move } = live()
+      move([-200, -150], [-150, -150])
+      graph.update({
+        definition: defineGraph({ marks: [], states: { saving: { opacity: 0.5 } } }),
+      } as never)
+      dom.flushFrames()
+      expect(editor.store.state.gesture).toBeNull()
+      expect(at('box')).toEqual(box)
+      graph.destroy()
+    })
+
+    it('puts the shape back when the graph goes', () => {
+      const { graph, at, move } = live()
+      move([-200, -150], [-150, -150])
+      graph.destroy()
+      expect(at('box')).toEqual(box)
+    })
+
+    it('puts the shape back when the saving stops, and again when it starts anew', () => {
+      const { collection, graph, editor, persistence, at, move } = live()
+      move([-200, -150], [-150, -150])
+      persistence.stop()
+      expect(at('box')).toEqual(box)
+      const next = persistShapes(editor, { collection, live: 0 })
+      pointer(graph, 'pointermove', -140, -150)
+      expect(at('box')).toMatchObject({ x: -190 })
+      persistence.stop()
+      expect(at('box')).toMatchObject({ x: -190 })
+      editor.cancel()
+      expect(at('box')).toEqual(box)
+      next.stop()
+      graph.destroy()
+    })
+
+    it('undoes to the start when the data answers late', async () => {
+      const collection = zoneCollection()
+      const graph = mount(collection)
+      const editor = createShapeEditor(graph)
+      persistShapes(editor, {
+        collection,
+        live: 0,
+        mutationFn: vi.fn(async ({ transaction }) => {
+          collection.utils.acceptMutations(transaction)
+        }),
+      })
+      press(graph, -200, -150)
+      for (const x of [-190, -180, -170]) {
+        pointer(graph, 'pointermove', x, -150)
+        await new Promise((resolve) => setTimeout(resolve, 5))
+        dom.flushFrames()
+      }
+      pointer(graph, 'pointerup', -170, -150)
+      dom.flushFrames()
+      await vi.waitFor(() => expect(collection.get('box')?.geometry).toMatchObject({ x: -220 }))
+      editor.undo()
+      dom.flushFrames()
+      expect(collection.get('box')?.geometry).toEqual(box)
+      graph.destroy()
+    })
+  })
+
   it('writes the outline of a moved shape, and the draft falls when the row comes back', () => {
     const collection = zoneCollection()
     const graph = mount(collection)
@@ -461,7 +716,7 @@ describe('persistShapes', () => {
     linkEditor(editor, {
       graph,
       watch: () => () => {},
-      current: () => [],
+      handOver: () => [],
       answer: () => {},
       lose: () => {},
     })

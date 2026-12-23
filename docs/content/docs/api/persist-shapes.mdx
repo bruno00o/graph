@@ -18,7 +18,7 @@ function persistShapes<
 ): ShapePersistence
 ```
 
-Listens to the `edit` event of a [shape editor](/docs/api/editor) and writes each edit into the collection: the changed fields of a changed shape, the removal of a removed one and, with `create`, the row of a new one. Returns an object whose `stop` stops writing. `pendingState` only accepts a free state of the graph of the editor, and the call throws when it is not one, when `live` is negative or NaN, and when `editor` was not made by `createShapeEditor`.
+Listens to the `edit` event of a [shape editor](/docs/api/editor) and writes each edit into the collection: the changed fields of a changed shape, the removal of a removed one and, with `create`, the row of a new one. Returns an object whose `stop` stops writing, and puts back the shapes of a `live` gesture in progress. `pendingState` only accepts a free state of the graph of the editor, and the call throws when it is not one, when `live` is negative or NaN, and when `editor` was not made by `createShapeEditor`.
 
 ## Options
 
@@ -37,7 +37,7 @@ Listens to the `edit` event of a [shape editor](/docs/api/editor) and writes eac
 - Only the fields an edit changes are assigned, so `transaction.mutations[i].changes` holds the outline and nothing else; a field that already holds the value is not written.
 - An edit whose row already holds it, as after a gesture that ends where it started, ends the wait of the editor at once.
 - A write that fails, or a mutation that rejects, emits `editlost` on the editor with the edits it carried, after TanStack DB has rolled the rows back.
-- With `live`, the shapes of a gesture are written while it runs, at most once per period, and the release is written at once. A cancelled gesture, by Escape, a second finger, a change of tool, `editor.cancel()`, the removal of one of its shapes or the end of the editor, writes the shapes back as they were. Only the edits of the release can be lost: a failed write during the gesture is followed by the next one.
+- With `live`, the shapes of a gesture are written while it runs, at most once per period, and the release is written at once. A cancelled gesture, by Escape, a second finger, a change of tool, `editor.cancel()`, the removal of one of its shapes or of its mark, or the end of the editor, writes the shapes back as they were, or as someone else wrote them since. `undo` and `redo` take a gesture as one edit, from its start to its release: the writes in between do not count as changes from elsewhere. Only the edits of the release can be lost: a failed write during the gesture is followed by the next one.
 - With `pendingState`, a shape joins that state when it is written and leaves it once its write is done or has failed.
 - An edit whose row is not in the collection is skipped, so two `persistShapes` on two collections each keep to their own rows. `mark` keeps to one mark when the keys could collide, and narrows the edits that `create` receives to the marks of that name, with the `datum` type of their items.
 - Writes that come from elsewhere never go back out: the editor emits edits for gestures and keys only.

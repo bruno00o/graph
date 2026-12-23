@@ -226,7 +226,7 @@ By default, a gesture writes once, on release: the other clients see the shape j
 persistShapes(editor, { collection: zones, live: true })
 ```
 
-Each write during the gesture costs the write itself, and the reading of the new outlines by every client, yours included, while the editor keeps drawing your shapes under the pointer. When a write takes long, as for a thousand shapes moved together, the next one waits four times as long, so that the writes take at most a fifth of the time. A cancelled gesture writes the shapes back as they were: Escape, a second finger, `editor.cancel()`, or the removal of one of its shapes.
+Each write during the gesture costs the write itself, and the reading of the new outlines by every client, yours included, while the editor keeps drawing your shapes under the pointer. When a write takes long, as for a thousand shapes moved together, the next one waits four times as long, so that the writes take at most a fifth of the time. A cancelled gesture writes the shapes back as they were, or as someone else wrote them since: Escape, a second finger, `editor.cancel()`, the removal of one of its shapes or of its mark, or the `stop` of `persistShapes`. Undo treats the gesture as one edit: it goes back to where the shapes were before the gesture, whatever was written on the way.
 
 ### Two people on one shape
 
