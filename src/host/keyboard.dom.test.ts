@@ -190,4 +190,89 @@ describe('keyboard and focus', () => {
     expect({ themes, palettes }).toEqual(before)
     graph.destroy()
   })
+
+  const outlined = (graph: GraphInstance) =>
+    graph.element.style.outline.includes('--graph-focus-ring')
+  const spoken = (graph: GraphInstance) =>
+    graph.element.querySelector('[aria-live]')?.textContent ?? null
+
+  it('outlines the graph again once Escape leaves no node focused', () => {
+    const graph = mount()
+    graph.focus.set({ kind: 'node', key: 'a' })
+    expect(outlined(graph)).toBe(false)
+    expect(spoken(graph)).not.toBe('')
+    press(graph, 'Escape')
+    expect(graph.focus.get()).toBeNull()
+    expect(outlined(graph)).toBe(true)
+    expect(spoken(graph)).toBe('')
+    press(graph, 'ArrowRight')
+    expect(graph.focus.get()).not.toBeNull()
+    expect(outlined(graph)).toBe(false)
+    graph.destroy()
+  })
+
+  it('outlines the graph again when the focused node leaves the data or hides', () => {
+    const graph = mount()
+    const define = (kept: readonly Item[]) =>
+      defineGraph({
+        marks: [nodes<Item>(kept, { x: 'x', y: 'y' })],
+        states: { away: { hide: true } },
+      })
+    const seen: (string | null)[] = []
+    graph.update({ definition: define(items) })
+    graph.on('focuschange', ({ target }) => seen.push(target ? String(target.key) : null))
+    graph.focus.set({ kind: 'node', key: 'a' })
+    graph.update({ definition: define(items.filter((item) => item.id !== 'a')) })
+    dom.flushFrames()
+    expect(graph.focus.get()).toBeNull()
+    expect(outlined(graph)).toBe(true)
+    expect(spoken(graph)).toBe('')
+    graph.focus.set({ kind: 'node', key: 'b' })
+    expect(outlined(graph)).toBe(false)
+    graph.states.set('away' as never, { nodes: ['b'] })
+    dom.flushFrames()
+    expect(graph.focus.get()).toBeNull()
+    expect(outlined(graph)).toBe(true)
+    expect(seen).toEqual(['a', null, 'b', null])
+    graph.destroy()
+  })
+
+  it('shows no outline after a press of the pointer, nor once the page focus is elsewhere', () => {
+    const graph = mount()
+    const elsewhere = document.createElement('button')
+    document.body.append(elsewhere)
+    const canvas = graph.element.querySelector('canvas') as HTMLCanvasElement
+    const click = () => {
+      for (const type of ['pointerdown', 'pointerup']) {
+        canvas.dispatchEvent(
+          new PointerEvent(type, { bubbles: true, pointerId: 1, clientX: 5, clientY: 5 }),
+        )
+      }
+    }
+    graph.focus.set({ kind: 'node', key: 'a' })
+    click()
+    expect(graph.focus.get()).toBeNull()
+    expect(outlined(graph)).toBe(false)
+    graph.focus.set({ kind: 'node', key: 'a' })
+    press(graph, 'Escape')
+    expect(outlined(graph)).toBe(true)
+    click()
+    expect(outlined(graph)).toBe(false)
+    graph.focus.set({ kind: 'node', key: 'a' })
+    elsewhere.focus()
+    expect(graph.focus.get()).toBeNull()
+    expect(outlined(graph)).toBe(false)
+    expect(spoken(graph)).toBe('')
+    graph.destroy()
+  })
+
+  it('shows no outline with the keyboard off', () => {
+    const graph = mount({ keyboard: false })
+    graph.element.tabIndex = 0
+    graph.element.focus()
+    graph.focus.set({ kind: 'node', key: 'a' })
+    graph.focus.set(null)
+    expect(outlined(graph)).toBe(false)
+    graph.destroy()
+  })
 })

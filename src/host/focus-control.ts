@@ -118,7 +118,22 @@ export class FocusControl {
     }
   }
 
+  #holdsPageFocus(): boolean {
+    const element = this.#source.element
+    const root = element.getRootNode() as Partial<DocumentOrShadowRoot>
+    return root.activeElement === element
+  }
+
   set(next: GraphTarget | null, follow: ViewCause | null = null): void {
+    this.#change(next, follow, focusOutline)
+  }
+
+  release(): void {
+    this.setRing('none')
+    this.#change(null, null, 'none')
+  }
+
+  #change(next: GraphTarget | null, follow: ViewCause | null, ring: string): void {
     const source = this.#source
     if (sameTarget(source.state().focused, next)) return
     source.registry.set('focused', next ? { [kindOf[next.kind]]: [next.key] } : {})
@@ -128,6 +143,9 @@ export class FocusControl {
       this.setRing('none')
       this.#announce(this.#labelOf(next))
       if (follow) this.#reveal(next, follow)
+    } else if (!source.state().focused) {
+      source.announcer.textContent = ''
+      if (source.definition().interaction.keyboard && this.#holdsPageFocus()) this.setRing(ring)
     }
     source.emitter.emit('focuschange', { target: next })
     source.request()
@@ -194,11 +212,8 @@ export class FocusControl {
   }
 
   readonly onBlur = (): void => {
-    this.setRing('none')
-    const current = this.#source.state().focused
-    if (!current) return
-    this.remembered = current
-    this.set(null)
+    this.remembered = this.#source.state().focused ?? this.remembered
+    this.release()
   }
 
   applyKeyboard(): void {
