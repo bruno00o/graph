@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.12.0](https://github.com/bruno00o/graph/compare/1.11.0...1.12.0) (2026-12-24)
+
+
+### Features
+
+* join and order right-to-left text in labels ([#481](https://github.com/bruno00o/graph/issues/481)) ([c3d9965](https://github.com/bruno00o/graph/commit/c3d996588c716c65851b07810ea55d862b609f5e))
+
+
+### Bug Fixes
+
+* draw split accents and composed emoji as one character in labels ([#480](https://github.com/bruno00o/graph/issues/480)) ([5940a54](https://github.com/bruno00o/graph/commit/5940a54f2c821ed485872a84f632a676d6041ab2))
+* keep right-to-left labels on their side in a rasterized svg ([#483](https://github.com/bruno00o/graph/issues/483)) ([f804adb](https://github.com/bruno00o/graph/commit/f804adbae3f0ec990c6d642bc87ac6c3c906c181))
+
 ## [1.11.0](https://github.com/bruno00o/graph/compare/1.10.0...1.11.0) (2026-12-23)
 
 
