@@ -1,6 +1,11 @@
 import { describe, expectTypeOf, it } from 'vitest'
 import type { AgentQueryOptions, AgentSnapshotOptions, GraphAgentOptions } from './agent'
-import type { AnalysisOptions, ComponentsOptions, NodeRankOptions } from './analysis'
+import type {
+  AnalysisOptions,
+  CommunitiesOptions,
+  ComponentsOptions,
+  NodeRankOptions,
+} from './analysis'
 import type { DensityBundlingOptions } from './bundling'
 import type {
   ZoomClusterEdgeOptions,
@@ -234,6 +239,7 @@ interface Inputs {
   Badges: NonNullable<NodeOptions<Item>['badges']>
   BridgeOptions: BridgeOptions
   ColorScale: ColorScale
+  CommunitiesOptions: CommunitiesOptions<Marks>
   ComponentsOptions: ComponentsOptions<Marks>
   ContainerOptions: ContainerOptions<Item>
   CreateGraphOptions: CreateGraphOptions<'muted', Marks>

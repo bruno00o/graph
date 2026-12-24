@@ -12,14 +12,16 @@ import type {
   PathFinder,
   PathWeight,
 } from '../types'
+import { denseCommunities } from './communities'
 import { strongComponents, weakComponents } from './components'
 import { coreNumbers } from './cores'
 import { buildWorking } from './graph'
+import { earlierPlaces, keptPlaces, startOf } from './previous'
 import { powerRank } from './rank'
 
 /**
- * Options of `components`, `cores` and `nodeRank`. `M` is the union of the marks, whose items the
- * functions read.
+ * Options of `components`, `communities`, `cores` and `nodeRank`. `M` is the union of the marks,
+ * whose items the functions read.
  */
 export interface AnalysisOptions<M extends Mark = Mark> {
   /** Nodes the measure may take: a function of the item and the key. */
@@ -45,6 +47,28 @@ export interface ComponentsOptions<M extends Mark = Mark> extends AnalysisOption
    * @default 'both'
    */
   readonly direction?: Extract<PathDirection, 'both' | 'forward'> | undefined
+}
+
+/** Options of `communities`. `M` is the union of the marks, whose items the options read. */
+export interface CommunitiesOptions<M extends Mark = Mark> extends AnalysisOptions<M> {
+  /**
+   * Weight of an edge: a field or a function of its item. The heavier the edge, the more it holds
+   * its two nodes together. An edge that weighs 0 or has no finite weight is left out, and a
+   * negative weight throws a `RangeError`. Without it, every edge weighs 1.
+   */
+  readonly weight?: PathWeight<EdgeDatum<M>> | undefined
+  /**
+   * How fine the communities are, greater than 0: more and smaller communities above 1, fewer and
+   * larger ones below.
+   * @default 1
+   */
+  readonly resolution?: number | undefined
+  /**
+   * An earlier result to start from, of this graph or of another one with the same keys. Fewer
+   * nodes change community after a small change of the data, and a community keeps the index of
+   * the earlier one it shares the most nodes with, so colors read from the index stay.
+   */
+  readonly previous?: GraphCommunities | undefined
 }
 
 /** Options of `nodeRank`. `M` is the union of the marks, whose items the options read. */
@@ -91,6 +115,26 @@ export interface GraphComponents {
   of(key: Key): number
 }
 
+/** Communities of a graph, found by `communities`. The direction of the edges is ignored. */
+export interface GraphCommunities {
+  /** Number of communities. */
+  readonly count: number
+  /**
+   * Keys of the nodes of each community, in order of arrival. The largest communities come first,
+   * then by order of arrival of their first node; with `previous`, the communities found again
+   * keep their index and the others take the free ones, the largest first.
+   */
+  readonly groups: readonly (readonly Key[])[]
+  /**
+   * How much the edges stay inside the communities: the share of the edge weight inside them,
+   * less `resolution` times the share expected if the edges fell at random. Near 0 when the graph
+   * has no clear communities, at most 1.
+   */
+  readonly modularity: number
+  /** Index of the community of a node in `groups`, or -1 for an unknown or left-out key. */
+  of(key: Key): number
+}
+
 /** k-core decomposition of a graph, found by `cores`. The direction of the edges is ignored. */
 export interface GraphCores {
   /** Highest core number, 0 when no node has a core. */
@@ -115,9 +159,18 @@ export interface GraphNodeRank {
 
 const emptyKeys: readonly Key[] = Object.freeze([])
 
+const previousOnly: ReadonlySet<string> = new Set(['previous'])
+
 const noComponents: GraphComponents = Object.freeze({
   count: 0,
   groups: Object.freeze([]),
+  of: () => -1,
+})
+
+const noCommunities: GraphCommunities = Object.freeze({
+  count: 0,
+  groups: Object.freeze([]),
+  modularity: 0,
   of: () => -1,
 })
 
@@ -137,6 +190,10 @@ const noRank: GraphNodeRank = Object.freeze({
 const componentsCache = new WeakMap<
   object,
   { stamp: number; options: object; result: GraphComponents }
+>()
+const communitiesCache = new WeakMap<
+  object,
+  { stamp: number; options: CommunitiesOptions<never>; result: GraphCommunities }
 >()
 const coresCache = new WeakMap<object, { stamp: number; options: object; result: GraphCores }>()
 const rankCache = new WeakMap<object, { stamp: number; options: object; result: GraphNodeRank }>()
@@ -186,8 +243,9 @@ function edgeFilterOf<M extends Mark>(
 }
 
 function weightOf<M extends Mark>(
+  caller: string,
   adjacency: Adjacency,
-  options: NodeRankOptions<M>,
+  options: { readonly weight?: PathWeight<EdgeDatum<M>> | undefined },
 ): ((id: number) => number) | null {
   if (options.weight === undefined) return null
   const read = toAccessor<unknown, unknown>(options.weight as PathWeight<unknown>)
@@ -196,7 +254,7 @@ function weightOf<M extends Mark>(
     if (!record) return Number.NaN
     const value = read(record.datum)
     if (typeof value !== 'number' || !Number.isFinite(value)) return Number.NaN
-    if (value < 0) throw new RangeError('nodeRank: an edge weight is negative')
+    if (value < 0) throw new RangeError(`${caller}: an edge weight is negative`)
     return value
   }
 }
@@ -208,6 +266,36 @@ function placeOf(pos: Int32Array, keys: readonly Key[], model: GraphModel, key: 
   const at = record.index
   const p = at < pos.length ? (pos[at] ?? -1) : -1
   return p >= 0 && keys[p] === key ? p : -1
+}
+
+function rankedBySize(partOf: Int32Array, count: number): Int32Array {
+  const sizes = new Int32Array(count)
+  const first = new Int32Array(count).fill(-1)
+  for (let p = 0; p < partOf.length; p++) {
+    const c = partOf[p] ?? 0
+    sizes[c] = (sizes[c] ?? 0) + 1
+    if ((first[c] ?? -1) < 0) first[c] = p
+  }
+  const ids = Array.from({ length: count }, (_, at) => at)
+  ids.sort((a, b) => (sizes[b] ?? 0) - (sizes[a] ?? 0) || (first[a] ?? 0) - (first[b] ?? 0))
+  const place = new Int32Array(count)
+  ids.forEach((c, at) => {
+    place[c] = at
+  })
+  return place
+}
+
+function groupsOf(
+  keysOf: readonly Key[],
+  partOf: Int32Array,
+  place: Int32Array,
+): readonly (readonly Key[])[] {
+  const groups: Key[][] = Array.from(place, () => [])
+  keysOf.forEach((key, p) => {
+    groups[place[partOf[p] ?? 0] ?? 0]?.push(key)
+  })
+  for (const group of groups) frozen(group)
+  return frozen(groups)
 }
 
 function sourceOf(caller: string, target: object): PathSource {
@@ -259,37 +347,77 @@ export function components<S extends string, M extends Mark>(
     true,
   )
   const found = directed ? strongComponents(working) : weakComponents(working)
-  const sizes = new Int32Array(found.count)
-  const first = new Int32Array(found.count).fill(-1)
-  for (let p = 0; p < working.count; p++) {
-    const c = found.compOf[p] ?? 0
-    sizes[c] = (sizes[c] ?? 0) + 1
-    if ((first[c] ?? -1) < 0) first[c] = p
-  }
-  const ids = Array.from({ length: found.count }, (_, at) => at)
-  ids.sort((a, b) => (sizes[b] ?? 0) - (sizes[a] ?? 0) || (first[a] ?? 0) - (first[b] ?? 0))
-  const rankOf = new Int32Array(found.count)
-  ids.forEach((c, at) => {
-    rankOf[c] = at
-  })
-  const place = new Int32Array(working.count)
   const keysOf = Array.from(working.nodeIndexOf, (index) => nodeKey(model, index))
-  const buckets: Key[][] = ids.map(() => [])
-  for (let p = 0; p < working.count; p++) {
-    const at = rankOf[found.compOf[p] ?? 0] ?? 0
-    place[p] = at
-    buckets[at]?.push(keysOf[p] as Key)
-  }
+  const place = rankedBySize(found.compOf, found.count)
   const pos = working.pos
   const result: GraphComponents = frozen({
     count: found.count,
-    groups: frozen(buckets.map((bucket) => frozen(bucket))),
+    groups: groupsOf(keysOf, found.compOf, place),
     of: (key: Key): number => {
       const p = placeOf(pos, keysOf, model, key)
-      return p < 0 ? -1 : (place[p] ?? -1)
+      return p < 0 ? -1 : (place[found.compOf[p] ?? 0] ?? -1)
     },
   })
   if (!options.visible) componentsCache.set(target, { stamp, options, result })
+  return result
+}
+
+/**
+ * Communities of a graph or a path finder: groups of nodes with more edges between them than
+ * edges at random would give, found by raising the modularity. Every node is in one community, a
+ * node without an edge is alone in its own, and a path inside a community joins any two of its
+ * nodes. The direction of the edges is ignored, a loop counts for nothing, and parallel edges add
+ * up. Many divisions of a graph are nearly as good as each other: this one is a good one, the same
+ * on every call for the same data in the same order.
+ *
+ * The result is frozen. The same object comes back while the previous call on this graph had equal
+ * options and the data did not change, also when `previous` is that object; a function written
+ * inline in the options is never equal. On a destroyed graph or finder, the empty frozen result.
+ */
+export function communities<S extends string, M extends Mark>(
+  target: GraphCore<S, M> | PathFinder<M>,
+  options: CommunitiesOptions<M> = {},
+): GraphCommunities {
+  const source = sourceOf('communities', target)
+  if (source.destroyed()) return noCommunities
+  const resolution = resolutionOf(options.resolution)
+  const { previous } = options
+  source.prepare()
+  const stamp = source.stamp()
+  if (!options.visible) {
+    const cached = communitiesCache.get(target)
+    if (
+      cached !== undefined &&
+      cached.stamp === stamp &&
+      (previous === cached.options.previous || previous === cached.result) &&
+      sameOptions(cached.options, options, previousOnly)
+    ) {
+      return cached.result
+    }
+  }
+  const { model } = source
+  const adjacency = model.adjacency()
+  const nodeOk = nodeFilterOf(source, options)
+  const edgeOk = edgeFilterOf(adjacency, source, options)
+  const read = weightOf('communities', adjacency, options)
+  const weight = read && ((id: number): number => read(id) || Number.NaN)
+  const working = buildWorking(source, options.visible === true, nodeOk, edgeOk, weight, 0, false)
+  const keysOf = Array.from(working.nodeIndexOf, (index) => nodeKey(model, index))
+  const before = previous ? earlierPlaces(keysOf, previous.groups) : null
+  const found = denseCommunities(working, resolution, before && startOf(before))
+  const ranked = rankedBySize(found.of, found.count)
+  const place = before ? keptPlaces(found.of, ranked, before) : ranked
+  const pos = working.pos
+  const result: GraphCommunities = frozen({
+    count: found.count,
+    groups: groupsOf(keysOf, found.of, place),
+    modularity: found.modularity,
+    of: (key: Key): number => {
+      const p = placeOf(pos, keysOf, model, key)
+      return p < 0 ? -1 : (place[found.of[p] ?? 0] ?? -1)
+    },
+  })
+  if (!options.visible) communitiesCache.set(target, { stamp, options, result })
   return result
 }
 
@@ -375,7 +503,7 @@ export function nodeRank<S extends string, M extends Mark>(
   const adjacency = model.adjacency()
   const nodeOk = nodeFilterOf(source, options)
   const edgeOk = edgeFilterOf(adjacency, source, options)
-  const weight = weightOf(adjacency, options)
+  const weight = weightOf('nodeRank', adjacency, options)
   const working = buildWorking(
     source,
     options.visible === true,
@@ -410,6 +538,14 @@ export function nodeRank<S extends string, M extends Mark>(
   })
   if (!options.visible) rankCache.set(target, { stamp, options, result })
   return result
+}
+
+function resolutionOf(resolution: number | undefined): number {
+  const value = resolution ?? 1
+  if (!(value > 0 && Number.isFinite(value))) {
+    throw new RangeError('communities: resolution must be a finite number greater than 0')
+  }
+  return value
 }
 
 function rankDirectionOf(direction: PathDirection | undefined): -1 | 0 | 1 {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defineGraph } from '../define-graph'
 import { createGraph } from '../headless'
 import { edges, nodes } from '../marks'
-import { components, cores, nodeRank } from './index'
+import { communities, components, cores, nodeRank } from './index'
 
 interface Item {
   readonly id: string
@@ -22,7 +22,7 @@ const links: Link[] = [
   { id: 'ca', from: 'c', to: 'a' },
 ]
 
-describe('components, cores and node rank on a graph without a page', () => {
+describe('the measures of a graph without a page', () => {
   it('runs on a createGraph graph, and empties after destroy', () => {
     const graph = createGraph({
       definition: defineGraph({
@@ -40,8 +40,12 @@ describe('components, cores and node rank on a graph without a page', () => {
     expect(rank.top(1)).toEqual(['a'])
     expect(rank.converged).toBe(true)
     expect(nodeRank(graph)).toBe(rank)
+    const dense = communities(graph)
+    expect([dense.groups, dense.of('d')]).toEqual([[['a', 'b', 'c'], ['d']], 1])
+    expect(communities(graph)).toBe(dense)
     graph.destroy()
     expect(components(graph).count).toBe(0)
+    expect(communities(graph).count).toBe(0)
     expect(cores(graph).max).toBe(0)
     expect(nodeRank(graph).of('a')).toBe(0)
   })
