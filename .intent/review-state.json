@@ -3,9 +3,9 @@
   "baseline": "651f9b710b92a59b04c2b3fd7b84c1be53f8a920",
   "items": {
     "skill:skills/core/SKILL.md": {
-      "fingerprint": "4e22090d25a82977bc495ce137ccbf050659a53b755cb112b2f3914c9e8e07de",
+      "fingerprint": "d0051b8d379f73319926948ef6c2fc992b1b9b042a3435dacb611d36c6a29064",
       "snapshot": {
-        "docs/content/docs/(guide)/browser-support.mdx": "97762a1b00bdf914332562346847ee29a0739a85ffbbb5a2468a658af474b8b1",
+        "docs/content/docs/(guide)/browser-support.mdx": "dc18df2d602b3e77339e6d3fbd0ac87e65da941c4ab09e9a54ad282b570ca5e4",
         "docs/content/docs/(guide)/data.mdx": "ad248544feb3d6ca484081417e60dd4e703ddfd22b452f95dabd1613b75644b0",
         "docs/content/docs/(guide)/installation.mdx": "ff2f10110ac0bd780ff4e99afd55dd4d3a248857ef02db4f4f9252c3945cbdda",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
@@ -39,12 +39,11 @@
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
       "outcome": "no-change",
-      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
+      "reason": "The browser support page only adds how right-to-left lines fill the label texture; the skill says nothing about it.",
       "evidence": [
-        "skills/core/SKILL.md",
-        "src/types.ts"
+        "docs/content/docs/(guide)/browser-support.mdx"
       ]
     },
     "skill:skills/react/SKILL.md": {
@@ -70,14 +69,14 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "bc349d4d09d6b4e922600cffb30e127a497e7015e9dbb069ba990d0eb87409bf",
+      "fingerprint": "8db940d2221f4e6565d7a0c8fe5e933e258544d8d731d9082e93602973881a02",
       "snapshot": {
         "_artifacts/domain_map.yaml": "dfe916959f9e2d160fb25befc41fe3254e6331863bd05a70e4e754b701476c6d",
         "_artifacts/skill_spec.md": "0fdd28e3a17a0cdaf6e3e33a073d2637dbedef679233e80c3ffaad5c37c89438",
         "_artifacts/skill_tree.yaml": "d1d4ca975c65d1640caab7c2204600177da4823814b4ddaf7502592a22091794",
         "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
         "docs/content/docs/(guide)/analysis.mdx": "43806fae9759edda6ac67efb7235e6609260d9f61012479d7a230fc9f8e882a4",
-        "docs/content/docs/(guide)/browser-support.mdx": "97762a1b00bdf914332562346847ee29a0739a85ffbbb5a2468a658af474b8b1",
+        "docs/content/docs/(guide)/browser-support.mdx": "dc18df2d602b3e77339e6d3fbd0ac87e65da941c4ab09e9a54ad282b570ca5e4",
         "docs/content/docs/(guide)/bundling.mdx": "b98a693a62698edf35ecda879a7b19e8660318b4027b7aa10c8c62ef164de5d9",
         "docs/content/docs/(guide)/cypher.mdx": "28358088adf95d4075fa90b91a9d44e62cc7fe17a057cbf87a4f7c9545871ca8",
         "docs/content/docs/(guide)/data.mdx": "ad248544feb3d6ca484081417e60dd4e703ddfd22b452f95dabd1613b75644b0",
@@ -90,8 +89,8 @@
         "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
         "docs/content/docs/(guide)/installation.mdx": "ff2f10110ac0bd780ff4e99afd55dd4d3a248857ef02db4f4f9252c3945cbdda",
         "docs/content/docs/(guide)/interaction.mdx": "cef15b83d31eb3b7c227c3767d1914172e4a9ba090e571484c8a8f6074c44a2d",
-        "docs/content/docs/(guide)/labels.mdx": "04854fecf1fced53c7f68830a98a48f06bd174b6dc4b0e32528ff0c68d96a946",
-        "docs/content/docs/(guide)/layout.mdx": "b2075c66d875c969ff5e19f94fc8763f4dd9f4d9ec351c5022b9cbafb19c2b15",
+        "docs/content/docs/(guide)/labels.mdx": "0fd5bb10c2152dbd0eedad074350e184463c8eaf10677e3e1a9b2f83a6c6245f",
+        "docs/content/docs/(guide)/layout.mdx": "869a83ac4e44f39054a9a25628f13e6f889ddc75b8cf5fa35f49c017c616b66a",
         "docs/content/docs/(guide)/lens.mdx": "175c2f78a9f174344d13cdc9b2383b50a40ecf65d00e189995182503676eaf5a",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
@@ -152,7 +151,7 @@
         "docs/content/docs/api/persist-positions.mdx": "b8a7ae1b99fc4bdb89ed470e60d3c934b7022e427018343e1767c65b15680cec",
         "docs/content/docs/api/persist-shapes.mdx": "7a2cc7d740bc1e48ca101cf2355e2e5e98ac971dac408ab2a89ffd8015a43ebc",
         "docs/content/docs/api/preview.mdx": "996c4f0957dae287696f962cfd42263d6f5d5d52d66462b155127587e8858c88",
-        "docs/content/docs/api/read-font.mdx": "7f390c894bff244d66ad6016fce0b66cef6b327e21a5471b03424c3370728949",
+        "docs/content/docs/api/read-font.mdx": "1ced430bd5aa30259f58677fd87208653d473ff55dc3d97cae08ba0a8070eb16",
         "docs/content/docs/api/routing.mdx": "d24ae8bbeaf2cc8e8eef1633f70c1c2a76f51ef0502537b2e3d27a8d7e92582d",
         "docs/content/docs/api/shape-editor.mdx": "d7d684e32140a332799b307b489cdee76666611d2a342cdadd828aad9efaccf4",
         "docs/content/docs/api/shapes.mdx": "b2b3aac8da52ff84dc435c33786248de7f6bd82ad6474902f8899fa229663472",
@@ -191,12 +190,12 @@
         "skills/groups/references/windowed-aggregates.md": "87e20bad837d2e7a15c185c2a00c06db098e9351db149a3f47832092fe876586",
         "skills/headless/SKILL.md": "4687c61cfece43638527bbcb465c7db7cf965ce5ad9f684cd13b5bd2571721d0",
         "skills/headless/references/extracts-at-scale.md": "33255a68c845452435737e793be51e9b2cae1118a6fd3cbf85e98d2ee728fb49",
-        "skills/headless/references/fonts.md": "7d64e3803d53b7ba0d4f2cdb121b8f963d7cefe9d14e12c2a7aa24926538efff",
+        "skills/headless/references/fonts.md": "6e3f773b9545fcec98b50312ba9183e3b33979c1bdc88eaf4a2e55708b6e05e1",
         "skills/interaction/SKILL.md": "17de56ac4720fa92a47d7d8b3900ae62700d515a17896486407dbd3e133b5d12",
         "skills/interaction/references/elastic-drag.md": "0b44c9207c5b6b347fa858aa705ee565d6c4430261731b9671157b699d3748d3",
         "skills/interaction/references/keyboard.md": "faf8dd5a8b2137e7aab960e5e83e87a5d205d080590b39bc78b923aa630b5c00",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
-        "skills/layouts/SKILL.md": "bc38bf881aeb3a5b16c47e1978dec37406321d0962a3bdae383c37148908fc8c",
+        "skills/layouts/SKILL.md": "9c1a16ca5cf61a359476f702b9fdee2faefced4e181bb1849ed8480bc1df847f",
         "skills/layouts/references/chains.md": "006a575df80e6d83503f220b4b0f88e17936507d51e8fbc66d276fe8459005a3",
         "skills/layouts/references/custom-layout.md": "c1818b426cec177c6cc2fb998bc4bec5751ca71a54d9d3211f108d0f364dfe4f",
         "skills/layouts/references/group-layouts.md": "728340b5fe471f3d7075b0495c216aa2db8e2b374238c3eae66a83202a61605a",
@@ -213,7 +212,7 @@
         "skills/shapes/SKILL.md": "dbe03b641166f9fdb0d7c03c93680d1f63f375490e69fa46a2a76ca7b0d71d93",
         "skills/shapes/references/labels-and-pins.md": "6f214a7c81bd74f084ccf13d8c5b8827d0e5ad1490ee390f53db23172f810908",
         "skills/shapes/references/maps.md": "ac10b56a60427e4e941c8eba1d65e7e97fb30f6b7edde45d6d9b6e7aa06af9bd",
-        "skills/styling/SKILL.md": "dfa47c2616201f8f3ba3adaa0cfdfb3ca7f094a103373bcbbb49a51725d23318",
+        "skills/styling/SKILL.md": "d3d6fc12f9ef9f40a511a1514419f3dda19a2d3c34203743cc60fc3c472cfc7e",
         "skills/styling/references/partly-in-a-state.md": "9d71bc9c2dff51dcaa1c5748e5c0afdfefd74ddcec7dde2f0759d79db145d5c7",
         "skills/styling/references/restyle-a-few-elements.md": "0084b039ca0bf44b31e6a4658180f9c6531a4992df8b950f49cd8e1bf0e63483",
         "skills/styling/references/state-badges-and-size-scale.md": "f8ebc47300a93a8d7819ebf71619fd9090784e8266b06de5675487980f19cde1",
@@ -302,8 +301,8 @@
         "src/headless/colors.ts": "5ce33e239a7ddb0ec3b1ad693d5a5c3466318027395c2217656148ead0ff90d2",
         "src/headless/index.ts": "1705effc8c8944f88a2687c2702c50ef3cdd4dbcf6dd6927823fe58b69401686",
         "src/headless/page.ts": "672c7360ed7f77b0a42d430bb0e3c671fdf222aae8023d20927638079ada2f57",
-        "src/headless/read-font.ts": "4ffffdb7317d1cc8708e7504df459a9b3235c30d3cfafc8c742b834f7c3c0cd0",
-        "src/headless/text-estimate.ts": "5d4fc7b8aa1915c40b0f9b51c3d750d512a12b94ac5ead099c07a7f3bbe660cb",
+        "src/headless/read-font.ts": "a28bbe20b7fc1625fe14119c30a8d6fde04cde20aeb7c8a4358a04fe05dbc40b",
+        "src/headless/text-estimate.ts": "cde24043d2eab930b442fa45ddee6c6eb62738d0b672f8cf0c94695e1476d859",
         "src/history/index.ts": "9985c809809a3812e94c3a3ccf4f7e762957f2c73a4b6609b93ecd59befbe5a0",
         "src/history/presence.ts": "a7d46e8c3afa1ede44a1c226919fcfc33c8424e67c90436cc0b8a4e418062207",
         "src/host/anchors.ts": "a7316dccbd620427131ac3a6b0d83387ebe01228a26318578f758eb0e6c44076",
@@ -382,12 +381,13 @@
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
-      "outcome": "updated",
-      "reason": "Two mistakes of the domain map corrected: an instant layout is not incremental, and folding does not lay out again (PR 477). No new skill or reference.",
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
+      "outcome": "no-change",
+      "reason": "No skill, reference, description or failure mode added or removed.",
       "evidence": [
         "_artifacts/domain_map.yaml",
-        "_artifacts/skill_spec.md"
+        "_artifacts/skill_spec.md",
+        "_artifacts/skill_tree.yaml"
       ]
     },
     "source:docs/content/docs/(guide)/agent-skills.mdx": {
@@ -432,10 +432,10 @@
       ]
     },
     "skill:skills/edges/SKILL.md": {
-      "fingerprint": "32615f764965dd9d1af1ca4f17dba4e2c47bddb4e0a627b8829c3d1ab1d1660f",
+      "fingerprint": "8316c205090a7e7c582655fd10eac0742bed087e32fa63c9c4efb3c7fc37a204",
       "snapshot": {
         "docs/content/docs/(guide)/bundling.mdx": "b98a693a62698edf35ecda879a7b19e8660318b4027b7aa10c8c62ef164de5d9",
-        "docs/content/docs/(guide)/labels.mdx": "04854fecf1fced53c7f68830a98a48f06bd174b6dc4b0e32528ff0c68d96a946",
+        "docs/content/docs/(guide)/labels.mdx": "0fd5bb10c2152dbd0eedad074350e184463c8eaf10677e3e1a9b2f83a6c6245f",
         "docs/content/docs/(guide)/marks.mdx": "42a7715a96fa6a1e305bc8be5f6faf73c58a96dd1cb45d1e32d1ab6e91de27bd",
         "docs/content/docs/(guide)/routing.mdx": "cb282ec8d9a73469ed426f6a73d4867aa70963e9c2aa6306fbb5a997d4ea5eb4",
         "docs/content/docs/api/bundling.mdx": "da6d79979c997144343299a7a5083996fd91f383d8949973c3caf4d3cafcddf7",
@@ -453,12 +453,11 @@
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
       "outcome": "no-change",
-      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
+      "reason": "Edge labels keep their options, placement and limits; the labels page adds accents, emoji and right-to-left text, covered by the styling skill.",
       "evidence": [
-        "skills/edges/SKILL.md",
-        "src/types.ts"
+        "docs/content/docs/(guide)/labels.mdx"
       ]
     },
     "skill:skills/export/SKILL.md": {
@@ -575,14 +574,14 @@
       ]
     },
     "skill:skills/layouts/SKILL.md": {
-      "fingerprint": "b945abb7f052cf28b244047a7e1960d944518e3a2cf01f4c724601cc1556246a",
+      "fingerprint": "deca69cc0dbe84602cde2958d7019019b689c2cf5a2e3fdfa882aa4ba1efd388",
       "snapshot": {
-        "docs/content/docs/(guide)/layout.mdx": "b2075c66d875c969ff5e19f94fc8763f4dd9f4d9ec351c5022b9cbafb19c2b15",
+        "docs/content/docs/(guide)/layout.mdx": "869a83ac4e44f39054a9a25628f13e6f889ddc75b8cf5fa35f49c017c616b66a",
         "docs/content/docs/(guide)/positions.mdx": "6141455f5ca16ef0f89bd676f6b646c39416e98efb4e780997906a34eabfd5c2",
         "docs/content/docs/api/chains.mdx": "e2ad8f72943ce3d7275c3055568bc7adcb2ab5d956e7a710e2f93cd5bc1356d6",
         "docs/content/docs/api/force.mdx": "ff6c85dd9895b88ec9cc389b746de6a99563a9aacf855440df6e52ebae15b037",
         "docs/content/docs/api/layouts.mdx": "d511ae74643f6752885bf1f0974aeb090b077e974fafab44181063daf8acdcc4",
-        "skills/layouts/SKILL.md": "bc38bf881aeb3a5b16c47e1978dec37406321d0962a3bdae383c37148908fc8c",
+        "skills/layouts/SKILL.md": "9c1a16ca5cf61a359476f702b9fdee2faefced4e181bb1849ed8480bc1df847f",
         "skills/layouts/references/chains.md": "006a575df80e6d83503f220b4b0f88e17936507d51e8fbc66d276fe8459005a3",
         "skills/layouts/references/custom-layout.md": "c1818b426cec177c6cc2fb998bc4bec5751ca71a54d9d3211f108d0f364dfe4f",
         "skills/layouts/references/group-layouts.md": "728340b5fe471f3d7075b0495c216aa2db8e2b374238c3eae66a83202a61605a",
@@ -606,14 +605,12 @@
         "src/layouts/scopes.ts": "2e7d90ccf753d92f1682bd5c90af14dac9b6205e662bb1a174b40c6303e19a89",
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
       "outcome": "updated",
-      "reason": "Teaches keepPositions of layers and graph.placed of a custom layout (PR 474 and 476), and which layouts move the other nodes when a group unfolds (PR 477).",
+      "reason": "keepPositions now advises folded groups of the size of the nodes, and the examples list keep nodes in place.",
       "evidence": [
         "skills/layouts/SKILL.md",
-        "skills/layouts/references/custom-layout.md",
-        "src/layouts/layers/index.ts",
-        "src/types.ts"
+        "docs/content/docs/(guide)/layout.mdx"
       ]
     },
     "skill:skills/map/SKILL.md": {
@@ -690,10 +687,10 @@
       ]
     },
     "skill:skills/styling/SKILL.md": {
-      "fingerprint": "f545f5a5d2213d43acc248756e4fc2ff93c0b7b4680fcd965c52d31e42c4d4a0",
+      "fingerprint": "b814cc0c75c4e000cd026848f5fd1251d66813535abbafc08d5f4506788d2812",
       "snapshot": {
         "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
-        "docs/content/docs/(guide)/labels.mdx": "04854fecf1fced53c7f68830a98a48f06bd174b6dc4b0e32528ff0c68d96a946",
+        "docs/content/docs/(guide)/labels.mdx": "0fd5bb10c2152dbd0eedad074350e184463c8eaf10677e3e1a9b2f83a6c6245f",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
         "docs/content/docs/(guide)/marks.mdx": "42a7715a96fa6a1e305bc8be5f6faf73c58a96dd1cb45d1e32d1ab6e91de27bd",
         "docs/content/docs/(guide)/scales.mdx": "953c8fa7e73d4a25a57abefe823325aa8c21c9252b5655b6360d953487d19bb6",
@@ -701,7 +698,7 @@
         "docs/content/docs/(guide)/theming.mdx": "a4e59716eb1ba242d16bfc5c8bfaa91870ae4c53d9b83ab02acec4fef94f395c",
         "docs/content/docs/api/nodes.mdx": "b732e89e8bdd6609e2f928ab172bb5bf1fa69be476d7d688d526c7e8d000f012",
         "docs/content/docs/api/theme-tokens.mdx": "071446aa36742ca90800556efcd9942231db689e6a431644e017b3d7650a1cdf",
-        "skills/styling/SKILL.md": "dfa47c2616201f8f3ba3adaa0cfdfb3ca7f094a103373bcbbb49a51725d23318",
+        "skills/styling/SKILL.md": "d3d6fc12f9ef9f40a511a1514419f3dda19a2d3c34203743cc60fc3c472cfc7e",
         "skills/styling/references/partly-in-a-state.md": "9d71bc9c2dff51dcaa1c5748e5c0afdfefd74ddcec7dde2f0759d79db145d5c7",
         "skills/styling/references/restyle-a-few-elements.md": "0084b039ca0bf44b31e6a4658180f9c6531a4992df8b950f49cd8e1bf0e63483",
         "skills/styling/references/state-badges-and-size-scale.md": "f8ebc47300a93a8d7819ebf71619fd9090784e8266b06de5675487980f19cde1",
@@ -714,12 +711,12 @@
         "src/theme/tokens.ts": "9f2fccbd1edade262fdeaabb7944a9bcb66107ff7a3608cf8045b6be68be2827",
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
-      "outcome": "no-change",
-      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
+      "outcome": "updated",
+      "reason": "Label nodes now says to pass the text as it is, never reversed or reshaped, and that emoji are silhouettes.",
       "evidence": [
         "skills/styling/SKILL.md",
-        "src/types.ts"
+        "docs/content/docs/(guide)/labels.mdx"
       ]
     },
     "skill:skills/tanstack-db/SKILL.md": {
@@ -989,16 +986,16 @@
       ]
     },
     "source:docs/content/docs/(guide)/upgrading.mdx": {
-      "fingerprint": "46e094312a9e76bd96048a3a7073dd6ad6220436e6bea54779f18e6bb4cb4652",
+      "fingerprint": "61beafe223220901c666bba60ec88cd5e5ec9cd89ba27b46bc3c68d3b248ac47",
       "snapshot": {
-        "docs/content/docs/(guide)/upgrading.mdx": "55cbd35e2e3eb33051da38bc476b0de6c8a355f100fb01bafdc7cce52c08ccb5"
+        "docs/content/docs/(guide)/upgrading.mdx": "904d6ed09f1e56aaddf4ef22fe9d9ef6c93bb4262091f92fea00c90f80c3fcb5"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
       "outcome": "updated",
-      "reason": "New 1.10.0 section with the old look of the focused node (PR 470), matched in the interaction skill.",
+      "reason": "The 1.12.0 section says which labels change width; the styling and headless skills carry the lasting rules.",
       "evidence": [
-        "docs/content/docs/(guide)/upgrading.mdx",
-        "skills/interaction/references/keyboard.md"
+        "skills/styling/SKILL.md",
+        "skills/headless/references/fonts.md"
       ]
     },
     "source:src/core/columns.ts": {
@@ -1098,15 +1095,16 @@
       ]
     },
     "source:src/export/svg.ts": {
-      "fingerprint": "1fc135966fce648f1e0bbce62ca518437326861b236ed4fef45b7695a7ac202e",
+      "fingerprint": "42005068f4b508914a67914845f1eb689b8a2f802a7bbdb3948d12936de734e1",
       "snapshot": {
-        "src/export/svg.ts": "f326458614fdaca1b6493ea67312d2ceeae272a085d2c8c8fe4fe0021c8ac1a1"
+        "src/export/svg.ts": "730dce3cc36e7bdeba34c6d0d738e811959bd303ad03597774cdb8b42d545a41"
       },
-      "head": "176e7eea1a3d882cf444ca9103f0932520df258a",
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
       "outcome": "no-change",
-      "reason": "Internal: triangle nodes, covered by the styling, export and file-formats skills; dash of a state, covered by the core, interaction, edges, shapes and styling skills.",
+      "reason": "Right-to-left labels are isolated in the SVG; options and results listed in the export skill do not change.",
       "evidence": [
-        "src/export/svg.ts"
+        "src/export/svg.test.ts",
+        "src/headless/raster.headless.test.ts"
       ]
     },
     "source:src/host/state-registry.ts": {
@@ -1659,15 +1657,15 @@
       ]
     },
     "source:src/webgl/label-layer.ts": {
-      "fingerprint": "42fc9c6f0ea7a6b9b34a5ef1d73156a5078fbd4c2a83d5610cbbf9a966a34798",
+      "fingerprint": "2c9339748562548e35e9ffb5875063b0b7ad518460ab6dc38ab2a1d91554b9ad",
       "snapshot": {
-        "src/webgl/label-layer.ts": "47f6b831e75d36b156f0c08c450af4e331fe76bf8f6ed83ea3f3e0c3715528ea"
+        "src/webgl/label-layer.ts": "3d2c3ce8a64601294a7f11185c731d79d2988a7169522b81aaf27d79f0be2fcb"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
       "outcome": "no-change",
-      "reason": "Internal change of a fix whose user-facing behaviour is covered by the skills above.",
+      "reason": "Scales a stored line when it is wider than the texture; no public behavior changes.",
       "evidence": [
-        "src/webgl/label-layer.ts"
+        "src/webgl/label-layer.test.ts"
       ]
     },
     "source:src/webgl/label-levels.ts": {
@@ -1879,15 +1877,15 @@
       ]
     },
     "source:src/shapes/text.ts": {
-      "fingerprint": "e5bc9cdfb8fdc4907a9d3eafd8a75b7c811ee94abca42fcc18e52547c73c9a32",
+      "fingerprint": "024be55c023b881ea34b9ed1c0df2984ebad54228e68bbdf592522fb843492a2",
       "snapshot": {
-        "src/shapes/text.ts": "65c5bc52e3970039a079854c0571f9c3224bd52dc7d36e26949b119501dd7a33"
+        "src/shapes/text.ts": "a32512b04063ff383f3afa5ea383cbaa92cfdd3c533aa93dc1554e3293729519"
       },
-      "head": "d7c8d144b0e311aa1dfd74fafc4a2edb8c15767c",
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
       "outcome": "no-change",
-      "reason": "Shape writer, labels and wrapping (PRs 183, 185); taught by the shapes and editor skills.",
+      "reason": "Wrapping breaks a long word between whole characters; the shapes skill stays right.",
       "evidence": [
-        "Diff of src/shapes/text.ts since 0.26.1 read in PRs 178 to 186"
+        "src/shapes/text.test.ts"
       ]
     },
     "source:src/host/renderer.ts": {
@@ -2407,33 +2405,33 @@
       ]
     },
     "skill:skills/headless/SKILL.md": {
-      "fingerprint": "79a9062ae1822692ffe9f13e6e5bc52c0e67a18db306d1dd8dea8005c87fae60",
+      "fingerprint": "2221a63bfbe875db49dc4603cb5fa6506635467d67757e529976a2968696aec4",
       "snapshot": {
         "docs/content/docs/(guide)/server-side-extracts.mdx": "d4234fe4cc4dfa79cea0c5cd3b519fe108b31cdf5ab993fe32e0663f8f82ef63",
         "docs/content/docs/api/create-graph.mdx": "e8a8eb49fb518ab00463b18819f53ec5009c4d6817dc30ba8828518554211367",
         "docs/content/docs/api/export.mdx": "1332912b0787d211741b7c1baa30ff981f7e204e8d27610fefe3f082ce694090",
         "docs/content/docs/api/graph-core.mdx": "8588cd98a349adbc24a99fef51d00f6f010f49be77c8c0a52e5fb65972631971",
-        "docs/content/docs/api/read-font.mdx": "7f390c894bff244d66ad6016fce0b66cef6b327e21a5471b03424c3370728949",
+        "docs/content/docs/api/read-font.mdx": "1ced430bd5aa30259f58677fd87208653d473ff55dc3d97cae08ba0a8070eb16",
         "skills/headless/SKILL.md": "4687c61cfece43638527bbcb465c7db7cf965ce5ad9f684cd13b5bd2571721d0",
         "skills/headless/references/extracts-at-scale.md": "33255a68c845452435737e793be51e9b2cae1118a6fd3cbf85e98d2ee728fb49",
-        "skills/headless/references/fonts.md": "7d64e3803d53b7ba0d4f2cdb121b8f963d7cefe9d14e12c2a7aa24926538efff",
+        "skills/headless/references/fonts.md": "6e3f773b9545fcec98b50312ba9183e3b33979c1bdc88eaf4a2e55708b6e05e1",
         "src/core/chain.ts": "9175d51bc02d550ee54b0fbf68f041e0f50e327302269170efb57bcd5065d0fe",
         "src/export/index.ts": "68646ce5ee191487009f655ece28244db97593cfe6063a1e0dfa3e33d3cfedd7",
         "src/export/png.ts": "f1904ac47617ff7f0cc854034211ea9b3f782268a630268ed5a71b78a4d4501e",
         "src/headless/colors.ts": "5ce33e239a7ddb0ec3b1ad693d5a5c3466318027395c2217656148ead0ff90d2",
         "src/headless/index.ts": "1705effc8c8944f88a2687c2702c50ef3cdd4dbcf6dd6927823fe58b69401686",
         "src/headless/page.ts": "672c7360ed7f77b0a42d430bb0e3c671fdf222aae8023d20927638079ada2f57",
-        "src/headless/read-font.ts": "4ffffdb7317d1cc8708e7504df459a9b3235c30d3cfafc8c742b834f7c3c0cd0",
-        "src/headless/text-estimate.ts": "5d4fc7b8aa1915c40b0f9b51c3d750d512a12b94ac5ead099c07a7f3bbe660cb",
+        "src/headless/read-font.ts": "a28bbe20b7fc1625fe14119c30a8d6fde04cde20aeb7c8a4358a04fe05dbc40b",
+        "src/headless/text-estimate.ts": "cde24043d2eab930b442fa45ddee6c6eb62738d0b672f8cf0c94695e1476d859",
         "src/host/graph-core.ts": "a664d33caa30cdff72e9a7670b20b8a747d9aea2d7d52d021fc3748f03a2be7a",
         "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
-      "outcome": "no-change",
-      "reason": "settled() now waits for followed edges and paths after a move (PR 442), as the skill says.",
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
+      "outcome": "updated",
+      "reason": "fonts.md now says that readFont measures joining letters apart, so their boxes come out too wide.",
       "evidence": [
-        "skills/headless/SKILL.md",
-        "src/host/graph-core.ts"
+        "skills/headless/references/fonts.md",
+        "src/headless/read-font.ts"
       ]
     },
     "source:src/core/label-metrics.ts": {
@@ -2449,27 +2447,27 @@
       ]
     },
     "source:src/core/label-width.ts": {
-      "fingerprint": "83ab22c47d3d711ff1e02d37ec0234bb33d6dcd1e01dbf97e9ad5d538e12f921",
+      "fingerprint": "a9f2fc5a8bc7e62de473796165d5adcba0e702102c2adb02ec3ef99fb0172d8e",
       "snapshot": {
-        "src/core/label-width.ts": "a9f3f1e59bdca72d8742068e9f8f1a2ba11a8ddab0e505e3b005004c3528da6f"
+        "src/core/label-width.ts": "6785bd35b534a1f964de528b741a76d54f6b5bc4a7e8be526deb8c617690d05b"
       },
-      "head": "f9dad7c5f78a8c7fa46f4a90ff008aeb8a8069eb",
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
       "outcome": "no-change",
-      "reason": "Internal module changed by the split of the host from its page and the graph without a page (PRs 253 to 264); its public effect is taught by core, export, headless and layouts.",
+      "reason": "Widths and truncation follow whole characters; no option or default changes.",
       "evidence": [
-        "Diff of src/core/label-width.ts since 0.32.0 read"
+        "src/core/label-width.test.ts"
       ]
     },
     "source:src/dom/text-width.ts": {
-      "fingerprint": "aa9e7ea80ae04be76a62e4fc078fd3d4d57382e5617f553bee2392d83ece0061",
+      "fingerprint": "37ed769087bc2585c11bd5123d5782977f1e1a5a5b3aacb71d4c97ed56b5fba7",
       "snapshot": {
-        "src/dom/text-width.ts": "65fdf29e31c087a557a345a08b437bfe65a228cfa19299493218187caedc2cf7"
+        "src/dom/text-width.ts": "06451a3b5d76ed40a42b772c671ce97db44399ec5c54ca8796d49f2f21b6b64c"
       },
-      "head": "f9dad7c5f78a8c7fa46f4a90ff008aeb8a8069eb",
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
       "outcome": "no-change",
-      "reason": "Internal module changed by the split of the host from its page and the graph without a page (PRs 253 to 264); its public effect is taught by core, export, headless and layouts.",
+      "reason": "Measures whole characters and right-to-left lines; no public behavior beyond the styling skill.",
       "evidence": [
-        "Diff of src/dom/text-width.ts since 0.32.0 read"
+        "src/dom/text-width.dom.test.ts"
       ]
     },
     "source:src/export/width-measure.ts": {
@@ -2617,15 +2615,16 @@
       ]
     },
     "source:src/webgl/glyph-atlas.ts": {
-      "fingerprint": "1b0d3bf6647fdf9c6b70d9724ef88e6485e73c52903cd156865bfb8c50ddce91",
+      "fingerprint": "9e1839d11bfa52340e81ff6b678d8b9f0c5cd20499b6ab2631198a038295ec11",
       "snapshot": {
-        "src/webgl/glyph-atlas.ts": "f704ba357d9ced0c75613738c37509b3c39e6ea375b8f47c60bba854de4358ac"
+        "src/webgl/glyph-atlas.ts": "07f637462fb2ec2028afc230fa50a5d3454e9314e73ccf189ce48e406ef0c944"
       },
-      "head": "f9dad7c5f78a8c7fa46f4a90ff008aeb8a8069eb",
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
       "outcome": "no-change",
-      "reason": "Internal module changed by the split of the host from its page and the graph without a page (PRs 253 to 264); its public effect is taught by core, export, headless and layouts.",
+      "reason": "Internal storage of label text; the styling skill covers what users see.",
       "evidence": [
-        "Diff of src/webgl/glyph-atlas.ts since 0.32.0 read"
+        "src/webgl/glyph-atlas.test.ts",
+        "src/webgl/glyph-atlas-runs.test.ts"
       ]
     },
     "source:docs/content/docs/(guide)/versioning.mdx": {
@@ -3958,6 +3957,32 @@
       "reason": "New internal file behind the keepPositions option of layers, for graphs with unfolded groups (PR 476). The layouts skill teaches the option.",
       "evidence": [
         "src/layouts/layers/spacing.ts"
+      ]
+    },
+    "source:src/core/text-units.ts": {
+      "fingerprint": "4fb36a35b10e67a546453bc2ee407ac74a1649376be6fa86b2dbf7a534363d63",
+      "snapshot": {
+        "src/core/text-units.ts": "4121de7937be19aff9ead908c35aae8101c6679ad9c585dc258d5fe20985930f"
+      },
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
+      "outcome": "updated",
+      "reason": "New split of label text into characters, described in the styling skill.",
+      "evidence": [
+        "skills/styling/SKILL.md",
+        "src/core/text-units.test.ts"
+      ]
+    },
+    "source:src/webgl/run-painter.ts": {
+      "fingerprint": "2e352495d97b8b03091c3547c49800abac526b486668002998d41bb57e592e96",
+      "snapshot": {
+        "src/webgl/run-painter.ts": "6a1d212054a087eb6c6f02af77ba2e7b8f8dbfd04ccffca32b43615be34371cc"
+      },
+      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
+      "outcome": "updated",
+      "reason": "New drawing of right-to-left lines, described in the styling skill.",
+      "evidence": [
+        "skills/styling/SKILL.md",
+        "src/webgl/run-painter.test.ts"
       ]
     }
   }
