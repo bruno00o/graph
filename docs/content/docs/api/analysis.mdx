@@ -61,7 +61,7 @@ The four functions run on a graph made by [`mountGraph`](/docs/api/mount-graph) 
 
 <api-table path="analysis/index.ts" name="GraphNodeRank" />
 
-The results are frozen. The same object comes back while the previous call on this graph had equal options and the data did not change; a function written inline in the options is never equal (except with `visible: true`, which recomputes on every call). `communities` also gives back the same object when `previous` is that object.
+The results are frozen, and answer the same after the data changes or after the graph or finder is destroyed. The same object comes back while the previous call on this graph had equal options and the data did not change; a function written inline in the options is never equal (except with `visible: true`, which recomputes on every call). `communities` also gives back the same object when `previous` is that object.
 
 ## Errors
 
