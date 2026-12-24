@@ -384,7 +384,7 @@ Written: `tanstack-db`, `tanstack-query`, `cypher`, `file-formats`, `paths`, all
 | tanstack-query | 379   | 8             | types not inferred from a plain object                                                       |
 | cypher         | 288   | 10            | untyped properties, edge mark without ends                                                   |
 | file-formats   | 334   | 11            | color literal, a Response instead of text                                                    |
-| paths          | 290   | 12            | unknown direction, misspelled weight, ways from the main entry, measures from the main entry |
+| paths          | 291   | 13            | unknown direction, misspelled weight, ways from the main entry, measures from the main entry |
 
 Decisions:
 

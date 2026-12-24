@@ -2263,6 +2263,7 @@ skills:
       - "ways"
       - "twoWays"
       - "components"
+      - "communities"
       - "cores"
       - "nodeRank"
     tasks:
@@ -2272,7 +2273,7 @@ skills:
       - "Search the graph as drawn"
       - "Search paths without mounting a graph"
       - "Find the nodes with two ways out to two exits and the chains between exits"
-      - "Measure components, k-cores and node rank to color, size or group nodes"
+      - "Measure components, communities, k-cores and node rank to color, size or group nodes"
     failure_modes:
       - mistake: "Weights that are missing or negative"
         mechanism: "An edge whose weight is missing, not a number or infinite cannot be crossed, so the path detours or is null, and a negative weight throws a RangeError."
@@ -2337,7 +2338,7 @@ skills:
         priority: MEDIUM
         status: active
       - mistake: "Importing the measures from the main entry point"
-        mechanism: "components, cores and nodeRank live only in the analysis subpath, so graphs that do not measure carry none of them."
+        mechanism: "components, communities, cores and nodeRank live only in the analysis subpath, so graphs that do not measure carry none of them."
         wrong_pattern: |
           import { components } from '@bruno00o/graph'
         correct_pattern: |
@@ -2353,6 +2354,15 @@ skills:
       - mistake: "Keeping a result after the data changed"
         mechanism: "A result describes the graph at the time of the call, and accessors that read it keep the old values until the measure runs again and a new definition is passed."
         source: "src/analysis/index.ts"
+        priority: MEDIUM
+        status: active
+      - mistake: "Measuring communities again without the last result"
+        mechanism: "Without previous, communities starts from nothing after a data change, so nodes away from the change move and the indexes follow the new sizes, and the whole graph changes color."
+        wrong_pattern: |
+          const dense = communities(graph)
+        correct_pattern: |
+          dense = communities(graph, { previous: dense })
+        source: "docs/content/docs/(guide)/analysis.mdx"
         priority: MEDIUM
         status: active
   - name: styling

@@ -9,7 +9,8 @@ description: >
   or running path queries with no mounted graph on a server, in a worker or in
   a test, or finding which nodes have two ways out to two exits, the chains
   between exits and the weak points, or measuring connected and strongly
-  connected components, k-cores and node rank to color, size or group nodes.
+  connected components, communities (clusters found from the edges), k-cores
+  and node rank to color, size or group nodes.
 metadata:
   purpose: >
     The path queries of @bruno00o/graph: shortest and reach on a mounted graph
@@ -43,7 +44,7 @@ Load the core skill first (`intent load @bruno00o/graph#core`): paths read the k
 | Every node within some hops or a cost | `graph.paths.reach` |
 | The same with no mounted graph | `createPathFinder({ marks })` |
 | Nodes with two separate ways to an exit, chains, weak points | `ways` and `twoWays`: [references/ways-out.md](references/ways-out.md) |
-| Connected components, k-cores, node rank | `components`, `cores`, `nodeRank`: [references/analysis.md](references/analysis.md) |
+| Connected components, communities, k-cores, node rank | `components`, `communities`, `cores`, `nodeRank`: [references/analysis.md](references/analysis.md) |
 
 ## Setup
 
