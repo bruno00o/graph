@@ -82,4 +82,58 @@ describe('a graph without a page, rasterized by resvg', () => {
     expect(count(blank.pixels, ink)).toBe(0)
     expect(count(image.pixels, ink)).toBeGreaterThan(300)
   })
+
+  it('keeps a right-to-left label on its side of the node', async () => {
+    const font = readFont(readFileSync(fontUrl))
+    const inked = async (placement: 'left' | 'right') => {
+      const graph = createGraph({
+        definition: defineGraph({
+          marks: [
+            nodes([{ x: -150 }, { x: 0 }, { x: 150 }], {
+              key: (spot) => spot.x,
+              x: (spot) => spot.x,
+              y: () => 0,
+              size: 20,
+              fill: '#ffffff',
+              label: {
+                text: (spot) => (spot.x === 0 ? 'שלום 12' : ''),
+                size: 24,
+                placement,
+                color: '#000000',
+              },
+            }),
+          ],
+        }),
+        theme: { font: font.family },
+        measureText: font.width,
+      })
+      await graph.settled()
+      const svg = await exportSvg(graph, {
+        region: 'graph',
+        zoom: 1,
+        labels: 'all',
+        background: '#ffffff',
+      })
+      graph.destroy()
+      const image = new Resvg(svg, {
+        font: { fontFiles: [fontPath], loadSystemFonts: false, defaultFontFamily: font.family },
+      }).render()
+      const { pixels, width, height } = image
+      let left = width
+      let right = 0
+      for (let at = 0; at < width * height; at++) {
+        if ((pixels[at * 4] ?? 255) > 100) continue
+        left = Math.min(left, at % width)
+        right = Math.max(right, at % width)
+      }
+      return { left, right, middle: width / 2 }
+    }
+    const before = await inked('left')
+    expect(before.right).toBeLessThan(before.middle)
+    const after = await inked('right')
+    expect(after.left).toBeGreaterThan(after.middle)
+    const measured = font.width('שלום 12', 500, null) * 24
+    expect((after.right - after.left) / measured).toBeGreaterThan(0.9)
+    expect((after.right - after.left) / measured).toBeLessThan(1.05)
+  })
 })
