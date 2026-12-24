@@ -8,7 +8,6 @@ export interface Working {
   readonly edgeId: Int32Array
   readonly weight: Float64Array | null
   readonly nodeIndexOf: Int32Array
-  readonly pos: Int32Array
 }
 
 function grownIndices(array: Int32Array, length: number): Int32Array {
@@ -123,6 +122,5 @@ export function buildWorking(
     edgeId: edges,
     weight: weights,
     nodeIndexOf: nodeIndexOf.subarray(0, count),
-    pos,
   }
 }

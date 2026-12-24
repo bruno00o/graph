@@ -13,6 +13,8 @@ import { communities, components, cores, nodeRank } from '@bruno00o/graph/analys
 
 Each function takes the same `nodes`, `edges` and `visible` options as [the path queries](/docs/paths#keep-to-some-nodes-and-edges), and returns a frozen result. The same object comes back while the previous call on this graph had equal options and the data did not change; a function written inline in the options is never equal. On a destroyed graph or finder, the empty frozen result.
 
+A result keeps what it measured: it answers the same after the data changes, and after the graph or the finder is destroyed. Call the measure again to read the new data.
+
 ## Components
 
 ```ts

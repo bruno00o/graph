@@ -1,4 +1,4 @@
-import { isKey, toAccessor } from '../core/accessor'
+import { toAccessor } from '../core/accessor'
 import type { Adjacency, GraphModel } from '../core/graph-model'
 import { type PathSource, pathSourceOf } from '../core/path-registry'
 import { sameOptions } from '../core/same-options'
@@ -259,13 +259,15 @@ function weightOf<M extends Mark>(
   }
 }
 
-function placeOf(pos: Int32Array, keys: readonly Key[], model: GraphModel, key: Key): number {
-  if (!isKey(key)) return -1
-  const record = model.node(key)
-  if (!record) return -1
-  const at = record.index
-  const p = at < pos.length ? (pos[at] ?? -1) : -1
-  return p >= 0 && keys[p] === key ? p : -1
+function positionsOf(keys: readonly Key[]): (key: Key) => number {
+  let positions: Map<Key, number> | null = null
+  return (key) => {
+    if (!positions) {
+      positions = new Map()
+      for (let p = 0; p < keys.length; p++) positions.set(keys[p] as Key, p)
+    }
+    return positions.get(key) ?? -1
+  }
 }
 
 function rankedBySize(partOf: Int32Array, count: number): Int32Array {
@@ -349,12 +351,12 @@ export function components<S extends string, M extends Mark>(
   const found = directed ? strongComponents(working) : weakComponents(working)
   const keysOf = Array.from(working.nodeIndexOf, (index) => nodeKey(model, index))
   const place = rankedBySize(found.compOf, found.count)
-  const pos = working.pos
+  const positionOf = positionsOf(keysOf)
   const result: GraphComponents = frozen({
     count: found.count,
     groups: groupsOf(keysOf, found.compOf, place),
     of: (key: Key): number => {
-      const p = placeOf(pos, keysOf, model, key)
+      const p = positionOf(key)
       return p < 0 ? -1 : (place[found.compOf[p] ?? 0] ?? -1)
     },
   })
@@ -407,13 +409,13 @@ export function communities<S extends string, M extends Mark>(
   const found = denseCommunities(working, resolution, before && startOf(before))
   const ranked = rankedBySize(found.of, found.count)
   const place = before ? keptPlaces(found.of, ranked, before) : ranked
-  const pos = working.pos
+  const positionOf = positionsOf(keysOf)
   const result: GraphCommunities = frozen({
     count: found.count,
     groups: groupsOf(keysOf, found.of, place),
     modularity: found.modularity,
     of: (key: Key): number => {
-      const p = placeOf(pos, keysOf, model, key)
+      const p = positionOf(key)
       return p < 0 ? -1 : (place[found.of[p] ?? 0] ?? -1)
     },
   })
@@ -449,13 +451,13 @@ export function cores<S extends string, M extends Mark>(
   const edgeOk = edgeFilterOf(adjacency, source, options)
   const working = buildWorking(source, options.visible === true, nodeOk, edgeOk, null, 0, false)
   const found = coreNumbers(working)
-  const pos = working.pos
   const keysOf = Array.from(working.nodeIndexOf, (index) => nodeKey(model, index))
+  const positionOf = positionsOf(keysOf)
   const all = frozen(keysOf)
   const result: GraphCores = frozen({
     max: found.max,
     of: (key: Key): number => {
-      const p = placeOf(pos, keysOf, model, key)
+      const p = positionOf(key)
       return p < 0 ? -1 : (found.core[p] ?? -1)
     },
     keys: (k: number): readonly Key[] => {
@@ -514,14 +516,14 @@ export function nodeRank<S extends string, M extends Mark>(
     true,
   )
   const run = powerRank(working, damping, tolerance, maxIterations)
-  const pos = working.pos
   const keysOf = Array.from(working.nodeIndexOf, (index) => nodeKey(model, index))
+  const positionOf = positionsOf(keysOf)
   const order = new Int32Array(working.count)
   for (let p = 0; p < working.count; p++) order[p] = p
   order.sort((a, b) => (run.rank[b] ?? 0) - (run.rank[a] ?? 0))
   const result: GraphNodeRank = frozen({
     of: (key: Key): number => {
-      const p = placeOf(pos, keysOf, model, key)
+      const p = positionOf(key)
       return p < 0 ? 0 : (run.rank[p] ?? 0)
     },
     top: (n: number): readonly Key[] => {

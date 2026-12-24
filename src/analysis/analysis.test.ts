@@ -4,7 +4,7 @@ import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
 import { createPathFinder } from '../paths'
 import type { Key, PathFinder } from '../types'
-import { components, cores, nodeRank } from './index'
+import { communities, components, cores, nodeRank } from './index'
 
 interface Item {
   readonly id: string
@@ -595,6 +595,47 @@ describe('components, cores and node rank on explicit graphs', () => {
     expect(cores(paths)).not.toBe(k)
     expect(nodeRank(paths)).not.toBe(rank)
     paths.destroy()
+  })
+
+  it('keeps answering what it measured after a removal and after destroy', () => {
+    const collection = createCollection(
+      localOnlyCollectionOptions<Item>({
+        getKey: (each) => each.id,
+        initialData: [{ id: 'z' }, { id: 'a' }, { id: 'b' }, { id: 'c' }],
+      }),
+    )
+    const paths = createPathFinder({
+      marks: [
+        nodes(collection),
+        edges<Link>([{ id: 'ab', from: 'a', to: 'b' }], { source: 'from', target: 'to' }),
+      ],
+    })
+    const results = [
+      components(paths),
+      communities(paths),
+      cores(paths),
+      nodeRank(paths),
+      components(paths, { nodes: (_item, key) => key !== 'c' }),
+    ]
+    const read = () =>
+      results.map((result) => ['a', 'b', 'c', 'z', 'zz'].map((key) => result.of(key)))
+    const measured = read()
+    expect(measured[0]).toEqual([0, 0, 1, 2, -1])
+    expect(measured[4]).toEqual([0, 0, -1, 1, -1])
+    collection.delete('z')
+    collection.insert({ id: 'zz' })
+    components(paths)
+    expect(read()).toEqual(measured)
+    paths.destroy()
+    expect(read()).toEqual(measured)
+  })
+
+  it('answers after destroy even when it was never read before', () => {
+    const paths = finder([{ id: 'a' }, { id: 'b' }], [{ id: 'ab', from: 'a', to: 'b' }])
+    const results = [components(paths), communities(paths), cores(paths), nodeRank(paths)]
+    paths.destroy()
+    expect(results.slice(0, 3).map((result) => result.of('b'))).toEqual([0, 0, 1])
+    expect(results[3]?.of('b')).toBeGreaterThan(0.5)
   })
 
   it('empties on a destroyed finder, with one shared frozen result', () => {
