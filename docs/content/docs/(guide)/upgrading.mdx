@@ -5,6 +5,12 @@ description: What changes in your code from one version to the next.
 
 Versions before 1.0 may break the API in a minor release. Each change is listed here with what to do, and [Versioning](/docs/versioning) says what 1.0 promises. The full list of changes is in the [changelog](https://github.com/bruno00o/graph/blob/main/CHANGELOG.md).
 
+## 1.12.0
+
+### Some labels change width
+
+Labels with accents written as separate characters, emoji made of several characters, or letters of Arabic, Hebrew, Hindi, Tamil or Thai now draw, and measure, as the browser writes them. Most of these labels get narrower. What depends on the width of a label follows: boxes with `width: 'label'`, layouts that leave room for labels, truncation, and which labels show. Nothing to change in your code, unless it reversed or reshaped the text to work around the old drawing: pass the text as it is. Other labels keep their width.
+
 ## 1.10.0
 
 ### The focused node stands out more
