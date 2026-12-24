@@ -1,13 +1,14 @@
 ---
-title: layers, tree, grid, rings, radial, geo, placed
+title: layers, tree, indentedTree, grid, rings, radial, geo, placed
 description: Layouts computed at once, on the main thread, that glide nodes to their place.
 ---
 
 ```ts
-import { geo, grid, layers, placed, radial, rings, tree } from '@bruno00o/graph/layouts'
+import { geo, grid, indentedTree, layers, placed, radial, rings, tree } from '@bruno00o/graph/layouts'
 
 function layers<T = unknown>(options?: LayersOptions<T>): Layout<T>
 function tree(options?: TreeOptions): Layout
+function indentedTree(options?: IndentedTreeOptions): Layout
 function grid<T = unknown>(options?: GridOptions<T>): Layout<T>
 function rings<T = unknown>(options?: RingsOptions<T>): Layout<T>
 function radial(options?: RadialOptions): Layout
@@ -15,19 +16,19 @@ function geo<T = unknown>(options?: GeoOptions<T>): Layout<T>
 function placed<T = unknown>(positions: PlacedPositions<T>): Layout<T>
 ```
 
-Each returns a frozen [`Layout`](/docs/api/define-graph#layout) named `'layers'`, `'tree'`, `'grid'`, `'rings'`, `'radial'`, `'geo'` or `'placed'`, with `incremental: false`. Pass it as `layout` to `defineGraph`, or to `graph.layout.run` for a single run. See [Layouts](/docs/layout#layers) for a walkthrough.
+Each returns a frozen [`Layout`](/docs/api/define-graph#layout) named `'layers'`, `'tree'`, `'indentedTree'`, `'grid'`, `'rings'`, `'radial'`, `'geo'` or `'placed'`, with `incremental: false`. Pass it as `layout` to `defineGraph`, or to `graph.layout.run` for a single run. See [Layouts](/docs/layout#layers) for a walkthrough.
 
 ## Shared behavior
 
 - Only free nodes move: alive, without `x` and `y` in the data, chosen by the run, and not being dragged.
 - Moved nodes are centered on their current center, so a run on part of the graph stays where that part was. `geo` and `placed` are the exceptions: they place nodes by their coordinates.
-- With `others: 'ignored'` in the [run options](/docs/api/graph-instance#layout), the nodes left out of `keys` are not in the graph a layout reads: `layers`, `tree` and `radial` take no edge to them, `geo` sees no obstacle there, and containers keep only the nodes laid out. `grid` and `rings` place the same nodes either way.
+- With `others: 'ignored'` in the [run options](/docs/api/graph-instance#layout), the nodes left out of `keys` are not in the graph a layout reads: `layers`, `tree`, `indentedTree` and `radial` take no edge to them, `geo` sees no obstacle there, and containers keep only the nodes laid out. `grid` and `rings` place the same nodes either way.
 - Every spacing option is a gap between node borders, in world units, as in `force`. `grid`, `rings` and `radial` give every node a place of the same size, so their `spacing` is the gap between two of the largest moved nodes: neighboring places are that diameter plus `spacing` apart. It defaults to the largest diameter, and at least 24. Default gaps come from the nodes only, never from [blocks](#blocks-and-containers).
 - A negative or non-finite spacing falls back to its default. `0` is allowed: the largest nodes touch.
 - The result ends without progress, in a microtask: nodes glide to it over `transitions.layout`, or the `duration` of the run.
-- When nodes arrive, every free node is laid out again. `layers` can keep the placed ones close to where they are, with [`keepPositions`](#kept-positions), and `tree` puts its new drawing [as close as it can to the old one](#tree).
+- When nodes arrive, every free node is laid out again. `layers` can keep the placed ones close to where they are, with [`keepPositions`](#kept-positions), and `tree` and `indentedTree` put their new drawing [as close as they can to the old one](#tree).
 - `geo` places every node by its coordinates, then pushes apart the containers of unfolded groups that overlap, 16 units from their neighbors.
-- `grid`, `rings` and `radial` lay unfolded groups out as blocks, from the deepest up: each group with the same layout, then its blocks in the group above, each standing in as one node the size of its container. Containers that still overlap are then pushed apart, 16 units from their neighbors. `tree` lays each group out as a tree too, and gives its container its true size in the group above. `layers` places groups in the same layers as the rest of the graph, see below. See [groups in layouts](/docs/layout#groups).
+- `grid`, `rings` and `radial` lay unfolded groups out as blocks, from the deepest up: each group with the same layout, then its blocks in the group above, each standing in as one node the size of its container. Containers that still overlap are then pushed apart, 16 units from their neighbors. `tree` and `indentedTree` lay each group out as a tree too, and give its container its true size in the group above. `layers` places groups in the same layers as the rest of the graph, see below. See [groups in layouts](/docs/layout#groups).
 
 ## layers
 
@@ -91,6 +92,15 @@ With `rank`, the layers come from the data instead of the edges, and the rest of
 - **Both sides.** The children of the root are cut in two runs that take about the same room across the layers. The first run grows in `direction`, the second the opposite way.
 - **Arrivals.** When nodes arrive, the drawing is shifted by the median move of the placed nodes, instead of centered again. With `bothSides`, placed children of the root keep their side, and the others go to the side that takes less room.
 - **Groups.** An unfolded group or a block takes the place of one node, the size of its container, at least 16 units from its neighbors. A `root` inside a group is the root of that group, and puts the group at the top of its tree.
+
+## indentedTree
+
+<api-table path="layouts/index.ts" name="IndentedTreeOptions" />
+
+- **Rows.** One node per row, in the order of a walk that goes down each branch before the next one. `nodeSpacing` separates the borders of two neighboring rows, whatever their heights.
+- **Levels.** The left border of a node is `indent` further right than the one of its parent, so the nodes of a level line up on their left borders.
+- **Walk, order, roots and arrivals.** They follow the rules of [`tree`](#tree). Several trees go one under the other in one column, `nodeSpacing` apart, the given roots first.
+- **Groups.** An unfolded group or a block takes one row, the height of its container, at least 16 units from its neighbors.
 
 ## Order
 
@@ -162,6 +172,7 @@ When the graph a layout reads has [`blocks`](/docs/api/define-graph#layout), nod
 | `force` | A block pushes the other nodes as hard as all its nodes would: its weight is its `size`. Coarse levels add the weights up. | `'free'` |
 | `grid`, `rings`, `radial` | Places are as large as the largest block, but the default `spacing` comes from the plain nodes, at least 24. | `'none'` for `grid`, `'free'` for the others |
 | `layers`, `tree` | Blocks take their room in their layer; the default `nodeSpacing` and `layerSpacing` come from the plain nodes, at least 8 and 24. | `'flip'` for `layers`, `'none'` for `tree` |
+| `indentedTree` | A block takes a row of its height; the default `indent` and `nodeSpacing` come from the plain nodes. | `'none'` |
 | `geo` | A block without a place of its own goes to the mean of the places of its nodes, in Web Mercator. The typical size that sets the default `spacing` and `scale` comes from the plain nodes. | `'none'` |
 | `placed` | A block without a position of its own goes to the mean of the positions given to its nodes, read by key or through the function; with none, it stays where it is. | `'none'` |
 
@@ -173,5 +184,5 @@ Inside a [container](/docs/api/define-graph#layout), `force` pulls the nodes tow
 
 | Export | Kind |
 | --- | --- |
-| `layers`, `tree`, `grid`, `rings`, `radial`, `geo`, `placed` | functions |
-| `LayersOptions`, `LayersDirection`, `TreeOptions`, `TreeDirection`, `GridOptions`, `GridSpacing`, `RingsOptions`, `RadialOptions`, `GeoOptions`, `PlacedPositions`, `NodeOrder` | types |
+| `layers`, `tree`, `indentedTree`, `grid`, `rings`, `radial`, `geo`, `placed` | functions |
+| `LayersOptions`, `LayersDirection`, `TreeOptions`, `TreeDirection`, `IndentedTreeOptions`, `GridOptions`, `GridSpacing`, `RingsOptions`, `RadialOptions`, `GeoOptions`, `PlacedPositions`, `NodeOrder` | types |

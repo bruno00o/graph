@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ScopeRequest } from '../core/layout-scopes'
 import type { Layout, LayoutGraph, LayoutListener, LayoutRun } from '../types'
 import { force } from './force/index'
-import { grid, layers, radial, rings, tree } from './index'
+import { grid, indentedTree, layers, radial, rings, tree } from './index'
 import { planScopes } from './scopes'
 
 interface GroupSpec {
@@ -268,6 +268,7 @@ const hung: readonly (() => Layout | null)[] = [
   () => tree(),
   () => tree({ direction: 'right', bothSides: true }),
   () => tree({ direction: 'up', nodeSpacing: 0, layerSpacing: 0 }),
+  () => indentedTree(),
   () => grid(),
   () => null,
 ]

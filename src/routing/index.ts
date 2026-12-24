@@ -8,10 +8,12 @@ import type {
   LayoutWork,
   RouteGraph,
 } from '../types'
+import { defaultRadius, edgeLimit, finiteOr } from './limits'
 import { OrthogonalRouter, type OrthogonalSettings, type RouteAxis } from './orthogonal'
 import type { FromWorker, ToWorker } from './protocol'
 import RouteWorker from './worker?worker&inline'
 
+export { type ElbowRoutingOptions, type ElbowRoutingSettings, elbowRouting } from './elbow'
 export type { RouteAxis } from './orthogonal'
 
 /** Options of `orthogonalRouting`. */
@@ -64,23 +66,8 @@ export interface OrthogonalRoutingSettings {
 
 const defaultGap = 8
 const defaultSpacing = 6
-const defaultRadius = 6
-const defaultMaxEdges = 50_000
 const inlineBudget = 8
 const axes: readonly RouteAxis[] = ['auto', 'vertical', 'horizontal']
-
-const maxLimit = 2 ** 31
-
-function finiteOr(value: number | undefined, fallback: number, min: number, max: number): number {
-  return value !== undefined && Number.isFinite(value)
-    ? Math.min(max, Math.max(min, value))
-    : fallback
-}
-
-function edgeLimit(value: number | undefined): number {
-  if (value === Number.POSITIVE_INFINITY) return maxLimit
-  return Math.max(0, Math.floor(finiteOr(value, defaultMaxEdges, 0, maxLimit)))
-}
 
 function inline(message: ToWorker, listener: BundleListener, work?: LayoutWork): BundleRun {
   const budget = work?.slice ?? inlineBudget

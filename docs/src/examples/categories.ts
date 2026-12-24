@@ -19,7 +19,7 @@ export const categories = [
     id: 'layouts',
     title: 'Layouts',
     description:
-      'Place nodes with forces, in layers, as a tree or a mind map, on a grid or in rings.',
+      'Place nodes with forces, in layers, as a tree, a mind map or a list, on a grid or in rings.',
   },
   {
     id: 'structure',

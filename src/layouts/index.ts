@@ -1,5 +1,6 @@
 export { type GeoOptions, geo } from './geo'
 export { type GridOptions, type GridSpacing, grid } from './grid'
+export { type IndentedTreeOptions, indentedTree } from './indented-tree'
 export { type LayersDirection, type LayersOptions, layers } from './layers'
 export { type PlacedPositions, placed } from './placed'
 export { type RadialOptions, radial } from './radial'

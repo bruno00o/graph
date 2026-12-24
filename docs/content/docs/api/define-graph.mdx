@@ -164,7 +164,7 @@ A computation that fails calls `fail(error)` in place of `end`, and an error thr
 
 ## Routing
 
-`routing` takes an `EdgeRouting`, such as the result of [`orthogonalRouting()`](/docs/api/routing), or `null`. A definition takes `bundling` or `routing`, not both. The port is public: any object with this shape works. See [Edge routing](/docs/routing).
+`routing` takes an `EdgeRouting`, such as the result of [`orthogonalRouting()` or `elbowRouting()`](/docs/api/routing), or `null`. A definition takes `bundling` or `routing`, not both. The port is public: any object with this shape works. See [Edge routing](/docs/routing).
 
 <api-table path="index.ts" name="EdgeRouting" />
 

@@ -1,17 +1,18 @@
 ---
-title: orthogonalRouting
-description: Edge routing in horizontal and vertical segments around nodes, computed in a Web Worker.
+title: orthogonalRouting, elbowRouting
+description: Edge routing in horizontal and vertical segments around nodes, computed in a Web Worker, and elbows for indented trees.
 ---
 
 ```ts
-import { orthogonalRouting } from '@bruno00o/graph/routing'
+import { elbowRouting, orthogonalRouting } from '@bruno00o/graph/routing'
 
 function orthogonalRouting(options?: OrthogonalRoutingOptions): EdgeRouting
+function elbowRouting(options?: ElbowRoutingOptions): EdgeRouting
 ```
 
-Returns a frozen [`EdgeRouting`](/docs/api/define-graph#routing) named `'orthogonal'`. Pass it as `routing` to `defineGraph`. See [Edge routing](/docs/routing) for a walkthrough.
+Each returns a frozen [`EdgeRouting`](/docs/api/define-graph#routing) named `'orthogonal'` or `'elbow'`. Pass it as `routing` to `defineGraph`. See [Edge routing](/docs/routing) for a walkthrough.
 
-## Options
+## orthogonalRouting
 
 ```ts
 type RouteAxis = 'auto' | 'vertical' | 'horizontal'
@@ -21,13 +22,13 @@ type RouteAxis = 'auto' | 'vertical' | 'horizontal'
 
 `gap`, `spacing` and `radius` take values of 0 or more; a negative value is raised to 0 and a non-finite value falls back to its default. `maxEdges` is rounded down, `Infinity` sets no limit, a negative value is raised to 0, and `NaN` falls back to its default. Any other `axis` throws a `TypeError`.
 
-## Result
+### Result
 
 <api-table path="routing/index.ts" name="OrthogonalRoutingSettings" />
 
 `routing.options` holds the resolved settings, and `routing.radius` and `routing.maxEdges` the other two options. Two `orthogonalRouting()` calls with the same settings and `maxEdges` are equal for the graph: a new definition with an equal routing does not compute again, and one that only changes `radius` redraws the corners.
 
-## Behavior
+### Behavior
 
 - Each node and group container is an obstacle, grown by `gap`. An edge may cross the containers that hold its source or its target, and goes around every other box.
 - A route leaves its source and enters its target in a straight line from their centers, and bends only outside the two nodes.
@@ -37,9 +38,24 @@ type RouteAxis = 'auto' | 'vertical' | 'horizontal'
 - The result is the same for the same positions, sizes and edges.
 - The computation runs in a Web Worker shipped inside the package, created from a `blob:` URL. Without `Worker`, when the content security policy refuses `worker-src blob:`, or when the worker fails, it runs on the main thread in slices of 8 milliseconds.
 
+## elbowRouting
+
+<api-table path="routing/index.ts" name="ElbowRoutingOptions" />
+
+`radius` and `maxEdges` take the same values as those of `orthogonalRouting`. Any other `trunk` throws a `TypeError`.
+
+<api-table path="routing/index.ts" name="ElbowRoutingSettings" />
+
+`routing.options` holds the resolved settings, and `routing.radius` and `routing.maxEdges` the other two options.
+
+- **Trunk.** It goes down from the parent to the row of the child, or up when the child is above. It stands at the middle of the parent, or halfway between the left borders of the parent and the child when that is further left. When the child starts at the left of the parent, it stands at the middle too.
+- **Child.** The route enters it through the side that faces the trunk, or through its top or bottom when the trunk falls on it.
+- **Same row.** A child beside its parent gets a straight horizontal line, and one that overlaps it a line from center to center.
+- Nodes and containers in the way are crossed. The time grows with the number of edges, and the result is reported at once, on the main thread.
+
 ## Exports
 
 | Export | Kind |
 | --- | --- |
-| `orthogonalRouting` | function |
-| `OrthogonalRoutingOptions`, `OrthogonalRoutingSettings`, `RouteAxis` | types |
+| `orthogonalRouting`, `elbowRouting` | functions |
+| `OrthogonalRoutingOptions`, `OrthogonalRoutingSettings`, `RouteAxis`, `ElbowRoutingOptions`, `ElbowRoutingSettings` | types |

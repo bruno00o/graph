@@ -182,7 +182,7 @@ import type {
   UseLegendOptions,
   UseTimelineOptions,
 } from './react'
-import type { OrthogonalRoutingOptions } from './routing'
+import type { ElbowRoutingOptions, OrthogonalRoutingOptions } from './routing'
 import type { TiltOptions, TiltPlanesOptions } from './tilt'
 import type {
   TimelineEvent,
@@ -258,6 +258,7 @@ interface Inputs {
   EdgeOptions: EdgeOptions<Link>
   EdgeScalesOptions: EdgeScalesOptions
   ElementKeysInput: ElementKeysInput
+  ElbowRoutingOptions: ElbowRoutingOptions
   ExplorationOptions: ExplorationOptions<Item, Link>
   ExportOptions: ExportOptions
   ExportSize: ExportSize
