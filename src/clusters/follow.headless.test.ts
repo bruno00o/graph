@@ -4,7 +4,7 @@ import { defineGraph } from '../define-graph'
 import { createGraph } from '../headless'
 import type { GraphCore } from '../host/graph-instance'
 import { internalsOf } from '../host/internals'
-import { grid, layers, radial } from '../layouts'
+import { grid, layers, radial, tree } from '../layouts'
 import { force } from '../layouts/force'
 import { edges, nodes } from '../marks'
 import type { Key, Layout, LiveSource } from '../types'
@@ -223,6 +223,7 @@ describe('createZoomClusters', () => {
     ['layers', () => layers()],
     ['grid', () => grid()],
     ['radial', () => radial()],
+    ['tree', () => tree()],
   ])('computes once per change with %s, without a loop', async (_name, layout) => {
     const { items, links } = sample(160, 3)
     const clusters = createZoomClusters<Item>()

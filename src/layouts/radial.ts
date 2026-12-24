@@ -1,5 +1,6 @@
 import type { Key, KeyList, Layout, LayoutGraph } from '../types'
 import { centroid, degrees, indexOfKey, instant, movers, rootKeys, spacingOf } from './shared'
+import { emptyWalk, linksOf, walkFrom } from './walk'
 
 /** Options of `radial`. */
 export interface RadialOptions {
@@ -15,13 +16,6 @@ export interface RadialOptions {
   readonly spacing?: number | undefined
 }
 
-interface Tree {
-  readonly level: Int32Array
-  readonly parent: Int32Array
-  readonly order: Int32Array
-  readonly reached: number
-}
-
 function rootsOf(graph: LayoutGraph, indices: readonly number[], root: RadialOptions['root']) {
   const keys = rootKeys(root)
   const found = keys.map((key) => indexOfKey(graph, key)).filter((index) => index >= 0)
@@ -32,46 +26,6 @@ function rootsOf(graph: LayoutGraph, indices: readonly number[], root: RadialOpt
     if ((degree[index] ?? 0) > (degree[best] ?? 0)) best = index
   }
   return best < 0 ? [] : [best]
-}
-
-function breadthFirst(graph: LayoutGraph, roots: readonly number[]): Tree {
-  const capacity = graph.capacity
-  const degree = degrees(graph)
-  const offsets = new Uint32Array(capacity + 1)
-  for (let index = 0; index < capacity; index++) {
-    offsets[index + 1] = (offsets[index] ?? 0) + (degree[index] ?? 0)
-  }
-  const fill = offsets.slice(0, capacity)
-  const neighbors = new Uint32Array(graph.edges.length)
-  for (let at = 0; at < graph.edges.length; at += 2) {
-    const a = graph.edges[at] ?? 0
-    const b = graph.edges[at + 1] ?? 0
-    const atA = fill[a] ?? 0
-    const atB = fill[b] ?? 0
-    neighbors[atA] = b
-    neighbors[atB] = a
-    fill[a] = atA + 1
-    fill[b] = atB + 1
-  }
-  const level = new Int32Array(capacity).fill(-1)
-  const parent = new Int32Array(capacity).fill(-1)
-  const order = new Int32Array(capacity)
-  let tail = 0
-  for (const root of roots) {
-    level[root] = 0
-    order[tail++] = root
-  }
-  for (let head = 0; head < tail; head++) {
-    const node = order[head] ?? 0
-    for (let at = offsets[node] ?? 0; at < (offsets[node + 1] ?? 0); at++) {
-      const next = neighbors[at] ?? 0
-      if (graph.movable[next] !== 1 || (level[next] ?? 0) >= 0) continue
-      level[next] = (level[node] ?? 0) + 1
-      parent[next] = node
-      order[tail++] = next
-    }
-  }
-  return { level, parent, order, reached: tail }
 }
 
 function spread(layer: readonly number[], angle: Float64Array, gap: number): number[] {
@@ -134,7 +88,8 @@ export function radial(options: RadialOptions = {}): Layout {
       if (indices.length === 0) return xy
       const spacing = spacingOf(graph, indices, options.spacing)
       const roots = rootsOf(graph, indices, options.root)
-      const tree = breadthFirst(graph, roots)
+      const tree = emptyWalk(graph.capacity)
+      walkFrom(graph, roots, linksOf(graph), tree)
       let [x, y] = centroid(graph, indices)
       const lone = roots.length === 1 ? (roots[0] ?? -1) : -1
       const centered = lone < 0 || graph.movable[lone] === 1

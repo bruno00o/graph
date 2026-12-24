@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ScopeRequest } from '../core/layout-scopes'
 import type { Layout, LayoutGraph, LayoutListener, LayoutRun } from '../types'
 import { force } from './force/index'
-import { grid, layers, radial, rings } from './index'
+import { grid, layers, radial, rings, tree } from './index'
 import { planScopes } from './scopes'
 
 interface GroupSpec {
@@ -264,7 +264,15 @@ const choices: readonly (() => Layout | null)[] = [
   () => null,
 ]
 
-function randomSpec(seed: number): Spec {
+const hung: readonly (() => Layout | null)[] = [
+  () => tree(),
+  () => tree({ direction: 'right', bothSides: true }),
+  () => tree({ direction: 'up', nodeSpacing: 0, layerSpacing: 0 }),
+  () => grid(),
+  () => null,
+]
+
+function randomSpec(seed: number, choices: readonly (() => Layout | null)[]): Spec {
   const next = random(seed)
   const groups: GroupSpec[] = []
   const groupCount = 2 + Math.floor(next() * 7)
@@ -463,20 +471,27 @@ describe('scopes', () => {
     expect(Array.from(top?.edges ?? [])).toEqual([1, 0])
   })
 
-  it('leaves no overlap on random trees with mixed layouts and fixed nodes', async () => {
-    for (let seed = 1; seed <= 200; seed++) {
-      const built = build(randomSpec(seed))
-      const top = choices[seed % choices.length]?.() ?? null
-      const result = await run(built, top)
-      if (!result) continue
-      const fixed = built.graph.movable
-      for (let index = 0; index < built.count; index++) {
-        if (fixed[index] === 1) continue
-        expect(result.xy[index * 2]).toBe(built.graph.xy[index * 2])
+  it.each([
+    ['mixed layouts', choices],
+    ['trees', hung],
+  ])(
+    'leaves no overlap on random groups with %s and fixed nodes',
+    async (_name, choices) => {
+      for (let seed = 1; seed <= 200; seed++) {
+        const built = build(randomSpec(seed, choices))
+        const top = choices[seed % choices.length]?.() ?? null
+        const result = await run(built, top)
+        if (!result) continue
+        const fixed = built.graph.movable
+        for (let index = 0; index < built.count; index++) {
+          if (fixed[index] === 1) continue
+          expect(result.xy[index * 2]).toBe(built.graph.xy[index * 2])
+        }
+        expect({ seed, overlaps: overlaps(built.graph, result.xy) }).toEqual({ seed, overlaps: 0 })
       }
-      expect({ seed, overlaps: overlaps(built.graph, result.xy) }).toEqual({ seed, overlaps: 0 })
-    }
-  }, 30_000)
+    },
+    30_000,
+  )
 
   it('stops every run in flight', async () => {
     const stopped: string[] = []

@@ -119,11 +119,12 @@ export function instant(
   name: string,
   options: object,
   compute: (graph: LayoutGraph) => Float32Array,
-  blocks = true,
+  blocks: boolean | 'sized' = true,
   turns: Layout['turns'] = 'none',
 ): Layout {
   enableScopes()
-  const place = (graph: LayoutGraph) => (blocks ? inBlocks(graph, compute) : compute(graph))
+  const place = (graph: LayoutGraph) =>
+    blocks ? inBlocks(graph, compute, blocks === 'sized') : compute(graph)
   const layout: Layout = Object.freeze({
     name,
     options: Object.freeze(withoutUndefined(options)),
