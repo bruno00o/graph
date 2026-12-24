@@ -180,7 +180,7 @@ defineGraph({
 })
 ```
 
-A bare layout lets each group pull its members together and push the other nodes away, and a layout that places every node again (`layers`, `grid`, `radial`) runs again for each new set of groups. `clusters.layout` hides the groups and skips a run whose input did not change.
+A bare layout lets each group pull its members together and push the other nodes away, and a layout that places every node again (`layers`, `tree`, `grid`, `radial`) runs again for each new set of groups. `clusters.layout` hides the groups and skips a run whose input did not change.
 
 ### MEDIUM Wrapping `clusters.minZoom` in a new function
 

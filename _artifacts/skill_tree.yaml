@@ -124,17 +124,19 @@ skills:
     description: >
       Use when placing @bruno00o/graph nodes that have no coordinates: choosing
       and adding a force layout, layers for a hierarchy or flow (with edges that
-      skip layers, weigh more or stay out, and last-layer nodes), a grid, rings,
-      a radial tree or a geographic layout, running or stopping a layout from
-      code, following its progress, framing the result, keeping dragged or
-      data-given positions, saving and restoring positions, giving each group a
-      layout of its own and arranging a group as it unfolds, layers fixed by a
-      field, positions computed by your own code, writing a custom layout, or
-      finding why nodes do not move or pile up.
+      skip layers, weigh more or stay out, and last-layer nodes), a tree with
+      centered parents or a mind map, a grid, rings, a radial tree or a
+      geographic layout, running or stopping a layout from code, following its
+      progress, framing the result, keeping dragged or data-given positions,
+      saving and restoring positions, giving each group a layout of its own and
+      arranging a group as it unfolds, layers fixed by a field, positions
+      computed by your own code, writing a custom layout, or finding why nodes
+      do not move or pile up.
     sources:
       - src/layouts/index.ts
       - src/layouts/force/index.ts
       - src/layouts/layers/index.ts
+      - src/layouts/tree.ts
       - src/layouts/grid.ts
       - src/layouts/rings.ts
       - src/layouts/radial.ts
@@ -166,6 +168,7 @@ skills:
       - references/saving-arrangements.md
       - references/chains.md
       - references/layer-edges.md
+      - references/trees.md
       - references/progress.md
       - references/custom-layout.md
   - name: edges

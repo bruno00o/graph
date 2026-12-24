@@ -3,13 +3,13 @@ name: layouts
 description: >
   Use when placing @bruno00o/graph nodes that have no coordinates: choosing and
   adding a force layout, layers for a hierarchy or flow (with edges that skip
-  layers, weigh more or stay out, and last-layer nodes), a grid, rings, a radial
-  tree or a geographic layout, running or stopping a layout from code, following
-  its progress, framing the result, keeping dragged or data-given positions,
-  saving and restoring positions, giving each group a layout of its own and
-  arranging a group as it unfolds, layers fixed by a field, positions computed by
-  your own code, writing a custom layout, or finding why nodes do not move or
-  pile up.
+  layers, weigh more or stay out, and last-layer nodes), a tree with centered
+  parents or a mind map, a grid, rings, a radial tree or a geographic layout,
+  running or stopping a layout from code, following its progress, framing the
+  result, keeping dragged or data-given positions, saving and restoring
+  positions, giving each group a layout of its own and arranging a group as it
+  unfolds, layers fixed by a field, positions computed by your own code, writing
+  a custom layout, or finding why nodes do not move or pile up.
 metadata:
   purpose: >
     Where nodes go: the ready-made layouts and when to pick each, the
@@ -22,6 +22,7 @@ sources:
   - src/layouts/index.ts
   - src/layouts/force/index.ts
   - src/layouts/layers/index.ts
+  - src/layouts/tree.ts
   - src/layouts/grid.ts
   - src/layouts/rings.ts
   - src/layouts/radial.ts
@@ -54,6 +55,7 @@ Load the core skill first (`intent load @bruno00o/graph#core`): data, marks and 
 | ------------------------------------------------------ | -------- | -------------------------------- |
 | General network, clusters from the links               | `force`  | `@bruno00o/graph/layouts/force`  |
 | Directed flow, hierarchy, DAG, dependencies            | `layers` | `@bruno00o/graph/layouts`        |
+| Tree with centered parents, org chart, mind map        | `tree`   | `@bruno00o/graph/layouts`        |
 | Rows of equal places, sorted by a field                | `grid`   | `@bruno00o/graph/layouts`        |
 | One hub in the middle, the rest in rings by rank       | `rings`  | `@bruno00o/graph/layouts`        |
 | Tree or distance from a root, drawn in rings           | `radial` | `@bruno00o/graph/layouts`        |
@@ -62,7 +64,7 @@ Load the core skill first (`intent load @bruno00o/graph#core`): data, marks and 
 | Chains between exits drawn as arcs, branches in fans   | `chains` | `@bruno00o/graph/layouts/chains` |
 
 - `force` animates while it settles, in a Web Worker, and handles hundreds of thousands of nodes. The others report their result at once, on the main thread, and nodes glide to it.
-- `force` places only the new nodes when nodes arrive later; the others lay out every free node again. `layers({ keepPositions: true })` does so while moving the placed nodes as little as it can.
+- `force` places only the new nodes when nodes arrive later; the others lay out every free node again. `layers({ keepPositions: true })` does so while moving the placed nodes as little as it can, and `tree` keeps its new drawing close to the old one.
 - Read [references/chains.md](references/chains.md) to use `chains`, and [references/custom-layout.md](references/custom-layout.md) to write a layout of your own.
 
 ## Setup
@@ -127,6 +129,10 @@ const definition = defineGraph({
 - `keepPositions: true` keeps placed nodes close to where they are when others arrive, for a graph unfolded step by step. Crossings add up over arrivals: call `graph.layout.run()` for a new drawing. A group that unfolds opens where its folded node was. Give folded groups the `size` of the nodes: a larger one changes the thickness of its layer when it unfolds, and what is around it moves. It has no effect when a group has a layout of its own.
 - `rank` takes the layers from a field or a function of the item instead of the edges. `edgeSpan`, `edgeWeight`, `edgeRanked` and `last` read the edges: layers to skip, heavy edges kept short, edges left out, nodes forced onto the last layer. Read [references/layer-edges.md](references/layer-edges.md) before using any of them.
 - With unfolded groups, `layers` keeps room beside a container for a label on its left or right, at the width it is drawn with. Without a page, that width depends on `measureText` (headless skill).
+
+### Trees and mind maps
+
+`tree({ root: 'start' })` centers each node on its children, in the order of their edges, where `layers` is more compact but lets parents drift. `tree({ direction: 'right', bothSides: true })` draws a mind map. Without `root`, each separate part starts from its only node that no edge leads into. Read [references/trees.md](references/trees.md) for corners on the edges, sorting children, arrivals and fixed roots.
 
 ### Grid, rings, radial
 
@@ -429,11 +435,15 @@ defineGraph({
 
 ### MEDIUM Expecting an instant layout to be incremental
 
-`layers`, `grid`, `rings`, `radial` and `geo` lay out every free node again when nodes arrive, so a streaming graph rearranges whole. For one that must not rearrange, use `force`, `layers({ keepPositions: true })`, or give nodes coordinates.
+`layers`, `tree`, `grid`, `rings`, `radial` and `geo` lay out every free node again when nodes arrive, so a streaming graph rearranges whole. For one that must not rearrange, use `force`, `layers({ keepPositions: true })`, or give nodes coordinates.
 
 ### MEDIUM Expecting `layers` to draw an undirected graph well
 
 `layers` needs a direction: it puts the nodes without incoming edges first. For an undirected network use `force`, or choose the first layer with `root`.
+
+### MEDIUM Drawing a graph with many cross edges as a `tree`
+
+`tree` follows one parent per node and gives the other edges no room, so they cross nodes and labels. When many nodes have several parents, use `layers`, which places every edge.
 
 ### MEDIUM Awaiting `layout.run()` with nothing to run
 
@@ -462,7 +472,7 @@ The task is done when:
 Every page has a Markdown version: add `.md` to its URL. The site documents the latest release.
 
 - Guides: [Layouts](https://bruno00o.github.io/graph/docs/layout), [Positions](https://bruno00o.github.io/graph/docs/positions), [Restore at mount](https://bruno00o.github.io/graph/docs/positions#restore-at-mount)
-- API: [force](https://bruno00o.github.io/graph/docs/api/force), [layers, grid, rings, radial, geo, placed](https://bruno00o.github.io/graph/docs/api/layouts), [chains](https://bruno00o.github.io/graph/docs/api/chains)
-- Examples: [force layout](https://bruno00o.github.io/graph/examples/force-layout), [force parameters](https://bruno00o.github.io/graph/examples/force-parameters), [layer direction and spacing](https://bruno00o.github.io/graph/examples/layer-spacing), [keep nodes in place](https://bruno00o.github.io/graph/examples/keep-positions), [sorted grid](https://bruno00o.github.io/graph/examples/sorted-grid), [rings](https://bruno00o.github.io/graph/examples/ranked-rings), [radial tree](https://bruno00o.github.io/graph/examples/radial-tree), [geo layout](https://bruno00o.github.io/graph/examples/geo-layout), [fixed and free nodes](https://bruno00o.github.io/graph/examples/fixed-and-free-nodes), [save positions](https://bruno00o.github.io/graph/examples/save-positions), [custom layout](https://bruno00o.github.io/graph/examples/custom-layout), [layers fixed by the data](https://bruno00o.github.io/graph/examples/ranked-layers), [layer edge constraints](https://bruno00o.github.io/graph/examples/layer-constraints), [positions computed by the app](https://bruno00o.github.io/graph/examples/computed-positions)
+- API: [force](https://bruno00o.github.io/graph/docs/api/force), [layers, tree, grid, rings, radial, geo, placed](https://bruno00o.github.io/graph/docs/api/layouts), [chains](https://bruno00o.github.io/graph/docs/api/chains)
+- Examples: [force layout](https://bruno00o.github.io/graph/examples/force-layout), [force parameters](https://bruno00o.github.io/graph/examples/force-parameters), [layer direction and spacing](https://bruno00o.github.io/graph/examples/layer-spacing), [keep nodes in place](https://bruno00o.github.io/graph/examples/keep-positions), [tree and mind map](https://bruno00o.github.io/graph/examples/tree-and-mind-map), [sorted grid](https://bruno00o.github.io/graph/examples/sorted-grid), [rings](https://bruno00o.github.io/graph/examples/ranked-rings), [radial tree](https://bruno00o.github.io/graph/examples/radial-tree), [geo layout](https://bruno00o.github.io/graph/examples/geo-layout), [fixed and free nodes](https://bruno00o.github.io/graph/examples/fixed-and-free-nodes), [save positions](https://bruno00o.github.io/graph/examples/save-positions), [custom layout](https://bruno00o.github.io/graph/examples/custom-layout), [layers fixed by the data](https://bruno00o.github.io/graph/examples/ranked-layers), [layer edge constraints](https://bruno00o.github.io/graph/examples/layer-constraints), [positions computed by the app](https://bruno00o.github.io/graph/examples/computed-positions)
 - Groups in layouts: [how each layout keeps unfolded groups whole](https://bruno00o.github.io/graph/docs/layout#groups), [a layout per group](https://bruno00o.github.io/graph/docs/layout#a-layout-per-group), example [layouts per group](https://bruno00o.github.io/graph/examples/group-layouts)
 - Saving: [Save a whole arrangement](https://bruno00o.github.io/graph/docs/positions#save-a-whole-arrangement)

@@ -22,7 +22,7 @@ const definition = defineGraph({
 
 ## When the neighbors follow
 
-- Only when the layout of the definition has `follow`. `force()` has one; `grid()`, `layers()`, `rings()`, `radial()`, `geo()`, `placed()` and `layout: null` have none, and a drag then moves only the dragged nodes.
+- Only when the layout of the definition has `follow`. `force()` has one; `grid()`, `layers()`, `tree()`, `rings()`, `radial()`, `geo()`, `placed()` and `layout: null` have none, and a drag then moves only the dragged nodes.
 - Only between layout runs. During a run the dragged node is pinned and the run settles the others, as with `drag: true`. A run that starts while the others still move (a new definition, `graph.layout.run()`, arrivals) stops them where they are.
 - Never on a map: the graph has no layout there.
 - Nodes placed by their data (`x` and `y`, or `longitude` and `latitude`), members of unfolded groups, nodes still gliding from an animation, and the other dragged nodes never move. Containers do not push the others away. Hidden nodes follow like visible ones, as in layouts.
