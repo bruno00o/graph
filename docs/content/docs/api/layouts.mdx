@@ -161,7 +161,7 @@ When the graph a layout reads has [`blocks`](/docs/api/define-graph#layout), nod
 | --- | --- | --- |
 | `force` | A block pushes the other nodes as hard as all its nodes would: its weight is its `size`. Coarse levels add the weights up. | `'free'` |
 | `grid`, `rings`, `radial` | Places are as large as the largest block, but the default `spacing` comes from the plain nodes, at least 24. | `'none'` for `grid`, `'free'` for the others |
-| `layers`, `tree` | Blocks take their room in their layer; the default `nodeSpacing` and `layerSpacing` come from the plain nodes, at least 8 and 24. | `'flip'` |
+| `layers`, `tree` | Blocks take their room in their layer; the default `nodeSpacing` and `layerSpacing` come from the plain nodes, at least 8 and 24. | `'flip'` for `layers`, `'none'` for `tree` |
 | `geo` | A block without a place of its own goes to the mean of the places of its nodes, in Web Mercator. The typical size that sets the default `spacing` and `scale` comes from the plain nodes. | `'none'` |
 | `placed` | A block without a position of its own goes to the mean of the positions given to its nodes, read by key or through the function; with none, it stays where it is. | `'none'` |
 

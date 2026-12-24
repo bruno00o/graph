@@ -455,6 +455,5 @@ export function tree(options: TreeOptions = {}): Layout {
       return xy
     },
     'sized',
-    'flip',
   )
 }

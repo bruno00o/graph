@@ -332,6 +332,32 @@ describe('scopes', () => {
     expect(overlaps(built.graph, result.xy)).toBe(0)
   })
 
+  it('keeps the children of a tree in the order of their edges when it turns blocks', async () => {
+    const members = (group: number) => Array.from({ length: 5 }, () => ({ group }))
+    const family = (root: number) => [1, 2, 3, 4].flatMap((child) => [root, root + child])
+    const built = build({
+      groups: [
+        { parent: -1, layout: tree() },
+        { parent: -1, layout: tree() },
+      ],
+      nodes: [...members(0), ...members(1)],
+      edges: [...family(0), ...family(5), 1, 9, 2, 8, 4, 6],
+    })
+    for (const top of [
+      layers({ direction: 'right' }),
+      layers({ direction: 'left' }),
+      force({ steps: 80 }),
+    ]) {
+      const result = await run(built, top)
+      if (!result) throw new Error('no plan')
+      const x = (index: number) => result.xy[index * 2] ?? 0
+      for (const root of [0, 5]) {
+        const drawn = [1, 2, 3, 4].map((child) => root + child)
+        expect([...drawn].sort((a, b) => x(a) - x(b))).toEqual(drawn)
+      }
+    }
+  })
+
   it('separates the containers when the definition has no layout', async () => {
     const built = build({
       groups: [

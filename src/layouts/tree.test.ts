@@ -491,9 +491,9 @@ describe('a tree of groups', () => {
 })
 
 describe('the options of a tree', () => {
-  it('compare as given, and mirror inside a group', () => {
+  it('compare as given, and nothing turns the drawing inside a group', () => {
     expect(tree({ direction: undefined, root: undefined }).options).toStrictEqual(tree().options)
-    expect(tree()).toMatchObject({ name: 'tree', incremental: false, turns: 'flip' })
+    expect(tree()).toMatchObject({ name: 'tree', incremental: false, turns: 'none' })
   })
 
   it('types directions and roots', () => {

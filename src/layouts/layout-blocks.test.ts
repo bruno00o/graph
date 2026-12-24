@@ -144,12 +144,12 @@ describe('default gaps with blocks', () => {
 })
 
 describe('turns', () => {
-  it('lets force, rings and radial turn freely, flips layers and tree and keeps the rest', () => {
+  it('lets force, rings and radial turn freely, flips layers and keeps the rest', () => {
     expect(force().turns).toBe('free')
     expect(rings().turns).toBe('free')
     expect(radial().turns).toBe('free')
     expect(layers().turns).toBe('flip')
-    expect(tree().turns).toBe('flip')
+    expect(tree().turns).toBe('none')
     expect(grid().turns).toBe('none')
     expect(geo().turns).toBe('none')
     expect(placed(new Map()).turns).toBe('none')
