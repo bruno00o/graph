@@ -11,6 +11,7 @@ export interface SeparationOptions {
   readonly axis?: 'x' | 'y' | undefined
   readonly seeds?: Uint8Array | undefined
   readonly slots?: Uint32Array | undefined
+  readonly extents?: Float32Array | undefined
 }
 
 export interface ContainerShapes {
@@ -300,9 +301,7 @@ export class GroupSeparation {
     for (const index of this.#leafItems) {
       const slot = tree.groupOf[index] ?? -1
       const free = fixed[index] !== 1 && slot >= 0 && blocked[slot] === 1
-      const r = Math.max(0, radius[index] ?? 0)
-      largest = Math.max(largest, r)
-      level.push(xy[index * 2] ?? 0, xy[index * 2 + 1] ?? 0, r, r, disc, !free, index)
+      largest = Math.max(largest, this.#leaf(index, radius, xy, !free))
     }
     level.leaves = level.count
     const changes = this.#rounds(largest, true)
@@ -313,6 +312,16 @@ export class GroupSeparation {
       xy[index * 2 + 1] = level.y[at] ?? 0
     }
     return changes
+  }
+
+  #leaf(index: number, radius: Float32Array, xy: Float32Array, fixed: boolean): number {
+    const { extents } = this.#options
+    const r = Math.max(0, radius[index] ?? 0)
+    const half = extents ? Math.max(0, extents[index * 2] ?? 0) : r
+    const tall = extents ? Math.max(0, extents[index * 2 + 1] ?? 0) : r
+    const kind = half < r || tall < r ? box : disc
+    this.#level.push(xy[index * 2] ?? 0, xy[index * 2 + 1] ?? 0, half, tall, kind, fixed, index)
+    return Math.max(half, tall)
   }
 
   #solve(slot: number, radius: Float32Array, fixed: Uint8Array, xy: Float32Array): number {
@@ -326,9 +335,7 @@ export class GroupSeparation {
     let largest = 0
     for (let at = from; at < to; at++) {
       const index = this.#leafItems[at] ?? 0
-      const r = Math.max(0, radius[index] ?? 0)
-      largest = Math.max(largest, r)
-      level.push(xy[index * 2] ?? 0, xy[index * 2 + 1] ?? 0, r, r, disc, fixed[index] === 1, index)
+      largest = Math.max(largest, this.#leaf(index, radius, xy, fixed[index] === 1))
     }
     level.leaves = level.count
     const shapes = this.shapes

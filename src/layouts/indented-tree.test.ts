@@ -217,6 +217,56 @@ describe('indentedTree', () => {
     }
   })
 
+  it('keeps the rows of wide boxes around an unfolded group, sized by its boxes', async () => {
+    const base = graphOf({
+      count: 8,
+      edges: [0, 1, 1, 2, 1, 3, 0, 4, 4, 5, 0, 6],
+      half: (index) => [30 + index * 4, 11],
+    })
+    const parent = new Int32Array(8).fill(-1)
+    parent[4] = parent[5] = 7
+    base.alive[7] = base.movable[7] = 0
+    const graph: LayoutGraph = {
+      ...base,
+      groups: {
+        order: Uint32Array.of(7),
+        parent,
+        padding: new Float32Array(8).fill(12),
+        circle: new Uint8Array(8),
+      },
+    }
+    const xy = await run(indentedTree(gaps), graph)
+    const left = (index: number) => at(xy, index)[0] - 30 - index * 4
+    const row = (index: number) => at(xy, index)[1] - at(xy, 0)[1]
+    expect([1, 2, 3, 4, 5, 6].map((index) => left(index) - left(0))).toEqual([
+      30, 60, 60, 42, 72, 30,
+    ])
+    expect([1, 2, 3, 4, 5, 6].map(row)).toEqual([32, 64, 96, 146, 178, 228])
+  })
+
+  it('leaves room for a round group that holds a round group', async () => {
+    const base = graphOf({ count: 7, edges: [0, 1, 1, 2, 1, 3, 0, 4] })
+    const parent = new Int32Array(7).fill(-1)
+    parent[1] = parent[2] = parent[3] = 6
+    parent[6] = 5
+    for (const group of [5, 6]) base.alive[group] = base.movable[group] = 0
+    const graph: LayoutGraph = {
+      ...base,
+      groups: {
+        order: Uint32Array.of(5, 6),
+        parent,
+        padding: new Float32Array(7).fill(10),
+        circle: new Uint8Array(7).fill(1),
+      },
+    }
+    const xy = await run(indentedTree(gaps), graph)
+    const reach = 5 + 10 + 10 + Math.hypot(15, 20)
+    const [, top] = at(xy, 0)
+    const middle = (at(xy, 1)[1] + at(xy, 3)[1]) / 2
+    expect(middle - top).toBeCloseTo(5 + 16 + reach, 2)
+    expect(at(xy, 4)[1] - middle).toBeCloseTo(reach + 16 + 5, 2)
+  })
+
   it('compares its options as given and never turns', () => {
     expect(indentedTree({ root: undefined }).options).toStrictEqual(indentedTree().options)
     expect(indentedTree()).toMatchObject({
