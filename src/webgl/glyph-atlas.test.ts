@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 
+const drawn: string[] = []
+
 vi.mock('@mapbox/tiny-sdf', () => ({
   default: class {
-    draw() {
+    draw(unit: string) {
+      drawn.push(unit)
       return {
         data: new Uint8ClampedArray(30 * 34),
         width: 30,
@@ -11,7 +14,7 @@ vi.mock('@mapbox/tiny-sdf', () => ({
         glyphHeight: 28,
         glyphTop: 20,
         glyphLeft: 0,
-        glyphAdvance: 24,
+        glyphAdvance: unit === '👨‍👩‍👧' ? 72 : 24,
       }
     }
   },
@@ -120,5 +123,30 @@ describe('glyph atlas overflow', () => {
     expect(atlas.generation).toBe(crowded)
     expect(atlas.line(character(perAtlas * 4), 500).glyphs).toHaveLength(1)
     expect(atlas.generation).toBe(crowded + 1)
+  })
+})
+
+describe('glyph atlas characters', () => {
+  it('draws a decomposed text as the composed one', () => {
+    const atlas = new GlyphAtlas('sans-serif', 4096)
+    expect(atlas.line('Forêt'.normalize('NFD'), 500)).toEqual(atlas.line('Forêt', 500))
+  })
+
+  it('draws a group of characters once, as one glyph', () => {
+    const atlas = new GlyphAtlas('sans-serif', 4096)
+    drawn.length = 0
+    expect(atlas.line('a👩‍💻', 500).glyphs).toHaveLength(2)
+    expect(drawn).toEqual(['a', '👩‍💻'])
+  })
+
+  it('draws apart a group wider than a glyph can be', () => {
+    const atlas = new GlyphAtlas('sans-serif', 4096)
+    const line = atlas.line('👨‍👩‍👧', 500)
+    expect(line.width).toBe(5 * 24)
+  })
+
+  it('cuts between groups of characters', () => {
+    const atlas = new GlyphAtlas('sans-serif', 4096)
+    expect(atlas.fit('a👍🏽👩‍💻bcd', 500, null, 4 * 24)).toBe('a👍🏽👩‍💻…')
   })
 })

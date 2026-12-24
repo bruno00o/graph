@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { secondaryFactor } from './label-metrics'
 import { estimateTextWidth, labelWidth, type TextWidth } from './label-width'
+import { textUnits as units } from './text-units'
 
 const calls: string[] = []
 const measure: TextWidth = (text, weight) => {
@@ -30,6 +31,29 @@ describe('labelWidth', () => {
     const spaced = labelWidth(measure, 'ab cdefgh', null, 500, null, 27, 12)
     expect(spaced).toBeCloseTo(24, 6)
     expect(calls).toContain('ab…')
+  })
+
+  it('never cuts inside a group of characters', () => {
+    calls.length = 0
+    const measured: TextWidth = (text) => (text === '…' ? 1 : [...units(text)].length)
+    labelWidth(
+      (text, weight, font) => {
+        calls.push(text)
+        return measured(text, weight, font)
+      },
+      'a👍🏽b👩‍💻cd',
+      null,
+      500,
+      null,
+      50,
+      10,
+    )
+    expect(calls).toContain('a👍🏽b👩‍💻…')
+  })
+
+  it('estimates one character for a group', () => {
+    expect(estimateTextWidth('e\u0301', 500, null)).toBeCloseTo(0.6, 6)
+    expect(estimateTextWidth('👩‍💻', 500, null)).toBeCloseTo(0.6, 6)
   })
 
   it('estimates a width without a measure', () => {

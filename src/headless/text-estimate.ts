@@ -1,4 +1,5 @@
 import type { TextWidth } from '../core/label-width'
+import { textUnits } from '../core/text-units'
 
 const advances = [
   278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556,
@@ -23,17 +24,17 @@ function wide(code: number): boolean {
   )
 }
 
-function advance(char: string): number {
-  const code = char.codePointAt(0) ?? 0
+function advance(unit: string): number {
+  const code = unit.codePointAt(0) ?? 0
   if (code >= 32 && code < 127) return (advances[code - 32] ?? 556) / 1000
   if (wide(code)) return 1
-  const plain = char.normalize('NFD').codePointAt(0) ?? 0
+  const plain = unit.normalize('NFD').codePointAt(0) ?? 0
   if (plain >= 32 && plain < 127) return (advances[plain - 32] ?? 556) / 1000
   return lowerAverage
 }
 
 export const sansTextWidth: TextWidth = (text, weight) => {
   let width = 0
-  for (const char of text) width += advance(char)
+  for (const unit of textUnits(text)) width += advance(unit)
   return weight >= 600 ? width * boldScale : width
 }

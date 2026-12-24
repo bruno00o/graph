@@ -34,6 +34,13 @@ describe('createTextWidths', () => {
     expect(fonts).toContain('normal 500 24px Serif')
   })
 
+  it('measures a group of characters as one', () => {
+    vi.stubGlobal('OffscreenCanvas', FakeCanvas)
+    const widths = createTextWidths('Sans')
+    expect(widths.width('Forêt'.normalize('NFD'), 500, null)).toBeCloseTo(2.5, 9)
+    expect(widths.width('a👩‍💻🇫🇷', 500, null)).toBeCloseTo(1.5, 9)
+  })
+
   it('keeps the advance of a character and follows the font of the theme', () => {
     vi.stubGlobal('OffscreenCanvas', FakeCanvas)
     const widths = createTextWidths('Sans')

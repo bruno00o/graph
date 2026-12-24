@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { geoToWorld } from '../core/geo'
+import { textUnits } from '../core/text-units'
 import { metersToWorld, wrapText } from './text'
 
 const measure = (text: string) => text.length
@@ -16,6 +17,12 @@ describe('wrapText', () => {
 
   it('breaks a word wider than the line between its characters', () => {
     expect(wrapText('ab abcdefg', 3, measure)).toBe('ab\nabc\ndef\ng')
+  })
+
+  it('breaks a word between groups of characters', () => {
+    expect(wrapText('👩‍💻👍🏽🇫🇷', 2, (text) => Array.from(textUnits(text)).length)).toBe(
+      '👩‍💻👍🏽\n🇫🇷',
+    )
   })
 
   it('leaves the text as it is without a width', () => {

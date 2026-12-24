@@ -193,7 +193,7 @@ export function readFont(bytes: Uint8Array | ArrayBuffer, options: ReadFontOptio
     family,
     width: (text) => {
       let total = 0
-      for (const char of text) total += advance(char.codePointAt(0) ?? 0)
+      for (const char of text.normalize('NFC')) total += advance(char.codePointAt(0) ?? 0)
       return total
     },
   }
