@@ -69,13 +69,13 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "8db940d2221f4e6565d7a0c8fe5e933e258544d8d731d9082e93602973881a02",
+      "fingerprint": "05557803caacf14f68c64edd290f68148519a39552190a3e89e336ce145ac102",
       "snapshot": {
-        "_artifacts/domain_map.yaml": "dfe916959f9e2d160fb25befc41fe3254e6331863bd05a70e4e754b701476c6d",
-        "_artifacts/skill_spec.md": "0fdd28e3a17a0cdaf6e3e33a073d2637dbedef679233e80c3ffaad5c37c89438",
-        "_artifacts/skill_tree.yaml": "d1d4ca975c65d1640caab7c2204600177da4823814b4ddaf7502592a22091794",
+        "_artifacts/domain_map.yaml": "7081d5baaa60fcbf24a59524dac3e096cf38fda42810f60e1750acc02cb2200b",
+        "_artifacts/skill_spec.md": "3b12032228afc7426f46c4d258f5d7320ff8e695f41b7518ece0f85316814579",
+        "_artifacts/skill_tree.yaml": "ea9fb7f4999481988e16d2ec83ba103b0732c6a39260f249acf4c579ddd3851b",
         "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
-        "docs/content/docs/(guide)/analysis.mdx": "43806fae9759edda6ac67efb7235e6609260d9f61012479d7a230fc9f8e882a4",
+        "docs/content/docs/(guide)/analysis.mdx": "8e84d390ac68131634984e72b75578c3403abcef7630bd20e97eaa64b6abbd8a",
         "docs/content/docs/(guide)/browser-support.mdx": "dc18df2d602b3e77339e6d3fbd0ac87e65da941c4ab09e9a54ad282b570ca5e4",
         "docs/content/docs/(guide)/bundling.mdx": "b98a693a62698edf35ecda879a7b19e8660318b4027b7aa10c8c62ef164de5d9",
         "docs/content/docs/(guide)/cypher.mdx": "28358088adf95d4075fa90b91a9d44e62cc7fe17a057cbf87a4f7c9545871ca8",
@@ -118,7 +118,7 @@
         "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
         "docs/content/docs/api/agent-vite.mdx": "64d6d8be4e368f5c9e665da4dce3016bec4b1a6e69c934869d7515be92c1ea48",
         "docs/content/docs/api/agent.mdx": "e2c5a3be01ee25e3e95cba869d26ba1313be46fa745b5ffb405f486c00647480",
-        "docs/content/docs/api/analysis.mdx": "2231c74210c56c801be61b2720c2871564cbba82b8422a523f1ccc7be668baeb",
+        "docs/content/docs/api/analysis.mdx": "7a0850f9fee348689cdfa50f786316d109f3a25087ce5b3039dac87e5d3d251b",
         "docs/content/docs/api/anchor.mdx": "2364f4b923a78d18355a892730bf715ef7ba0b759f347a002051fe5b146ff7f9",
         "docs/content/docs/api/bundling.mdx": "da6d79979c997144343299a7a5083996fd91f383d8949973c3caf4d3cafcddf7",
         "docs/content/docs/api/chains.mdx": "e2ad8f72943ce3d7275c3055568bc7adcb2ab5d956e7a710e2f93cd5bc1356d6",
@@ -205,8 +205,8 @@
         "skills/map/SKILL.md": "2915dad7f808821266f3342c0c62e3f45af43c3db1292895a8e2926e4d7220a2",
         "skills/map/references/surfaces.md": "002753f85d7ef937c047500447f172b3c87372f1497619dceca51acbbf765d68",
         "skills/multilayer/SKILL.md": "8bc874cb09b55de590f6f25326e2c360d6b6990b8fe661e8798c869ee1167b2d",
-        "skills/paths/SKILL.md": "750a507066845423fd76ed0229b6c8ec429caf194ccabb8c82bbda86d007ac6a",
-        "skills/paths/references/analysis.md": "54a33f8b2072c3045fd0812179be14b05b3cfdd27506ae5716f5da8c909a3e29",
+        "skills/paths/SKILL.md": "2eda39b20ed9a9904959549ce597476b6c453414d3504f662cf8b5f5fdbaccaf",
+        "skills/paths/references/analysis.md": "39d3dcff66d77da21caaef6e63de00e45d24246baabf6f61e74ac092f80a8c46",
         "skills/paths/references/ways-out.md": "3b459b9e28268f3f118e0669b664a2dba94901fc4dd6793f65eb3bd86e257722",
         "skills/react/SKILL.md": "7ecd2b6a98ad6ea222b357af5e068b5321d5d1cfb11910071eb955db710b0c6e",
         "skills/shapes/SKILL.md": "dbe03b641166f9fdb0d7c03c93680d1f63f375490e69fa46a2a76ca7b0d71d93",
@@ -239,7 +239,7 @@
         "src/agent/read.ts": "5db864742d84ca2e968b47d14d2d3e60f8c216bb04a6336c2a2ce49d470fb83c",
         "src/agent/types.ts": "ef3977914df6d8a0b5698a1a9753ec57898edff3566c7f1bc9e698a958e4f6f1",
         "src/agent/vite.ts": "bb87b8b5b3077c94dac431ae3c55200d7e5865bd34d9ae4bc848db2de78c90e8",
-        "src/analysis/index.ts": "8915b4d517b85dae440469da5cfdc6b07484a832cea6d7568e0a3876ec3bcfbd",
+        "src/analysis/index.ts": "b7b2d4a17da449d15cc87ab12b1c25c660aba4472f3320f021be4f88ed6a8ac4",
         "src/bundling/density.ts": "607e5b3d0bc8e84719501ee527969d5d9cbd933d59f20895689bd73f6d97ee9a",
         "src/bundling/index.ts": "271cc7d9daa6b057b7aeeac9877d8e073b5e6513f801e306f964a03d2cec6ffd",
         "src/clusters/follow.ts": "68a9582ca00a7eb6c73328a4b15f173cdec11d6e592f2de4067974e76108195a",
@@ -381,9 +381,9 @@
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
-      "outcome": "no-change",
-      "reason": "No skill, reference, description or failure mode added or removed.",
+      "head": "a01743d309b80287d7c2ccf5f7c05321097f6a7d",
+      "outcome": "updated",
+      "reason": "communities added to the topics, tasks and description of the paths skill, with one failure mode on previous (PR 489).",
       "evidence": [
         "_artifacts/domain_map.yaml",
         "_artifacts/skill_spec.md",
@@ -663,27 +663,27 @@
       ]
     },
     "skill:skills/paths/SKILL.md": {
-      "fingerprint": "6ed224bf5248f1888b3011628f5da050b9bec5f9d373bc02bb08f5d4b88f4263",
+      "fingerprint": "5b76ef9702d19e288e1358491749725ea5d7e8260d7f052bd91983398ad0419f",
       "snapshot": {
-        "docs/content/docs/(guide)/analysis.mdx": "43806fae9759edda6ac67efb7235e6609260d9f61012479d7a230fc9f8e882a4",
+        "docs/content/docs/(guide)/analysis.mdx": "8e84d390ac68131634984e72b75578c3403abcef7630bd20e97eaa64b6abbd8a",
         "docs/content/docs/(guide)/paths.mdx": "79762b1900e766831d6f3945c9c0c53d9155a91f59458ef9cd43099284fd2790",
-        "docs/content/docs/api/analysis.mdx": "2231c74210c56c801be61b2720c2871564cbba82b8422a523f1ccc7be668baeb",
+        "docs/content/docs/api/analysis.mdx": "7a0850f9fee348689cdfa50f786316d109f3a25087ce5b3039dac87e5d3d251b",
         "docs/content/docs/api/paths.mdx": "7fe14fdf790e48b4cb2a739cea8111297813e71f4199b9027af6a514681d36c1",
         "docs/content/docs/api/ways.mdx": "6595764c437c42484f922f45b0c401168c28d063f11a67f053322c5717647c36",
-        "skills/paths/SKILL.md": "750a507066845423fd76ed0229b6c8ec429caf194ccabb8c82bbda86d007ac6a",
-        "skills/paths/references/analysis.md": "54a33f8b2072c3045fd0812179be14b05b3cfdd27506ae5716f5da8c909a3e29",
+        "skills/paths/SKILL.md": "2eda39b20ed9a9904959549ce597476b6c453414d3504f662cf8b5f5fdbaccaf",
+        "skills/paths/references/analysis.md": "39d3dcff66d77da21caaef6e63de00e45d24246baabf6f61e74ac092f80a8c46",
         "skills/paths/references/ways-out.md": "3b459b9e28268f3f118e0669b664a2dba94901fc4dd6793f65eb3bd86e257722",
-        "src/analysis/index.ts": "8915b4d517b85dae440469da5cfdc6b07484a832cea6d7568e0a3876ec3bcfbd",
+        "src/analysis/index.ts": "b7b2d4a17da449d15cc87ab12b1c25c660aba4472f3320f021be4f88ed6a8ac4",
         "src/paths.ts": "3752269ca343c394695cf0b355230b212653f3c9882a8b87754832b1a489c9d0",
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
-      "outcome": "no-change",
-      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
+      "head": "a01743d309b80287d7c2ccf5f7c05321097f6a7d",
+      "outcome": "updated",
+      "reason": "Teaches communities, its options and previous, and that a result answers after destroy (PR 486, 488 and 489).",
       "evidence": [
         "skills/paths/SKILL.md",
-        "src/types.ts"
+        "skills/paths/references/analysis.md"
       ]
     },
     "skill:skills/styling/SKILL.md": {
@@ -863,15 +863,15 @@
       ]
     },
     "source:docs/content/docs/api/index.mdx": {
-      "fingerprint": "cf6354675452c7353e2fca2a540d7a05f381c8adc623cdd07ad415615af30e1d",
+      "fingerprint": "0d5ade04970f9c55404943f330b9bec9927fa45c98bed886a0e5f9496d69a3ce",
       "snapshot": {
-        "docs/content/docs/api/index.mdx": "7898f4fdfc7bdf17c8b564ec357344db424c1a50ecd01186a629b261d9509a11"
+        "docs/content/docs/api/index.mdx": "1fda63b3bfccfbb16246de4b6b1b5df4c811e201f36dc910844aa0716d3a79ce"
       },
-      "head": "19b8d9fceab37da5dd53a6d3c52c91114682cb32",
+      "head": "a01743d309b80287d7c2ccf5f7c05321097f6a7d",
       "outcome": "no-change",
-      "reason": "Index of exports completed; no API change.",
+      "reason": "Index of exports completed with communities and its types (PR 486).",
       "evidence": [
-        "Diff of docs/content/docs/api/index.mdx since 1.9.0 read"
+        "docs/content/docs/api/index.mdx"
       ]
     },
     "source:src/core/key-list.ts": {
@@ -986,16 +986,16 @@
       ]
     },
     "source:docs/content/docs/(guide)/upgrading.mdx": {
-      "fingerprint": "61beafe223220901c666bba60ec88cd5e5ec9cd89ba27b46bc3c68d3b248ac47",
+      "fingerprint": "d85021a582162271696b44c5d498a88e9e48ba29e4cea4afc0006dd59d204f55",
       "snapshot": {
-        "docs/content/docs/(guide)/upgrading.mdx": "904d6ed09f1e56aaddf4ef22fe9d9ef6c93bb4262091f92fea00c90f80c3fcb5"
+        "docs/content/docs/(guide)/upgrading.mdx": "0b32b7c84ed5381dcbb057519b992161e47e05113b8027db667e0c14a7d5414d"
       },
-      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
-      "outcome": "updated",
-      "reason": "The 1.12.0 section says which labels change width; the styling and headless skills carry the lasting rules.",
+      "head": "a01743d309b80287d7c2ccf5f7c05321097f6a7d",
+      "outcome": "no-change",
+      "reason": "The 1.13.0 section says that an earlier measure still answers for removed nodes (PR 489); the paths skill says so.",
       "evidence": [
-        "skills/styling/SKILL.md",
-        "skills/headless/references/fonts.md"
+        "docs/content/docs/(guide)/upgrading.mdx",
+        "skills/paths/references/analysis.md"
       ]
     },
     "source:src/core/columns.ts": {
@@ -1721,15 +1721,15 @@
       ]
     },
     "source:docs/content/docs/(guide)/index.mdx": {
-      "fingerprint": "b1c7e955ee4e85d69ad09d4a52b63d75520332ae42b339729f0eab73fb9a1ea5",
+      "fingerprint": "2a59cf4b0dfafa6498e6c50703519fbe5f2dca2c3514df5dbafc8ec201c99019",
       "snapshot": {
-        "docs/content/docs/(guide)/index.mdx": "77c4e2495b28e21c4d10ba5af4eaab7f66f3046f524b6a4de21c1ca6550fad84"
+        "docs/content/docs/(guide)/index.mdx": "361e5c67f9c054ef66e1555d19ecc439fdf61fb107fe315e51c3555786284e7e"
       },
-      "head": "19b8d9fceab37da5dd53a6d3c52c91114682cb32",
+      "head": "a01743d309b80287d7c2ccf5f7c05321097f6a7d",
       "outcome": "no-change",
-      "reason": "Table of entry points completed; skills name the same exports.",
+      "reason": "One row of the table of entry points names communities (PR 486); taught in the paths skill.",
       "evidence": [
-        "Diff of docs/content/docs/(guide)/index.mdx since 1.9.0 read"
+        "docs/content/docs/(guide)/index.mdx"
       ]
     },
     "source:src/db/pending.ts": {
@@ -2892,15 +2892,15 @@
       ]
     },
     "source:README.md": {
-      "fingerprint": "f607bda8b570a4d8bf54cc2f7346ef789ddbdc51ce145ce5304246c1621debfe",
+      "fingerprint": "a637b1d3dbd68f42ae42d4c45e97072b6caad5dc7cc6b11d2f84c71e57e4584e",
       "snapshot": {
-        "README.md": "719ac02580047daf714edee2343f47a129d1f9c7dcc3a1f51b2eb58a84264e8b"
+        "README.md": "3f37f9ebad425c69fab3f6311cfeec6b3ef3c06979e4b6cef0505d07326b5809"
       },
-      "head": "19b8d9fceab37da5dd53a6d3c52c91114682cb32",
+      "head": "a01743d309b80287d7c2ccf5f7c05321097f6a7d",
       "outcome": "no-change",
-      "reason": "One export name corrected in the table of entry points; skills use the right name.",
+      "reason": "One row of the table of entry points names communities (PR 486); no skill cites it.",
       "evidence": [
-        "Diff of README.md since 1.9.0 read"
+        "README.md"
       ]
     },
     "source:src/analysis/components.ts": {
@@ -2928,15 +2928,15 @@
       ]
     },
     "source:src/analysis/graph.ts": {
-      "fingerprint": "2b05819f40db43dffcf743255a31d22a84680c98772be63774bab6b7ef34cfd2",
+      "fingerprint": "6e72616c13993c85b134257212ac2242d9bbff3465af7062f237b10b50fef438",
       "snapshot": {
-        "src/analysis/graph.ts": "7464c0dd7b3632555778269ceb9bf66aaf57bccc961b2c2b604d317babfe0db0"
+        "src/analysis/graph.ts": "b01ae4eec5cf13bb7cc682c2544af9ad5bc5b46a23d9e4bd9ec04f5855af09a3"
       },
-      "head": "9383a257a4afd650d6708aeabe79f00f8dae8919",
+      "head": "a01743d309b80287d7c2ccf5f7c05321097f6a7d",
       "outcome": "no-change",
-      "reason": "Internal module of the analysis subpath (PR 304); its public effect is taught by paths (references/analysis.md).",
+      "reason": "One internal field removed (PR 488); no public behavior.",
       "evidence": [
-        "src/analysis/graph.ts read"
+        "src/analysis/graph.ts"
       ]
     },
     "source:src/analysis/rank.ts": {
@@ -3983,6 +3983,32 @@
       "evidence": [
         "skills/styling/SKILL.md",
         "src/webgl/run-painter.test.ts"
+      ]
+    },
+    "source:src/analysis/communities.ts": {
+      "fingerprint": "c491aa934752baa5f0b56422a0e04ea9d41cd9b1d4be2349598d01fdf464616d",
+      "snapshot": {
+        "src/analysis/communities.ts": "53fce4b2955b95c71945e835b3e23d2df4b1a0c8437b08b3e44eb03956e7a274"
+      },
+      "head": "a01743d309b80287d7c2ccf5f7c05321097f6a7d",
+      "outcome": "no-change",
+      "reason": "Implementation of communities (PR 486); its behavior is taught from src/analysis/index.ts in the paths skill.",
+      "evidence": [
+        "src/analysis/communities.ts",
+        "skills/paths/references/analysis.md"
+      ]
+    },
+    "source:src/analysis/previous.ts": {
+      "fingerprint": "4a50f7b55882bb2ec254c4180c721811604487a4ce8821c35bc55ea22d38fc9e",
+      "snapshot": {
+        "src/analysis/previous.ts": "5cbf217f9a8f309284bcc071c74183c65d1de315ae170425d2769275680acd95"
+      },
+      "head": "a01743d309b80287d7c2ccf5f7c05321097f6a7d",
+      "outcome": "no-change",
+      "reason": "Implementation of previous (PR 486); the index a community keeps is taught in the paths skill.",
+      "evidence": [
+        "src/analysis/previous.ts",
+        "skills/paths/references/analysis.md"
       ]
     }
   }
