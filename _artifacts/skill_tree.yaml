@@ -587,8 +587,8 @@ skills:
       it, or running path queries with no mounted graph on a server, in a worker
       or in a test, or finding which nodes have two ways out to two exits, the
       chains between exits and the weak points, or measuring connected and
-      strongly connected components, k-cores and node rank to color, size or
-      group nodes.
+      strongly connected components, communities (clusters found from the
+      edges), k-cores and node rank to color, size or group nodes.
     sources:
       - src/paths.ts
       - src/ways/index.ts

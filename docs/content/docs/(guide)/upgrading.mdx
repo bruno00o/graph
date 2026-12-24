@@ -5,6 +5,12 @@ description: What changes in your code from one version to the next.
 
 Versions before 1.0 may break the API in a minor release. Each change is listed here with what to do, and [Versioning](/docs/versioning) says what 1.0 promises. The full list of changes is in the [changelog](https://github.com/bruno00o/graph/blob/main/CHANGELOG.md).
 
+## 1.13.0
+
+### An earlier measure still knows the removed nodes
+
+`of(key)` of a result of `components`, `cores` or `nodeRank` now answers as it did when the measure ran, even once the graph or the finder is destroyed. Before, a node removed since the measure read as unknown. If your code used that to tell which nodes are left, look in your data instead, or call the measure again.
+
 ## 1.12.0
 
 ### Some labels change width
