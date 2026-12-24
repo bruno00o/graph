@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.13.0](https://github.com/bruno00o/graph/compare/1.12.0...1.13.0) (2026-12-24)
+
+
+### Features
+
+* find the communities of a graph ([#486](https://github.com/bruno00o/graph/issues/486)) ([5cd9bef](https://github.com/bruno00o/graph/commit/5cd9bef2b34101b90e8d6b16221b7db9a4d5e0fa))
+
+
+### Bug Fixes
+
+* keep measures readable after their graph is destroyed ([#488](https://github.com/bruno00o/graph/issues/488)) ([f774412](https://github.com/bruno00o/graph/commit/f7744124ac4897a1a2acdb20510257cd68fc3d9e))
+
 ## [1.12.0](https://github.com/bruno00o/graph/compare/1.11.0...1.12.0) (2026-12-24)
 
 
