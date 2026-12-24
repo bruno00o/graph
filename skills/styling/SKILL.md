@@ -200,6 +200,7 @@ const labelled = nodes(items, {
 - `minScreenSize` hides the label of nodes drawn smaller than that diameter, except hovered and focused ones.
 - `weight` is `'normal'`, `'bold'` or a number (500 by default). `font` defaults to `--graph-font`.
 - `placement` is `'bottom'` (default), `'top'`, `'right'`, `'left'` or `'center'`. `maxWidth` cuts each line with an ellipsis, in pixels at zoom 1.
+- Pass text as it is in the data. Accents written as separate characters, joined emoji, and Arabic or Hebrew lines draw as in the browser, each line in the direction of its first letter, so never reverse or reshape a string first. Emoji take the label color as silhouettes; use `image` or a badge for a picture in color.
 - `background: true` draws a plate in `--graph-label-background`, a CSS color another one. A label with a plate has no halo.
 - Labels never overlap, and at most 4,000 are drawn: hovered and focused first, then selected, then the largest nodes. When a label is missing, zoom in before looking for a bug.
 - A state styles labels with `label: true | false | 'always'` and `labelColor`. `'always'` lifts the 8-pixel threshold.

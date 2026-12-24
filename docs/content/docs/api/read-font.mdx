@@ -24,7 +24,7 @@ const graph = createGraph({ definition, theme: { font: font.family }, measureTex
 type TextWidth = (text: string, weight: number, font: string | null) => number
 ```
 
-The width is the sum of the advances of the characters, read from the `cmap` (formats 4 and 12), `hmtx`, `hhea` and `head` tables, in em. It ignores kerning and shaping, and the `weight` and `font` arguments: one file is one face, so read the bold file too if bold labels matter, and choose in a function of your own. A character the font lacks counts the advance of its missing glyph.
+The width is the sum of the advances of the characters, read from the `cmap` (formats 4 and 12), `hmtx`, `hhea` and `head` tables, in em. It ignores kerning and shaping, so letters that join, as in Arabic, measure wider than they draw. It also ignores the `weight` and `font` arguments: one file is one face, so read the bold file too if bold labels matter, and choose in a function of your own. A character the font lacks counts the advance of its missing glyph.
 
 WOFF and WOFF2 files are not read: decompress them first, or use the TrueType file they come from.
 

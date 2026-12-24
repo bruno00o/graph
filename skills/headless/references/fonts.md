@@ -1,6 +1,6 @@
 # Measure labels with a font file
 
-`readFont(bytes, { face })` reads a TrueType or OpenType file and returns `{ family, width }`: pass `family` to `theme.font` and `width` to `measureText`, and load the same file in the rasterizer. The text drawn then fits the boxes to within a few percent; the rest is kerning, which `readFont` leaves out.
+`readFont(bytes, { face })` reads a TrueType or OpenType file and returns `{ family, width }`: pass `family` to `theme.font` and `width` to `measureText`, and load the same file in the rasterizer. The text drawn then fits the boxes to within a few percent; the rest is kerning, which `readFont` leaves out. It also leaves out shaping: letters that join, as in Arabic, are measured apart, so those boxes come out too wide. Measure such labels with the text engine that draws them, through `measureText`.
 
 - A `.ttc` collection takes the index `face`, 0 by default. A `face` it lacks throws a `RangeError`.
 - WOFF and WOFF2 are not read: use the TrueType file they come from.
