@@ -235,7 +235,7 @@ Scope decisions:
 
 #### Failure mode inventory
 
-##### layouts (20)
+##### layouts (21)
 
 | #   | Mistake                                              | Priority | Source                            | Cross-skill |
 | --- | ---------------------------------------------------- | -------- | --------------------------------- | ----------- |
@@ -259,6 +259,7 @@ Scope decisions:
 | 18  | Computing many small parts without ignoring the rest | MEDIUM   | layout guide, `layout-graph.ts`   |             |
 | 19  | Keeping a node index in a custom layout              | MEDIUM   | layout guide, `layout-slots.ts`   |             |
 | 20  | A `ranks` array made again on every render           | MEDIUM   | layout guide, rings.ts            |             |
+| 21  | Drawing a graph with many cross edges as a `tree`    | MEDIUM   | layout guide, `tree.ts`           |             |
 
 ##### edges (16)
 

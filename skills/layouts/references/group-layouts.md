@@ -34,7 +34,7 @@ await graph.layout.run(undefined, { keys: graph.groups.children('a') })
 
 - Groups are laid out from the deepest up. A nested group with a layout of its own is one block in its parent, padding and label included. A group without one is laid out with the layout of the group above it.
 - An edge between two groups pulls on the blocks that hold its ends, in the closest group that holds both.
-- The layout of the definition then places the top-level nodes and the blocks, and turns each block to face its neighbors as the group layout's `turns` allows: `'free'` for `force`, `rings` and `radial`, `'flip'` (a mirror across the layers) for `layers`, `'none'` for `grid`, `geo` and `placed`. With no layout in the definition, the groups are laid out and only pushed apart.
+- The layout of the definition then places the top-level nodes and the blocks, and turns each block to face its neighbors as the group layout's `turns` allows: `'free'` for `force`, `rings` and `radial`, `'flip'` (a mirror across the layers) for `layers`, `'none'` for `tree`, `grid`, `geo` and `placed`. With no layout in the definition, the groups are laid out and only pushed apart.
 - It is one run: `layoutstart` and `layoutend` fire once, named after the layout of the definition, or after the outermost group layout when the definition has none. `layout.stop()` stops every layout of it, and a group layout that throws fails the whole run.
 - `run(undefined, { keys })` arranges the given members with the layout of their group; the group keeps its place unless its own key is in `keys`. A layout passed to `run` replaces the layout of the outermost groups that run.
 - A member with `x` and `y` in the data keeps its place, and its group stays where it is in the group above it.
