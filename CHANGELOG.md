@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0](https://github.com/bruno00o/graph/compare/1.13.0...1.14.0) (2026-12-24)
+
+
+### Features
+
+* draw trees and mind maps ([#491](https://github.com/bruno00o/graph/issues/491)) ([1edd11a](https://github.com/bruno00o/graph/commit/1edd11a8f9fe3af61e41720a7822fc2eeebe7947))
+
 ## [1.13.0](https://github.com/bruno00o/graph/compare/1.12.0...1.13.0) (2026-12-24)
 
 
