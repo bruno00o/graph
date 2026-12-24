@@ -138,6 +138,8 @@ function trianglePath(x: number, y: number, r: number, offset: number): string {
   ].join('')
 }
 const anchors = ['middle', 'start', 'end'] as const
+const rightToLeftIsolate = '\u2067'
+const popIsolate = '\u2069'
 const transparent: Paint = { hex: '#000000', alpha: 0 }
 const markup = /[&<>"']/g
 const entities: Readonly<Record<string, string>> = {
@@ -166,6 +168,11 @@ function stripInvalid(text: string): string {
 
 export function escapeXml(text: string): string {
   return stripInvalid(text).replace(markup, (char) => entities[char] ?? char)
+}
+
+function directed(text: string): string {
+  const escaped = escapeXml(text)
+  return startsBackward(text) ? `${rightToLeftIsolate}${escaped}${popIsolate}` : escaped
 }
 
 function dashOffset(start: number, shift: number, period: number): number {
@@ -1131,7 +1138,7 @@ export function writeSvg(scene: SvgScene): string {
         if (text) {
           const tx = cx + (iconed ? height * badgeTextShift : 0)
           texts.push(
-            `<text transform="translate(${num(tx)} ${num(cy + font * 0.35)}) scale(${fine(font / atlasFontSize)})" text-anchor="middle" font-size="${atlasFontSize}" font-weight="500"${startsBackward(text) ? ' direction="rtl"' : ''}${paintAttribute('fill', paint(badge.color))}${opacity}>${escapeXml(text)}</text>`,
+            `<text transform="translate(${num(tx)} ${num(cy + font * 0.35)}) scale(${fine(font / atlasFontSize)})" text-anchor="middle" font-size="${atlasFontSize}" font-weight="500"${paintAttribute('fill', paint(badge.color))}${opacity}>${directed(text)}</text>`,
           )
         }
       }
@@ -1150,17 +1157,14 @@ export function writeSvg(scene: SvgScene): string {
     haloed: boolean,
     text: string,
   ): string {
-    const backward = startsBackward(text)
-    const side = backward ? -align : align
-    const anchor = anchors[side === 1 ? 1 : side === -1 ? 2 : 0]
-    const direction = backward ? ' direction="rtl"' : ''
+    const anchor = anchors[align === 1 ? 1 : align === -1 ? 2 : 0]
     const family = font ? ` font-family="${escapeXml(font)}"` : ''
     const outline = haloed
       ? `${paintAttribute('stroke', labelHalo)} stroke-width="${num(factor * haloStroke)}" stroke-linejoin="round" paint-order="stroke"`
       : ''
     const anchorAttribute = anchor === 'start' ? '' : ` text-anchor="${anchor}"`
     const weightAttribute = weight === 400 ? '' : ` font-weight="${weight}"`
-    return `<text x="${num(x)}" y="${num(y)}"${anchorAttribute} font-size="${num(atlasFontSize * factor)}"${weightAttribute}${family}${direction}${paintAttribute('fill', color)}${outline}>${escapeXml(text)}</text>`
+    return `<text x="${num(x)}" y="${num(y)}"${anchorAttribute} font-size="${num(atlasFontSize * factor)}"${weightAttribute}${family}${paintAttribute('fill', color)}${outline}>${directed(text)}</text>`
   }
 
   function labelParts(

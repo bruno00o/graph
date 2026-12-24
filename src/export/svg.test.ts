@@ -508,9 +508,9 @@ describe('writeSvg', () => {
     )
   })
 
-  it('writes the direction of a right-to-left label and keeps it on its side of the node', () => {
+  it('isolates a right-to-left label and anchors it as any other', () => {
     const written = (text: string, placement: 'right' | 'left' | 'bottom') =>
-      /<text [^>]*>/.exec(
+      /<text [^>]*>[^<]*/.exec(
         render({
           marks: [
             nodes([{ id: 'a', x: 0, y: 0 }], {
@@ -521,12 +521,12 @@ describe('writeSvg', () => {
           ],
         }),
       )?.[0] ?? ''
-    expect(written('שלום 12', 'right')).toMatch(/text-anchor="end".* direction="rtl"/)
-    expect(written('שלום 12', 'left')).toContain('direction="rtl"')
-    expect(written('שלום 12', 'left')).not.toContain('text-anchor')
-    expect(written('שלום 12', 'bottom')).toMatch(/text-anchor="middle".* direction="rtl"/)
-    expect(written('Node 12 עולם', 'left')).toContain('text-anchor="end"')
-    expect(written('Node 12 עולם', 'left')).not.toContain('direction')
+    const isolated = '\u2067שלום 12\u2069'
+    expect(written('שלום 12', 'right')).toContain(isolated)
+    expect(written('שלום 12', 'right')).not.toContain('text-anchor')
+    expect(written('שלום 12', 'left')).toMatch(new RegExp(`text-anchor="end".*${isolated}`))
+    expect(written('שלום 12', 'bottom')).toMatch(new RegExp(`text-anchor="middle".*${isolated}`))
+    expect(written('Node 12 עולם', 'left')).toMatch(/text-anchor="end".*>Node 12 עולם$/)
   })
 
   it('shrinks the width, the dashes and the label gap of an edge below zoom 1', () => {
