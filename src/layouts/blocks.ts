@@ -23,16 +23,21 @@ interface Unit {
 
 type Compute<T> = (graph: LayoutGraph<T>) => Float32Array
 
-export function inBlocks<T>(graph: LayoutGraph<T>, compute: Compute<T>): Float32Array {
+export function inBlocks<T>(
+  graph: LayoutGraph<T>,
+  compute: Compute<T>,
+  sized = false,
+): Float32Array {
   const tree = groupTree(graph.capacity, graph.alive, graph.groups)
   if (!tree) return compute(graph)
-  return new Blocks(graph, tree, compute).run()
+  return new Blocks(graph, tree, compute, sized).run()
 }
 
 class Blocks<T> {
   readonly #graph: LayoutGraph<T>
   readonly #tree: GroupTree
   readonly #compute: Compute<T>
+  readonly #sized: boolean
   readonly #xy: Float32Array
   readonly #reach: Float64Array
   readonly #rigid: Uint8Array
@@ -40,10 +45,11 @@ class Blocks<T> {
   readonly #scopes: Scope[]
   readonly #top: Scope
 
-  constructor(graph: LayoutGraph<T>, tree: GroupTree, compute: Compute<T>) {
+  constructor(graph: LayoutGraph<T>, tree: GroupTree, compute: Compute<T>, sized: boolean) {
     this.#graph = graph
     this.#tree = tree
     this.#compute = compute
+    this.#sized = sized
     this.#xy = Float32Array.from(graph.xy)
     this.#reach = new Float64Array(tree.count)
     for (let slot = 0; slot < tree.count; slot++) {
@@ -153,12 +159,21 @@ class Blocks<T> {
       maxX = Math.max(maxX, x + reach)
       maxY = Math.max(maxY, y + reach)
     }
-    return {
+    const box = {
       x: (minX + maxX) / 2,
       y: (minY + maxY) / 2,
       halfWidth: (maxX - minX) / 2,
       halfHeight: (maxY - minY) / 2,
     }
+    if (!this.#sized || tree.circle[slot] !== 1) return box
+    let round = 0
+    for (const index of this.#subtree[slot] ?? []) {
+      const inside = tree.groupOf[index] ?? -1
+      const reach = (graph.radius[index] ?? 0) + (this.#reach[inside] ?? 0) - base
+      const far = Math.hypot((xy[index * 2] ?? 0) - box.x, (xy[index * 2 + 1] ?? 0) - box.y)
+      round = Math.max(round, far + reach)
+    }
+    return { ...box, halfWidth: round, halfHeight: round }
   }
 
   #arrange(scope: Scope): void {
@@ -168,8 +183,12 @@ class Blocks<T> {
       if (leaves.length > 0) this.#place(single, edges)
       return
     }
-    if (leaves.length > 1) this.#place(single, edges)
     const units = blocks.map((id): Unit => ({ kind: 'block', id }))
+    if (this.#sized) {
+      this.#place([...single, ...units], edges)
+      return
+    }
+    if (leaves.length > 1) this.#place(single, edges)
     if (leaves.length > 0) units.push({ kind: 'loose', id: -1 })
     this.#place(units, edges, leaves)
   }
@@ -185,7 +204,8 @@ class Blocks<T> {
     const keys: (Key | undefined)[] = []
     const items: (T | undefined)[] = []
     const boxes: Box[] = []
-    const sizes = graph.blocks ? new Uint32Array(count) : null
+    const sizes = graph.blocks || this.#sized ? new Uint32Array(count) : null
+    const extents = this.#sized ? graph.extents : undefined
     units.forEach((unit, at) => {
       let box: Box
       if (unit.kind === 'leaf') {
@@ -194,8 +214,8 @@ class Blocks<T> {
         box = {
           x: this.#xy[unit.id * 2] ?? 0,
           y: this.#xy[unit.id * 2 + 1] ?? 0,
-          halfWidth: graph.radius[unit.id] ?? 0,
-          halfHeight: graph.radius[unit.id] ?? 0,
+          halfWidth: extents?.[unit.id * 2] ?? graph.radius[unit.id] ?? 0,
+          halfHeight: extents?.[unit.id * 2 + 1] ?? graph.radius[unit.id] ?? 0,
         }
         movable[at] = graph.movable[unit.id] ?? 0
         keys.push(graph.keys[unit.id])
@@ -205,6 +225,7 @@ class Blocks<T> {
         box = this.#box(unit.id)
         movable[at] = this.#rigid[unit.id] ?? 0
         const node = this.#tree.node[unit.id] ?? -1
+        if (sizes && this.#sized) sizes[at] = this.#subtree[unit.id]?.length ?? 0
         keys.push(graph.keys[node])
         items.push(graph.datum(node))
       } else {
@@ -219,7 +240,7 @@ class Blocks<T> {
       xy[at * 2 + 1] = box.y
       radius[at] = Math.sqrt(box.halfWidth * box.halfHeight)
     })
-    if (loose.length > 0 || units.some((unit) => unit.kind === 'block')) {
+    if (!this.#sized && (loose.length > 0 || units.some((unit) => unit.kind === 'block'))) {
       const sorted = Float32Array.from(radius).sort()
       radius.fill(sorted[Math.floor(sorted.length / 2)] ?? 0)
     }
@@ -240,6 +261,7 @@ class Blocks<T> {
       keys,
       datum: (index) => items[index],
       ...(sizes ? { blocks: this.#blocksOf(units, sizes) } : {}),
+      ...(this.#sized ? this.#measured(units, boxes) : {}),
     })
     units.forEach((unit, at) => {
       if (movable[at] !== 1) return
@@ -259,16 +281,45 @@ class Blocks<T> {
     })
   }
 
+  #measured(
+    units: readonly Unit[],
+    boxes: readonly Box[],
+  ): Pick<LayoutGraph<T>, 'extents' | 'placed'> {
+    const extents = Float32Array.from(boxes.flatMap((box) => [box.halfWidth, box.halfHeight]))
+    const { placed } = this.#graph
+    if (!placed) return { extents }
+    const nodes = units.map((unit) =>
+      unit.kind === 'block' ? (this.#tree.node[unit.id] ?? -1) : unit.id,
+    )
+    return {
+      extents,
+      placed: Float32Array.from(
+        nodes.flatMap((node) => [
+          placed[node * 2] ?? Number.NaN,
+          placed[node * 2 + 1] ?? Number.NaN,
+        ]),
+      ),
+    }
+  }
+
   #blocksOf(units: readonly Unit[], size: Uint32Array): LayoutBlocks {
-    const blocks = this.#graph.blocks
+    const graph = this.#graph
     const leafOf = (at: number) => {
       const unit = units[at]
       return unit?.kind === 'leaf' ? unit.id : -1
     }
+    const insideOf = (at: number): Key[] => {
+      const unit = units[at]
+      if (!this.#sized || unit?.kind !== 'block') return []
+      return (this.#subtree[unit.id] ?? []).flatMap((index) => [
+        ...(graph.keys[index] === undefined ? [] : [graph.keys[index]]),
+        ...(graph.blocks?.keys(index) ?? []),
+      ])
+    }
     return {
       size,
-      items: (at) => (leafOf(at) >= 0 ? (blocks?.items(leafOf(at)) ?? []) : []),
-      keys: (at) => (leafOf(at) >= 0 ? (blocks?.keys(leafOf(at)) ?? []) : []),
+      items: (at) => (leafOf(at) >= 0 ? (graph.blocks?.items(leafOf(at)) ?? []) : []),
+      keys: (at) => (leafOf(at) >= 0 ? (graph.blocks?.keys(leafOf(at)) ?? []) : insideOf(at)),
     }
   }
 

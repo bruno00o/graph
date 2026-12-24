@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ScopeRequest } from '../core/layout-scopes'
 import type { Layout, LayoutGraph, LayoutListener, LayoutRun } from '../types'
 import { force } from './force/index'
-import { grid, layers, radial, rings } from './index'
+import { grid, layers, radial, rings, tree } from './index'
 import { planScopes } from './scopes'
 
 interface GroupSpec {
@@ -264,7 +264,15 @@ const choices: readonly (() => Layout | null)[] = [
   () => null,
 ]
 
-function randomSpec(seed: number): Spec {
+const hung: readonly (() => Layout | null)[] = [
+  () => tree(),
+  () => tree({ direction: 'right', bothSides: true }),
+  () => tree({ direction: 'up', nodeSpacing: 0, layerSpacing: 0 }),
+  () => grid(),
+  () => null,
+]
+
+function randomSpec(seed: number, choices: readonly (() => Layout | null)[]): Spec {
   const next = random(seed)
   const groups: GroupSpec[] = []
   const groupCount = 2 + Math.floor(next() * 7)
@@ -322,6 +330,32 @@ describe('scopes', () => {
     }
     expect([xs.size, ys.size]).toEqual([3, 3])
     expect(overlaps(built.graph, result.xy)).toBe(0)
+  })
+
+  it('keeps the children of a tree in the order of their edges when it turns blocks', async () => {
+    const members = (group: number) => Array.from({ length: 5 }, () => ({ group }))
+    const family = (root: number) => [1, 2, 3, 4].flatMap((child) => [root, root + child])
+    const built = build({
+      groups: [
+        { parent: -1, layout: tree() },
+        { parent: -1, layout: tree() },
+      ],
+      nodes: [...members(0), ...members(1)],
+      edges: [...family(0), ...family(5), 1, 9, 2, 8, 4, 6],
+    })
+    for (const top of [
+      layers({ direction: 'right' }),
+      layers({ direction: 'left' }),
+      force({ steps: 80 }),
+    ]) {
+      const result = await run(built, top)
+      if (!result) throw new Error('no plan')
+      const x = (index: number) => result.xy[index * 2] ?? 0
+      for (const root of [0, 5]) {
+        const drawn = [1, 2, 3, 4].map((child) => root + child)
+        expect([...drawn].sort((a, b) => x(a) - x(b))).toEqual(drawn)
+      }
+    }
   })
 
   it('separates the containers when the definition has no layout', async () => {
@@ -463,20 +497,27 @@ describe('scopes', () => {
     expect(Array.from(top?.edges ?? [])).toEqual([1, 0])
   })
 
-  it('leaves no overlap on random trees with mixed layouts and fixed nodes', async () => {
-    for (let seed = 1; seed <= 200; seed++) {
-      const built = build(randomSpec(seed))
-      const top = choices[seed % choices.length]?.() ?? null
-      const result = await run(built, top)
-      if (!result) continue
-      const fixed = built.graph.movable
-      for (let index = 0; index < built.count; index++) {
-        if (fixed[index] === 1) continue
-        expect(result.xy[index * 2]).toBe(built.graph.xy[index * 2])
+  it.each([
+    ['mixed layouts', choices],
+    ['trees', hung],
+  ])(
+    'leaves no overlap on random groups with %s and fixed nodes',
+    async (_name, choices) => {
+      for (let seed = 1; seed <= 200; seed++) {
+        const built = build(randomSpec(seed, choices))
+        const top = choices[seed % choices.length]?.() ?? null
+        const result = await run(built, top)
+        if (!result) continue
+        const fixed = built.graph.movable
+        for (let index = 0; index < built.count; index++) {
+          if (fixed[index] === 1) continue
+          expect(result.xy[index * 2]).toBe(built.graph.xy[index * 2])
+        }
+        expect({ seed, overlaps: overlaps(built.graph, result.xy) }).toEqual({ seed, overlaps: 0 })
       }
-      expect({ seed, overlaps: overlaps(built.graph, result.xy) }).toEqual({ seed, overlaps: 0 })
-    }
-  }, 30_000)
+    },
+    30_000,
+  )
 
   it('stops every run in flight', async () => {
     const stopped: string[] = []

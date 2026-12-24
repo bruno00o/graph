@@ -15,7 +15,7 @@ description: Typed graph visualization for any framework, rendered with WebGL2.
 - **Named states.** Selection, hover and keyboard focus are built in. You declare your own states, style them, and set their members by key.
 - **Paths and flows.** Find the shortest path between two nodes, or every node within reach, on the data or on the graph as drawn, in milliseconds on a million edges. Edges can carry moving dashes, drawn on the GPU.
 - **WebGL2 rendering.** 50,000 nodes and 100,000 edges stay smooth, with picking, labels and images, and hundreds of thousands of elements still draw. See the [benchmark](/benchmark).
-- **Layouts.** A force layout in a Web Worker, on the GPU for large graphs, plus layers, grid, rings, radial and geographic layouts, and a layout per group. New nodes settle next to their neighbors, and dragging a node pins it.
+- **Layouts.** A force layout in a Web Worker, on the GPU for large graphs, plus layers, trees, mind maps, grid, rings, radial and geographic layouts, and a layout per group. New nodes settle next to their neighbors, and dragging a node pins it.
 - **Structure.** Nested groups that fold into one node, merged edges, layers carried by other layers, edge bundling, orthogonal routing with bridges, and waypoints.
 - **Interaction out of the box.** Pan, zoom, pinch on touch screens, drag with edge scrolling, single or multiple selection, lasso, a lens and keyboard navigation announced to screen readers. The wheel can zoom, pan or leave the page scrolling, and the view can be bounded.
 - **Time and maps.** Elements that exist over one or several periods, values that change over time, and a timeline that plays them. Nodes, edges and shapes placed by longitude and latitude inside a MapLibre map.
@@ -31,7 +31,7 @@ description: Typed graph visualization for any framework, rendered with WebGL2.
 | `@bruno00o/graph` | `defineGraph`, `nodes`, `edges`, `groups`, `hull`, `mountGraph`, `createPathFinder` | |
 | `@bruno00o/graph/theme.css` | Default light and dark theme | |
 | `@bruno00o/graph/react` | `Graph`, `Anchor`, `Legend`, `Minimap`, `Timeline`, `useGraphState` and others | `react` 19, `react-dom` 19 |
-| `@bruno00o/graph/layouts` | `layers`, `grid`, `rings`, `radial`, `geo`, `placed` | |
+| `@bruno00o/graph/layouts` | `layers`, `tree`, `grid`, `rings`, `radial`, `geo`, `placed` | |
 | `@bruno00o/graph/layouts/force` | `force` | |
 | `@bruno00o/graph/layouts/chains` | `chains` | |
 | `@bruno00o/graph/bundling` | `densityBundling` | |

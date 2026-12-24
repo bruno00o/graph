@@ -96,7 +96,7 @@ export function spansOf(
 export function shelve(
   chosen: readonly number[],
   { left, width, size }: Spans,
-  { height, lead }: Rows,
+  { height, lead }: Pick<Rows, 'height' | 'lead'>,
   gap: number,
   least = 0,
 ): Shelves {

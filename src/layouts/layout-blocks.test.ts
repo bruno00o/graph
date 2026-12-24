@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { projectLatitude, projectLongitude } from '../core/geo'
 import type { Key, Layout, LayoutBlocks, LayoutGraph, Point } from '../types'
 import { force } from './force/index'
-import { geo, grid, layers, placed, radial, rings } from './index'
+import { geo, grid, layers, placed, radial, rings, tree } from './index'
 
 interface Place {
   readonly longitude?: number
@@ -107,6 +107,9 @@ describe('default gaps with blocks', () => {
     const xy = await run(layers(), graph)
     expect(point(xy, 1)[1] - point(xy, 0)[1]).toBeCloseTo(100 + 34 + 5, 3)
     expect(Math.abs(point(xy, 2)[0] - point(xy, 1)[0])).toBeCloseTo(20, 3)
+    const hung = await run(tree(), graph)
+    expect(point(hung, 1)[1] - point(hung, 0)[1]).toBeCloseTo(100 + 34 + 5, 3)
+    expect(Math.abs(point(hung, 2)[0] - point(hung, 1)[0])).toBeCloseTo(20, 3)
     const plain = await run(layers(), graphOf({ radius: [100, 5, 5], edges: [0, 1, 0, 2] }))
     expect(point(plain, 1)[1] - point(plain, 0)[1]).toBeCloseTo(100 + 400 + 5, 3)
   })
@@ -133,7 +136,7 @@ describe('default gaps with blocks', () => {
   })
 
   it('keep blocks apart', async () => {
-    for (const layout of [grid(), rings(), radial(), layers()]) {
+    for (const layout of [grid(), rings(), radial(), layers(), tree(), tree({ bothSides: true })]) {
       const graph = graphOf({ ...oneBlock, edges: [0, 1, 1, 2, 2, 3] })
       expect(gaps(await run(layout, graph), graph)).toBeGreaterThanOrEqual(-1e-3)
     }
@@ -146,6 +149,7 @@ describe('turns', () => {
     expect(rings().turns).toBe('free')
     expect(radial().turns).toBe('free')
     expect(layers().turns).toBe('flip')
+    expect(tree().turns).toBe('none')
     expect(grid().turns).toBe('none')
     expect(geo().turns).toBe('none')
     expect(placed(new Map()).turns).toBe('none')

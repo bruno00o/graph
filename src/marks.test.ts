@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { hull } from './hulls'
-import { grid, layers, radial, rings } from './layouts'
+import { grid, layers, radial, rings, tree } from './layouts'
 import { edges, groups, nodes } from './marks'
 
 interface Item {
@@ -46,6 +46,7 @@ describe('options set to undefined', () => {
     expect(grid({ columns: undefined, spacing: undefined }).options).toStrictEqual(grid().options)
     expect(rings({ center: undefined }).options).toStrictEqual(rings().options)
     expect(radial({ root: undefined }).options).toStrictEqual(radial().options)
+    expect(tree({ root: undefined }).options).toStrictEqual(tree().options)
     expect(layers({ direction: undefined, root: undefined }).options).toStrictEqual(
       layers().options,
     )
