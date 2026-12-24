@@ -360,6 +360,7 @@ skills:
     covers:
       - force
       - layers
+      - tree
       - grid
       - rings
       - radial
@@ -386,6 +387,7 @@ skills:
     tasks:
       - Place nodes without coordinates with a force layout
       - Lay out a hierarchy in layers, in a chosen direction
+      - Draw a tree with centered parents or a mind map
       - Arrange nodes on a grid, in rings, around a root or by longitude and latitude
       - Run a layout from code, follow its progress and fit the result
       - Save positions and restore them
@@ -437,7 +439,7 @@ skills:
         priority: MEDIUM
         status: active
       - mistake: Expecting an instant layout to be incremental
-        mechanism: layers, grid, rings, radial and geo lay out every free node again when nodes arrive, where force places only the new ones; keepPositions of layers moves the placed nodes as little as it can.
+        mechanism: layers, tree, grid, rings, radial and geo lay out every free node again when nodes arrive, where force places only the new ones; keepPositions of layers moves the placed nodes as little as it can.
         wrong_pattern: |
           layout: grid()
         correct_pattern: |
@@ -524,6 +526,15 @@ skills:
       - mistake: Expecting layers to draw an undirected graph well
         mechanism: "layers needs a direction: it turns around the edges that close cycles and puts the nodes without incoming edges first, so an undirected network gets arbitrary layers."
         source: docs/content/docs/api/layouts.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Drawing a graph with many cross edges as a tree
+        mechanism: "tree hangs each node from the first parent its walk reaches and gives the other edges no room, so they cross nodes and labels, where layers places every edge."
+        wrong_pattern: |
+          layout: tree()
+        correct_pattern: |
+          layout: layers()
+        source: docs/content/docs/(guide)/layout.mdx, src/layouts/tree.ts
         priority: MEDIUM
         status: active
       - mistake: Awaiting layout.run() with nothing to run
