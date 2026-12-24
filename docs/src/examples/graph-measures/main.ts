@@ -7,29 +7,29 @@ import {
   mountGraph,
   nodes,
 } from '@bruno00o/graph'
-import { components, cores, nodeRank } from '@bruno00o/graph/analysis'
+import { communities, components, cores, nodeRank } from '@bruno00o/graph/analysis'
 import { force } from '@bruno00o/graph/layouts/force'
 import { createSample, type Item, type Link } from '../shared/data'
 import { messages } from './messages'
 import '../shared/overlays.css'
 import '../shared/controls.css'
 
-const { items, links } = createSample(300, 260, 12, 53, 0)
+const { items, links } = createSample(300, 400, 12, 21, 0.02)
 
 const finder = createPathFinder({
   marks: [nodes<Item>(items), edges<Link>(links, { source: 'from', target: 'to' })],
 })
 const found = components(finder)
+const dense = communities(finder)
 const k = cores(finder)
 const rank = nodeRank(finder)
 
 const palette = (place: number) =>
   place < 8 ? `var(--graph-cat-${place + 1})` : 'var(--graph-node)'
 
-const byComponent = new Map<Key, string>()
-found.groups.forEach((group, place) => {
-  for (const key of group) byComponent.set(key, palette(place))
-})
+function byGroup(groups: readonly (readonly Key[])[]): Map<Key, string> {
+  return new Map(groups.flatMap((group, place) => group.map((key) => [key, palette(place)])))
+}
 
 const byCore = new Map<Key, string>()
 for (const item of items) byCore.set(item.id, palette(k.of(item.id)))
@@ -42,7 +42,12 @@ ordered.forEach((key, place) => {
 
 finder.destroy()
 
-const fills = { component: byComponent, core: byCore, rank: byRank }
+const fills = {
+  component: byGroup(found.groups),
+  community: byGroup(dense.groups),
+  core: byCore,
+  rank: byRank,
+}
 type Mode = keyof typeof fills
 const modes = Object.keys(fills) as Mode[]
 
@@ -70,7 +75,7 @@ export function mount(container: HTMLElement): GraphInstance {
 
   const status = document.createElement('output')
   status.className = 'example-status'
-  status.textContent = messages.summary(found.count, k.max, String(ordered[0]))
+  status.textContent = messages.summary(found.count, dense.count, k.max, String(ordered[0]))
 
   const actions = document.createElement('div')
   actions.className = 'example-actions'

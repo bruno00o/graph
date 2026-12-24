@@ -1,14 +1,14 @@
 ---
 title: Measures
-description: Connected components, k-cores and node rank on a graph or a path finder, from `@bruno00o/graph/analysis`.
+description: Connected components, communities, k-cores and node rank on a graph or a path finder, from `@bruno00o/graph/analysis`.
 ---
 
-`components`, `cores` and `nodeRank` measure the shape of a graph: which nodes are joined, how deeply each one sits in its neighborhood, and how much rank the edges hand it. They run on a mounted graph, on a graph without a page ([`createGraph`](/docs/api/create-graph)) and on a `PathFinder` of [`createPathFinder`](/docs/api/paths#createpathfinder): pass the graph or the finder as the first argument. They read the same adjacency the graph draws from, so a measure needs no copy of your data.
+`components`, `communities`, `cores` and `nodeRank` measure the shape of a graph: which nodes are joined, which ones form dense groups, how deeply each one sits in its neighborhood, and how much rank the edges hand it. They run on a mounted graph, on a graph without a page ([`createGraph`](/docs/api/create-graph)) and on a `PathFinder` of [`createPathFinder`](/docs/api/paths#createpathfinder): pass the graph or the finder as the first argument. They read the same adjacency the graph draws from, so a measure needs no copy of your data.
 
 <LiveExample slug="graph-measures" />
 
 ```ts
-import { components, cores, nodeRank } from '@bruno00o/graph/analysis'
+import { communities, components, cores, nodeRank } from '@bruno00o/graph/analysis'
 ```
 
 Each function takes the same `nodes`, `edges` and `visible` options as [the path queries](/docs/paths#keep-to-some-nodes-and-edges), and returns a frozen result. The same object comes back while the previous call on this graph had equal options and the data did not change; a function written inline in the options is never equal. On a destroyed graph or finder, the empty frozen result.
@@ -25,6 +25,44 @@ found.of('b') // 0
 `components` groups the nodes joined by edges. `groups` lists the keys of each component, the largest first, then by order of arrival of their first node; the keys of one component come in order of arrival. `of(key)` gives the index of a node's component in `groups`, or -1 for an unknown or left-out key.
 
 By default the direction of the edges is ignored. With `direction: 'forward'`, edges are followed from source to target and the components are the strongly connected ones: every node of a group reaches every other.
+
+## Communities
+
+```ts
+const dense = communities(graph)
+dense.count // 2
+dense.groups // [['a', 'b', 'c'], ['d', 'e', 'f']]
+dense.of('d') // 1
+dense.modularity // 0.357
+```
+
+`communities` divides the nodes into groups with many edges inside and few between them, even when every node is joined to every other by some path. Use it to color or group a graph whose data has no field for that. Every node is in one community, a node without an edge is alone in its own, and a path inside a community joins any two of its nodes. `groups` and `of(key)` read as those of `components`.
+
+The direction of the edges is ignored, a loop counts for nothing, and parallel edges add up.
+
+- `weight` is a field of the edge items, or a function of an item: the heavier the edge, the more it holds its two nodes together. An edge that weighs 0 or has no finite weight is left out, and a negative weight throws a `RangeError`.
+- `resolution` (1) sets how fine the division is: more and smaller communities above 1, fewer and larger ones below.
+- `previous` is an earlier result to start from, see [below](#keep-the-colors-when-the-data-changes).
+
+`modularity` says how much the edges stay inside: the share of the edge weight inside the communities, less the share expected if the edges fell at random (times `resolution`). Near 0, the graph has no clear communities.
+
+Read the result as one good division, not as the only one: many divisions of a graph have nearly the same modularity, and a node between two groups may fall on either side. The same data in the same order always gives the same result. The communities are found by raising the modularity with the Leiden method.
+
+### Keep the colors when the data changes
+
+A few new edges can move many nodes to another community, and change the order of the communities, so the colors jump. Pass the last result as `previous`:
+
+```ts
+let dense = communities(graph)
+
+function refresh() {
+  dense = communities(graph, { previous: dense })
+}
+```
+
+The search then starts from the earlier communities, so fewer nodes move, and each community found again keeps its index in `groups`, and with it its color. New communities take the free indexes, the largest first. While the data does not change, `refresh` returns the same object.
+
+`previous` also takes the result of another graph with the same keys, such as the finder that measured the data before mounting.
 
 ## Cores
 
@@ -83,16 +121,16 @@ With `visible: true`, the measures run on the graph as drawn: a folded group sta
 
 Node, first call on a `createPathFinder` (reading the data included), then a cached call:
 
-| Graph | `components` | `components` forward | `cores` | `nodeRank` |
-| --- | --- | --- | --- | --- |
-| 100 000 nodes, 200 000 edges | 77 ms, then 0 ms | 22 ms | 33 ms | 54 ms |
-| 500 000 nodes, 1 000 000 edges | 459 ms, then 0 ms | 103 ms | 116 ms | 280 ms |
+| Graph | `components` | `components` forward | `communities` | `cores` | `nodeRank` |
+| --- | --- | --- | --- | --- | --- |
+| 100 000 nodes, 200 000 edges | 77 ms, then 0 ms | 22 ms | 225 ms | 33 ms | 54 ms |
+| 500 000 nodes, 1 000 000 edges | 459 ms, then 0 ms | 103 ms | 1.9 s | 116 ms | 280 ms |
 
-A cached call returns the same object without recomputing. With `visible: true`, the result is not cached and each call recomputes.
+A cached call returns the same object without recomputing. With `visible: true`, the result is not cached and each call recomputes. The measures run on the thread that calls them: on a very large graph, call `communities` on a `createPathFinder` in a worker, and send back its `groups`.
 
 ## Errors
 
 - `TypeError` when the target is neither a graph of this package nor a path finder, or when `direction` is unknown.
-- `RangeError` when `damping` is not between 0 and 1, `tolerance` is not a number of 0 or more, or `maxIterations` is not an integer of 0 or more.
+- `RangeError` when an edge weight is negative, `resolution` is not a finite number greater than 0, `damping` is not between 0 and 1, `tolerance` is not a number of 0 or more, or `maxIterations` is not an integer of 0 or more.
 
 `of` and `keys` never throw: a key that is not a key (not a string, not a finite number) reads as unknown.

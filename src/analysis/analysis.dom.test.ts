@@ -4,7 +4,7 @@ import { createGraphHost, type GraphInstance, type MountGraphOptions } from '../
 import { edges, nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
 import type { GraphDefinition } from '../types'
-import { components, cores, nodeRank } from './index'
+import { communities, components, cores, nodeRank } from './index'
 
 interface Item {
   readonly id: string
@@ -57,7 +57,7 @@ function mount(options: Partial<MountGraphOptions> = {}): GraphInstance {
   return graph
 }
 
-describe('components, cores and node rank on a mounted graph', () => {
+describe('the measures of a mounted graph', () => {
   beforeEach(() => {
     dom = installDom()
   })
@@ -80,6 +80,11 @@ describe('components, cores and node rank on a mounted graph', () => {
     expect(rank.of('a')).toBe(0)
     expect(rank.of('g')).toBeGreaterThan(0)
     expect(rank.top(4).length).toBe(4)
+    const dense = communities(graph, { visible: true })
+    expect(dense.groups).toEqual([['g', 'c', 'e1', 'e2']])
+    expect([dense.of('g'), dense.of('a')]).toEqual([0, -1])
+    expect(communities(graph, { visible: true, previous: dense }).groups).toEqual(dense.groups)
+    expect(communities(graph).groups.flat().length).toBe(items.length)
     graph.groups.unfold(['g'])
     dom.flushFrames()
     expect(components(graph, { visible: true }).groups).toEqual([
@@ -95,6 +100,7 @@ describe('components, cores and node rank on a mounted graph', () => {
     const found = components(graph)
     expect(found.count).toBe(0)
     expect(Object.isFrozen(found)).toBe(true)
+    expect(communities(graph).of('a')).toBe(-1)
     expect(cores(graph).of('a')).toBe(-1)
     expect(nodeRank(graph).of('a')).toBe(0)
   })

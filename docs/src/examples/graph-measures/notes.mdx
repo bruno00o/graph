@@ -1,10 +1,11 @@
 ## How it works
 
-Before mounting, `createPathFinder` measures the same arrays without a graph: `components` groups the nodes joined by edges, `cores` gives each node its core number, and `nodeRank` its share of the whole. The finder is then destroyed.
+Before mounting, `createPathFinder` measures the same arrays without a graph: `components` groups the nodes joined by edges, `communities` splits them where the edges are few, `cores` gives each node its core number, and `nodeRank` its share of the whole. The finder is then destroyed.
 
-Each measure becomes a color map: one color per component, one per core number, and eight bands of equal size by rank. The three buttons swap the mark's `fill` through `graph.update({ definition })`.
+Each measure becomes a color map: one color for each of the eight largest components or communities, one per core number, and eight bands of equal size by rank. The four buttons swap the mark's `fill` through `graph.update({ definition })`.
 
 ## Try it
 
-- Switch between Components, Cores and Rank: the colors change, the layout stays.
+- Switch between Components, Communities, Cores and Rank: the colors change, the layout stays.
+- From Components to Communities, a component that holds together by a few edges takes several colors.
 - In Rank, the largest nodes by weight are not the highest ranked.
