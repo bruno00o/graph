@@ -48,6 +48,7 @@ const noWebglPages = ['vanilla', 'react']
 const forcedPages = ['vanilla']
 const pngPages = ['headless-png']
 const queryPages = [
+  { name: 'routing-corners', page: 'routing', query: 'nodes=2&corner=0&width=12' },
   { name: 'map-stack', page: 'map', query: 'stack' },
   { name: 'map-waypoints', page: 'map', query: 'waypoints&projection=mercator' },
   { name: 'map-follow', page: 'map', query: 'follow&projection=mercator' },
@@ -137,6 +138,7 @@ const expectations = {
   'examples/filter': { select: false },
   'examples/preview': { preview: true },
   'examples/labels': { focusLabel: 'n2' },
+  'examples/routing-corners': { cornerWidth: 12 },
   ...Object.fromEntries(docs.map(({ slug, meta }) => [`docs/${slug}`, meta.harness ?? {}])),
 }
 expectations['docs/elastic-drag'] = { ...expectations['docs/elastic-drag'], elastic: true }
@@ -444,6 +446,36 @@ async function focusKeepsLabel(page, key) {
   if (drawn < 20) throw new Failure(`the focus on a selected node draws ${drawn} label pixels`)
 }
 
+async function cornersKeepWidth(page, width) {
+  const clip = await page.evaluate(async () => {
+    const { graph, __harness: harness } = window
+    graph.positions.set([
+      ['n0', { x: 0, y: 0 }],
+      ['n1', { x: 120, y: 120 }],
+    ])
+    graph.view.set({ x: 60, y: 60, zoom: 3 })
+    await harness.settle(10000)
+    await harness.frames(2)
+    const { x, y } = harness.locate('n0')
+    return { x: x - 20, y: y + 60, width: 40, height: 110 }
+  })
+  const { channels, pixels } = decodePng(await page.screenshot({ clip }))
+  const row = (y) =>
+    Array.from({ length: clip.width }, (_, x) => {
+      const at = (y * clip.width + x) * channels
+      return Math.max(
+        ...[0, 1, 2].map((channel) => Math.abs(pixels[at + channel] - pixels[channel])),
+      )
+    }).filter((difference) => difference > 60).length
+  const widths = Array.from({ length: clip.height }, (_, y) => row(y))
+  const thinnest = Math.min(...widths)
+  if (Math.abs(thinnest - width) > 1 || Math.max(...widths) > width + 1) {
+    throw new Failure(
+      `a line ${width} wide measures ${thinnest} to ${Math.max(...widths)} by its corner`,
+    )
+  }
+}
+
 async function visitPng(browser, name, suite, entry) {
   const id = `${suite.name}/${entry.name}`
   const errors = []
@@ -542,6 +574,7 @@ async function visit(browser, name, suite, entry) {
     if (entry.media?.forcedColors === 'active') await keepsColors(page)
     if (expect.preview) await previewTakesFocus(page, name)
     if (expect.focusLabel) await focusKeepsLabel(page, expect.focusLabel)
+    if (expect.cornerWidth) await cornersKeepWidth(page, expect.cornerWidth)
     const node = await page.evaluate(() => window.__harness.find())
     if (!node) throw new Failure('no node to point at')
     let point = node

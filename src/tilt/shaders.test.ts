@@ -52,7 +52,7 @@ const cases: readonly (readonly [string, string, string])[] = [
   [
     'waypointVertex',
     waypointVertex,
-    'fd48ff53440fbc699e14b03c24b37dac329f5345f544a7001e4cd5cec28112e1',
+    '2226ca30deb38bdac97bd49e659a8f24b6177168d8da2d3713e965b3ee55ea49',
   ],
 ]
 

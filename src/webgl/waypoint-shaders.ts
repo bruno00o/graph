@@ -1,12 +1,11 @@
-import { bundlePath } from './bundle-glsl'
+import { bundlePath, jointNormal } from './bundle-glsl'
 import { edgeData, endData, header, nodeData } from './shaders'
 
 export const waypointWindow = 32
 export const waypointWindowShift = 24
 const waypointEdgeMask = 0xffffff
-const miterLimit = 2
 
-export const waypointVertex: string = `${header}${nodeData}${edgeData}${endData}${bundlePath}
+export const waypointVertex: string = `${header}${nodeData}${edgeData}${endData}${bundlePath}${jointNormal}
 uniform float arcPiece;
 layout(location = 0) in vec2 corner;
 layout(location = 1) in uint instance;
@@ -66,18 +65,6 @@ void main() {
   vec2 here = toScreen(world);
   vec2 back = k > 0 ? toScreen(fixedPoint(path, k - 1, a, d, wraps) + copy) : here;
   vec2 ahead = k < count - 1 ? toScreen(fixedPoint(path, k + 1, a, d, wraps) + copy) : here;
-  vec2 incoming = here - back;
-  vec2 outgoing = ahead - here;
-  float inLength = length(incoming);
-  float outLength = length(outgoing);
-  vec2 inDir = inLength > 1e-6 ? incoming / inLength : vec2(0.0);
-  vec2 outDir = outLength > 1e-6 ? outgoing / outLength : vec2(0.0);
-  vec2 joined = inDir + outDir;
-  float joinedLength = length(joined);
-  vec2 dir = joinedLength > 1e-6 ? joined / joinedLength : (outLength > 1e-6 ? outDir : (inLength > 1e-6 ? inDir : vec2(1.0, 0.0)));
-  vec2 normal = vec2(-dir.y, dir.x);
-  vec2 side = inLength > 1e-6 ? vec2(-inDir.y, inDir.x) : vec2(-outDir.y, outDir.x);
-  float miter = 1.0 / max(abs(dot(normal, side)), ${(1 / miterLimit).toFixed(2)});
   vec2 first = fixedPoint(path, 1, a, d, wraps) + copy;
   vec2 last = fixedPoint(path, count - 2, a, d, wraps) + copy;
   vec2 tip = fixedPoint(path, count - 1, a, d, wraps) + copy;
@@ -133,6 +120,6 @@ void main() {
   vColor = paletteColor(line.color);
 #endif
   vOpacity = look.opacity;
-  gl_Position = visible > 0.5 ? toClip(here + normal * (across * miter)) : hidden;
+  gl_Position = visible > 0.5 ? toClip(here + jointNormal(back, here, ahead) * across) : hidden;
 }
 `
