@@ -218,8 +218,8 @@ export class GlyphBuffer {
       const at = this.#next(owner, kind, color, size)
       this.#f32[at + 2] = placed.x * factor + x
       this.#f32[at + 3] = glyph.top * factor + y
-      this.#f32[at + 4] = glyph.width * factor
-      this.#f32[at + 5] = glyph.height * factor
+      this.#f32[at + 4] = glyph.width * glyph.scale * factor
+      this.#f32[at + 5] = glyph.height * glyph.scale * factor
       const uv = at * 2 + 12
       this.#u16[uv] = Math.round((glyph.x / atlasWidth) * 65535)
       this.#u16[uv + 1] = Math.round((glyph.y / atlasHeight) * 65535)

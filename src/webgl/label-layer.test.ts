@@ -148,7 +148,16 @@ describe('sortBySize', () => {
 
 describe('GlyphBuffer', () => {
   it('packs one record per glyph and grows', () => {
-    const glyph: Glyph = { x: 512, y: 128, width: 10, height: 20, left: 0, top: 4, advance: 9 }
+    const glyph: Glyph = {
+      x: 512,
+      y: 128,
+      width: 10,
+      height: 20,
+      left: 0,
+      top: 4,
+      advance: 9,
+      scale: 1,
+    }
     const line: LineLayout = {
       width: 9 * 300,
       glyphs: Array.from({ length: 300 }, (_, index) => ({ glyph, x: index * 9 })),
@@ -176,7 +185,16 @@ describe('GlyphBuffer', () => {
   })
 
   it('forces only hovered and focused labels, other highlighted labels avoid overlaps', () => {
-    const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9 }
+    const glyph: Glyph = {
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 20,
+      left: 0,
+      top: 4,
+      advance: 9,
+      scale: 1,
+    }
     const atlas = {
       height: 256,
       line: (text: string): LineLayout => ({ width: 90, glyphs: [{ glyph, x: text.length }] }),
@@ -221,7 +239,16 @@ describe('GlyphBuffer', () => {
   })
 
   it('places the labels of a raised free state before larger labels', () => {
-    const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9 }
+    const glyph: Glyph = {
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 20,
+      left: 0,
+      top: 4,
+      advance: 9,
+      scale: 1,
+    }
     const atlas = {
       height: 256,
       line: (): LineLayout => ({ width: 90, glyphs: [{ glyph, x: 0 }] }),
@@ -266,7 +293,16 @@ describe('GlyphBuffer', () => {
   })
 
   it('pushes a plate before a labelled node glyphs and keeps the padded box free', () => {
-    const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9 }
+    const glyph: Glyph = {
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 20,
+      left: 0,
+      top: 4,
+      advance: 9,
+      scale: 1,
+    }
     const atlas = {
       height: 256,
       line: (): LineLayout => ({ width: 48, glyphs: [{ glyph, x: 0 }] }),
@@ -314,7 +350,7 @@ describe('GlyphBuffer', () => {
 })
 
 describe('edge labels', () => {
-  const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9 }
+  const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9, scale: 1 }
   const atlas = {
     height: 256,
     line: (text: string): LineLayout => ({ width: text.length * 12, glyphs: [{ glyph, x: 0 }] }),
@@ -488,7 +524,7 @@ describe('edge labels', () => {
 })
 
 describe('end labels', () => {
-  const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9 }
+  const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9, scale: 1 }
   const atlas = {
     height: 256,
     line: (text: string): LineLayout => ({ width: text.length * 12, glyphs: [{ glyph, x: 0 }] }),
@@ -605,7 +641,7 @@ describe('sortDescending', () => {
 })
 
 describe('label styles', () => {
-  const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9 }
+  const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9, scale: 1 }
   const fitted: string[] = []
   const atlas = {
     height: 256,
@@ -937,7 +973,7 @@ describe('label styles', () => {
 })
 
 describe('shape labels', () => {
-  const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9 }
+  const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9, scale: 1 }
   const atlas = {
     height: 256,
     generation: 0,
@@ -1219,7 +1255,7 @@ describe('shape labels', () => {
 })
 
 describe('hull labels', () => {
-  const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9 }
+  const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9, scale: 1 }
   const atlas = {
     height: 256,
     line: (text: string): LineLayout => ({ width: text.length * 24, glyphs: [{ glyph, x: 0 }] }),

@@ -1,5 +1,5 @@
 import { secondaryFactor } from './label-metrics'
-import { textUnits } from './text-units'
+import { cutRun, readsBackward, textUnits } from './text-units'
 
 /**
  * Width of one line of text in em, the font size taken as 1. `weight` is a CSS font weight, such
@@ -26,6 +26,10 @@ export function cutText(
   font: string | null,
   limit: number,
 ): string {
+  if (readsBackward(text)) {
+    const kept = cutRun(text, limit, (part) => measure(`${part}${ellipsis}`, weight, font))
+    return `${kept}${ellipsis}`
+  }
   const room = limit - measure(ellipsis, weight, font)
   let pen = 0
   let end = 0

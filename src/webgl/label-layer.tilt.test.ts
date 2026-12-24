@@ -27,7 +27,7 @@ import {
   sortBySize,
 } from './label-layer'
 
-const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9 }
+const glyph: Glyph = { x: 0, y: 0, width: 10, height: 20, left: 0, top: 4, advance: 9, scale: 1 }
 const atlas = {
   height: 256,
   generation: 0,

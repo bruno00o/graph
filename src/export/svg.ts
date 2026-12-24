@@ -39,6 +39,7 @@ import type { Positions } from '../core/positions'
 import type { Layer } from '../core/scene'
 import type { ShapeStore } from '../core/shape-store'
 import type { StateBuffers } from '../core/state-buffers'
+import { startsBackward } from '../core/text-units'
 import { flatOffset, flatOffsetX, flatOffsetY } from '../core/view'
 import {
   edgeHalfHidden,
@@ -1130,7 +1131,7 @@ export function writeSvg(scene: SvgScene): string {
         if (text) {
           const tx = cx + (iconed ? height * badgeTextShift : 0)
           texts.push(
-            `<text transform="translate(${num(tx)} ${num(cy + font * 0.35)}) scale(${fine(font / atlasFontSize)})" text-anchor="middle" font-size="${atlasFontSize}" font-weight="500"${paintAttribute('fill', paint(badge.color))}${opacity}>${escapeXml(text)}</text>`,
+            `<text transform="translate(${num(tx)} ${num(cy + font * 0.35)}) scale(${fine(font / atlasFontSize)})" text-anchor="middle" font-size="${atlasFontSize}" font-weight="500"${startsBackward(text) ? ' direction="rtl"' : ''}${paintAttribute('fill', paint(badge.color))}${opacity}>${escapeXml(text)}</text>`,
           )
         }
       }
@@ -1149,14 +1150,17 @@ export function writeSvg(scene: SvgScene): string {
     haloed: boolean,
     text: string,
   ): string {
-    const anchor = anchors[align === 1 ? 1 : align === -1 ? 2 : 0]
+    const backward = startsBackward(text)
+    const side = backward ? -align : align
+    const anchor = anchors[side === 1 ? 1 : side === -1 ? 2 : 0]
+    const direction = backward ? ' direction="rtl"' : ''
     const family = font ? ` font-family="${escapeXml(font)}"` : ''
     const outline = haloed
       ? `${paintAttribute('stroke', labelHalo)} stroke-width="${num(factor * haloStroke)}" stroke-linejoin="round" paint-order="stroke"`
       : ''
     const anchorAttribute = anchor === 'start' ? '' : ` text-anchor="${anchor}"`
     const weightAttribute = weight === 400 ? '' : ` font-weight="${weight}"`
-    return `<text x="${num(x)}" y="${num(y)}"${anchorAttribute} font-size="${num(atlasFontSize * factor)}"${weightAttribute}${family}${paintAttribute('fill', color)}${outline}>${escapeXml(text)}</text>`
+    return `<text x="${num(x)}" y="${num(y)}"${anchorAttribute} font-size="${num(atlasFontSize * factor)}"${weightAttribute}${family}${direction}${paintAttribute('fill', color)}${outline}>${escapeXml(text)}</text>`
   }
 
   function labelParts(

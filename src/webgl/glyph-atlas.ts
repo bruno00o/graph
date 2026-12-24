@@ -1,8 +1,9 @@
 import TinySDF from '@mapbox/tiny-sdf'
 import { type LoadedFamilies, usesFamily } from '../core/font-family'
 import { atlasFontSize } from '../core/label-metrics'
-import { textUnits } from '../core/text-units'
+import { cutRun, readsBackward, textUnits } from '../core/text-units'
 import { warnLimit } from './caps'
+import { RunPainter } from './run-painter'
 
 export const atlasWidth = 1024
 const glyphBuffer = 3
@@ -10,6 +11,8 @@ const heightLimit = 4096
 const ellipsis = '…'
 const cacheLimit = 8192
 const crowdedPasses = 8
+const widestRun = atlasWidth - 64
+const noGlyphs: readonly PlacedGlyph[] = []
 
 export interface Glyph {
   readonly x: number
@@ -19,6 +22,7 @@ export interface Glyph {
   readonly left: number
   readonly top: number
   readonly advance: number
+  readonly scale: number
 }
 
 export interface PlacedGlyph {
@@ -70,7 +74,7 @@ export class RecentCache<V> {
 }
 
 function blank(left: number, advance: number): Glyph {
-  return { x: 0, y: 0, width: 0, height: 0, left, top: 0, advance }
+  return { x: 0, y: 0, width: 0, height: 0, left, top: 0, advance, scale: 1 }
 }
 
 interface FontFace {
@@ -89,6 +93,7 @@ export class GlyphAtlas {
   readonly #glyphs = new Map<string, Glyph>()
   readonly #missing = new RecentCache<Glyph>()
   readonly #faces = new Map<string, FontFace>()
+  #painter: RunPainter | null = null
   #font: string
   readonly #maxHeight: number
   #penX = 0
@@ -115,6 +120,7 @@ export class GlyphAtlas {
     this.#font = font
     this.#faces.clear()
     this.#missing.clear()
+    this.#painter = null
     this.#lastFace = null
     this.#reset()
     return true
@@ -129,6 +135,7 @@ export class GlyphAtlas {
     }
     if (!dropped) return false
     this.#missing.clear()
+    this.#painter = null
     this.#lastFace = null
     this.#reset()
     return true
@@ -146,6 +153,11 @@ export class GlyphAtlas {
     const face = this.#face(weight, font)
     const cached = face.lines.get(text)
     if (cached) return cached
+    if (this.#isRun(text)) {
+      const run = this.#run(text, weight, font, face)
+      face.lines.set(text, run)
+      return run
+    }
     const clears = this.#clears
     const drops = this.#drops
     const glyphs: PlacedGlyph[] = []
@@ -169,7 +181,14 @@ export class GlyphAtlas {
     const cached = face.fitted.get(key)
     if (cached !== undefined) return cached
     let result = text
-    if (this.line(text, weight, font).width > width) {
+    const over = this.line(text, weight, font).width > width
+    const painter = this.#painter
+    if (over && painter && this.#isRun(text)) {
+      const kept = cutRun(text, width, (part) => {
+        return painter.width(`${part}${ellipsis}`, weight, face.family)
+      })
+      result = `${kept}${ellipsis}`
+    } else if (over) {
       const room = width - this.#glyph(ellipsis, weight, font, face).advance
       let pen = 0
       let end = 0
@@ -226,11 +245,33 @@ export class GlyphAtlas {
     return face
   }
 
+  #isRun(text: string): boolean {
+    if (!readsBackward(text)) return false
+    this.#painter ??= new RunPainter()
+    return this.#painter.ready
+  }
+
+  #run(text: string, weight: number, font: string | null, face: FontFace): LineLayout {
+    const width = this.#painter?.width(text, weight, face.family) ?? 0
+    const shrink = Math.min(1, widestRun / width)
+    const place = (): readonly PlacedGlyph[] => {
+      const glyph = this.#glyph(text, weight, font, face, shrink)
+      if (glyph.width === 0) return noGlyphs
+      return [{ glyph, x: (glyph.left - glyphBuffer) * glyph.scale - width / 2 }]
+    }
+    return {
+      width,
+      get glyphs() {
+        return place()
+      },
+    }
+  }
+
   #units(text: string, weight: number, font: string | null, face: FontFace): Iterable<string> {
     return textUnits(text, (unit) => this.#glyph(unit, weight, font, face).advance / atlasFontSize)
   }
 
-  #glyph(unit: string, weight: number, font: string | null, face: FontFace): Glyph {
+  #glyph(unit: string, weight: number, font: string | null, face: FontFace, shrink = 0): Glyph {
     const key = `${weight}\u0000${font ?? ''}\u0000${unit}`
     const cached = this.#glyphs.get(key)
     if (cached) return cached
@@ -238,7 +279,10 @@ export class GlyphAtlas {
       const missing = this.#missing.get(key)
       if (missing && !this.#clearable) return this.#drop(missing)
     }
-    const drawn = face.renderer.draw(unit)
+    const drawn =
+      shrink > 0 ? this.#painter?.draw(unit, weight, face.family, shrink) : face.renderer.draw(unit)
+    if (!drawn) return blank(0, 0)
+    const scale = shrink > 0 ? 1 / shrink : 1
     if (this.#penX + drawn.width > atlasWidth) {
       this.#penX = 0
       this.#penY += this.#rowHeight + 1
@@ -265,8 +309,9 @@ export class GlyphAtlas {
       width: drawn.width,
       height: drawn.height,
       left: drawn.glyphLeft,
-      top: atlasFontSize - drawn.glyphTop - glyphBuffer,
+      top: atlasFontSize - (drawn.glyphTop + glyphBuffer) * scale,
       advance: drawn.glyphAdvance,
+      scale,
     }
     for (let row = 0; row < drawn.height; row++) {
       this.pixels.set(
