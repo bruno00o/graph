@@ -294,6 +294,7 @@ const view: NamesOf<ViewLimitOptions> = {
   maxZoom: 0,
   bounds: { minX: 0, minY: 0, maxX: 0, maxY: 0, margin: 0 } satisfies NamesOf<Bounds | ViewBounds>,
   padding: { top: 0, right: 0, bottom: 0, left: 0 } satisfies NamesOf<FitPadding>,
+  fitLabels: 0,
   autoFit: 0,
   fitOnResize: 0,
 }
