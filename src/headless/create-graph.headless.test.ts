@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defineGraph } from '../define-graph'
-import { grid } from '../layouts'
+import { grid, layers } from '../layouts'
 import { force } from '../layouts/force'
 import { edges, nodes } from '../marks'
 import { createGraph } from './index'
@@ -124,6 +124,43 @@ describe('createGraph', () => {
     expect(graph.neighbors('n1').sort()).toEqual(['n0', 'n3', 'n4'])
     expect(graph.paths.shortest('n3', 'n4')?.nodes).toEqual(['n3', 'n1', 'n4'])
     await graph.settled()
+    graph.destroy()
+  })
+
+  it('reads the edges in the layout of a group and in the one around it', async () => {
+    const steps = [
+      { id: 'g' },
+      { id: 'a', parent: 'g' },
+      { id: 'b', parent: 'g' },
+      { id: 'c', parent: 'g' },
+      { id: 'd' },
+      { id: 'e' },
+    ]
+    const links = [
+      { id: 'ab', from: 'a', to: 'b', hop: 1 },
+      { id: 'bc', from: 'b', to: 'c', hop: 3 },
+      { id: 'cd', from: 'c', to: 'd', hop: 1 },
+      { id: 'de', from: 'd', to: 'e', hop: 2 },
+    ]
+    const spaced = layers<(typeof steps)[number], (typeof links)[number]>({
+      edgeSpan: 'hop',
+      layerSpacing: 40,
+    })
+    const graph = createGraph({
+      definition: defineGraph({
+        marks: [
+          nodes(steps, { parent: 'parent', size: 10, container: { layout: spaced } }),
+          edges(links, { source: 'from', target: 'to' }),
+        ],
+        layout: spaced,
+      }),
+    })
+    await graph.settled()
+    const down = (from: string, to: string) =>
+      (graph.positions.get(to)?.y ?? 0) - (graph.positions.get(from)?.y ?? 0)
+    expect(down('a', 'b')).toBeCloseTo(50, 2)
+    expect(down('b', 'c')).toBeCloseTo(130, 2)
+    expect(down('d', 'e')).toBeCloseTo(90, 2)
     graph.destroy()
   })
 

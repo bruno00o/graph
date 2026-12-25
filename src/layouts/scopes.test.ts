@@ -22,6 +22,7 @@ interface Spec {
   readonly groups: readonly GroupSpec[]
   readonly nodes: readonly NodeSpec[]
   readonly edges?: readonly number[]
+  readonly edgeItems?: readonly unknown[]
 }
 
 interface Built {
@@ -81,6 +82,7 @@ function build(spec: Spec): Built {
     groups: { order: Uint32Array.from(order), parent, padding, circle },
     keys,
     datum: (index) => data[index],
+    ...(spec.edgeItems ? { edgeDatum: (edge: number) => spec.edgeItems?.[edge] } : {}),
   }
   return { graph, layouts, count }
 }
@@ -498,6 +500,52 @@ describe('scopes', () => {
     expect(Array.from(top?.edges ?? [])).toEqual([1, 0])
   })
 
+  it('gives each layout the items of its own edges, those that reach a block included', async () => {
+    const seen = new Map<string, unknown[]>()
+    const spy: Layout = {
+      name: 'spy',
+      options: {},
+      start(graph: LayoutGraph, listener: LayoutListener): LayoutRun {
+        const read = Array.from({ length: graph.edges.length / 2 + 1 }, (_, edge) =>
+          graph.edgeDatum?.(edge),
+        )
+        seen.set(String(graph.container?.key ?? 'top'), read)
+        return grid().start(graph, listener)
+      },
+    }
+    const spec: Spec = {
+      groups: [
+        { parent: -1, layout: spy },
+        { parent: 0, layout: spy },
+      ],
+      nodes: [{ group: 0 }, { group: 1 }, { group: 1 }, { group: -1 }, { group: -1 }],
+      edges: [3, 4, 1, 2, 2, 3, 0, 1, 1, 2],
+    }
+    await run(build({ ...spec, edgeItems: ['3-4', '1-2', '2-3', '0-1', '1-2 again'] }), spy)
+    expect(seen.get('g1')).toEqual(['1-2', '1-2 again', undefined])
+    expect(seen.get('g0')).toEqual(['0-1', undefined])
+    expect(seen.get('top')).toEqual(['3-4', '2-3', undefined])
+    await run(build(spec), spy)
+    expect(seen.get('top')).toEqual([undefined, undefined, undefined])
+  })
+
+  it('reads the edge options of layers in a group and around it', async () => {
+    const chain = () =>
+      layers<unknown, { readonly hop: number }>({ edgeSpan: 'hop', layerSpacing: 40 })
+    const built = build({
+      groups: [{ parent: -1, layout: chain() }],
+      nodes: [{ group: 0 }, { group: 0 }, { group: 0 }, { group: -1 }, { group: -1 }],
+      edges: [0, 1, 1, 2, 3, 4, 0, 3],
+      edgeItems: [{ hop: 1 }, { hop: 3 }, { hop: 2 }, { hop: 1 }],
+    })
+    const result = await run(built, chain())
+    const down = (from: number, to: number) =>
+      (result?.xy[to * 2 + 1] ?? 0) - (result?.xy[from * 2 + 1] ?? 0)
+    expect(down(0, 1)).toBeCloseTo(40 + 10, 3)
+    expect(down(1, 2)).toBeCloseTo(3 * 40 + 10, 3)
+    expect(down(3, 4)).toBeCloseTo(2 * 40 + 10, 3)
+  })
+
   it.each([
     ['mixed layouts', choices],
     ['trees', hung],
@@ -605,6 +653,40 @@ describe('scopes', () => {
     starts.length = 0
     await run(built, force(), { memory, fresh: false })
     expect(starts.sort()).toEqual(['g0', 'g1'])
+  })
+
+  it('runs a scope again when the item of an edge its layout reads has changed', async () => {
+    const starts: string[] = []
+    const counted = (name: string, reads: boolean): Layout => ({
+      name,
+      options: {},
+      start(graph: LayoutGraph, listener: LayoutListener): LayoutRun {
+        starts.push(name)
+        if (reads) graph.edgeDatum?.(0)
+        return grid().start(graph, listener)
+      },
+    })
+    const spec: Spec = {
+      groups: [
+        { parent: -1, layout: counted('reader', true) },
+        { parent: -1, layout: counted('other', false) },
+      ],
+      nodes: [0, 0, 1, 1].map((group) => ({ group })),
+      edges: [0, 1, 2, 3],
+    }
+    const items = [{ weight: 1 }, { weight: 1 }]
+    const extra = { memory: {}, arrivals: true, fresh: false }
+    const again = async (edgeItems: readonly unknown[]) => {
+      starts.length = 0
+      const { graph } = build({ ...spec, edgeItems })
+      const built = { ...first, graph: { ...graph, datum: first.graph.datum } }
+      await run(built, null, extra)
+      return starts.sort()
+    }
+    const first = build({ ...spec, edgeItems: items })
+    expect(await again(items)).toEqual(['other', 'reader'])
+    expect(await again(items)).toEqual([])
+    expect(await again([{ weight: 5 }, { weight: 5 }])).toEqual(['reader'])
   })
 
   it('runs a scope again when one of its members is pinned or kept in place', async () => {
