@@ -357,6 +357,8 @@ Issue types: `missing-key`, `duplicate-key`, `missing-parent`, `parent-cycle`, `
 
 An option function that throws on an item, such as `(item) => item.stats.weight` on a row without `stats`, counts as `undefined` for that item: a default style, a node placed like one without `x` and `y`, an edge that waits when it is `source` or `target`, a node laid out last when it is the `order` or `rank` of a layout. The other rows are drawn, and the error is reported once per function and batch through `reportError`, or with `console.error` in Node, Deno and Bun, so it never stops a server. Only a `key` function throws to the caller.
 
+An option that no factory knows, or put one level too deep, is ignored: in development the console names it (`graph: nodes() ignores label.units. Put units next to label, in the options of nodes().`). TypeScript misses it when the options come from a variable or a spread, so read the console after a change.
+
 ### Know when live data has loaded
 
 A live source (a TanStack DB collection, a live query, `subset`, the sources of `createExploration`) may deliver its rows over time. The graph follows its loading with nothing to configure; array data is always loaded.
