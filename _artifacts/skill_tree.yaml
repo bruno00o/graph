@@ -125,18 +125,19 @@ skills:
       Use when placing @bruno00o/graph nodes that have no coordinates: choosing
       and adding a force layout, layers for a hierarchy or flow (with edges that
       skip layers, weigh more or stay out, and last-layer nodes), a tree with
-      centered parents or a mind map, a grid, rings, a radial tree or a
-      geographic layout, running or stopping a layout from code, following its
-      progress, framing the result, keeping dragged or data-given positions,
-      saving and restoring positions, giving each group a layout of its own and
-      arranging a group as it unfolds, layers fixed by a field, positions
-      computed by your own code, writing a custom layout, or finding why nodes
-      do not move or pile up.
+      centered parents, a mind map or an indented tree like a file browser, a
+      grid, rings, a radial tree or a geographic layout, running or stopping a
+      layout from code, following its progress, framing the result, keeping
+      dragged or data-given positions, saving and restoring positions, giving
+      each group a layout of its own and arranging a group as it unfolds, layers
+      fixed by a field, positions computed by your own code, writing a custom
+      layout, or finding why nodes do not move or pile up.
     sources:
       - src/layouts/index.ts
       - src/layouts/force/index.ts
       - src/layouts/layers/index.ts
       - src/layouts/tree.ts
+      - src/layouts/indented-tree.ts
       - src/layouts/grid.ts
       - src/layouts/rings.ts
       - src/layouts/radial.ts
@@ -181,9 +182,9 @@ skills:
       labels, moving dashes (flows), a different look and label at each end of
       an edge, edges through waypoints or along GeoJSON lines, edges drawn along
       the trace of their carriers (follow), parallel edges and loops, bundling
-      the edges of a dense graph, orthogonal routing around nodes, and bridges
-      over crossings. Also for finding why edges stay straight, ignore bundling
-      or routing, or lose their labels.
+      the edges of a dense graph, orthogonal routing around nodes, elbow lines
+      for an indented tree, and bridges over crossings. Also for finding why
+      edges stay straight, ignore bundling or routing, or lose their labels.
     sources:
       - src/types.ts
       - src/marks.ts
@@ -193,6 +194,7 @@ skills:
       - src/bundling/index.ts
       - src/bundling/density.ts
       - src/routing/index.ts
+      - src/routing/elbow.ts
       - docs/content/docs/(guide)/marks.mdx
       - docs/content/docs/(guide)/labels.mdx
       - docs/content/docs/(guide)/bundling.mdx
