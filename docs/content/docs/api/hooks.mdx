@@ -17,7 +17,11 @@ function useGraph<
 >(): GraphInstance<S, M, L>
 ```
 
-Returns the [instance](/docs/api/graph-instance) of the enclosing graph. Throws outside `<Graph>` and `<MapGraph>`.
+Returns the [instance](/docs/api/graph-instance) of the enclosing graph. Throws outside `<Graph>` and `<MapGraph>`. A child cannot see the definition, so name the type of the graph:
+
+```ts
+const graph: GraphOf<typeof definition> = useGraph()
+```
 
 ## useGraphState
 

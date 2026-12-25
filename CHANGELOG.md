@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.2](https://github.com/bruno00o/graph/compare/1.15.1...1.15.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* let the theme tokens of a page win over the default theme in any order ([#506](https://github.com/bruno00o/graph/issues/506)) ([c2f8b86](https://github.com/bruno00o/graph/commit/c2f8b861ce077c624bab57304c0e42c13c472399))
+
 ## [1.15.1](https://github.com/bruno00o/graph/compare/1.15.0...1.15.1) (2026-12-25)
 
 

@@ -12,6 +12,7 @@ import {
   type GraphDataStatus,
   type GraphDefinition,
   type GraphInstance,
+  type GraphOf,
   type GraphState,
   groups,
   hull,
@@ -19,6 +20,7 @@ import {
   type LiveSource,
   lineWaypoints,
   type Mark,
+  type MarkOf,
   type NodeDatum,
   type NodeMark,
   type NodeOptions,
@@ -297,6 +299,34 @@ describe('public types', () => {
     expectTypeOf(defineGraph({ marks: [] })).toEqualTypeOf<GraphDefinition<never, never, never>>()
     expectTypeOf(definition).toExtend<GraphDefinition>()
     expectTypeOf<Instance>().toExtend<GraphInstance>()
+  })
+
+  it('names the instance and the marks of a definition', () => {
+    const definition = defineGraph({
+      marks: [nodes(people), edges(links, { source: 'from', target: 'to', name: 'link' })],
+      states: { muted: { opacity: 0.2 } },
+      looks: ['live'],
+    })
+    type Marks = NodeMark<Person, undefined> | EdgeMark<Link, 'link'>
+    expectTypeOf<MarkOf<typeof definition>>().toEqualTypeOf<Marks>()
+    expectTypeOf<GraphOf<typeof definition>>().toEqualTypeOf<
+      GraphInstance<'muted', Marks, 'live'>
+    >()
+
+    const plain = defineGraph({ marks: [nodes(people)] })
+    expectTypeOf<GraphOf<typeof plain>>().toEqualTypeOf<
+      GraphInstance<never, NodeMark<Person, undefined>, never>
+    >()
+    const either = () => (people.length > 0 ? definition : plain)
+    expectTypeOf<GraphOf<ReturnType<typeof either>>>().toEqualTypeOf<
+      GraphOf<typeof definition> | GraphOf<typeof plain>
+    >()
+
+    expectTypeOf<GraphOf<GraphDefinition>>().toEqualTypeOf<GraphInstance>()
+    expectTypeOf<MarkOf<GraphDefinition>>().toEqualTypeOf<Mark>()
+    expectTypeOf<GraphOf<typeof definition>>().toExtend<GraphInstance>()
+    // @ts-expect-error
+    expectTypeOf<GraphOf<GraphInstance>>().toBeNever()
   })
 
   it('keeps the options of a definition out of reach, but not its marks and its types', () => {

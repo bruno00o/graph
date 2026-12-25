@@ -103,10 +103,18 @@ if (hovered?.kind === 'node') console.log(hovered.datum.label)
 
 ## Naming the types
 
-To write the types yourself, take the marks of a definition, or spell them out:
+`GraphOf` is the type of the graph mounted with a definition, and `MarkOf` the union of its marks. Both take the type of the definition, so they follow it when it changes:
 
 ```ts
-type Marks = (typeof definition.marks)[number]
+import type { GraphOf, MarkOf } from '@bruno00o/graph'
+
+type Instance = GraphOf<typeof definition>
+type Marks = MarkOf<typeof definition>
+```
+
+For a definition built by a function, give `ReturnType<typeof createDefinition>`. `Instance['store']['state']` is the type of its state. The marks can also be spelled out:
+
+```ts
 type SameMarks = NodeMark<Item, 'item'> | NodeMark<Topic, 'topic'> | EdgeMark<Link, undefined>
 ```
 
@@ -147,7 +155,7 @@ The untyped forms cannot tell whether a definition has shapes, so they say it ma
 />
 ```
 
-Components inside `<Graph>` cannot see its definition. Give the hooks the types: type arguments for `useGraph`, the type of the parameter for `useGraphState` and `useGraphEvent`. The hooks trust these types, so take them from the definition. With a `graph` option typed by the instance, `useGraphState` and `useGraphEvent` infer both from it.
+Components inside `<Graph>` cannot see its definition. Give the hooks the types: the type of the variable or type arguments for `useGraph`, the type of the parameter for `useGraphState` and `useGraphEvent`. The hooks trust these types, so take them from the definition. With a `graph` option typed by the instance, `useGraphState` and `useGraphEvent` infer both from it.
 
 ```tsx
 function Tooltip() {
@@ -161,7 +169,7 @@ function Tooltip() {
 }
 
 function Logger() {
-  const graph = useGraph<string, Marks>()
+  const graph: GraphOf<typeof definition> = useGraph()
   useGraphEvent('click', (event: GraphPointerEvent<Marks>) => console.log(event.target?.datum))
   return null
 }

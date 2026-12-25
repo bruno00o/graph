@@ -1,11 +1,4 @@
-import {
-  defineGraph,
-  edges,
-  type GraphDefinition,
-  type GraphInstance,
-  type GraphState,
-  nodes,
-} from '@bruno00o/graph'
+import { defineGraph, edges, type GraphOf, type MarkOf, nodes } from '@bruno00o/graph'
 import { type Link, type Work, yearTime } from './data'
 
 const dimmed = { nodes: 0.08, edges: 0.03 } as const
@@ -105,9 +98,6 @@ export function definitionOf(input: DefinitionInput) {
 
 export type WorkDefinition = ReturnType<typeof definitionOf>
 
-type Parts<D> = D extends GraphDefinition<infer S, infer M> ? { state: S; mark: M } : never
-
-export type WorkState = Parts<WorkDefinition>['state']
-export type WorkMark = Parts<WorkDefinition>['mark']
-export type WorkGraph = GraphInstance<WorkState, WorkMark>
-export type WorkGraphState = GraphState<WorkState, WorkMark>
+export type WorkMark = MarkOf<WorkDefinition>
+export type WorkGraph = GraphOf<WorkDefinition>
+export type WorkGraphState = WorkGraph['store']['state']

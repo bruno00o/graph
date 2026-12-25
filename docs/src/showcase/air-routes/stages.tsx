@@ -5,7 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { type JSX, type ReactNode, useEffect, useRef } from 'react'
 import { mapCamera } from './camera'
-import type { AirDefinition, AirDoubleClick, AirGraph, AirMark, AirState } from './definition'
+import type { AirDefinition, AirDoubleClick, AirGraph } from './definition'
 import { type Basemap, messages } from './messages'
 
 setWorkerUrl(workerUrl)
@@ -13,7 +13,7 @@ setWorkerUrl(workerUrl)
 export type Report = (graph: AirGraph | null) => void
 
 function Expose({ report }: { readonly report: Report }): null {
-  const graph = useGraph<AirState, AirMark>()
+  const graph: AirGraph = useGraph()
   const latest = useRef(report)
   latest.current = report
   useEffect(() => {

@@ -4,7 +4,7 @@ import { force } from '@bruno00o/graph/layouts/force'
 import { Anchor, Graph, useGraph, useGraphState } from '@bruno00o/graph/react'
 import { type JSX, useMemo } from 'react'
 import { destinationsOf, type Network, type Place } from './data'
-import type { AirGraphState, AirMark, AirState } from './definition'
+import type { AirGraph, AirGraphState } from './definition'
 import { messages } from './messages'
 
 interface Stop {
@@ -98,7 +98,7 @@ export function Details({
   readonly network: Network
   readonly opened: ReadonlySet<string>
 }): JSX.Element | null {
-  const graph = useGraph<AirState, AirMark>()
+  const graph: AirGraph = useGraph()
   const hovered = useGraphState((state: AirGraphState) => state.hovered)
   if (hovered?.kind === 'edge') {
     const flight = hovered.datum

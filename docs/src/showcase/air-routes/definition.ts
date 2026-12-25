@@ -3,11 +3,10 @@ import {
   type Badge,
   defineGraph,
   edges,
-  type GraphDefinition,
   type GraphEventHandler,
-  type GraphInstance,
-  type GraphState,
+  type GraphOf,
   groups,
+  type MarkOf,
   type NodeGroup,
   nodes,
   raw,
@@ -173,10 +172,7 @@ export function definitionOf(input: DefinitionInput) {
 
 export type AirDefinition = ReturnType<typeof definitionOf>
 
-type Parts<D> = D extends GraphDefinition<infer S, infer M> ? { state: S; mark: M } : never
-
-export type AirState = Parts<AirDefinition>['state']
-export type AirMark = Parts<AirDefinition>['mark']
-export type AirGraph = GraphInstance<AirState, AirMark>
-export type AirGraphState = GraphState<AirState, AirMark>
+export type AirMark = MarkOf<AirDefinition>
+export type AirGraph = GraphOf<AirDefinition>
+export type AirGraphState = AirGraph['store']['state']
 export type AirDoubleClick = GraphEventHandler<'doubleclick', AirMark>

@@ -1,6 +1,6 @@
 import { defineGraph, edges, type Key, nodes } from '@bruno00o/graph'
 import { force } from '@bruno00o/graph/layouts/force'
-import { Graph, type GraphInstance, useGraph } from '@bruno00o/graph/react'
+import { Graph, type GraphInstance, type GraphOf, useGraph } from '@bruno00o/graph/react'
 import { type KeyboardEvent, type Ref, useEffect, useId, useMemo, useState } from 'react'
 import { createCommunities, type Item, type Link } from '../shared/data'
 import { messages } from './messages'
@@ -40,10 +40,10 @@ const definition = defineGraph({
   layout: force(),
 })
 
-type Marks = (typeof definition.marks)[number]
+type Instance = GraphOf<typeof definition>
 
 function Search() {
-  const graph = useGraph<'match', Marks>()
+  const graph: Instance = useGraph()
   const id = useId()
   const [query, setQuery] = useState('cafe')
   const [active, setActive] = useState(0)

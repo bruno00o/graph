@@ -2749,6 +2749,12 @@ export interface GraphDefinition<
   readonly [definitionLooks]: readonly L[]
 }
 
+/**
+ * Union of the marks of `D`, the type of a definition: `MarkOf<typeof definition>`. Events, targets
+ * and the state take it to type their items.
+ */
+export type MarkOf<D extends GraphDefinition> = D['marks'][number]
+
 /** Options of the `time` of `defineGraph`. */
 export interface TimeOptions {
   /**

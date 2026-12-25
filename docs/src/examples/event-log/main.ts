@@ -5,6 +5,7 @@ import {
   type GraphEventName,
   type GraphInstance,
   type GraphTarget,
+  type MarkOf,
   mountGraph,
   nodes,
 } from '@bruno00o/graph'
@@ -25,7 +26,7 @@ const definition = defineGraph({
   ],
 })
 
-type Marks = (typeof definition.marks)[number]
+type Marks = MarkOf<typeof definition>
 
 function describe(target: GraphTarget<Marks> | null): string {
   if (!target) return messages.background
