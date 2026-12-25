@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.15.0](https://github.com/bruno00o/graph/compare/1.14.0...1.15.0) (2026-12-25)
+
+
+### Features
+
+* draw indented trees with elbow edges ([#496](https://github.com/bruno00o/graph/issues/496)) ([6440185](https://github.com/bruno00o/graph/commit/6440185104d6edd3fa1f1c37516c4e6ad4bec59a))
+
+
+### Bug Fixes
+
+* keep arrowheads and dashes straight around sharp corners ([#498](https://github.com/bruno00o/graph/issues/498)) ([6aae4c9](https://github.com/bruno00o/graph/commit/6aae4c9bdac1e55292fb03dddc34c307a507a941))
+* keep the width of routed edges at sharp corners ([#495](https://github.com/bruno00o/graph/issues/495)) ([9bd49a2](https://github.com/bruno00o/graph/commit/9bd49a252f4cbb6fb2c9352da4171d3e23e9e8b7))
+
 ## [1.14.0](https://github.com/bruno00o/graph/compare/1.13.0...1.14.0) (2026-12-24)
 
 
