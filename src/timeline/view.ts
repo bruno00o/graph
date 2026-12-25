@@ -1,5 +1,6 @@
 import { wheelPixels } from '../core/view'
 import { listenPinch } from '../dom/gestures'
+import { activeAround } from '../dom/shadow'
 import { themeColor } from '../theme/tokens'
 import type { TimeWindow } from '../types'
 import type { TimeUnit } from './calendar'
@@ -387,7 +388,7 @@ export function mountTimeline<E>(
   }
 
   function show(shown: readonly HTMLElement[]): void {
-    const active = (root.getRootNode() as Partial<DocumentOrShadowRoot>).activeElement
+    const active = activeAround(root)
     const main = shown[0]
     let lost = false
     for (const node of sliders) {
