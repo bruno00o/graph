@@ -29,7 +29,18 @@ const links = groups.slice(1).map((group, index) => ({
 }))
 
 const { header, main } = createPage(messages.preview)
-const graph = mountGraph(main, {
+const shadow = new URLSearchParams(location.search).get('root') === 'shadow'
+
+function shadowPlace(): HTMLElement {
+  const root = main.attachShadow({ mode: 'open' })
+  const place = document.createElement('div')
+  place.style.height = '100%'
+  const styles = document.querySelectorAll('link[rel="stylesheet"], style')
+  root.append(...[...styles].map((style) => style.cloneNode(true)), place)
+  return place
+}
+
+const graph = mountGraph(shadow ? shadowPlace() : main, {
   definition: defineGraph({
     marks: [
       edges(links, { source: 'from', target: 'to' }),

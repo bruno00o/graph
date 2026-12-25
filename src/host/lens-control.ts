@@ -1,5 +1,6 @@
 import { tiltActive } from '../core/view'
 import { dev } from '../dev'
+import { activeAround, eventOrigin } from '../dom/shadow'
 import type { ResolvedDefinition } from '../resolved-definition'
 import type { Point } from '../types'
 import type { Emitter } from './events'
@@ -136,8 +137,9 @@ export class LensControl {
     const key = source.definition().interaction.lens.key
     if (key === null || event.key !== key || !source.surface().lens || source.destroyed())
       return false
-    if (event.target !== source.element && editableTarget(event.target)) return false
-    return this.pointer !== null || document.activeElement === source.element
+    const origin = eventOrigin(event)
+    if (origin !== source.element && editableTarget(origin)) return false
+    return this.pointer !== null || activeAround(source.element) === source.element
   }
 
   readonly onKeyDown = (event: KeyboardEvent): void => {

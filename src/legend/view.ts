@@ -1,3 +1,4 @@
+import { activeAround } from '../dom/shadow'
 import { themeColor } from '../theme/tokens'
 import type { Mark } from '../types'
 import type { LegendEdgeSwatch, LegendNodeSwatch, LegendShapeSwatch, LegendSwatch } from './entries'
@@ -474,7 +475,7 @@ export function mountLegend<S extends string, M extends Mark>(
   }
 
   function build(state: LegendState<M>): void {
-    const focused = (document.activeElement as HTMLElement | null)?.getAttribute?.('data-item')
+    const focused = activeAround(root)?.getAttribute('data-item')
     items.clear()
     const blocks: HTMLElement[] = []
     for (const name of settings.sections ?? allSections) {

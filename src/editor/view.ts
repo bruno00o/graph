@@ -1,3 +1,4 @@
+import { activeAround } from '../dom/shadow'
 import { wrapMargin } from '../shapes/text'
 import type { Key, Mark } from '../types'
 import { drawingOf, type EditorFrame, type ShapeEditor } from './editor'
@@ -95,7 +96,7 @@ export function mountShapeEditor<M extends Mark>(
     if (!text) {
       if (typed === null) return
       typed = null
-      if (document.activeElement === input) drawing.element.focus({ preventScroll: true })
+      if (activeAround(input) === input) drawing.element.focus({ preventScroll: true })
       input.style.display = 'none'
       mirror.style.display = 'none'
       mirror.textContent = ''
@@ -131,7 +132,7 @@ export function mountShapeEditor<M extends Mark>(
     style.paddingBottom = `${Math.max(0, height - content - top)}px`
     style.height = `${height}px`
     input.scrollTop = 0
-    if (document.activeElement !== input) input.focus({ preventScroll: true })
+    if (activeAround(input) !== input) input.focus({ preventScroll: true })
   }
 
   function draw(): void {

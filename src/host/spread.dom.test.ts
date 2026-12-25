@@ -295,6 +295,28 @@ describe('spreading the members of an unfolded group', () => {
     graph.destroy()
   })
 
+  it('settles once the members have glided apart after a zoom', async () => {
+    const near = stacked.map((item, at) => ({ ...item, y: at * 20 }))
+    const graph = mount(itemGraph(near))
+    unfold(graph, 'zones', 'z')
+    expect(graph.positions.get('b')).toEqual({ x: 0, y: 20 })
+    graph.view.set({ x: 0, y: 0, zoom: 0.25 })
+    let done = false
+    const settled = graph.settled().then(() => {
+      done = true
+    })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(done).toBe(false)
+    dom.flushFrames()
+    await settled
+    for (const gap of gaps(graph, ['a', 'b', 'c'])) expect(gap).toBeCloseTo(14, 3)
+    dom.flushFrames()
+    expect(dom.pendingFrames()).toBe(0)
+    await graph.settled()
+    expect(dom.pendingFrames()).toBe(0)
+    graph.destroy()
+  })
+
   it('places the members at once with reduced motion', () => {
     reduced.matches = true
     const graph = mount(itemGraph(stacked))

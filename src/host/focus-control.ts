@@ -5,6 +5,7 @@ import { nearestNode, nodeToward } from '../core/spatial'
 import type { TiltLayout } from '../core/tilt-engine'
 import { centeredView, toScreen, viewProjection } from '../core/view'
 import type { Sight } from '../core/visibility'
+import { activeAround } from '../dom/shadow'
 import type { ResolvedDefinition } from '../resolved-definition'
 import type { Key, Point } from '../types'
 import type { HostCamera } from './camera'
@@ -120,8 +121,7 @@ export class FocusControl {
 
   #holdsPageFocus(): boolean {
     const element = this.#source.element
-    const root = element.getRootNode() as Partial<DocumentOrShadowRoot>
-    return root.activeElement === element
+    return activeAround(element) === element
   }
 
   set(next: GraphTarget | null, follow: ViewCause | null = null): void {

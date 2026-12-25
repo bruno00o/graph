@@ -1,4 +1,5 @@
 import { createStore, type ReadonlyStore } from '@tanstack/store'
+import { activeAround, crosses, eventOrigin } from '../dom/shadow'
 import type { AnchorAlign, AnchorOptions, AnchorSide } from '../host/anchors'
 import type { GraphTarget } from '../host/events'
 import type { GraphElement, GraphInstance } from '../host/graph-instance'
@@ -210,10 +211,6 @@ function inTriangle(p: Point, a: Point, b: Point, c: Point): boolean {
   const bc = side(b, c)
   const ca = side(c, a)
   return (ab >= 0 && bc >= 0 && ca >= 0) || (ab <= 0 && bc <= 0 && ca <= 0)
-}
-
-function activeAround(node: HTMLElement): Element | null {
-  return (node.getRootNode() as Partial<DocumentOrShadowRoot>).activeElement ?? null
 }
 
 function distanceTo(point: Point, rect: DOMRect): number {
@@ -559,17 +556,15 @@ export function createHoverPreview<S extends string, M extends Mark>(
   }
 
   function onGraph(event: PointerEvent): boolean {
-    const node = event.target as Node | null
-    if (!node) return false
-    if (host.element.contains(node)) return true
+    if (crosses(event, host.element)) return true
     return (
-      node instanceof HTMLCanvasElement &&
+      eventOrigin(event) instanceof HTMLCanvasElement &&
       within(host.element.getBoundingClientRect(), event.clientX, event.clientY)
     )
   }
 
   const onPointerDown = (event: PointerEvent) => {
-    if (element.contains(event.target as Node)) return
+    if (crosses(event, element)) return
     if (!onGraph(event)) {
       close()
       return
@@ -632,7 +627,7 @@ export function createHoverPreview<S extends string, M extends Mark>(
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Escape' || target === null) return
-    if (host.element.contains(event.target as Node)) {
+    if (crosses(event, host.element)) {
       event.preventDefault()
       event.stopImmediatePropagation()
     }
