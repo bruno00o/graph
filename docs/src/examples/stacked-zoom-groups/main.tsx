@@ -6,11 +6,13 @@ import {
   type GraphDefinition,
   type GraphDragEvent,
   type GraphInstance,
+  type GraphOf,
   type GraphPositionEvent,
   geoToWorld,
   groups,
   type Key,
   type LiveSource,
+  type MarkOf,
   type NodeGroup,
   nodes,
   raw,
@@ -209,8 +211,9 @@ function defineMap(
   })
 }
 
-type Marks = ReturnType<typeof defineMap>['marks'][number]
-type Shown = GraphInstance<'target', Marks>
+type Definition = ReturnType<typeof defineMap>
+type Marks = MarkOf<Definition>
+type Shown = GraphOf<Definition>
 
 const emptySubgraph: Subgraph = { nodes: [], edges: [], more: 0 }
 const moreKey = 'more'

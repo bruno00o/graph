@@ -1,13 +1,13 @@
 import { Graph, Timeline, useGraph } from '@bruno00o/graph/react'
 import { type JSX, type ReactNode, useEffect, useRef } from 'react'
 import { yearMs } from './data'
-import type { LanguageDefinition, LanguageGraph, LanguageMark, LanguageState } from './definition'
+import type { LanguageDefinition, LanguageGraph } from './definition'
 import { messages } from './messages'
 
 export type Report = (graph: LanguageGraph | null) => void
 
 function Expose({ report }: { readonly report: Report }): null {
-  const graph = useGraph<LanguageState, LanguageMark>()
+  const graph: LanguageGraph = useGraph()
   const latest = useRef(report)
   latest.current = report
   useEffect(() => {

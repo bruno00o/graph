@@ -116,14 +116,16 @@ This effect reads again when the selection changes, not when the data does. A pa
 A toolbar, a side panel or a status bar often stands elsewhere in the page than the graph element. Keep the instance in state with the `ref` of `<Graph>` and pass it in the `graph` option of `useGraphState` and `useGraphEvent`, so these components need no portal into `<Graph>`:
 
 ```tsx
-const [graph, setGraph] = useState<GraphInstance<States, Marks> | null>(null)
+type Instance = GraphOf<typeof definition>
+
+const [graph, setGraph] = useState<Instance | null>(null)
 
 <>
   <Graph definition={definition} ariaLabel="Sample graph" ref={setGraph} />
   <Toolbar graph={graph} />
 </>
 
-function Toolbar({ graph }: { graph: GraphInstance<States, Marks> | null }) {
+function Toolbar({ graph }: { graph: Instance | null }) {
   const selected = useGraphState((state) => state.selection.nodes.length, { graph })
   useGraphEvent('layoutend', () => console.log('settled'), { graph })
   return <span>{selected ?? 0} selected</span>

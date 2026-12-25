@@ -1,13 +1,13 @@
 import { Graph, Minimap, Timeline, useGraph } from '@bruno00o/graph/react'
 import { type JSX, type ReactNode, useEffect, useRef } from 'react'
 import { yearMs } from './data'
-import type { WorkDefinition, WorkGraph, WorkMark, WorkState } from './definition'
+import type { WorkDefinition, WorkGraph } from './definition'
 import { messages } from './messages'
 
 export type Report = (graph: WorkGraph | null) => void
 
 function Expose({ report }: { readonly report: Report }): null {
-  const graph = useGraph<WorkState, WorkMark>()
+  const graph: WorkGraph = useGraph()
   const latest = useRef(report)
   latest.current = report
   useEffect(() => {

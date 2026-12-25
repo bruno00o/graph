@@ -1,4 +1,4 @@
-import { defineGraph, edges, nodes } from '@bruno00o/graph'
+import { defineGraph, edges, type MarkOf, nodes } from '@bruno00o/graph'
 import { Graph, type GraphState, useGraph, useGraphState } from '@bruno00o/graph/react'
 import type { JSX } from 'react'
 import { Icon } from '../components/icon'
@@ -19,7 +19,7 @@ const definition = defineGraph({
   },
 })
 
-type Marks = (typeof definition.marks)[number]
+type Marks = MarkOf<typeof definition>
 
 const zoomStep = 1.5
 

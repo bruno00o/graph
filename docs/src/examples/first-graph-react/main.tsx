@@ -1,4 +1,4 @@
-import { defineGraph, edges, nodes } from '@bruno00o/graph'
+import { defineGraph, edges, type MarkOf, nodes } from '@bruno00o/graph'
 import { Graph, type GraphInstance, type GraphState, useGraphState } from '@bruno00o/graph/react'
 import type { Ref } from 'react'
 import { messages } from './messages'
@@ -53,7 +53,7 @@ const definition = defineGraph({
   ],
 })
 
-type Marks = (typeof definition.marks)[number]
+type Marks = MarkOf<typeof definition>
 
 function HoverStatus() {
   const hovered = useGraphState((state: GraphState<string, Marks>) => state.hovered)

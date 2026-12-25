@@ -1,6 +1,12 @@
 import { defineGraph, type ElementKeys, edges, type Key, nodes, type View } from '@bruno00o/graph'
 import { force } from '@bruno00o/graph/layouts/force'
-import { Anchor, Graph, type GraphInstance, useGraphState } from '@bruno00o/graph/react'
+import {
+  Anchor,
+  Graph,
+  type GraphInstance,
+  type GraphOf,
+  useGraphState,
+} from '@bruno00o/graph/react'
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -28,8 +34,7 @@ const definition = defineGraph({
   layout: force(),
 })
 
-type Marks = (typeof definition.marks)[number]
-type Instance = GraphInstance<never, Marks>
+type Instance = GraphOf<typeof definition>
 
 interface Drag {
   readonly x: number

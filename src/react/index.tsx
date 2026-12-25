@@ -106,8 +106,9 @@ const timelineViewKeys: Known<TimelineViewOptions> = {
 }
 
 /**
- * Instance of the enclosing `<Graph>` or `<MapGraph>`. Throws outside them. Pass the state names,
- * the marks and the look names of its definition as type arguments to type the instance.
+ * Instance of the enclosing `<Graph>` or `<MapGraph>`. Throws outside them. To type the
+ * instance, give the variable the type `GraphOf<typeof definition>`, or pass the state names, the
+ * marks and the look names of the definition as type arguments.
  */
 export function useGraph<
   S extends string = string,
@@ -590,5 +591,6 @@ export type {
   AnchorStateTarget,
   AnchorTarget,
 } from '../host/anchors'
+export type { GraphOf } from '../host/mount-graph'
 export { Graph, type GraphEventProps, type GraphProps } from './graph'
 export type { GraphInstance, GraphState, GraphStore }
