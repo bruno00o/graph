@@ -49,6 +49,7 @@ const forcedPages = ['vanilla']
 const pngPages = ['headless-png']
 const queryPages = [
   { name: 'routing-corners', page: 'routing', query: 'nodes=2&corner=0&width=12' },
+  { name: 'preview-shadow', page: 'preview', query: 'root=shadow' },
   { name: 'map-stack', page: 'map', query: 'stack' },
   { name: 'map-waypoints', page: 'map', query: 'waypoints&projection=mercator' },
   { name: 'map-follow', page: 'map', query: 'follow&projection=mercator' },
@@ -137,6 +138,7 @@ const expectations = {
   'examples/explore': { select: false },
   'examples/filter': { select: false },
   'examples/preview': { preview: true },
+  'examples/preview-shadow': { preview: true },
   'examples/labels': { focusLabel: 'n2' },
   'examples/routing-corners': { cornerWidth: 12 },
   ...Object.fromEntries(docs.map(({ slug, meta }) => [`docs/${slug}`, meta.harness ?? {}])),
@@ -389,7 +391,8 @@ async function previewTakesFocus(page, name) {
     await page.keyboard.press(key)
     const state = await page.evaluate(async () => {
       await new Promise((done) => setTimeout(done, 600))
-      const active = document.activeElement
+      let active = document.activeElement
+      while (active.shadowRoot?.activeElement) active = active.shadowRoot.activeElement
       return {
         where: active.closest('.preview')
           ? 'preview'
@@ -416,7 +419,33 @@ async function previewTakesFocus(page, name) {
   await open('escape')
   await press(tab, 'preview', true)
   await press('Escape', 'graph', false)
+  await page.evaluate(() => {
+    window.graph.focus.set(null)
+    window.graph.selection.set({ nodes: ['south'] })
+  })
+  await open('escape on the graph')
+  await press('Escape', 'graph', false)
   await page.evaluate(() => window.graph.focus.set(null))
+  await clickOpensPreview(page)
+}
+
+async function clickOpensPreview(page) {
+  const opened = (key) => window.preview.store.state.target?.key === key
+  const kept = await page.evaluate(() => window.graph.selection.get().nodes.join())
+  if (kept !== 'south') throw new Failure('Escape on the preview also cleared the selection')
+  const at = await page.evaluate(() => window.__harness.locate('north'))
+  await page.mouse.click(at.x, at.y)
+  if (!(await becomes(page, opened, 'north'))) throw new Failure('a click did not open the preview')
+  const title = await page.locator('.preview strong').boundingBox()
+  await page.mouse.click(title.x + title.width / 2, title.y + title.height / 2)
+  await page.waitForTimeout(600)
+  if (!(await page.evaluate(opened, 'north'))) {
+    throw new Failure('a press inside the preview closed it')
+  }
+  await page.evaluate(() => {
+    window.preview.close()
+    window.graph.selection.clear()
+  })
 }
 
 async function focusKeepsLabel(page, key) {

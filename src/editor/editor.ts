@@ -7,6 +7,7 @@ import { tiltActive, viewProjection } from '../core/view'
 import { type Sight, shapeShown } from '../core/visibility'
 import { screenSlot } from '../core/width-scale'
 import { dev } from '../dev'
+import { eventOrigin } from '../dom/shadow'
 import type { GraphEventOptions } from '../host/events'
 import type { GraphInstance } from '../host/graph-instance'
 import { internalsOf } from '../host/internals'
@@ -2592,7 +2593,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
 
   function onKey(event: KeyboardEvent): void {
     if (destroyed || paused || event.key !== ' ') return
-    const target = event.target as HTMLElement | null
+    const target = eventOrigin(event) as HTMLElement | null
     if (target?.isContentEditable || target?.closest?.('input, textarea, select')) return
     spaceHeld = event.type === 'keydown'
   }

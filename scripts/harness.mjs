@@ -202,7 +202,7 @@ export function install() {
         for (let angle = 0; angle < 360; angle += radius === 0 ? 360 : 30) {
           const x = Math.round(cx + radius * Math.cos((angle * Math.PI) / 180))
           const y = Math.round(cy + radius * Math.sin((angle * Math.PI) / 180))
-          if (document.elementFromPoint(x, y) === canvas) {
+          if (canvas.getRootNode().elementFromPoint(x, y) === canvas) {
             return { x, y, zoom: window.graph.store.get().view.zoom }
           }
         }
@@ -255,7 +255,7 @@ export function install() {
         return (
           target?.kind === 'node' &&
           target.key === key &&
-          document.elementFromPoint(clientX, clientY) === canvas
+          canvas.getRootNode().elementFromPoint(clientX, clientY) === canvas
         )
       }
       const step = 8

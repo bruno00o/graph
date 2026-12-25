@@ -1,4 +1,5 @@
 import { toWorld, viewProjection } from '../core/view'
+import { activeAround } from '../dom/shadow'
 import { createTextWidths } from '../dom/text-width'
 import { ThemeResolver } from '../dom/theme'
 import { defaultFont } from '../theme/tokens'
@@ -268,7 +269,7 @@ export function createGraphHost<
       place: (surface) => surface.place(element, container),
       unplace: (surface) => surface.unplace(element),
       open,
-      focused: () => document.activeElement === element,
+      focused: () => activeAround(element) === element,
       focus: () => element.focus({ preventScroll: true }),
       measure() {
         const box = element.getBoundingClientRect()
