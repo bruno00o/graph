@@ -1,11 +1,11 @@
 import { bridgeData, pathBridges } from './bridge-glsl'
-import { bundlePath } from './bundle-glsl'
+import { bundlePath, jointNormal } from './bundle-glsl'
 import { edgeData, endData, header, nodeData } from './shaders'
 
 const fullSamplers = '#ifdef ENDS\n#define NO_CONTAINER_ENDS\n#endif\n'
 
 export function bundleVertexOf(bridged: boolean): string {
-  return `${header}${bridged ? fullSamplers : ''}${nodeData}${edgeData}${endData}${bundlePath}${bridged ? bridgeData : ''}
+  return `${header}${bridged ? fullSamplers : ''}${nodeData}${edgeData}${endData}${bundlePath}${jointNormal}${bridged ? bridgeData : ''}
 uniform sampler2D pathStations;
 uniform float pathMeasured;
 float stationOf(uvec4 path, int k, float total, float spacing) {
@@ -60,10 +60,8 @@ void main() {
   int previous = max(k - 1, 0);
   int next = min(k + 1, count - 1);
   vec2 here = toScreen(pathPoint(path, k, a, d, style.z));
-  vec2 tangent = toScreen(pathPoint(path, next, a, d, style.z)) - toScreen(pathPoint(path, previous, a, d, style.z));
-  float tangentLength = length(tangent);
-  vec2 dir = tangentLength > 0.0 ? tangent / tangentLength : vec2(1.0, 0.0);
-  vec2 normal = vec2(-dir.y, dir.x);
+  vec2 back = toScreen(pathPoint(path, previous, a, d, style.z));
+  vec2 ahead = toScreen(pathPoint(path, next, a, d, style.z));
   float total = pathLength(path) * zoom;
   float spacing = total / float(count - 1);
   float along = stationOf(path, k, total, spacing);
@@ -111,7 +109,7 @@ void main() {
   vColor = paletteColor(line.color);
 #endif
   vOpacity = look.opacity;
-  gl_Position = visible > 0.5 ? toClip(here + normal * across) : hidden;
+  gl_Position = visible > 0.5 ? toClip(here + jointNormal(back, here, ahead) * across) : hidden;
 }
 `
 }
