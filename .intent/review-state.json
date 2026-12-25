@@ -69,7 +69,7 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "613b0bc188f9b23f192bd6ea7edcae08c95b44ae6817062c426a5971673452ca",
+      "fingerprint": "0f1f94bfc06650164968c37eff0f0984c61925eb7da73ce1cd71d11e779b0d36",
       "snapshot": {
         "_artifacts/domain_map.yaml": "53c0468feb9501d6a62f8435b11b978d00f1d04c3fa98d91bd1a018e59fcfb02",
         "_artifacts/skill_spec.md": "c71921655fc9b9721017e2b568387319b7cadb8d64e4cab2948762a1c748fcd4",
@@ -109,7 +109,7 @@
         "docs/content/docs/(guide)/states.mdx": "e03cf8b445dc4a6fbf9d75b297c206627be92535da4934d6fba9984a106c0a0c",
         "docs/content/docs/(guide)/tanstack-db.mdx": "f78c0196d05c18d5f27cab3e0215ca8a9c51b3328cb468a72d8ce50e7f043934",
         "docs/content/docs/(guide)/tanstack-query.mdx": "6a1ad350d197965ebd20063e7f985c3346d525ee41142d957feab2909d475ba7",
-        "docs/content/docs/(guide)/theming.mdx": "a4e59716eb1ba242d16bfc5c8bfaa91870ae4c53d9b83ab02acec4fef94f395c",
+        "docs/content/docs/(guide)/theming.mdx": "3104c88478c2f77ce30483a16b8f48b4d5326a723f3341c42be443463fa37271",
         "docs/content/docs/(guide)/time.mdx": "ead73e3680d88fb2b916273454080c5ce4d917a06dbbe5935f847a64d4ffab1d",
         "docs/content/docs/(guide)/transformations.mdx": "240be8bed30b8d456b48aa8ee9cbfb8cd8cd7f65a69fb40536e6a99b137c9725",
         "docs/content/docs/(guide)/typescript.mdx": "bb5c06e61c1b93743107e2f95cc8ad346cbccdc35893ba0104341e9968601967",
@@ -158,7 +158,7 @@
         "docs/content/docs/api/show-presence.mdx": "0a753e1a58cd450c7c5ffe343661ab7fec58d7634c298caf39bf362eedfa13f4",
         "docs/content/docs/api/subset.mdx": "c853303f9c7a06eafc06b68f40dd9d0a2f6b094a16f4d46d59526d786b825365",
         "docs/content/docs/api/support.mdx": "4289ed748764c7ac8ab7a04b7b577def3f58bcf1c13b6e9980d5f6e3c8f7c79e",
-        "docs/content/docs/api/theme-tokens.mdx": "071446aa36742ca90800556efcd9942231db689e6a431644e017b3d7650a1cdf",
+        "docs/content/docs/api/theme-tokens.mdx": "5f5f2dbf1156175089789a0296aad3676b438fba2bb4cae10ac06f256e38eb50",
         "docs/content/docs/api/tilt.mdx": "ab2136e48530b81315cb2c2751e19953e41006c66b98695b274fc9eceeb9315b",
         "docs/content/docs/api/timeline.mdx": "e04baa0986452ae1a50bb96e68c7e9da1f8a7287f16d3cab1bf420b0de8717fb",
         "docs/content/docs/api/use-hover-preview.mdx": "da7c09cdf0df4f7a62ee3b30eeecab382ccf17bd07162763fe52c7bbb1ddb92d",
@@ -213,7 +213,7 @@
         "skills/shapes/SKILL.md": "dbe03b641166f9fdb0d7c03c93680d1f63f375490e69fa46a2a76ca7b0d71d93",
         "skills/shapes/references/labels-and-pins.md": "6f214a7c81bd74f084ccf13d8c5b8827d0e5ad1490ee390f53db23172f810908",
         "skills/shapes/references/maps.md": "ac10b56a60427e4e941c8eba1d65e7e97fb30f6b7edde45d6d9b6e7aa06af9bd",
-        "skills/styling/SKILL.md": "d3d6fc12f9ef9f40a511a1514419f3dda19a2d3c34203743cc60fc3c472cfc7e",
+        "skills/styling/SKILL.md": "8f2a40a021231a3b535c00a80cffb5e20811375d93c43a57558a649c32cd3cde",
         "skills/styling/references/partly-in-a-state.md": "9d71bc9c2dff51dcaa1c5748e5c0afdfefd74ddcec7dde2f0759d79db145d5c7",
         "skills/styling/references/restyle-a-few-elements.md": "0084b039ca0bf44b31e6a4658180f9c6531a4992df8b950f49cd8e1bf0e63483",
         "skills/styling/references/state-badges-and-size-scale.md": "f8ebc47300a93a8d7819ebf71619fd9090784e8266b06de5675487980f19cde1",
@@ -372,7 +372,7 @@
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
         "src/support.ts": "447f57be80e2a3915d79cbda6bed07c747ced73d2d754528bbc7a4c97aba3a83",
-        "src/theme/theme.css": "e5964d13c844f3eff7782346b2bd2a40c61e612e09bc1174b260902c84410d41",
+        "src/theme/theme.css": "9da207660e45288ab6c140ac71f2277537a1ce356773f358015a630078627c1c",
         "src/theme/tokens.ts": "9f2fccbd1edade262fdeaabb7944a9bcb66107ff7a3608cf8045b6be68be2827",
         "src/tilt/gesture.ts": "065d232c2c99967cc561b724b0acbb1ff7faf8411b8ccac042fed85b37451470",
         "src/tilt/index.ts": "71c030e3b4251aafa88be14d63e9764a65366a23d98d78785609d15ceeeb2b4e",
@@ -385,11 +385,12 @@
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
+      "head": "c2f8b861ce077c624bab57304c0e42c13c472399",
       "outcome": "no-change",
-      "reason": "Three fixes without a new option, export, task or failure mode; no skill changed since 1.15.0.",
+      "reason": "The registries name the override of a theme token and the missing stylesheet as before; no skill, task or failure mode is added.",
       "evidence": [
-        "git diff 1.15.0 origin/main on src, docs, skills and _artifacts"
+        "_artifacts/domain_map.yaml",
+        "_artifacts/skill_tree.yaml"
       ]
     },
     "source:docs/content/docs/(guide)/agent-skills.mdx": {
@@ -695,7 +696,7 @@
       ]
     },
     "skill:skills/styling/SKILL.md": {
-      "fingerprint": "b814cc0c75c4e000cd026848f5fd1251d66813535abbafc08d5f4506788d2812",
+      "fingerprint": "f8859476384d852e99ced557a4f00a2ef1e894ef8cd4a7870308267eee2f6925",
       "snapshot": {
         "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
         "docs/content/docs/(guide)/labels.mdx": "0fd5bb10c2152dbd0eedad074350e184463c8eaf10677e3e1a9b2f83a6c6245f",
@@ -703,10 +704,10 @@
         "docs/content/docs/(guide)/marks.mdx": "42a7715a96fa6a1e305bc8be5f6faf73c58a96dd1cb45d1e32d1ab6e91de27bd",
         "docs/content/docs/(guide)/scales.mdx": "953c8fa7e73d4a25a57abefe823325aa8c21c9252b5655b6360d953487d19bb6",
         "docs/content/docs/(guide)/states.mdx": "e03cf8b445dc4a6fbf9d75b297c206627be92535da4934d6fba9984a106c0a0c",
-        "docs/content/docs/(guide)/theming.mdx": "a4e59716eb1ba242d16bfc5c8bfaa91870ae4c53d9b83ab02acec4fef94f395c",
+        "docs/content/docs/(guide)/theming.mdx": "3104c88478c2f77ce30483a16b8f48b4d5326a723f3341c42be443463fa37271",
         "docs/content/docs/api/nodes.mdx": "b732e89e8bdd6609e2f928ab172bb5bf1fa69be476d7d688d526c7e8d000f012",
-        "docs/content/docs/api/theme-tokens.mdx": "071446aa36742ca90800556efcd9942231db689e6a431644e017b3d7650a1cdf",
-        "skills/styling/SKILL.md": "d3d6fc12f9ef9f40a511a1514419f3dda19a2d3c34203743cc60fc3c472cfc7e",
+        "docs/content/docs/api/theme-tokens.mdx": "5f5f2dbf1156175089789a0296aad3676b438fba2bb4cae10ac06f256e38eb50",
+        "skills/styling/SKILL.md": "8f2a40a021231a3b535c00a80cffb5e20811375d93c43a57558a649c32cd3cde",
         "skills/styling/references/partly-in-a-state.md": "9d71bc9c2dff51dcaa1c5748e5c0afdfefd74ddcec7dde2f0759d79db145d5c7",
         "skills/styling/references/restyle-a-few-elements.md": "0084b039ca0bf44b31e6a4658180f9c6531a4992df8b950f49cd8e1bf0e63483",
         "skills/styling/references/state-badges-and-size-scale.md": "f8ebc47300a93a8d7819ebf71619fd9090784e8266b06de5675487980f19cde1",
@@ -715,16 +716,17 @@
         "src/core/node-order.ts": "7c61a89ceebabd31a847be1e79686003853887f48c7606c1813b97f466bedd8e",
         "src/core/size-scale.ts": "22002efb8453a809507c66c2c8866f63e1980657ba00f81b8a5072a1a3aca677",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
-        "src/theme/theme.css": "e5964d13c844f3eff7782346b2bd2a40c61e612e09bc1174b260902c84410d41",
+        "src/theme/theme.css": "9da207660e45288ab6c140ac71f2277537a1ce356773f358015a630078627c1c",
         "src/theme/tokens.ts": "9f2fccbd1edade262fdeaabb7944a9bcb66107ff7a3608cf8045b6be68be2827",
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
+      "head": "c2f8b861ce077c624bab57304c0e42c13c472399",
       "outcome": "updated",
-      "reason": "Label nodes now says to pass the text as it is, never reversed or reshaped, and that emoji are silhouettes.",
+      "reason": "The rule on overriding tokens now says that the styles of the page win before or after the import, except in a cascade layer. The other lines on dark, light and forced colors still hold.",
       "evidence": [
-        "skills/styling/SKILL.md",
-        "docs/content/docs/(guide)/labels.mdx"
+        "src/theme/theme.css",
+        "src/theme/theme-css.dom.test.ts",
+        "docs/content/docs/(guide)/theming.mdx"
       ]
     },
     "skill:skills/tanstack-db/SKILL.md": {
@@ -995,16 +997,16 @@
       ]
     },
     "source:docs/content/docs/(guide)/upgrading.mdx": {
-      "fingerprint": "d85021a582162271696b44c5d498a88e9e48ba29e4cea4afc0006dd59d204f55",
+      "fingerprint": "1b33572dd66b20817b44faeb84ee7c33c081d9d26334fad915c00be0d236b145",
       "snapshot": {
-        "docs/content/docs/(guide)/upgrading.mdx": "0b32b7c84ed5381dcbb057519b992161e47e05113b8027db667e0c14a7d5414d"
+        "docs/content/docs/(guide)/upgrading.mdx": "9f6153a54b7c1296ef76e4ff027ea7d4a9ff0684683ae9f2be31c652a56f8e94"
       },
-      "head": "a01743d309b80287d7c2ccf5f7c05321097f6a7d",
+      "head": "c2f8b861ce077c624bab57304c0e42c13c472399",
       "outcome": "no-change",
-      "reason": "The 1.13.0 section says that an earlier measure still answers for removed nodes (PR 489); the paths skill says so.",
+      "reason": "The 1.15.2 section tells how to give a dark value to a token set on the root; the styling skill already says that such a value holds in both themes.",
       "evidence": [
         "docs/content/docs/(guide)/upgrading.mdx",
-        "skills/paths/references/analysis.md"
+        "skills/styling/SKILL.md"
       ]
     },
     "source:src/core/columns.ts": {
@@ -2612,15 +2614,15 @@
       ]
     },
     "source:src/theme/node-fs.d.ts": {
-      "fingerprint": "076b1bcb658053a5775e30dee8ac76f961ed0d98f6a64ef20d55ed99d41ea937",
+      "fingerprint": "4bfa1bef46fbf79a5665b4c6754e280d8e63543f3efc9cc60474ad00640de9c6",
       "snapshot": {
-        "src/theme/node-fs.d.ts": "10ff71e6800cead2697a25e61d4f6da55b1061b113990643329444c069d688c7"
+        "src/theme/node-fs.d.ts": "7edd32c0c1a8d4c71d374c3a49f337ccf79497668dfa55513401b2d5063381c6"
       },
-      "head": "f9dad7c5f78a8c7fa46f4a90ff008aeb8a8069eb",
+      "head": "c2f8b861ce077c624bab57304c0e42c13c472399",
       "outcome": "no-change",
-      "reason": "Internal module changed by the split of the host from its page and the graph without a page (PRs 253 to 264); its public effect is taught by core, export, headless and layouts.",
+      "reason": "Types of a test helper, not published.",
       "evidence": [
-        "Diff of src/theme/node-fs.d.ts since 0.32.0 read"
+        "src/theme/node-fs.d.ts"
       ]
     },
     "source:src/webgl/glyph-atlas.ts": {
