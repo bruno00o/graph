@@ -7,6 +7,7 @@ import {
   curveVertex,
   edgeVertex,
   header,
+  jointedEdgeFragment,
   labelFragment,
   labelVertex,
   labelVertexOf,
@@ -31,6 +32,11 @@ const cases: readonly (readonly [string, string, string])[] = [
     clippedEdgeFragment,
     '8fccbe86316657a6d78f558c4c2721bbe0409edd8c261c53a42adcabe1701076',
   ],
+  [
+    'jointedEdgeFragment',
+    jointedEdgeFragment,
+    '8a19a5f3d0190ea947c34aaadfe0512f5b7bcc1142a16460593c0d6ea933a65a',
+  ],
   ['curveVertex', curveVertex, '0e52544966e9e3466b976d713fe4f8007816d7909ea77398f13536ca3eb3278a'],
   ['labelVertex', labelVertex, 'a52381513e75e252a9ca04f250f2086c30c413eb477ee616d1fa8341fc65da26'],
   [
@@ -52,7 +58,7 @@ const cases: readonly (readonly [string, string, string])[] = [
   [
     'waypointVertex',
     waypointVertex,
-    '2226ca30deb38bdac97bd49e659a8f24b6177168d8da2d3713e965b3ee55ea49',
+    '79536df4cc870063d917fbc121e2128e25d2534750a8b948ec5becc7f883d0a0',
   ],
 ]
 

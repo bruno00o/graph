@@ -15,7 +15,8 @@ float stationOf(uvec4 path, int k, float total, float spacing) {
 }
 layout(location = 0) in vec2 corner;
 layout(location = 1) in uint instance;
-out vec2 vPos;
+out vec3 vPos;
+flat out vec3 vSegment;
 flat out float vStart;
 flat out float vEnd;
 flat out float vHalfWidth;
@@ -91,7 +92,9 @@ void main() {
   bool wide = (startHead > 0.0 && before <= start + startHead)
     || (endHead > 0.0 && after >= end - endHead);
   float across = corner.y * (wide ? head : body);
-  vPos = vec2(along, across);
+  vec2 offset = jointNormal(back, here, ahead) * across;
+  vPos = jointPosition(k, along, across, offset, back, here, ahead);
+  vSegment = vec3(float((k + 1) & 1), before, along);
   vStart = start;
   vEnd = end;
   vHalfWidth = line.width * 0.5;
@@ -109,7 +112,7 @@ void main() {
   vColor = paletteColor(line.color);
 #endif
   vOpacity = look.opacity;
-  gl_Position = visible > 0.5 ? toClip(here + jointNormal(back, here, ahead) * across) : hidden;
+  gl_Position = visible > 0.5 ? toClip(here + offset) : hidden;
 }
 `
 }

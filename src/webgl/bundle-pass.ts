@@ -7,7 +7,7 @@ import { bundleCorners, bundleVertexOf } from './bundle-shaders'
 import { warnLimit } from './caps'
 import { type Attribute, createBuffer, createProgram, createVertexArray } from './gl'
 import { MarkSlices, type SliceArrays } from './mark-slices'
-import { clippedEdgeFragment, edgeFragmentOf } from './shaders'
+import { edgeFragmentOf, jointedEdgeFragment } from './shaders'
 import { bundleUnits } from './texture-units'
 import { waypointVertex, waypointWindow, waypointWindowShift } from './waypoint-shaders'
 
@@ -221,7 +221,7 @@ export function createBundlePass(
     const existing = variants[bridged ? 1 : 0]
     if (existing) return existing
     const vertex = bundleVertexOf(bridged)
-    const fragment = edgeFragmentOf(false, bridged)
+    const fragment = edgeFragmentOf(false, bridged, true)
     const created = createProgram(gl, vertex, fragment, blocks)
     prepare(created, [vertex, fragment])
     const { strips, overlay: corners } = buffers()
@@ -244,7 +244,7 @@ export function createBundlePass(
   function waypoints(): Program {
     if (fixedProgram) return fixedProgram
     const vertex = shader(waypointVertex)
-    const fragment = shader(clippedEdgeFragment)
+    const fragment = shader(jointedEdgeFragment)
     const created = createProgram(gl, vertex, fragment, blocks)
     prepare(created, [vertex, fragment])
     const { overlay: corners } = buffers()

@@ -34,6 +34,7 @@ import {
   edgeFragmentOf,
   edgeVertexOf,
   header,
+  jointedEdgeFragment,
   labelFragment,
   labelVertex,
   labelVertexOf,
@@ -63,9 +64,9 @@ const endless: readonly Program[] = [
   ['edge bridged', edgeVertexOf(true), edgeFragmentOf(true, true)],
   ['curve', curveVertex, clippedEdgeFragment],
   ['arc', arcVertex, clippedEdgeFragment],
-  ['bundle', bundleVertexOf(false), edgeFragmentOf(false, false)],
-  ['bundle bridged', bundleVertexOf(true), edgeFragmentOf(false, true)],
-  ['waypoint', waypointVertex, clippedEdgeFragment],
+  ['bundle', bundleVertexOf(false), edgeFragmentOf(false, false, true)],
+  ['bundle bridged', bundleVertexOf(true), edgeFragmentOf(false, true, true)],
+  ['waypoint', waypointVertex, jointedEdgeFragment],
 ]
 
 const programs: readonly Program[] = [
@@ -80,7 +81,7 @@ const programs: readonly Program[] = [
   ['lens', lensVertex, lensFragment],
   ['grid', gridVertex, gridFragment],
   ['plane', planeVertex, planeFragment],
-  ['waypoint tilted', tiltShader(waypointVertex), tiltShader(clippedEdgeFragment)],
+  ['waypoint tilted', tiltShader(waypointVertex), tiltShader(jointedEdgeFragment)],
   ['hull', hullVertex, hullFragment],
   ['shape fill', shapeFillVertex, shapeFillFragment],
   ['shape stroke', shapeStrokeVertex, shapeStrokeFragment],
@@ -142,7 +143,7 @@ describe('shader budget', () => {
     const bundle = measureProgram(
       'bundle',
       withEnds(bundleVertexOf(true)),
-      withEnds(edgeFragmentOf(false, true)),
+      withEnds(edgeFragmentOf(false, true, true)),
     )
     expect(bundle.vertexSamplers).toBeLessThanOrEqual(16)
     expect(bundle.reachableSamplers).toBeLessThanOrEqual(bundle.vertexSamplers)

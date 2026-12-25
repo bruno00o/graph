@@ -56,4 +56,13 @@ vec2 jointNormal(vec2 back, vec2 here, vec2 ahead) {
   vec2 dir = joinedLength > 1e-6 ? joined / joinedLength : outDir;
   return vec2(-dir.y, dir.x) / max(abs(dot(dir, inDir)), ${(1 / miterLimit).toFixed(2)});
 }
+float reachAlong(vec2 offset, vec2 way) {
+  float size = length(way);
+  return size < 1e-3 ? 0.0 : dot(offset, way) / size;
+}
+vec3 jointPosition(int k, float along, float across, vec2 offset, vec2 back, vec2 here, vec2 ahead) {
+  float arriving = along + reachAlong(offset, here - back);
+  float leaving = along + reachAlong(offset, ahead - here);
+  return (k & 1) == 0 ? vec3(leaving, across, arriving) : vec3(arriving, across, leaving);
+}
 `

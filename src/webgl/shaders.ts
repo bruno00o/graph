@@ -988,9 +988,9 @@ void main() {
 }
 `
 
-export function edgeFragmentOf(clipped: boolean, bridged = false): string {
+export function edgeFragmentOf(clipped: boolean, bridged = false, jointed = false): string {
   return `${header}${bridged ? bridgeFragment : ''}
-in vec2 vPos;${clipped ? '\nin float vClip;' : ''}
+in ${jointed ? 'vec3 vPos;\nflat in vec3 vSegment' : 'vec2 vPos'};${clipped ? '\nin float vClip;' : ''}
 flat in float vStart;
 flat in float vEnd;
 flat in float vHalfWidth;
@@ -1014,7 +1014,7 @@ flat in float vFlow;
 out vec4 fragColor;
 void main() {${clipped ? '\n  if (vClip < 0.0) discard;' : ''}
   float aa = 0.5 / pixelRatio + 0.25;
-  float along = vPos.x;
+  float along = ${jointed ? 'clamp(vSegment.x < 0.5 ? vPos.x : vPos.z, vSegment.y, vSegment.z)' : 'vPos.x'};
   float halfWidth = vHalfWidth;
   float lineWidth = vHalfWidth;
   uint dash = vDash & 3u;
@@ -1083,6 +1083,7 @@ void main() {${clipped ? '\n  if (vClip < 0.0) discard;' : ''}
 
 export const edgeFragment: string = edgeFragmentOf(false)
 export const clippedEdgeFragment: string = edgeFragmentOf(true)
+export const jointedEdgeFragment: string = edgeFragmentOf(true, false, true)
 
 export const glyphLayout: string = `
 uniform float atlasFontSize;
