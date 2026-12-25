@@ -3,7 +3,7 @@
   "baseline": "651f9b710b92a59b04c2b3fd7b84c1be53f8a920",
   "items": {
     "skill:skills/core/SKILL.md": {
-      "fingerprint": "7c9c0e1f30ef47f8cbd10c7f50a22e81faccde9a63963ce21f0c31042446a9de",
+      "fingerprint": "f67765c8f339de28afb0e83c0d1ef0da941bbe7ee32022031669b2266e84c432",
       "snapshot": {
         "docs/content/docs/(guide)/browser-support.mdx": "dc18df2d602b3e77339e6d3fbd0ac87e65da941c4ab09e9a54ad282b570ca5e4",
         "docs/content/docs/(guide)/data.mdx": "ad248544feb3d6ca484081417e60dd4e703ddfd22b452f95dabd1613b75644b0",
@@ -31,7 +31,7 @@
         "src/host/data-reads.ts": "eb28d5f7787ec7cae028331f4b4e0eb6585fda59d74284e705b725ff29dab368",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
-        "src/host/graph-core.ts": "a664d33caa30cdff72e9a7670b20b8a747d9aea2d7d52d021fc3748f03a2be7a",
+        "src/host/graph-core.ts": "3ef596a00c21f38be5b24e8c3d7a7a696e6bc11c25506a8317830661dde10771",
         "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
         "src/host/render-host.ts": "42c82280fbcb0e4d04f1abe6d1f8c7fb84c9024c384c95f7f49b82b09988f09f",
         "src/index.ts": "f0098bec04862a7b5e144874c966b9e0c695330eaa6b6d78b49a232082ab405c",
@@ -39,11 +39,11 @@
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
+      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
       "outcome": "no-change",
-      "reason": "The API page of defineGraph only names elbowRouting beside orthogonalRouting; the core skill names no routing and sends to the edges skill.",
+      "reason": "settled() now also waits for the members of a group that spread again after a zoom (PR 502); the skill already says that no layout or animation is left once it resolves.",
       "evidence": [
-        "docs/content/docs/api/define-graph.mdx"
+        "Diff since 1.15.0 of src/host/graph-core.ts read against the section on the three promises"
       ]
     },
     "skill:skills/react/SKILL.md": {
@@ -69,7 +69,7 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "71b1bcdb04caad14c4f6e067d9eb5f49d7eee8b29af42cf514c57ddf9388c170",
+      "fingerprint": "613b0bc188f9b23f192bd6ea7edcae08c95b44ae6817062c426a5971673452ca",
       "snapshot": {
         "_artifacts/domain_map.yaml": "53c0468feb9501d6a62f8435b11b978d00f1d04c3fa98d91bd1a018e59fcfb02",
         "_artifacts/skill_spec.md": "c71921655fc9b9721017e2b568387319b7cadb8d64e4cab2948762a1c748fcd4",
@@ -90,7 +90,7 @@
         "docs/content/docs/(guide)/installation.mdx": "ff2f10110ac0bd780ff4e99afd55dd4d3a248857ef02db4f4f9252c3945cbdda",
         "docs/content/docs/(guide)/interaction.mdx": "cef15b83d31eb3b7c227c3767d1914172e4a9ba090e571484c8a8f6074c44a2d",
         "docs/content/docs/(guide)/labels.mdx": "0fd5bb10c2152dbd0eedad074350e184463c8eaf10677e3e1a9b2f83a6c6245f",
-        "docs/content/docs/(guide)/layout.mdx": "b46068f3eb39bb57ea55a8c8b8f718d60b594fbb3e3086d7dcdcf125440e58ee",
+        "docs/content/docs/(guide)/layout.mdx": "83a5c3d5d82e0d3dcd90773285669cc3394008e037d3999c8fdddbcab1c13e37",
         "docs/content/docs/(guide)/lens.mdx": "175c2f78a9f174344d13cdc9b2383b50a40ecf65d00e189995182503676eaf5a",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
@@ -279,11 +279,11 @@
         "src/devtools/index.ts": "3d9e3657b1c8b4badaf7e87d7fb1ad7957704a026623287e30d017565a9619cc",
         "src/devtools/react.tsx": "015b341e7b502b5942a8b1c5f5c83fe2c87b46f234dcf332e5367f72e2de4cfa",
         "src/editor/draw.ts": "a22f89beef72156dd3d25dea462a60bb2c3e72a9557067ca2a15e75c1aa3eaeb",
-        "src/editor/editor.ts": "ee86e55ceaddc6259c8ee2a30d27ee914ac0a2cf58f9f21e14dcc315eb115680",
+        "src/editor/editor.ts": "794f68fb361e24afdd64ce6652c33bb06108a6ea71cbb326db790033160ef6fa",
         "src/editor/edits.ts": "439204c5d900bd464c3f4b2af7455c49c2042b27c3194c4c51857fee5c942138",
         "src/editor/index.ts": "c01bcb3f845d604122efd3e0396473e4eb5e1e7adb9d107f57f1fca5c3109f65",
         "src/editor/react.tsx": "7d3916cb89ee5391773f93687443996cd7bddd1a5a0d36e0e18e7a550cd4a0d2",
-        "src/editor/view.ts": "52693c80acc770dad2e4749f543a7229d1179fb4b2ec155c079c8ffc80df338d",
+        "src/editor/view.ts": "5eb50070ba0d81023e5419c6163dbd19ad9d27b3a1b7ceee82b9f5dcba2de524",
         "src/export/diagram.ts": "3de8da9206ba00b1ff0e3a0718a66324e68fa5e95ca6965077fda2bf9f2da6f6",
         "src/export/drawio.ts": "8f9b9cbaca4df95334e6262441ce81f678ce382ab75def827dccb27caf0eaefd",
         "src/export/index.ts": "68646ce5ee191487009f655ece28244db97593cfe6063a1e0dfa3e33d3cfedd7",
@@ -315,7 +315,7 @@
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
         "src/host/folding.ts": "042e1a265c68275ebd482587752decdf4ed85ba75e52e7a2779b1b8f37890068",
         "src/host/follow.ts": "23a09d976cf1b4f0dd6cb6bc5692cc76a3f569c2e31e88b7cde29276657cb1fc",
-        "src/host/graph-core.ts": "a664d33caa30cdff72e9a7670b20b8a747d9aea2d7d52d021fc3748f03a2be7a",
+        "src/host/graph-core.ts": "3ef596a00c21f38be5b24e8c3d7a7a696e6bc11c25506a8317830661dde10771",
         "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
         "src/host/keyboard-input.ts": "a8fe9d8028121e239c792043eee78280ec6292175007998b85ec3310aa50dda1",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
@@ -345,18 +345,18 @@
         "src/layouts/placed.ts": "01287525b6af76c53405fa516621c97b78e1b7fb3e3dcbeae918ff0264899e4b",
         "src/layouts/radial.ts": "41b257c338da8e2bdeec3ca62f96f199562200c57394b47e527c2fcf908df3d4",
         "src/layouts/rings.ts": "462a9603139947f60645319eb30eafa639860258238960f33773fa6c8602c2a0",
-        "src/layouts/scopes.ts": "2e7d90ccf753d92f1682bd5c90af14dac9b6205e662bb1a174b40c6303e19a89",
+        "src/layouts/scopes.ts": "8319d8a20465c535dd214414e1f7b8af07c81ee7bb6e101de3b4eb68f058ea97",
         "src/layouts/tree.ts": "380339ba60e5af84b11824ccbc1ee59e89d4b4ec770fae23d6d4aef5a2fc900c",
         "src/legend/entries.ts": "861e7995d2c8063cb0a8870c9bd6a5727faf1a65080efeafd1d52cd1274767c5",
         "src/legend/index.ts": "a2ee3d323ac0abd3de3329849b3b967aae715211159989e49526aacb3918eefe",
-        "src/legend/view.ts": "1a69c00cc66db9f79f1876685e00900bbf71b1fb16f27509e101c4c34c6956c0",
+        "src/legend/view.ts": "614ec70ae69b1a15ca670116bbfddd70aa2c049083130a2963e86a7ccb428cb0",
         "src/map/export.ts": "f02e9fac3f65b68c8fde3ddd1d60689042e44cbdd323f39c07e4cf3245344daa",
         "src/map/index.ts": "f5dcd4959902ac5cc07aece4b80aee1d56dfd7dfc0ffafaae4aedaa688c491c7",
         "src/map/react.tsx": "e8f8e65a7a551a1e0849bb46228f1892ffd852d54671a0bcb0ddec3ec911b2f3",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
         "src/minimap/index.ts": "f9b900d6cd199e7278859e22e5962114431a7725cacb4395b6052ac95797b317",
         "src/paths.ts": "3752269ca343c394695cf0b355230b212653f3c9882a8b87754832b1a489c9d0",
-        "src/preview/hover.ts": "99e59f8823a9c9fbac373e305ee354f6cda50837f8316774ae9165bd2438fc49",
+        "src/preview/hover.ts": "0327d962d96cc5ccd1dd7e303f308953322ebfade200a5cccf1226ff0608ecc5",
         "src/preview/react.tsx": "7fba0dd6e38477125fb5a9d1366c547e21dfa17cae469858f16122599e17b7c3",
         "src/preview/subgraph.ts": "3d8653070c603daf6d45c3bc2d1f96a5933855f1cc3e15163988ea9396340cbd",
         "src/query/index.ts": "a9db94902b0883c71a3b354d27ee09552405c9057df38f9c1a1eb889d059eb4e",
@@ -379,19 +379,17 @@
         "src/tilt/options.ts": "20330519400411108c96dde979fcbc6e1c6ea20dec6a7a6ec83874b2cc215b92",
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
-        "src/timeline/view.ts": "e697477c9651ad2e7cffbdb1ffceffdc6993b8b8d4f2d6dafaae235eee4bf4ff",
+        "src/timeline/view.ts": "45d4c45986bcfacc87f477563d1aa67bb7bee8692c6c9ff4b4e083682faf6ac3",
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
-      "outcome": "updated",
-      "reason": "Sources, tasks and coverage of indentedTree and elbowRouting, and the new failure mode of the edges skill (PR 499).",
+      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
+      "outcome": "no-change",
+      "reason": "Three fixes without a new option, export, task or failure mode; no skill changed since 1.15.0.",
       "evidence": [
-        "_artifacts/domain_map.yaml",
-        "_artifacts/skill_spec.md",
-        "_artifacts/skill_tree.yaml"
+        "git diff 1.15.0 origin/main on src, docs, skills and _artifacts"
       ]
     },
     "source:docs/content/docs/(guide)/agent-skills.mdx": {
@@ -582,9 +580,9 @@
       ]
     },
     "skill:skills/layouts/SKILL.md": {
-      "fingerprint": "e80ed58d2269da24e572a83694c5dc3c88516c88a3f91e214f02cad2c5eadc11",
+      "fingerprint": "4f889f5283051a3e2dd8fa9dc54fa413c65e8df115930a3b2629ac6204cc9638",
       "snapshot": {
-        "docs/content/docs/(guide)/layout.mdx": "b46068f3eb39bb57ea55a8c8b8f718d60b594fbb3e3086d7dcdcf125440e58ee",
+        "docs/content/docs/(guide)/layout.mdx": "83a5c3d5d82e0d3dcd90773285669cc3394008e037d3999c8fdddbcab1c13e37",
         "docs/content/docs/(guide)/positions.mdx": "976a5f48df285232fb0676ee8eaff0a2e0fd7bb88c7a4f2a37168c157d20e9c9",
         "docs/content/docs/api/chains.mdx": "e2ad8f72943ce3d7275c3055568bc7adcb2ab5d956e7a710e2f93cd5bc1356d6",
         "docs/content/docs/api/force.mdx": "ff6c85dd9895b88ec9cc389b746de6a99563a9aacf855440df6e52ebae15b037",
@@ -612,19 +610,15 @@
         "src/layouts/placed.ts": "01287525b6af76c53405fa516621c97b78e1b7fb3e3dcbeae918ff0264899e4b",
         "src/layouts/radial.ts": "41b257c338da8e2bdeec3ca62f96f199562200c57394b47e527c2fcf908df3d4",
         "src/layouts/rings.ts": "462a9603139947f60645319eb30eafa639860258238960f33773fa6c8602c2a0",
-        "src/layouts/scopes.ts": "2e7d90ccf753d92f1682bd5c90af14dac9b6205e662bb1a174b40c6303e19a89",
+        "src/layouts/scopes.ts": "8319d8a20465c535dd214414e1f7b8af07c81ee7bb6e101de3b4eb68f058ea97",
         "src/layouts/tree.ts": "380339ba60e5af84b11824ccbc1ee59e89d4b4ec770fae23d6d4aef5a2fc900c",
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
-      "outcome": "updated",
-      "reason": "indentedTree is in the table of layouts, in the section on trees and in a typed section of references/trees.md (PR 499).",
+      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
+      "outcome": "no-change",
+      "reason": "The layouts of a run with container.layout now get the items of their edges (PR 503), as the references on layer edges and custom layouts already say without a restriction.",
       "evidence": [
-        "skills/layouts/SKILL.md",
-        "skills/layouts/references/trees.md",
-        "skills/layouts/references/group-layouts.md",
-        "src/layouts/indented-tree.ts",
-        "docs/content/docs/api/layouts.mdx"
+        "Diff since 1.15.0 of docs/content/docs/(guide)/layout.mdx and src/layouts/scopes.ts read against SKILL.md, layer-edges.md, custom-layout.md and group-layouts.md"
       ]
     },
     "skill:skills/map/SKILL.md": {
@@ -773,7 +767,7 @@
       ]
     },
     "skill:skills/time/SKILL.md": {
-      "fingerprint": "6657b26d2d5e4ec6d51729feefb567c917e27825e555ba87194bd7b602522339",
+      "fingerprint": "387de6c75dda3b26cdb70a2750d6af6f60032080a19dff7d39778a0e81e9403b",
       "snapshot": {
         "docs/content/docs/(guide)/time.mdx": "ead73e3680d88fb2b916273454080c5ce4d917a06dbbe5935f847a64d4ffab1d",
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
@@ -791,19 +785,18 @@
         "src/react/index.tsx": "01bdf912f3b5d889d661ca20b24f25cf0ccd8c615d63564eeba7604901f64e9f",
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
-        "src/timeline/view.ts": "e697477c9651ad2e7cffbdb1ffceffdc6993b8b8d4f2d6dafaae235eee4bf4ff",
+        "src/timeline/view.ts": "45d4c45986bcfacc87f477563d1aa67bb7bee8692c6c9ff4b4e083682faf6ac3",
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
       "outcome": "no-change",
-      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
+      "reason": "The time bar reads the focused element through a shared helper with the same result (PR 501).",
       "evidence": [
-        "skills/time/SKILL.md",
-        "src/types.ts"
+        "Diff since 1.15.0 of src/timeline/view.ts"
       ]
     },
     "skill:skills/tools/SKILL.md": {
-      "fingerprint": "d5fffc1bd910909e2cb8628ee0044e6fa8e65812f21a05abcd1909302b90aa2f",
+      "fingerprint": "c34c6bd095856344048d2097e9ca901d1b462f412870d1ad36c8a34fcd2eb762",
       "snapshot": {
         "docs/content/docs/(guide)/devtools.mdx": "a5b5fda977b664a437482af9c59e62691f6a7321bdbdcbf271f0b45888bbe900",
         "docs/content/docs/(guide)/drawing-layers.mdx": "bd972c6ae70efe7a279b9d1af7edccfda418ff5f3dc39d7d38c2327d5b081b11",
@@ -828,18 +821,18 @@
         "src/hulls.ts": "0d083a6b8c4374b8d1a5d1cba2796ed8e00206e9968a489227464bc7000cd2ca",
         "src/legend/entries.ts": "861e7995d2c8063cb0a8870c9bd6a5727faf1a65080efeafd1d52cd1274767c5",
         "src/legend/index.ts": "a2ee3d323ac0abd3de3329849b3b967aae715211159989e49526aacb3918eefe",
-        "src/legend/view.ts": "1a69c00cc66db9f79f1876685e00900bbf71b1fb16f27509e101c4c34c6956c0",
+        "src/legend/view.ts": "614ec70ae69b1a15ca670116bbfddd70aa2c049083130a2963e86a7ccb428cb0",
         "src/minimap/index.ts": "f9b900d6cd199e7278859e22e5962114431a7725cacb4395b6052ac95797b317",
-        "src/preview/hover.ts": "99e59f8823a9c9fbac373e305ee354f6cda50837f8316774ae9165bd2438fc49",
+        "src/preview/hover.ts": "0327d962d96cc5ccd1dd7e303f308953322ebfade200a5cccf1226ff0608ecc5",
         "src/preview/react.tsx": "7fba0dd6e38477125fb5a9d1366c547e21dfa17cae469858f16122599e17b7c3",
         "src/preview/subgraph.ts": "3d8653070c603daf6d45c3bc2d1f96a5933855f1cc3e15163988ea9396340cbd",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
-      "outcome": "updated",
-      "reason": "Tab enters a preview opened by the focus (PR 457). Larger legend targets and minimap colors change no statement (PR 443, 461).",
+      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
+      "outcome": "no-change",
+      "reason": "The preview and the legend now work in a shadow root (PR 501); what opens and closes a preview is as references/previews.md describes.",
       "evidence": [
-        "skills/tools/references/previews.md"
+        "Diff since 1.15.0 of src/legend/view.ts and src/preview/hover.ts read against references/previews.md"
       ]
     },
     "skill:skills/view/SKILL.md": {
@@ -977,15 +970,15 @@
       ]
     },
     "source:src/host/mount-graph.ts": {
-      "fingerprint": "43c6df0440887c803d586a87a8bf56b8e2cd1c80cc4fbb1c8e246e936cb9b449",
+      "fingerprint": "b724ca060aaf00791d1515b87bd071fe266e0c26467108921383d539fcc7a3f8",
       "snapshot": {
-        "src/host/mount-graph.ts": "25ca9fa74efa53b0ff17e044092d49a7ba31e03d0fd0088da90e5533feedfd55"
+        "src/host/mount-graph.ts": "4f220af80b1dc3b5dac20686d8fc2d1ede0828fa9f623200a8a4d6c0201cab40"
       },
-      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
       "outcome": "no-change",
-      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "reason": "The host reads the focus inside a shadow root; no public behavior changes in a page.",
       "evidence": [
-        "src/host/mount-graph.ts"
+        "Diff since 1.15.0 of src/host/mount-graph.ts"
       ]
     },
     "source:src/host/selection-control.ts": {
@@ -1408,15 +1401,15 @@
       ]
     },
     "source:src/host/focus-control.ts": {
-      "fingerprint": "f0ab885ad5d9d385d5141189c8e0d21617c9eef856823e2fbad359b75017638a",
+      "fingerprint": "779da709211f221174b71e93b6a4b3c725b5d38ba71c9d40d1865a17d9f1f25a",
       "snapshot": {
-        "src/host/focus-control.ts": "618c3632b950db79546084c20d0ae4b00008ecb4eda267945bc830ac3980e854"
+        "src/host/focus-control.ts": "3d763049d78bd8f06eb8870e54a5f05b3e68065554d332fa2ca0d7d31049dbbb"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
+      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
       "outcome": "no-change",
-      "reason": "Internal change of a fix whose user-facing behaviour is covered by the skills above.",
+      "reason": "Same focus test through the shared helper, no change of behavior.",
       "evidence": [
-        "src/host/focus-control.ts"
+        "Diff since 1.15.0 of src/host/focus-control.ts"
       ]
     },
     "source:src/host/framing.ts": {
@@ -1709,7 +1702,7 @@
       ]
     },
     "skill:skills/editor/SKILL.md": {
-      "fingerprint": "7a283971084aeadb4bb1c0501bf578117bd16f47eca01e2434937bb7cbd68af4",
+      "fingerprint": "e0ad7e27a0c775767941591ef4e3aa170e8adb2a5d148976ff829b664f340131",
       "snapshot": {
         "docs/content/docs/(guide)/editing-shapes.mdx": "3954ac9ec863bacec5554ce4b48d87d861aebb26ab8cddded518c465056e6b22",
         "docs/content/docs/api/editor.mdx": "1c33f4136478a085153ad4726cd98f99a87823ba7991e65a670cfbfc9ba89e12",
@@ -1722,17 +1715,17 @@
         "src/db/persist-shapes.ts": "cf579f150b65367132b19de58c8ae47b79495971f50f985853b1d2f154671b77",
         "src/db/presence.ts": "e726689de3741651670086cc9f965b41ca8ff48c967552261920fc16302a7a58",
         "src/editor/draw.ts": "a22f89beef72156dd3d25dea462a60bb2c3e72a9557067ca2a15e75c1aa3eaeb",
-        "src/editor/editor.ts": "ee86e55ceaddc6259c8ee2a30d27ee914ac0a2cf58f9f21e14dcc315eb115680",
+        "src/editor/editor.ts": "794f68fb361e24afdd64ce6652c33bb06108a6ea71cbb326db790033160ef6fa",
         "src/editor/edits.ts": "439204c5d900bd464c3f4b2af7455c49c2042b27c3194c4c51857fee5c942138",
         "src/editor/index.ts": "c01bcb3f845d604122efd3e0396473e4eb5e1e7adb9d107f57f1fca5c3109f65",
         "src/editor/react.tsx": "7d3916cb89ee5391773f93687443996cd7bddd1a5a0d36e0e18e7a550cd4a0d2",
-        "src/editor/view.ts": "52693c80acc770dad2e4749f543a7229d1179fb4b2ec155c079c8ffc80df338d"
+        "src/editor/view.ts": "5eb50070ba0d81023e5419c6163dbd19ad9d27b3a1b7ceee82b9f5dcba2de524"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
-      "outcome": "updated",
-      "reason": "Cancel and undo of a live gesture (PR 440). The table of keys lists what the keyboard does and stays right with the wider guide (PR 462).",
+      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
+      "outcome": "no-change",
+      "reason": "The label field and the keys now follow the focus inside a shadow root (PR 501); the keys, the focus rule and the text field are as the skill describes.",
       "evidence": [
-        "skills/editor/references/persistence.md"
+        "Diff since 1.15.0 of src/editor/editor.ts and src/editor/view.ts read against the skill"
       ]
     },
     "source:docs/content/docs/(guide)/index.mdx": {
@@ -2134,15 +2127,15 @@
       ]
     },
     "source:src/host/lens-control.ts": {
-      "fingerprint": "9399e3ec930d14eabef2b374737d9f5d9fc1bbb7c1a33930d46eba1c3663b541",
+      "fingerprint": "4686ab3712c1c38734df898a32f746993a4b8a66f88af0f1c3ba951acc842805",
       "snapshot": {
-        "src/host/lens-control.ts": "1d07df89f30f08c0db7e8af9b5c15cb38a3b860906019c04db41ef4404e4b0e6"
+        "src/host/lens-control.ts": "5af906cb77fae84e5ea323c4d3e76670395c0d240a27526e9a7088a3c5a4778c"
       },
-      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
       "outcome": "no-change",
-      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "reason": "The lens key now follows the focus inside a shadow root; its rules are as the tools skill describes.",
       "evidence": [
-        "src/host/lens-control.ts"
+        "Diff since 1.15.0 of src/host/lens-control.ts"
       ]
     },
     "source:src/host/position-motion.ts": {
@@ -2422,7 +2415,7 @@
       ]
     },
     "skill:skills/headless/SKILL.md": {
-      "fingerprint": "2221a63bfbe875db49dc4603cb5fa6506635467d67757e529976a2968696aec4",
+      "fingerprint": "d331d144217e77781e750615b1b8fdb94f4ec079034fb0d9706526ed5821174e",
       "snapshot": {
         "docs/content/docs/(guide)/server-side-extracts.mdx": "d4234fe4cc4dfa79cea0c5cd3b519fe108b31cdf5ab993fe32e0663f8f82ef63",
         "docs/content/docs/api/create-graph.mdx": "e8a8eb49fb518ab00463b18819f53ec5009c4d6817dc30ba8828518554211367",
@@ -2440,15 +2433,14 @@
         "src/headless/page.ts": "672c7360ed7f77b0a42d430bb0e3c671fdf222aae8023d20927638079ada2f57",
         "src/headless/read-font.ts": "a28bbe20b7fc1625fe14119c30a8d6fde04cde20aeb7c8a4358a04fe05dbc40b",
         "src/headless/text-estimate.ts": "cde24043d2eab930b442fa45ddee6c6eb62738d0b672f8cf0c94695e1476d859",
-        "src/host/graph-core.ts": "a664d33caa30cdff72e9a7670b20b8a747d9aea2d7d52d021fc3748f03a2be7a",
+        "src/host/graph-core.ts": "3ef596a00c21f38be5b24e8c3d7a7a696e6bc11c25506a8317830661dde10771",
         "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee"
       },
-      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
-      "outcome": "updated",
-      "reason": "fonts.md now says that readFont measures joining letters apart, so their boxes come out too wide.",
+      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
+      "outcome": "no-change",
+      "reason": "settled() now applies the spread of the current zoom before it resolves (PR 502); the advice to await it before every export or read of positions is unchanged.",
       "evidence": [
-        "skills/headless/references/fonts.md",
-        "src/headless/read-font.ts"
+        "Diff since 1.15.0 of src/host/graph-core.ts read against the section on settled()"
       ]
     },
     "source:src/core/label-metrics.ts": {
@@ -4082,6 +4074,18 @@
       "evidence": [
         "src/routing/limits.ts",
         "skills/edges/SKILL.md"
+      ]
+    },
+    "source:src/dom/shadow.ts": {
+      "fingerprint": "2e70d35a070b925c6745d7279f66ad3f64a5188d16195300849b8d653523e28c",
+      "snapshot": {
+        "src/dom/shadow.ts": "d5c2649e5bd144041f78883b34647350d89248f4476dbbf124d0966c101859a9"
+      },
+      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
+      "outcome": "no-change",
+      "reason": "Internal helpers for focus and events in a shadow root, not exported.",
+      "evidence": [
+        "src/dom/shadow.ts"
       ]
     }
   }
