@@ -734,10 +734,12 @@ function openCore<S extends string, M extends Mark, L extends string>(
         boundsAfter(
           scene.nodes,
           hierarchy,
+          projection.containers,
           () => motion.settled(),
           indices,
           to,
           fitIndices(keys, model, projection, scene.edges),
+          store.get().view.zoom,
         ),
         keys,
         scene.shapes,
