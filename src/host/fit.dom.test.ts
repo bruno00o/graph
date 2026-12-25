@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { defineGraph } from '../define-graph'
+import { grid } from '../layouts'
 import { edges, nodes } from '../marks'
-import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
+import { type FakeDom, fakeRenderer, installDom, settleFrames } from '../testing/dom'
 import type { ViewLimitOptions } from '../types'
 import type { ViewOrigin } from './events'
 import { createGraphHost, type GraphInstance, type MountGraphOptions } from './mount-graph'
@@ -222,5 +223,52 @@ describe('view origin', () => {
     graph.update({ view: { x: 0, y: 0, zoom: 1 } })
     expect(requests).toEqual(['user', 'api'])
     expect(applied).toEqual(['user', 'api', 'api'])
+  })
+})
+
+describe('the end of a layout', () => {
+  const parts = [
+    { id: 'zone', parent: null, size: 10 },
+    { id: 'team', parent: 'zone', size: 10 },
+    ...Array.from({ length: 4 }, (_, at) => ({ id: `in ${at}`, parent: 'team', size: 10 })),
+    ...Array.from({ length: 3 }, (_, at) => ({ id: `out ${at}`, parent: 'zone', size: 24 })),
+    { id: 'alone', parent: null, size: 10 },
+  ]
+
+  it.each([
+    ['rectangle', 'rectangle'],
+    ['circle', 'rectangle'],
+    ['rectangle', 'circle'],
+    ['circle', 'circle'],
+  ] as const)('is framed with a %s group in a %s one', async (inner, outer) => {
+    const framed = defineGraph({
+      marks: [
+        nodes(parts, {
+          parent: 'parent',
+          size: 'size',
+          container: { padding: 10, shape: ({ id }) => (id === 'zone' ? outer : inner) },
+        }),
+      ],
+      scales: { size: (value) => value },
+      layout: grid({ columns: 2 }),
+      view: { padding: 0 },
+    })
+    const graph = mount({}, { definition: framed as unknown as ReturnType<typeof definition> })
+    const settle = () => settleFrames(graph, () => dom.flushFrames())
+    await settle()
+    const check = (keys?: { nodes: string[] }) => {
+      const arrived = graph.view.get()
+      graph.view.fit(keys)
+      dom.flushFrames()
+      const again = graph.view.get()
+      expect(arrived.zoom / again.zoom).toBeCloseTo(1, 4)
+      expect(arrived.x).toBeCloseTo(again.x, 2)
+      expect(arrived.y).toBeCloseTo(again.y, 2)
+    }
+    check()
+    const run = graph.layout.run(grid({ columns: 3 }), { fit: { nodes: ['zone'] } })
+    await settle()
+    await run
+    check({ nodes: ['zone'] })
   })
 })
