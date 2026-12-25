@@ -3,7 +3,7 @@
   "baseline": "651f9b710b92a59b04c2b3fd7b84c1be53f8a920",
   "items": {
     "skill:skills/core/SKILL.md": {
-      "fingerprint": "d0051b8d379f73319926948ef6c2fc992b1b9b042a3435dacb611d36c6a29064",
+      "fingerprint": "7c9c0e1f30ef47f8cbd10c7f50a22e81faccde9a63963ce21f0c31042446a9de",
       "snapshot": {
         "docs/content/docs/(guide)/browser-support.mdx": "dc18df2d602b3e77339e6d3fbd0ac87e65da941c4ab09e9a54ad282b570ca5e4",
         "docs/content/docs/(guide)/data.mdx": "ad248544feb3d6ca484081417e60dd4e703ddfd22b452f95dabd1613b75644b0",
@@ -13,7 +13,7 @@
         "docs/content/docs/(guide)/states.mdx": "e03cf8b445dc4a6fbf9d75b297c206627be92535da4934d6fba9984a106c0a0c",
         "docs/content/docs/(guide)/typescript.mdx": "bb5c06e61c1b93743107e2f95cc8ad346cbccdc35893ba0104341e9968601967",
         "docs/content/docs/(guide)/vanilla.mdx": "7624f5a34109de6f5ce32cdc15a4eb1cba7417afd4e3d21cf49799d69e236d19",
-        "docs/content/docs/api/define-graph.mdx": "66039d513766c150a78e8a90b22d3c5930636b469d37df55caa673106629637e",
+        "docs/content/docs/api/define-graph.mdx": "7b8b080699606986af6f1783230dc6989bc1e291ba4dd7bae76eab6ca3f7e29c",
         "docs/content/docs/api/events.mdx": "c6f28b485a8d1b6f9900b579b57891964914abf72f7ee84cfaee8a99dd99ed67",
         "docs/content/docs/api/graph-core.mdx": "8588cd98a349adbc24a99fef51d00f6f010f49be77c8c0a52e5fb65972631971",
         "docs/content/docs/api/graph-instance.mdx": "32bce0e1b611ff7009a60607deb3eca8b118719984ef6a0feb061c35b27816e5",
@@ -39,11 +39,11 @@
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "no-change",
-      "reason": "The browser support page only adds how right-to-left lines fill the label texture; the skill says nothing about it.",
+      "reason": "The API page of defineGraph only names elbowRouting beside orthogonalRouting; the core skill names no routing and sends to the edges skill.",
       "evidence": [
-        "docs/content/docs/(guide)/browser-support.mdx"
+        "docs/content/docs/api/define-graph.mdx"
       ]
     },
     "skill:skills/react/SKILL.md": {
@@ -69,11 +69,11 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "5fd316d38f75715ee629441208a2f824cb5c889124520401e45956a32987e3c6",
+      "fingerprint": "71b1bcdb04caad14c4f6e067d9eb5f49d7eee8b29af42cf514c57ddf9388c170",
       "snapshot": {
-        "_artifacts/domain_map.yaml": "e5246dc5d50feabdddb83a22ab62cc4b08f9cebd190e54e7a16b2e07cd54443c",
-        "_artifacts/skill_spec.md": "8ceba77d62f7243f728403d640ec93023b35cdc5c7bc99dfd7ae8f966fc76cfd",
-        "_artifacts/skill_tree.yaml": "3ee6472494b7ba3d5b7cbd1bdf84803d7635091cc39003df0e138e1a948f1518",
+        "_artifacts/domain_map.yaml": "53c0468feb9501d6a62f8435b11b978d00f1d04c3fa98d91bd1a018e59fcfb02",
+        "_artifacts/skill_spec.md": "c71921655fc9b9721017e2b568387319b7cadb8d64e4cab2948762a1c748fcd4",
+        "_artifacts/skill_tree.yaml": "f02f62d81a00e234a2ea35bb195f9233ed05f5773fe72d9c731339a3f913d2d5",
         "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
         "docs/content/docs/(guide)/analysis.mdx": "8e84d390ac68131634984e72b75578c3403abcef7630bd20e97eaa64b6abbd8a",
         "docs/content/docs/(guide)/browser-support.mdx": "dc18df2d602b3e77339e6d3fbd0ac87e65da941c4ab09e9a54ad282b570ca5e4",
@@ -90,7 +90,7 @@
         "docs/content/docs/(guide)/installation.mdx": "ff2f10110ac0bd780ff4e99afd55dd4d3a248857ef02db4f4f9252c3945cbdda",
         "docs/content/docs/(guide)/interaction.mdx": "cef15b83d31eb3b7c227c3767d1914172e4a9ba090e571484c8a8f6074c44a2d",
         "docs/content/docs/(guide)/labels.mdx": "0fd5bb10c2152dbd0eedad074350e184463c8eaf10677e3e1a9b2f83a6c6245f",
-        "docs/content/docs/(guide)/layout.mdx": "16dd2a4868f273c0bb43f00a8b3d20cf940d9b4f854c97cdd3b508a0cf0a6c1d",
+        "docs/content/docs/(guide)/layout.mdx": "b46068f3eb39bb57ea55a8c8b8f718d60b594fbb3e3086d7dcdcf125440e58ee",
         "docs/content/docs/(guide)/lens.mdx": "175c2f78a9f174344d13cdc9b2383b50a40ecf65d00e189995182503676eaf5a",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
@@ -98,11 +98,11 @@
         "docs/content/docs/(guide)/minimap-and-legend.mdx": "f98c362b2e69761406e2afe2b8d8085e36056d75414982c5cf450c57cc20f66c",
         "docs/content/docs/(guide)/multilayer.mdx": "188a4d9a20bf58bee98dfe181f11f42083d5dff19e11b23aa3d6632db450cbca",
         "docs/content/docs/(guide)/paths.mdx": "79762b1900e766831d6f3945c9c0c53d9155a91f59458ef9cd43099284fd2790",
-        "docs/content/docs/(guide)/positions.mdx": "ee1c1925daf3071dd6f23a6c02852b17cd673f4a775daabc834241328bb6a83a",
+        "docs/content/docs/(guide)/positions.mdx": "976a5f48df285232fb0676ee8eaff0a2e0fd7bb88c7a4f2a37168c157d20e9c9",
         "docs/content/docs/(guide)/previews.mdx": "9242bcf279d8a3f7d1c6e0d1b8a9d77d746e76149eba61c0311296597ef554fc",
         "docs/content/docs/(guide)/quick-start.mdx": "d237e0b32f690a3f42e8e28f171d4ffc290e1692286222354f70665cd8884c67",
         "docs/content/docs/(guide)/react.mdx": "08d3d88d89f3819efbd6cc8d5409146667c2329b67e78bef250f6401bb01605e",
-        "docs/content/docs/(guide)/routing.mdx": "cb282ec8d9a73469ed426f6a73d4867aa70963e9c2aa6306fbb5a997d4ea5eb4",
+        "docs/content/docs/(guide)/routing.mdx": "4add3b33f4a727103ba0bf72b9d65515d99d49b490b143596eb7a3bfc622f85f",
         "docs/content/docs/(guide)/scales.mdx": "953c8fa7e73d4a25a57abefe823325aa8c21c9252b5655b6360d953487d19bb6",
         "docs/content/docs/(guide)/server-side-extracts.mdx": "d4234fe4cc4dfa79cea0c5cd3b519fe108b31cdf5ab993fe32e0663f8f82ef63",
         "docs/content/docs/(guide)/shapes.mdx": "00113d85975aa2f5b70623bb0de196987c684ea7c2547904d6b3b4ddd8a7ac19",
@@ -111,7 +111,7 @@
         "docs/content/docs/(guide)/tanstack-query.mdx": "6a1ad350d197965ebd20063e7f985c3346d525ee41142d957feab2909d475ba7",
         "docs/content/docs/(guide)/theming.mdx": "a4e59716eb1ba242d16bfc5c8bfaa91870ae4c53d9b83ab02acec4fef94f395c",
         "docs/content/docs/(guide)/time.mdx": "ead73e3680d88fb2b916273454080c5ce4d917a06dbbe5935f847a64d4ffab1d",
-        "docs/content/docs/(guide)/transformations.mdx": "359aadcf53e0227860ac3a34c01d68b9eb2a8437c0c56cfd70573af78fc6d770",
+        "docs/content/docs/(guide)/transformations.mdx": "240be8bed30b8d456b48aa8ee9cbfb8cd8cd7f65a69fb40536e6a99b137c9725",
         "docs/content/docs/(guide)/typescript.mdx": "bb5c06e61c1b93743107e2f95cc8ad346cbccdc35893ba0104341e9968601967",
         "docs/content/docs/(guide)/vanilla.mdx": "7624f5a34109de6f5ce32cdc15a4eb1cba7417afd4e3d21cf49799d69e236d19",
         "docs/content/docs/(guide)/view.mdx": "7aafe9c99d9cbcc386f8afce9593080ed7523a85507e9526b146a5b1385ec7fc",
@@ -125,7 +125,7 @@
         "docs/content/docs/api/create-exploration.mdx": "3bd905d354f9ed09c3778a3475eb293e7202bc6d9e702a017174344a4a3c3f69",
         "docs/content/docs/api/create-graph.mdx": "e8a8eb49fb518ab00463b18819f53ec5009c4d6817dc30ba8828518554211367",
         "docs/content/docs/api/cypher-graph.mdx": "f78a2096a958c625e497769bb7d6d515bfc19928b63ee80223f9a180c26ae5c6",
-        "docs/content/docs/api/define-graph.mdx": "66039d513766c150a78e8a90b22d3c5930636b469d37df55caa673106629637e",
+        "docs/content/docs/api/define-graph.mdx": "7b8b080699606986af6f1783230dc6989bc1e291ba4dd7bae76eab6ca3f7e29c",
         "docs/content/docs/api/devtools.mdx": "154824212bf4f7394efc66231f3678d5984db846a40d95b2c8288e401b67746f",
         "docs/content/docs/api/edges.mdx": "9bdd548e03f98e31e01c98dffd9755af663c083b1e850d5b3b4508298fa2ff81",
         "docs/content/docs/api/editor.mdx": "1c33f4136478a085153ad4726cd98f99a87823ba7991e65a670cfbfc9ba89e12",
@@ -140,7 +140,7 @@
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
         "docs/content/docs/api/hooks.mdx": "3c84f384df7f631ccd2bceb7dea8c8c728eed4c65a1364b666bd4963867d949b",
         "docs/content/docs/api/hull.mdx": "3c192acfb729196c214dc96cb2390288b053d48fefa3dbbab51083d0aabe63ed",
-        "docs/content/docs/api/layouts.mdx": "f9de55adc334c62fbd899b43b92314c5a370d44d7432e73e5bdaa4eb720f53f1",
+        "docs/content/docs/api/layouts.mdx": "854084167e8b6b0705828aed8535b629529d990c6580711e86d967adbd412b24",
         "docs/content/docs/api/legend.mdx": "297430cb4b6da87891ebac13813c1e1bd56bbd4f31143b7cdb83b5060fe331fd",
         "docs/content/docs/api/map-graph.mdx": "d66fb7d76df8e3bf06d2a5ef2695539720fd5430ae2269a47f663c5a6581a7e3",
         "docs/content/docs/api/map.mdx": "a0b69b9c81db16361dde66d24d4837ea788c3a4a8b00e673b5d9953f580b821c",
@@ -152,7 +152,7 @@
         "docs/content/docs/api/persist-shapes.mdx": "7a2cc7d740bc1e48ca101cf2355e2e5e98ac971dac408ab2a89ffd8015a43ebc",
         "docs/content/docs/api/preview.mdx": "996c4f0957dae287696f962cfd42263d6f5d5d52d66462b155127587e8858c88",
         "docs/content/docs/api/read-font.mdx": "1ced430bd5aa30259f58677fd87208653d473ff55dc3d97cae08ba0a8070eb16",
-        "docs/content/docs/api/routing.mdx": "d24ae8bbeaf2cc8e8eef1633f70c1c2a76f51ef0502537b2e3d27a8d7e92582d",
+        "docs/content/docs/api/routing.mdx": "dcf7488871df3c2d964209d904e987745bd5be1876dfd09ad68bda45e18e195b",
         "docs/content/docs/api/shape-editor.mdx": "d7d684e32140a332799b307b489cdee76666611d2a342cdadd828aad9efaccf4",
         "docs/content/docs/api/shapes.mdx": "b2b3aac8da52ff84dc435c33786248de7f6bd82ad6474902f8899fa229663472",
         "docs/content/docs/api/show-presence.mdx": "0a753e1a58cd450c7c5ffe343661ab7fec58d7634c298caf39bf362eedfa13f4",
@@ -171,7 +171,7 @@
         "skills/core/references/rendering.md": "1dcdd543a521a32510ea7a7ae0a5ba9b6a4e4dc94c605ccf47d6051c3cc9a230",
         "skills/cypher/SKILL.md": "1a7e1ac679c2d8ad3b82592357c3f7dfef608d847d414b193e0f537b4ae56737",
         "skills/cypher/references/large-results.md": "140c4666cc8a65e3367fb849d67b0156dc90c663ac55e82a9a5a21c86eefb5e7",
-        "skills/edges/SKILL.md": "1df21dd255e19b69523491d7960811b9f512dd37efc109a89802e9a2aa986b35",
+        "skills/edges/SKILL.md": "f161f5ad7ef1a6e6adc193c10ef7aa6b46b2ca9510f53b3c3c3ff7871d0762c1",
         "skills/edges/references/follow.md": "0a4d900fa93f475cf9025fe69521a1e0c8b8e1ed53dbcd12d1cd28bb6dc7aa1c",
         "skills/edges/references/shrinking-widths.md": "5f963645939f2975627f6dd35766eaa2fa9ff4b7626b1e7fd320465b18049225",
         "skills/editor/SKILL.md": "0a314bfd554a36d59870caea69258bf70e8a5486c3c9bac4ac443893e696c72e",
@@ -183,7 +183,7 @@
         "skills/file-formats/SKILL.md": "baf35d4e54d5741d1d662570f8483c3cf0439836061a112bba020700339528d2",
         "skills/file-formats/references/csv-and-dot.md": "a907ef8330ae089ccbc23aa248a5c00c922122bca55da21d30707df5f7583b84",
         "skills/file-formats/references/writing.md": "ab36e83797fb73b249957cd892730ff312b155df3cde2779aa857f29f1e2c29b",
-        "skills/groups/SKILL.md": "8b984e53a9812019d166b549b9be812a8b2ad2f0a8bd28e9dbac7494ffff3831",
+        "skills/groups/SKILL.md": "27c4c88f527887e7cf840f1a81fe7ca4bcb383592fe2e1b5866b8fa40b1c368b",
         "skills/groups/references/group-room.md": "0415864eaa9abdb89c730d74db5b4d37216a2aea13723b5b7934e719e66c3da1",
         "skills/groups/references/open-merges.md": "905927d5500585f18aa7f64073620cca110126a91ffb8db22ead6554415c58e0",
         "skills/groups/references/two-way-lines.md": "1cd873a885adfee05ebb6dd9a54c1994d4c152e8480817776cf14f96bf1a2c33",
@@ -192,17 +192,17 @@
         "skills/headless/references/extracts-at-scale.md": "33255a68c845452435737e793be51e9b2cae1118a6fd3cbf85e98d2ee728fb49",
         "skills/headless/references/fonts.md": "6e3f773b9545fcec98b50312ba9183e3b33979c1bdc88eaf4a2e55708b6e05e1",
         "skills/interaction/SKILL.md": "17de56ac4720fa92a47d7d8b3900ae62700d515a17896486407dbd3e133b5d12",
-        "skills/interaction/references/elastic-drag.md": "65f1c40b53896b201ed604d72eebcf2e07b45876863f0bdd9788f183845ad087",
+        "skills/interaction/references/elastic-drag.md": "6c8a6bf396703a396f7e2c2881f93476a0eb21c8ee2f97c5fed5790e057b6415",
         "skills/interaction/references/keyboard.md": "faf8dd5a8b2137e7aab960e5e83e87a5d205d080590b39bc78b923aa630b5c00",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
-        "skills/layouts/SKILL.md": "223e0043904c8cd5a83500a61aa851f50f3ad070f36c0a13ad336ea81e09d320",
+        "skills/layouts/SKILL.md": "bf5eea040e909b6a601a164ae66497d5d694d437bf8e079f91396f2e56c99e90",
         "skills/layouts/references/chains.md": "006a575df80e6d83503f220b4b0f88e17936507d51e8fbc66d276fe8459005a3",
         "skills/layouts/references/custom-layout.md": "c1818b426cec177c6cc2fb998bc4bec5751ca71a54d9d3211f108d0f364dfe4f",
-        "skills/layouts/references/group-layouts.md": "3f3c3b80e1ab3e308aab2b7653ad6bd7f7a73929e6eb957cdfbb33d0fbac5342",
+        "skills/layouts/references/group-layouts.md": "213668cf9aa9933f834e2934e9aeb67a5cd7da8c54f6978fd08f8685625b392b",
         "skills/layouts/references/layer-edges.md": "cf4118a35c5e828f80f58e6b023fb7d2cf41628ed0cfae98edd5f97f345fec8f",
         "skills/layouts/references/progress.md": "485ef4710d127c686773a8fa9963360451d2d052ef0c6b0a28a47444f9761c3a",
         "skills/layouts/references/saving-arrangements.md": "04eee97bf1923afa4c3ba42f7049ba331e3b7eec41df24bcd09656e3b9d6e340",
-        "skills/layouts/references/trees.md": "58104038039e4a919d12598e0f08e426f35310649b0d13dfff92c85056d10030",
+        "skills/layouts/references/trees.md": "6294943688646bb68860da6809684927046140bd2237ee93981a172a767a4b9d",
         "skills/map/SKILL.md": "2915dad7f808821266f3342c0c62e3f45af43c3db1292895a8e2926e4d7220a2",
         "skills/map/references/surfaces.md": "002753f85d7ef937c047500447f172b3c87372f1497619dceca51acbbf765d68",
         "skills/multilayer/SKILL.md": "8bc874cb09b55de590f6f25326e2c360d6b6990b8fe661e8798c869ee1167b2d",
@@ -230,7 +230,7 @@
         "skills/tools/references/previews.md": "3b628b2aedfd36e0108105c03db66966bb2db6f77e4a71be74ebd056c1a2d2fc",
         "skills/view/SKILL.md": "53c2d5b0ca5cc52abd13ed80ef8faa046be6c42ae05d9e55857c00804132ba39",
         "skills/view/references/tilt.md": "1a26cb153e23cde2fa9e299eab0eac42961c20855ce774aad2ddd1dcb6e494bb",
-        "skills/view/references/zoom-clusters.md": "b7660779591c4999161dfb7acfc87f896151d994e2a7a54b65114a89fedbc330",
+        "skills/view/references/zoom-clusters.md": "4dbc37196989606c45d676a60052437fbac211694f71a529d8f1cf31d78054a8",
         "src/agent/act.ts": "ade8054a4e2cddd54b9d9d7c7693467288e6b5ae4837fffe7cdfef8a994ba451",
         "src/agent/agent.ts": "679656ad864884ff43b26d3f448dc203200b10066f9834cf3cef70d5090a34cf",
         "src/agent/cli.ts": "60879463b64d136642b66b439c872a6873c8cf63c208b255f2862b173dadad21",
@@ -339,13 +339,14 @@
         "src/layouts/force/index.ts": "fdd7f66486ff021e95bde1b12b9fef7a75b7465aa6a663f654b4f686f65e652b",
         "src/layouts/geo.ts": "176b8a93119500fea6605c263c77c751f3c9f930ce6da3bef0966c23c30cfd00",
         "src/layouts/grid.ts": "84d0b7733ae10c00c19ef19b67382de8d78e7738bfbde913952a2ec1127af70a",
-        "src/layouts/index.ts": "d89874eb3d04bd0c3f98c5190bcd4364477601b36fb35b6e0958af50ca76391d",
+        "src/layouts/indented-tree.ts": "43e7b8e529a2f9e1e93c3202c771447730723741a65acf3fec7942a611308dee",
+        "src/layouts/index.ts": "943e7d5b4114fe42ef466968027e758c579034c16f3874c84e6de52197cd4f9c",
         "src/layouts/layers/index.ts": "aedc8ca1c29c31d91850364c4e4d96f92bf4fd6afe7b690b1de0c7388cce4e9f",
         "src/layouts/placed.ts": "01287525b6af76c53405fa516621c97b78e1b7fb3e3dcbeae918ff0264899e4b",
         "src/layouts/radial.ts": "41b257c338da8e2bdeec3ca62f96f199562200c57394b47e527c2fcf908df3d4",
         "src/layouts/rings.ts": "462a9603139947f60645319eb30eafa639860258238960f33773fa6c8602c2a0",
         "src/layouts/scopes.ts": "2e7d90ccf753d92f1682bd5c90af14dac9b6205e662bb1a174b40c6303e19a89",
-        "src/layouts/tree.ts": "0d8cab16e1d6dcada700a6c3f36eb3db929ce4fed39e27750c562f0af1812441",
+        "src/layouts/tree.ts": "380339ba60e5af84b11824ccbc1ee59e89d4b4ec770fae23d6d4aef5a2fc900c",
         "src/legend/entries.ts": "861e7995d2c8063cb0a8870c9bd6a5727faf1a65080efeafd1d52cd1274767c5",
         "src/legend/index.ts": "a2ee3d323ac0abd3de3329849b3b967aae715211159989e49526aacb3918eefe",
         "src/legend/view.ts": "1a69c00cc66db9f79f1876685e00900bbf71b1fb16f27509e101c4c34c6956c0",
@@ -362,7 +363,8 @@
         "src/react/context.ts": "51df2586df88b3345743f4060f286f909494df64776e7fd9368f37d0b0eb9ef4",
         "src/react/graph.tsx": "0d8e72d0c91b4312ba04d94622a170fdfa9232cbadee9ae25db7594859485052",
         "src/react/index.tsx": "01bdf912f3b5d889d661ca20b24f25cf0ccd8c615d63564eeba7604901f64e9f",
-        "src/routing/index.ts": "3dc7cdd286110ee7bfc0cfb42611580d160f5afccdea7c6feeeaa93a4c0831ee",
+        "src/routing/elbow.ts": "3b9dea08ae2581afedb9b8e13cc99b074d7ad07024c2622103bebe3a987e1a97",
+        "src/routing/index.ts": "6cc2e96dfdd89258ec64096c254d66950388762549636541410ed98fa233b23e",
         "src/shapes/anchor.ts": "faa6c99b6e97aefabe7457db463d272fa46924089916ca0410bbaa0bc9bf2e6b",
         "src/shapes/index.ts": "b1862eb6735485ce72ddc698ab30f71b1a2518bd62364e8635a9a32b6cab4c09",
         "src/shapes/pick.ts": "edf9bfa400511cbb732c20611552a1a3884d802fce262a787d62e632774e5f49",
@@ -383,9 +385,9 @@
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "36bb07e1191b14ec49f49553ce2ea49b65783fe7",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "updated",
-      "reason": "tree added to the topics, tasks, sources, references and description of the layouts skill, with one failure mode on graphs with many cross edges (PR 493).",
+      "reason": "Sources, tasks and coverage of indentedTree and elbowRouting, and the new failure mode of the edges skill (PR 499).",
       "evidence": [
         "_artifacts/domain_map.yaml",
         "_artifacts/skill_spec.md",
@@ -434,16 +436,16 @@
       ]
     },
     "skill:skills/edges/SKILL.md": {
-      "fingerprint": "8316c205090a7e7c582655fd10eac0742bed087e32fa63c9c4efb3c7fc37a204",
+      "fingerprint": "4f19a4c12b34fdcbbf206286e7836f332a44fac7fdb86874979350968593c974",
       "snapshot": {
         "docs/content/docs/(guide)/bundling.mdx": "b98a693a62698edf35ecda879a7b19e8660318b4027b7aa10c8c62ef164de5d9",
         "docs/content/docs/(guide)/labels.mdx": "0fd5bb10c2152dbd0eedad074350e184463c8eaf10677e3e1a9b2f83a6c6245f",
         "docs/content/docs/(guide)/marks.mdx": "42a7715a96fa6a1e305bc8be5f6faf73c58a96dd1cb45d1e32d1ab6e91de27bd",
-        "docs/content/docs/(guide)/routing.mdx": "cb282ec8d9a73469ed426f6a73d4867aa70963e9c2aa6306fbb5a997d4ea5eb4",
+        "docs/content/docs/(guide)/routing.mdx": "4add3b33f4a727103ba0bf72b9d65515d99d49b490b143596eb7a3bfc622f85f",
         "docs/content/docs/api/bundling.mdx": "da6d79979c997144343299a7a5083996fd91f383d8949973c3caf4d3cafcddf7",
         "docs/content/docs/api/edges.mdx": "9bdd548e03f98e31e01c98dffd9755af663c083b1e850d5b3b4508298fa2ff81",
-        "docs/content/docs/api/routing.mdx": "d24ae8bbeaf2cc8e8eef1633f70c1c2a76f51ef0502537b2e3d27a8d7e92582d",
-        "skills/edges/SKILL.md": "1df21dd255e19b69523491d7960811b9f512dd37efc109a89802e9a2aa986b35",
+        "docs/content/docs/api/routing.mdx": "dcf7488871df3c2d964209d904e987745bd5be1876dfd09ad68bda45e18e195b",
+        "skills/edges/SKILL.md": "f161f5ad7ef1a6e6adc193c10ef7aa6b46b2ca9510f53b3c3c3ff7871d0762c1",
         "skills/edges/references/follow.md": "0a4d900fa93f475cf9025fe69521a1e0c8b8e1ed53dbcd12d1cd28bb6dc7aa1c",
         "skills/edges/references/shrinking-widths.md": "5f963645939f2975627f6dd35766eaa2fa9ff4b7626b1e7fd320465b18049225",
         "src/bundling/density.ts": "607e5b3d0bc8e84719501ee527969d5d9cbd933d59f20895689bd73f6d97ee9a",
@@ -451,15 +453,19 @@
         "src/core/width-scale.ts": "50c4c93ce11bc11bc724beb23b6a95ff362c9d5eaa912c8cb1a54686b072deb9",
         "src/host/follow.ts": "23a09d976cf1b4f0dd6cb6bc5692cc76a3f569c2e31e88b7cde29276657cb1fc",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
-        "src/routing/index.ts": "3dc7cdd286110ee7bfc0cfb42611580d160f5afccdea7c6feeeaa93a4c0831ee",
+        "src/routing/elbow.ts": "3b9dea08ae2581afedb9b8e13cc99b074d7ad07024c2622103bebe3a987e1a97",
+        "src/routing/index.ts": "6cc2e96dfdd89258ec64096c254d66950388762549636541410ed98fa233b23e",
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
-      "outcome": "no-change",
-      "reason": "Edge labels keep their options, placement and limits; the labels page adds accents, emoji and right-to-left text, covered by the styling skill.",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
+      "outcome": "updated",
+      "reason": "New section on elbowRouting, its entry point, and the mistake of drawing elbows from the wrong end (PR 499).",
       "evidence": [
-        "docs/content/docs/(guide)/labels.mdx"
+        "skills/edges/SKILL.md",
+        "src/routing/elbow.ts",
+        "docs/content/docs/(guide)/routing.mdx",
+        "docs/content/docs/api/routing.mdx"
       ]
     },
     "skill:skills/export/SKILL.md": {
@@ -511,12 +517,12 @@
       ]
     },
     "skill:skills/groups/SKILL.md": {
-      "fingerprint": "385598e8c5012e0a2d6a47e8462b11777bd8abb0a27e21b1bd528879b96908c0",
+      "fingerprint": "79f9cda5d39d228685949fcf282ae619ad45a85e075299a33d882c7026cbb7b2",
       "snapshot": {
         "docs/content/docs/(guide)/groups.mdx": "b375fcb8e297b37af0514a74f6d743035334aba87a3b8151f724f2275031d8de",
-        "docs/content/docs/(guide)/transformations.mdx": "359aadcf53e0227860ac3a34c01d68b9eb2a8437c0c56cfd70573af78fc6d770",
+        "docs/content/docs/(guide)/transformations.mdx": "240be8bed30b8d456b48aa8ee9cbfb8cd8cd7f65a69fb40536e6a99b137c9725",
         "docs/content/docs/api/groups.mdx": "da811fbd3e93e3d2fc4705bb607bf2a3cba4e246d10b2c8b9d8369ce0a79f5c6",
-        "skills/groups/SKILL.md": "8b984e53a9812019d166b549b9be812a8b2ad2f0a8bd28e9dbac7494ffff3831",
+        "skills/groups/SKILL.md": "27c4c88f527887e7cf840f1a81fe7ca4bcb383592fe2e1b5866b8fa40b1c368b",
         "skills/groups/references/group-room.md": "0415864eaa9abdb89c730d74db5b4d37216a2aea13723b5b7934e719e66c3da1",
         "skills/groups/references/open-merges.md": "905927d5500585f18aa7f64073620cca110126a91ffb8db22ead6554415c58e0",
         "skills/groups/references/two-way-lines.md": "1cd873a885adfee05ebb6dd9a54c1994d4c152e8480817776cf14f96bf1a2c33",
@@ -533,23 +539,23 @@
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "36bb07e1191b14ec49f49553ce2ea49b65783fe7",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "updated",
-      "reason": "tree joins the layouts that place every free node again after an unfold (PR 493), as the transformations guide says.",
+      "reason": "indentedTree joins the layouts that lay out every free node again when a group unfolds (PR 499).",
       "evidence": [
         "skills/groups/SKILL.md",
         "docs/content/docs/(guide)/transformations.mdx"
       ]
     },
     "skill:skills/interaction/SKILL.md": {
-      "fingerprint": "1b74bc30f7f5c295cd685819bb5740e5bcc5b37f9fa3a005a8ab8c8aca79f768",
+      "fingerprint": "4dc1547559163958bc0407a4f6103d10b69ba364f50ac8e25e2320b86330f390",
       "snapshot": {
         "docs/content/docs/(guide)/interaction.mdx": "cef15b83d31eb3b7c227c3767d1914172e4a9ba090e571484c8a8f6074c44a2d",
         "docs/content/docs/(guide)/states.mdx": "e03cf8b445dc4a6fbf9d75b297c206627be92535da4934d6fba9984a106c0a0c",
-        "docs/content/docs/api/define-graph.mdx": "66039d513766c150a78e8a90b22d3c5930636b469d37df55caa673106629637e",
+        "docs/content/docs/api/define-graph.mdx": "7b8b080699606986af6f1783230dc6989bc1e291ba4dd7bae76eab6ca3f7e29c",
         "docs/content/docs/api/events.mdx": "c6f28b485a8d1b6f9900b579b57891964914abf72f7ee84cfaee8a99dd99ed67",
         "skills/interaction/SKILL.md": "17de56ac4720fa92a47d7d8b3900ae62700d515a17896486407dbd3e133b5d12",
-        "skills/interaction/references/elastic-drag.md": "65f1c40b53896b201ed604d72eebcf2e07b45876863f0bdd9788f183845ad087",
+        "skills/interaction/references/elastic-drag.md": "6c8a6bf396703a396f7e2c2881f93476a0eb21c8ee2f97c5fed5790e057b6415",
         "skills/interaction/references/keyboard.md": "faf8dd5a8b2137e7aab960e5e83e87a5d205d080590b39bc78b923aa630b5c00",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
         "src/core/lasso.ts": "30064efdc38e378c728b8795c9fa90ad1e6eb4b30c558e22fb082bf037ab120a",
@@ -567,29 +573,30 @@
         "src/layouts/force/follow.ts": "3952fde1d1a2546477efc5b48f72c2c8749ab8e6d94d2c36c8a902ee4feca485",
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "36bb07e1191b14ec49f49553ce2ea49b65783fe7",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "updated",
-      "reason": "tree joins the layouts without follow, so a drag moves only the dragged nodes (PR 493).",
+      "reason": "indentedTree joins the layouts without follow in the elastic drag reference (PR 499).",
       "evidence": [
-        "skills/interaction/references/elastic-drag.md"
+        "skills/interaction/references/elastic-drag.md",
+        "docs/content/docs/api/define-graph.mdx"
       ]
     },
     "skill:skills/layouts/SKILL.md": {
-      "fingerprint": "216425ba13c6279d5f0d6b002c6a930680f271921255c154d50678d5505aa9b4",
+      "fingerprint": "e80ed58d2269da24e572a83694c5dc3c88516c88a3f91e214f02cad2c5eadc11",
       "snapshot": {
-        "docs/content/docs/(guide)/layout.mdx": "16dd2a4868f273c0bb43f00a8b3d20cf940d9b4f854c97cdd3b508a0cf0a6c1d",
-        "docs/content/docs/(guide)/positions.mdx": "ee1c1925daf3071dd6f23a6c02852b17cd673f4a775daabc834241328bb6a83a",
+        "docs/content/docs/(guide)/layout.mdx": "b46068f3eb39bb57ea55a8c8b8f718d60b594fbb3e3086d7dcdcf125440e58ee",
+        "docs/content/docs/(guide)/positions.mdx": "976a5f48df285232fb0676ee8eaff0a2e0fd7bb88c7a4f2a37168c157d20e9c9",
         "docs/content/docs/api/chains.mdx": "e2ad8f72943ce3d7275c3055568bc7adcb2ab5d956e7a710e2f93cd5bc1356d6",
         "docs/content/docs/api/force.mdx": "ff6c85dd9895b88ec9cc389b746de6a99563a9aacf855440df6e52ebae15b037",
-        "docs/content/docs/api/layouts.mdx": "f9de55adc334c62fbd899b43b92314c5a370d44d7432e73e5bdaa4eb720f53f1",
-        "skills/layouts/SKILL.md": "223e0043904c8cd5a83500a61aa851f50f3ad070f36c0a13ad336ea81e09d320",
+        "docs/content/docs/api/layouts.mdx": "854084167e8b6b0705828aed8535b629529d990c6580711e86d967adbd412b24",
+        "skills/layouts/SKILL.md": "bf5eea040e909b6a601a164ae66497d5d694d437bf8e079f91396f2e56c99e90",
         "skills/layouts/references/chains.md": "006a575df80e6d83503f220b4b0f88e17936507d51e8fbc66d276fe8459005a3",
         "skills/layouts/references/custom-layout.md": "c1818b426cec177c6cc2fb998bc4bec5751ca71a54d9d3211f108d0f364dfe4f",
-        "skills/layouts/references/group-layouts.md": "3f3c3b80e1ab3e308aab2b7653ad6bd7f7a73929e6eb957cdfbb33d0fbac5342",
+        "skills/layouts/references/group-layouts.md": "213668cf9aa9933f834e2934e9aeb67a5cd7da8c54f6978fd08f8685625b392b",
         "skills/layouts/references/layer-edges.md": "cf4118a35c5e828f80f58e6b023fb7d2cf41628ed0cfae98edd5f97f345fec8f",
         "skills/layouts/references/progress.md": "485ef4710d127c686773a8fa9963360451d2d052ef0c6b0a28a47444f9761c3a",
         "skills/layouts/references/saving-arrangements.md": "04eee97bf1923afa4c3ba42f7049ba331e3b7eec41df24bcd09656e3b9d6e340",
-        "skills/layouts/references/trees.md": "58104038039e4a919d12598e0f08e426f35310649b0d13dfff92c85056d10030",
+        "skills/layouts/references/trees.md": "6294943688646bb68860da6809684927046140bd2237ee93981a172a767a4b9d",
         "src/core/layout-slots.ts": "fda731a422e2ff5b9798e5212ae907c4c6ca5b4d9d1a5aeb229f49f6362f85ac",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
@@ -599,29 +606,32 @@
         "src/layouts/force/index.ts": "fdd7f66486ff021e95bde1b12b9fef7a75b7465aa6a663f654b4f686f65e652b",
         "src/layouts/geo.ts": "176b8a93119500fea6605c263c77c751f3c9f930ce6da3bef0966c23c30cfd00",
         "src/layouts/grid.ts": "84d0b7733ae10c00c19ef19b67382de8d78e7738bfbde913952a2ec1127af70a",
-        "src/layouts/index.ts": "d89874eb3d04bd0c3f98c5190bcd4364477601b36fb35b6e0958af50ca76391d",
+        "src/layouts/indented-tree.ts": "43e7b8e529a2f9e1e93c3202c771447730723741a65acf3fec7942a611308dee",
+        "src/layouts/index.ts": "943e7d5b4114fe42ef466968027e758c579034c16f3874c84e6de52197cd4f9c",
         "src/layouts/layers/index.ts": "aedc8ca1c29c31d91850364c4e4d96f92bf4fd6afe7b690b1de0c7388cce4e9f",
         "src/layouts/placed.ts": "01287525b6af76c53405fa516621c97b78e1b7fb3e3dcbeae918ff0264899e4b",
         "src/layouts/radial.ts": "41b257c338da8e2bdeec3ca62f96f199562200c57394b47e527c2fcf908df3d4",
         "src/layouts/rings.ts": "462a9603139947f60645319eb30eafa639860258238960f33773fa6c8602c2a0",
         "src/layouts/scopes.ts": "2e7d90ccf753d92f1682bd5c90af14dac9b6205e662bb1a174b40c6303e19a89",
-        "src/layouts/tree.ts": "0d8cab16e1d6dcada700a6c3f36eb3db929ce4fed39e27750c562f0af1812441",
+        "src/layouts/tree.ts": "380339ba60e5af84b11824ccbc1ee59e89d4b4ec770fae23d6d4aef5a2fc900c",
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "36bb07e1191b14ec49f49553ce2ea49b65783fe7",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "updated",
-      "reason": "Teaches tree and mind maps: when to choose it, a reference with its options, order, arrivals and groups, and one common mistake (PR 491 and 493).",
+      "reason": "indentedTree is in the table of layouts, in the section on trees and in a typed section of references/trees.md (PR 499).",
       "evidence": [
         "skills/layouts/SKILL.md",
         "skills/layouts/references/trees.md",
-        "skills/layouts/references/group-layouts.md"
+        "skills/layouts/references/group-layouts.md",
+        "src/layouts/indented-tree.ts",
+        "docs/content/docs/api/layouts.mdx"
       ]
     },
     "skill:skills/map/SKILL.md": {
-      "fingerprint": "4da3ec7f0611b3bf04a0791351993fdc969e992cfd8b7e6c73043d29a3e42429",
+      "fingerprint": "64a77d8bbca85186c680592c750392e24a6ee8c136ef59cff359c2d9f5330c15",
       "snapshot": {
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
-        "docs/content/docs/(guide)/positions.mdx": "ee1c1925daf3071dd6f23a6c02852b17cd673f4a775daabc834241328bb6a83a",
+        "docs/content/docs/(guide)/positions.mdx": "976a5f48df285232fb0676ee8eaff0a2e0fd7bb88c7a4f2a37168c157d20e9c9",
         "docs/content/docs/api/graph-component.mdx": "7e737d0bffa406f7da23818a954593a65bb3d55d90e59791533a7d2bb3f6c534",
         "docs/content/docs/api/map-graph.mdx": "d66fb7d76df8e3bf06d2a5ef2695539720fd5430ae2269a47f663c5a6581a7e3",
         "docs/content/docs/api/map.mdx": "a0b69b9c81db16361dde66d24d4837ea788c3a4a8b00e673b5d9953f580b821c",
@@ -640,12 +650,12 @@
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "36bb07e1191b14ec49f49553ce2ea49b65783fe7",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "no-change",
-      "reason": "The positions guide only adds tree to the layouts that place every free node again (PR 491); layouts do not run on a map.",
+      "reason": "The positions page only adds indentedTree to the layouts that move placed nodes when nodes arrive; a layout does nothing on a map, as the skill says.",
       "evidence": [
-        "skills/map/SKILL.md",
-        "docs/content/docs/(guide)/positions.mdx"
+        "docs/content/docs/(guide)/positions.mdx",
+        "skills/map/SKILL.md"
       ]
     },
     "skill:skills/multilayer/SKILL.md": {
@@ -833,17 +843,17 @@
       ]
     },
     "skill:skills/view/SKILL.md": {
-      "fingerprint": "c7b697962fb7fd2c20b8a5588489913e690d19896d5bb4b73698eef992b70c44",
+      "fingerprint": "0b19f9e130f341aca0ed451b56d496f39973a54937c4d4a9af3480ce52b57070",
       "snapshot": {
         "docs/content/docs/(guide)/view.mdx": "7aafe9c99d9cbcc386f8afce9593080ed7523a85507e9526b146a5b1385ec7fc",
         "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
-        "docs/content/docs/api/define-graph.mdx": "66039d513766c150a78e8a90b22d3c5930636b469d37df55caa673106629637e",
+        "docs/content/docs/api/define-graph.mdx": "7b8b080699606986af6f1783230dc6989bc1e291ba4dd7bae76eab6ca3f7e29c",
         "docs/content/docs/api/graph-instance.mdx": "32bce0e1b611ff7009a60607deb3eca8b118719984ef6a0feb061c35b27816e5",
         "docs/content/docs/api/tilt.mdx": "ab2136e48530b81315cb2c2751e19953e41006c66b98695b274fc9eceeb9315b",
         "docs/content/docs/api/zoom-clusters.mdx": "f263c9291cda853e7d3c0bd1499b12a3b72f62d608a5864c8b48eba943d648f7",
         "skills/view/SKILL.md": "53c2d5b0ca5cc52abd13ed80ef8faa046be6c42ae05d9e55857c00804132ba39",
         "skills/view/references/tilt.md": "1a26cb153e23cde2fa9e299eab0eac42961c20855ce774aad2ddd1dcb6e494bb",
-        "skills/view/references/zoom-clusters.md": "b7660779591c4999161dfb7acfc87f896151d994e2a7a54b65114a89fedbc330",
+        "skills/view/references/zoom-clusters.md": "4dbc37196989606c45d676a60052437fbac211694f71a529d8f1cf31d78054a8",
         "src/clusters/follow.ts": "68a9582ca00a7eb6c73328a4b15f173cdec11d6e592f2de4067974e76108195a",
         "src/clusters/index.ts": "60ecfcbf184828b6c99aae09d1344c5078ccd1ed31bdcbef10fd583db6c5d7f1",
         "src/core/tilt-engine.ts": "32f8ef5e1ab3d7b343f81268ff58d98a383476598cbaef8e6f96893777e1f2fd",
@@ -858,23 +868,26 @@
         "src/tilt/options.ts": "20330519400411108c96dde979fcbc6e1c6ea20dec6a7a6ec83874b2cc215b92",
         "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
       },
-      "head": "36bb07e1191b14ec49f49553ce2ea49b65783fe7",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "updated",
-      "reason": "tree joins the layouts that run again for each new set of zoom groups (PR 493).",
+      "reason": "indentedTree joins the layouts named in the zoom clusters reference (PR 499).",
       "evidence": [
-        "skills/view/references/zoom-clusters.md"
+        "skills/view/references/zoom-clusters.md",
+        "docs/content/docs/api/define-graph.mdx"
       ]
     },
     "source:docs/content/docs/api/index.mdx": {
-      "fingerprint": "a8d328b79cc1ce5117aed8a7ff9744a0602aa733559291c0ab44155b3fb97b15",
+      "fingerprint": "94bc55010da69851bfcce456d98e20ae57afca15f1a2ced1f836f6fb9487e70f",
       "snapshot": {
-        "docs/content/docs/api/index.mdx": "fc6159456923bd69d548d1d2e04b5d1f8c6ad2daf78b61dd3fb1a4b7d59b1a4f"
+        "docs/content/docs/api/index.mdx": "b69b81ac8490c528a11d88a4e60f7ad8ee169d3ed93180591ab3637bfdfc8b36"
       },
-      "head": "36bb07e1191b14ec49f49553ce2ea49b65783fe7",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "no-change",
-      "reason": "Index of exports completed with tree and its types (PR 491).",
+      "reason": "The index names the new functions and types, taught in the layouts and edges skills.",
       "evidence": [
-        "docs/content/docs/api/index.mdx"
+        "docs/content/docs/api/index.mdx",
+        "skills/layouts/SKILL.md",
+        "skills/edges/SKILL.md"
       ]
     },
     "source:src/core/key-list.ts": {
@@ -1159,27 +1172,27 @@
       ]
     },
     "source:src/webgl/bundle-pass.ts": {
-      "fingerprint": "098366126f90e0c473c6203f5c1db7d88d6665b9158718243a2179e1bf3d5dbd",
+      "fingerprint": "31854f5e04bda753aa71a0565a95a83697e228744aa274a1aa4009d1555f46f9",
       "snapshot": {
-        "src/webgl/bundle-pass.ts": "c2a42935082d9078b6965ffe0ae386a8fb16790c3fb6f1ba13c87853732c12ed"
+        "src/webgl/bundle-pass.ts": "8386754cd0b8baf73e2569ec918d3e9a13b1945a30a6504d9d5e1e3a9dbff405"
       },
-      "head": "0c7d9421b667fae0a9c9a96d24a85579c61755b6",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "no-change",
-      "reason": "Internal change for speed (PR 463 to 466), with no change of the public API or of the picture.",
+      "reason": "Routed edges keep their width, arrowheads and dashes at sharp corners (PR 495 and 498): a correction of the picture, with no option and nothing to teach.",
       "evidence": [
         "src/webgl/bundle-pass.ts"
       ]
     },
     "source:src/webgl/bundle-shaders.ts": {
-      "fingerprint": "412be3332cd79883d601d7d7cd4640f77fcf6848a28c5be99c135f634501e6b7",
+      "fingerprint": "0db57ac0d889668a791e39d04fce08caa7fc03f16e6ade3ecf7e2e86641bec04",
       "snapshot": {
-        "src/webgl/bundle-shaders.ts": "084ae3e6aea3f56f9b8c4427d1b677ef3109c50b8e89c1536904f59ff4290a7b"
+        "src/webgl/bundle-shaders.ts": "5fe4b492988294f29d218727aeb385fe80981be5b54176e14971c12ac2ea92ee"
       },
-      "head": "9ffce69a968853e5464b4336ffd09655900c6caf",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "no-change",
-      "reason": "Halo word packing width and color (PR 196); no public behavior beyond the interaction skill.",
+      "reason": "Routed edges keep their width, arrowheads and dashes at sharp corners (PR 495 and 498): a correction of the picture, with no option and nothing to teach.",
       "evidence": [
-        "Diff of src/webgl/bundle-shaders.ts since 0.27.1 read in PRs 192 to 200"
+        "src/webgl/bundle-shaders.ts"
       ]
     },
     "source:src/webgl/gl.ts": {
@@ -1207,28 +1220,27 @@
       ]
     },
     "source:src/webgl/shaders.ts": {
-      "fingerprint": "e5fbbb1381eff48d6057d9d2c5b817964c662d869b0f41e998bd4430ccf37906",
+      "fingerprint": "0c20b22f7cf643668bf167321dfeb07af133ad0fe9c1adde936cfdb0cf1dd94b",
       "snapshot": {
-        "src/webgl/shaders.ts": "f1d96508aaa54c847d27fc494d79a5e718d05f792817cbab008fd87ad72cba69"
+        "src/webgl/shaders.ts": "86497ed9757932e162f4d9731b9f5f61a0b0555725fb989c2f71c3b8820d1f21"
       },
-      "head": "4072942d6a0efe6422e6a98069ca498c0b91c6cb",
-      "outcome": "updated",
-      "reason": "Same label rule on the GPU (PR 470), stated in the interaction skill.",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
+      "outcome": "no-change",
+      "reason": "Routed edges keep their width, arrowheads and dashes at sharp corners (PR 495 and 498): a correction of the picture, with no option and nothing to teach.",
       "evidence": [
-        "src/webgl/shaders.ts",
-        "skills/interaction/SKILL.md"
+        "src/webgl/shaders.ts"
       ]
     },
     "source:src/webgl/waypoint-shaders.ts": {
-      "fingerprint": "ac3422a6434804401f431458464f6a4e01ab71cc46f23e269ce27bb3155b5871",
+      "fingerprint": "96a8f02461d318df6b2f43fdc0951f88e139e984cc1916a34438a6a65c627e3b",
       "snapshot": {
-        "src/webgl/waypoint-shaders.ts": "9f20f993957d7591ae7d8939ab6e3716a6b1f4b1204aed5f840d18407b0d2521"
+        "src/webgl/waypoint-shaders.ts": "2e675249193543ccf82d5f469f2988f4dd7541b9b00b8658ab0388bf847c12c7"
       },
-      "head": "9ffce69a968853e5464b4336ffd09655900c6caf",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "no-change",
-      "reason": "Halo word packing width and color (PR 196); no public behavior beyond the interaction skill.",
+      "reason": "Routed edges keep their width, arrowheads and dashes at sharp corners (PR 495 and 498): a correction of the picture, with no option and nothing to teach.",
       "evidence": [
-        "Diff of src/webgl/waypoint-shaders.ts since 0.27.1 read in PRs 192 to 200"
+        "src/webgl/waypoint-shaders.ts"
       ]
     },
     "skill:skills/shapes/SKILL.md": {
@@ -1724,15 +1736,17 @@
       ]
     },
     "source:docs/content/docs/(guide)/index.mdx": {
-      "fingerprint": "e7405e63246223e5ee53abf071f5de1e3cdd8a015521dc6f1bad4f0695a571fe",
+      "fingerprint": "51178b7d31ee2cd7a7c27d94aea00ac9f7a082ed8536a79fdc576a05eddfb9d4",
       "snapshot": {
-        "docs/content/docs/(guide)/index.mdx": "77401a432f15c88173985ffbab459136a3fb402196f3691ba5cb2589534779f7"
+        "docs/content/docs/(guide)/index.mdx": "8b61283fdbba03dfcf75dac759701bc631a5ffa9975cf86d1676896632fda413"
       },
-      "head": "36bb07e1191b14ec49f49553ce2ea49b65783fe7",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "no-change",
-      "reason": "tree added to the list of layouts and to the table of entry points (PR 491); taught in the layouts skill.",
+      "reason": "The table of entry points names indentedTree and elbowRouting, both taught in the layouts and edges skills.",
       "evidence": [
-        "docs/content/docs/(guide)/index.mdx"
+        "docs/content/docs/(guide)/index.mdx",
+        "skills/layouts/SKILL.md",
+        "skills/edges/SKILL.md"
       ]
     },
     "source:src/db/pending.ts": {
@@ -1940,16 +1954,15 @@
       ]
     },
     "source:src/layouts/blocks.ts": {
-      "fingerprint": "1caa3d703d4050e8ab9dc34741277ee298b8486a0b39c2b4ac271a79d700b045",
+      "fingerprint": "6e74ea1294db592d75ab606d845cfdfe993353b029d7c3be7bbacb7f12557660",
       "snapshot": {
-        "src/layouts/blocks.ts": "dff91c32287a48dada95c97e780071e5b673bfe2646aa898aa23f140397cdfe0"
+        "src/layouts/blocks.ts": "60fd4f9e09ad9c5d05aa820723ca609993373bd1a9605bb80b8bec3e9bbd5569"
       },
-      "head": "36bb07e1191b14ec49f49553ce2ea49b65783fe7",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "no-change",
-      "reason": "New mode that gives groups their real size, used by tree only (PR 491); what it does is taught in the tree reference, and the other layouts give the same result.",
+      "reason": "Unfolded groups are measured with the boxes of their nodes and of their nested groups (PR 496): fewer overlaps, no option.",
       "evidence": [
-        "src/layouts/blocks.ts",
-        "skills/layouts/references/trees.md"
+        "src/layouts/blocks.ts"
       ]
     },
     "source:src/layouts/force/coarsen.ts": {
@@ -2896,15 +2909,17 @@
       ]
     },
     "source:README.md": {
-      "fingerprint": "7bf73f18a85efb361e33dcfd6c3f9179d80c38fd9b927b401a739f61e0870af3",
+      "fingerprint": "07882e29f78e0a80f029f256a0b0d18c32f3daec11e0f644845ea4c2ccadee86",
       "snapshot": {
-        "README.md": "252ecac7ca7685a32ee82f8dc7d5b66bf85660149ed2f22507373762d413f05e"
+        "README.md": "90d8e918100e53423c474b597db73c35fa1785f5b13a632a1b9b375583495c30"
       },
-      "head": "36bb07e1191b14ec49f49553ce2ea49b65783fe7",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "no-change",
-      "reason": "tree added to the list of layouts and to the table of entry points (PR 491); no skill cites it.",
+      "reason": "The table of entry points names indentedTree and elbowRouting, both taught in the layouts and edges skills.",
       "evidence": [
-        "README.md"
+        "README.md",
+        "skills/layouts/SKILL.md",
+        "skills/edges/SKILL.md"
       ]
     },
     "source:src/analysis/components.ts": {
@@ -3328,15 +3343,16 @@
       ]
     },
     "source:src/core/group-separation.ts": {
-      "fingerprint": "a5a0e107bd985584143ab5c73e3e1e656770377967a5cb2c62176ba38db21792",
+      "fingerprint": "636255eddcf370e306d69fea595117958dba1f8678c0d1d7d00429703eee6514",
       "snapshot": {
-        "src/core/group-separation.ts": "f96446ee6ec7751e5d7238071ee9166db6cb82ebe5ede3ba9eb667f91016d94a"
+        "src/core/group-separation.ts": "efafb7651a7e7e8ad0ebf0100c189f40daebaa32f81da95bdcd1521d4d96723a"
       },
-      "head": "f0e5754b68a7d3932d5370030dda5c15d14115b5",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "no-change",
-      "reason": "Internal change (index slots, export plumbing, member time, resolved option) without user-facing behaviour beyond what the skills above cover.",
+      "reason": "The separation of groups counts the box of a wide node instead of a disc (PR 496): fewer overlaps, no option.",
       "evidence": [
-        "src/core/group-separation.ts"
+        "src/core/group-separation.ts",
+        "src/layouts/blocks.ts"
       ]
     },
     "source:src/core/member-time.ts": {
@@ -3544,13 +3560,13 @@
       ]
     },
     "source:src/tilt/shaders.ts": {
-      "fingerprint": "e2a54f244f73cf3b314f8727b2ef11c1e97e1abc2ec15e4383729ad6d0c2edbf",
+      "fingerprint": "a239df22fafffde6831eac4869b30fcb6fe4bb722d2297712fbef1542412e369",
       "snapshot": {
-        "src/tilt/shaders.ts": "64464a64fcf02ddd7a8e112dcc00c654ef529bbbabdbd6f69c457434175930bd"
+        "src/tilt/shaders.ts": "b48f4443dc2f8bc7a69ae67cb47e07beb87edbc3e9786f093eec0ef5fe9074bd"
       },
-      "head": "176e7eea1a3d882cf444ca9103f0932520df258a",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "no-change",
-      "reason": "Internal: triangle nodes, covered by the styling, export and file-formats skills; followed edges that cross layers straighten while tilted, covered by the edges and view references.",
+      "reason": "Routed edges keep their width, arrowheads and dashes at sharp corners (PR 495 and 498): a correction of the picture, with no option and nothing to teach.",
       "evidence": [
         "src/tilt/shaders.ts"
       ]
@@ -3724,13 +3740,13 @@
       ]
     },
     "source:src/webgl/bundle-glsl.ts": {
-      "fingerprint": "fb35c6c176057b998e9f3331d64b7ef89b7c6a4193d0afde476a67f2911a2541",
+      "fingerprint": "e0e34fb30abfd332bf9e46da3ef7701f6bf3366ad3d4fc66a7af6f88da685f2b",
       "snapshot": {
-        "src/webgl/bundle-glsl.ts": "b48f2bc944f2dfef917eb291a71aaa88214e258a139a2a0f829f21a7996e6e78"
+        "src/webgl/bundle-glsl.ts": "3a8338454ec0d9c372dc46a84da67357b6cf86033e3e157d49dc9b5d8491ef35"
       },
-      "head": "176e7eea1a3d882cf444ca9103f0932520df258a",
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
       "outcome": "no-change",
-      "reason": "Internal: followed edges that cross layers straighten while tilted, covered by the edges and view references.",
+      "reason": "Routed edges keep their width, arrowheads and dashes at sharp corners (PR 495 and 498): a correction of the picture, with no option and nothing to teach.",
       "evidence": [
         "src/webgl/bundle-glsl.ts"
       ]
@@ -4039,6 +4055,33 @@
       "evidence": [
         "src/layouts/walk.ts",
         "src/layouts/radial.ts"
+      ]
+    },
+    "source:src/layouts/forest.ts": {
+      "fingerprint": "6c975b976ee05d880118ea3259f876a0948b45d2bc3b499a425a59e77c228f62",
+      "snapshot": {
+        "src/layouts/forest.ts": "97e377bbf0ddb5721dbdd2ad9b1fa82bbdbf8be7f72ec21b0d542939bda1f1c7"
+      },
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
+      "outcome": "no-change",
+      "reason": "Roots, order of the children and measures taken out of tree and shared with indentedTree (PR 496); the rules are taught in references/trees.md.",
+      "evidence": [
+        "src/layouts/forest.ts",
+        "src/layouts/tree.ts",
+        "skills/layouts/references/trees.md"
+      ]
+    },
+    "source:src/routing/limits.ts": {
+      "fingerprint": "8a6e2fdbe3a457b3109787e5aee8a00a6f9ed8513d198531048ab4dc55ab1c06",
+      "snapshot": {
+        "src/routing/limits.ts": "13c36d57c6a94e01a0afc34d887cc2773e0fea286684a0d24c045bfcf47110d0"
+      },
+      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
+      "outcome": "no-change",
+      "reason": "Reading of radius and maxEdges shared by the two routings (PR 496); both options are taught in the edges skill.",
+      "evidence": [
+        "src/routing/limits.ts",
+        "skills/edges/SKILL.md"
       ]
     }
   }

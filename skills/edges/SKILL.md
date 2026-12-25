@@ -6,9 +6,9 @@ description: >
   moving dashes (flows), a different look and label at each end of an edge,
   edges through waypoints or along GeoJSON lines, edges drawn along the trace
   of their carriers (follow), parallel edges and loops,
-  bundling the edges of a dense graph, orthogonal routing around nodes, and
-  bridges over crossings. Also for finding why edges stay straight, ignore
-  bundling or routing, or lose their labels.
+  bundling the edges of a dense graph, orthogonal routing around nodes, elbow
+  lines for an indented tree, and bridges over crossings. Also for finding why
+  edges stay straight, ignore bundling or routing, or lose their labels.
 metadata:
   purpose: >
     Everything an edge mark can look like and how its geometry is computed: the
@@ -27,6 +27,7 @@ sources:
   - src/bundling/index.ts
   - src/bundling/density.ts
   - src/routing/index.ts
+  - src/routing/elbow.ts
   - docs/content/docs/(guide)/marks.mdx
   - docs/content/docs/(guide)/labels.mdx
   - docs/content/docs/(guide)/bundling.mdx
@@ -40,7 +41,7 @@ requires:
 
 # Shape how edges are drawn
 
-Load the core skill first (`intent load @bruno00o/graph#core`): keys, channels versus styles, marks and states work the same for edges. This skill covers what an `edges()` mark can do beyond `source`, `target` and a first `arrow`, and what the definition can apply to edges: bundling, orthogonal routing and bridges.
+Load the core skill first (`intent load @bruno00o/graph#core`): keys, channels versus styles, marks and states work the same for edges. This skill covers what an `edges()` mark can do beyond `source`, `target` and a first `arrow`, and what the definition can apply to edges: bundling, routing and bridges.
 
 ## Setup
 
@@ -254,7 +255,7 @@ const definition = defineGraph({
 - Bundles are computed in a Web Worker once nodes stand still: after a layout run and its glide, after a drag, a `positions.set` or a change of edges. While nodes move, bundled edges follow their ends; new edges stay straight until the next computation.
 - `await graph.bundling.run()` computes from the current positions and resolves `true` once drawn. Call it after `layoutend`, or nodes may still be moving. `graph.store.get().bundling.running` is `true` during a computation.
 
-### Route edges around nodes, with bridges
+### Route edges around nodes
 
 `orthogonalRouting` is its own entry point (`@bruno00o/graph/routing`). Each edge leaves its source through one side and enters its target through another, in horizontal and vertical segments that go around nodes and group containers.
 
@@ -289,6 +290,17 @@ const definition = defineGraph({
 - `gap` (8) is the room kept free around each node and container, `spacing` (6) the distance between routes sharing a channel, `radius` (6, `0` sharp) the corner rounding. Above `maxEdges` (50,000) edges stay straight with a development warning; at that size a routing takes about 3 seconds.
 - `route: false` keeps an edge straight. An edge whose two nodes touch or overlap stays a straight center-to-center line. Parallel edges run side by side, and merged edges route once.
 - Routes are computed in a Web Worker once nodes stand still, and again when nodes move, change size or shape, when elements are added, removed, shown or hidden, or when groups fold. A new color or label computes nothing. `await graph.routing.run()` computes at once; `graph.store.get().routing.running` is the status.
+
+### Elbow lines for an indented tree
+
+`elbowRouting()`, also in `@bruno00o/graph/routing`, draws the lines of the `indentedTree` layout (layouts skill): each edge goes down a trunk under its parent, shared by the siblings, then enters the child through its side.
+
+- `trunk` names the end of the edges where the parent is: `'source'` (default) for edges from parent to child, `'target'` for edges from child to parent. Any other value throws a `TypeError`.
+- `radius` (6, `0` sharp) rounds the corner, and `maxEdges` works as in `orthogonalRouting`.
+- Elbows go straight to their node, across what stands in the way, and edges between the same two nodes share one line. For routes that go around nodes, use `orthogonalRouting`.
+- Siblings overlap on the trunk, so give them an opaque color: translucent lines look darker there.
+
+### Bridges over crossings
 
 `bridges` (`true` or `{ shape, size, maxEdges }`) makes one edge jump over another where they cross:
 
@@ -335,7 +347,7 @@ Pick one. `bridges` can go with either, but with `bundling` only the edges left 
 
 ### HIGH Importing bundling or routing from the main entry
 
-`densityBundling` lives in `@bruno00o/graph/bundling` and `orthogonalRouting` in `@bruno00o/graph/routing`, so graphs without them ship none of their code.
+`densityBundling` lives in `@bruno00o/graph/bundling`, `orthogonalRouting` and `elbowRouting` in `@bruno00o/graph/routing`, so graphs without them ship none of their code.
 
 ```ts expect-error=TS2305
 import { densityBundling } from '@bruno00o/graph'
@@ -354,6 +366,10 @@ An end has no key of its own, so a state with `stroke`, `strokeWidth` or `dash` 
 ### MEDIUM Routing with the wrong `axis`, or without the layout it expects
 
 With a layered layout, `'auto'` mixes sides for each edge, which reads badly in a strict hierarchy: set `axis` to follow the direction. Routes also go around the nodes where they stand, so routing without a layout (nodes on a spiral) is rarely what you want.
+
+### MEDIUM Drawing elbows from the wrong end
+
+`elbowRouting()` takes the source of each edge as the parent. When the edges point from child to parent, every child then has a vertical line of its own instead of the trunk that siblings share: pass `trunk: 'target'`.
 
 ### MEDIUM Expecting bundles or routes immediately
 
@@ -381,5 +397,5 @@ The task is done when:
 Every page has a Markdown version: add `.md` to its URL. The site documents the latest release.
 
 - Guides: [Marks and channels](https://bruno00o.github.io/graph/docs/marks), [Labels](https://bruno00o.github.io/graph/docs/labels#edge-labels), [Edge bundling](https://bruno00o.github.io/graph/docs/bundling), [Edge routing](https://bruno00o.github.io/graph/docs/routing)
-- API: [edges](https://bruno00o.github.io/graph/docs/api/edges), [densityBundling](https://bruno00o.github.io/graph/docs/api/bundling), [orthogonalRouting](https://bruno00o.github.io/graph/docs/api/routing)
-- Examples: [arrows and dashes](https://bruno00o.github.io/graph/examples/arrows-and-dashes), [edge styles](https://bruno00o.github.io/graph/examples/edge-styles), [flow speed](https://bruno00o.github.io/graph/examples/flow-speed), [parallel edges](https://bruno00o.github.io/graph/examples/parallel-edges), [edge ends](https://bruno00o.github.io/graph/examples/edge-ends), [waypoints](https://bruno00o.github.io/graph/examples/waypoints), [edge bundling](https://bruno00o.github.io/graph/examples/edge-bundling), [bundling strength](https://bruno00o.github.io/graph/examples/bundling-strength), [edge routing](https://bruno00o.github.io/graph/examples/edge-routing), [bridges](https://bruno00o.github.io/graph/examples/bridges)
+- API: [edges](https://bruno00o.github.io/graph/docs/api/edges), [densityBundling](https://bruno00o.github.io/graph/docs/api/bundling), [orthogonalRouting, elbowRouting](https://bruno00o.github.io/graph/docs/api/routing)
+- Examples: [arrows and dashes](https://bruno00o.github.io/graph/examples/arrows-and-dashes), [edge styles](https://bruno00o.github.io/graph/examples/edge-styles), [flow speed](https://bruno00o.github.io/graph/examples/flow-speed), [parallel edges](https://bruno00o.github.io/graph/examples/parallel-edges), [edge ends](https://bruno00o.github.io/graph/examples/edge-ends), [waypoints](https://bruno00o.github.io/graph/examples/waypoints), [edge bundling](https://bruno00o.github.io/graph/examples/edge-bundling), [bundling strength](https://bruno00o.github.io/graph/examples/bundling-strength), [edge routing](https://bruno00o.github.io/graph/examples/edge-routing), [indented tree](https://bruno00o.github.io/graph/examples/indented-tree), [bridges](https://bruno00o.github.io/graph/examples/bridges)

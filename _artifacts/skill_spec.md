@@ -261,7 +261,7 @@ Scope decisions:
 | 20  | A `ranks` array made again on every render           | MEDIUM   | layout guide, rings.ts            |             |
 | 21  | Drawing a graph with many cross edges as a `tree`    | MEDIUM   | layout guide, `tree.ts`           |             |
 
-##### edges (16)
+##### edges (17)
 
 | #   | Mistake                                                               | Priority | Source                         | Cross-skill |
 | --- | --------------------------------------------------------------------- | -------- | ------------------------------ | ----------- |
@@ -280,7 +280,8 @@ Scope decisions:
 | 13  | Reading the trace of a followed edge before `settled()`               | MEDIUM   | marks guide, `follow-chain.ts` |             |
 | 14  | Treating `rank` as an offset or expecting a lane without `followLane` | MEDIUM   | marks guide, `follow-lanes.ts` |             |
 | 15  | Routing with the wrong axis, or without the layout it expects         | MEDIUM   | routing guide                  |             |
-| 16  | Writing bridges for a map or for bundled paths                        | MEDIUM   | routing guide                  |             |
+| 16  | Drawing elbows from the wrong end                                     | MEDIUM   | routing guide, `elbow.ts`      |             |
+| 17  | Writing bridges for a map or for bundled paths                        | MEDIUM   | routing guide                  |             |
 
 ##### groups (21)
 
