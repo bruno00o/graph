@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { projectLatitude, projectLongitude } from '../core/geo'
 import type { Key, Layout, LayoutBlocks, LayoutGraph, Point } from '../types'
 import { force } from './force/index'
-import { geo, grid, layers, placed, radial, rings, tree } from './index'
+import { geo, grid, indentedTree, layers, placed, radial, rings, tree } from './index'
 
 interface Place {
   readonly longitude?: number
@@ -136,7 +136,15 @@ describe('default gaps with blocks', () => {
   })
 
   it('keep blocks apart', async () => {
-    for (const layout of [grid(), rings(), radial(), layers(), tree(), tree({ bothSides: true })]) {
+    for (const layout of [
+      grid(),
+      rings(),
+      radial(),
+      layers(),
+      tree(),
+      tree({ bothSides: true }),
+      indentedTree(),
+    ]) {
       const graph = graphOf({ ...oneBlock, edges: [0, 1, 1, 2, 2, 3] })
       expect(gaps(await run(layout, graph), graph)).toBeGreaterThanOrEqual(-1e-3)
     }

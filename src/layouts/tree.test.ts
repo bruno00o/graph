@@ -455,6 +455,30 @@ describe('a tree of groups', () => {
     expect(at(xy, 0)[0] * 2).toBeCloseTo(at(xy, 3)[0] + at(xy, 4)[0], 1)
   })
 
+  it('lines up wide boxes beside an unfolded group', async () => {
+    const base = graphOf({
+      count: 6,
+      edges: [0, 1, 0, 2, 0, 3, 3, 4],
+      half: () => [40, 11],
+    })
+    const parent = new Int32Array(6).fill(-1)
+    parent[3] = parent[4] = 5
+    base.alive[5] = base.movable[5] = 0
+    const graph: LayoutGraph = {
+      ...base,
+      groups: {
+        order: Uint32Array.of(5),
+        parent,
+        padding: new Float32Array(6).fill(10),
+        circle: new Uint8Array(6),
+      },
+    }
+    const xy = await run(tree({ ...gaps, direction: 'right' }), graph)
+    expect(from(xy, 1, 2)).toEqual([0, 32])
+    expect(from(xy, 2, 3)).toEqual([10, 11 + 16 + 10 + 11])
+    expect(from(xy, 3, 4)).toEqual([120, 0])
+  })
+
   it('takes a root inside a group', async () => {
     const base = graphOf({ count: 5, edges: [1, 2, 2, 3, 3, 4] })
     const parent = new Int32Array(5).fill(-1)

@@ -120,7 +120,7 @@ const again = mountGraph(container, {
 Calling `positions.set` after the mount costs more: it applies the pending data first, which starts the first layout run on every node, then pins the nodes, and emits `positionchange`. `initialPositions` places the nodes while the data arrives:
 
 - A node with an entry is drawn there and counts as laid out. No layout runs for it, `layoutstart` and `layoutend` do not fire for it, `positionchange` does not fire, and [`persistPositions`](/docs/tanstack-db) has nothing to write. It is not pinned: a later `layout.run` or a new layout moves it like any other free node.
-- A node without an entry is new to the graph. The layout places it as an arrival, next to its placed neighbors, while the placed nodes stay still. With `force`, that is the run of [new nodes](/docs/layout#when-it-runs); with `layers`, `tree`, `grid`, `rings`, `radial` and `geo`, which lay every free node out again when nodes arrive, the placed nodes move too.
+- A node without an entry is new to the graph. The layout places it as an arrival, next to its placed neighbors, while the placed nodes stay still. With `force`, that is the run of [new nodes](/docs/layout#when-it-runs); with `layers`, `tree`, `indentedTree`, `grid`, `rings`, `radial` and `geo`, which lay every free node out again when nodes arrive, the placed nodes move too.
 - Positions from your data win: a node with `x` and `y`, or `longitude` and `latitude`, ignores its entry.
 - With `autoFit: 'first'`, the first frame fits the restored nodes. It does not wait for a layout, and `initialView` still wins.
 - An entry whose `x` or `y` is not finite is skipped, with a warning in development. An entry whose key never arrives does nothing.

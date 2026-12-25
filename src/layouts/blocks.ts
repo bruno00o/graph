@@ -38,6 +38,7 @@ class Blocks<T> {
   readonly #tree: GroupTree
   readonly #compute: Compute<T>
   readonly #sized: boolean
+  readonly #extents: Float32Array | undefined
   readonly #xy: Float32Array
   readonly #reach: Float64Array
   readonly #rigid: Uint8Array
@@ -50,6 +51,7 @@ class Blocks<T> {
     this.#tree = tree
     this.#compute = compute
     this.#sized = sized
+    this.#extents = sized ? graph.extents : undefined
     this.#xy = Float32Array.from(graph.xy)
     this.#reach = new Float64Array(tree.count)
     for (let slot = 0; slot < tree.count; slot++) {
@@ -95,6 +97,7 @@ class Blocks<T> {
       rounds: 64,
       nodes: 'moved',
       slots: slotsOf(graph),
+      extents: this.#extents,
     })
     for (let index = 0; index < graph.capacity; index++) {
       if (graph.alive[index] === 1) continue
@@ -140,6 +143,7 @@ class Blocks<T> {
   }
 
   #box(slot: number): Box {
+    if (this.#sized) return this.#fit(slot)
     const graph = this.#graph
     const tree = this.#tree
     const xy = this.#xy
@@ -159,21 +163,57 @@ class Blocks<T> {
       maxX = Math.max(maxX, x + reach)
       maxY = Math.max(maxY, y + reach)
     }
-    const box = {
+    return {
       x: (minX + maxX) / 2,
       y: (minY + maxY) / 2,
       halfWidth: (maxX - minX) / 2,
       halfHeight: (maxY - minY) / 2,
     }
-    if (!this.#sized || tree.circle[slot] !== 1) return box
-    let round = 0
-    for (const index of this.#subtree[slot] ?? []) {
-      const inside = tree.groupOf[index] ?? -1
-      const reach = (graph.radius[index] ?? 0) + (this.#reach[inside] ?? 0) - base
-      const far = Math.hypot((xy[index * 2] ?? 0) - box.x, (xy[index * 2 + 1] ?? 0) - box.y)
-      round = Math.max(round, far + reach)
+  }
+
+  #leaf(index: number): Box {
+    const radius = this.#graph.radius[index] ?? 0
+    return {
+      x: this.#xy[index * 2] ?? 0,
+      y: this.#xy[index * 2 + 1] ?? 0,
+      halfWidth: this.#extents?.[index * 2] ?? radius,
+      halfHeight: this.#extents?.[index * 2 + 1] ?? radius,
     }
-    return { ...box, halfWidth: round, halfHeight: round }
+  }
+
+  #fit(slot: number): Box {
+    const { circle, padding } = this.#tree
+    const { leaves, blocks } = this.#scopeOf(slot)
+    const inner = blocks.map((block) => this.#fit(block))
+    const parts = [...leaves.map((index) => this.#leaf(index)), ...inner]
+    let minX = Number.POSITIVE_INFINITY
+    let minY = Number.POSITIVE_INFINITY
+    let maxX = Number.NEGATIVE_INFINITY
+    let maxY = Number.NEGATIVE_INFINITY
+    for (const { x, y, halfWidth, halfHeight } of parts) {
+      minX = Math.min(minX, x - halfWidth)
+      minY = Math.min(minY, y - halfHeight)
+      maxX = Math.max(maxX, x + halfWidth)
+      maxY = Math.max(maxY, y + halfHeight)
+    }
+    const x = (minX + maxX) / 2
+    const y = (minY + maxY) / 2
+    const pad = padding[slot] ?? 0
+    if (circle[slot] !== 1) {
+      return { x, y, halfWidth: (maxX - minX) / 2 + pad, halfHeight: (maxY - minY) / 2 + pad }
+    }
+    let round = 0
+    parts.forEach((part, at) => {
+      const block = blocks[at - leaves.length]
+      const own =
+        block === undefined
+          ? (this.#graph.radius[leaves[at] ?? 0] ?? 0)
+          : circle[block] === 1
+            ? part.halfWidth
+            : Math.hypot(part.halfWidth, part.halfHeight)
+      round = Math.max(round, Math.hypot(part.x - x, part.y - y) + own)
+    })
+    return { x, y, halfWidth: round + pad, halfHeight: round + pad }
   }
 
   #arrange(scope: Scope): void {
@@ -205,18 +245,12 @@ class Blocks<T> {
     const items: (T | undefined)[] = []
     const boxes: Box[] = []
     const sizes = graph.blocks || this.#sized ? new Uint32Array(count) : null
-    const extents = this.#sized ? graph.extents : undefined
     units.forEach((unit, at) => {
       let box: Box
       if (unit.kind === 'leaf') {
         local.set(unit.id, at)
         if (sizes) sizes[at] = graph.blocks?.size[unit.id] ?? 0
-        box = {
-          x: this.#xy[unit.id * 2] ?? 0,
-          y: this.#xy[unit.id * 2 + 1] ?? 0,
-          halfWidth: extents?.[unit.id * 2] ?? graph.radius[unit.id] ?? 0,
-          halfHeight: extents?.[unit.id * 2 + 1] ?? graph.radius[unit.id] ?? 0,
-        }
+        box = this.#leaf(unit.id)
         movable[at] = graph.movable[unit.id] ?? 0
         keys.push(graph.keys[unit.id])
         items.push(graph.datum(unit.id))

@@ -1,6 +1,6 @@
 ---
 title: Edge routing
-description: Draw edges in horizontal and vertical segments around nodes, and jump over the edges they cross.
+description: Draw edges in horizontal and vertical segments around nodes or as elbows, and jump over the edges they cross.
 ---
 
 <LiveExample slug="edge-routing" />
@@ -35,6 +35,27 @@ Each edge leaves its source through one side and enters its target through anoth
 Edges that leave or enter the same side of a node spread along the middle of that side, ordered so that they cross as little as they can.
 
 A definition takes `routing` or `bundling`, not both.
+
+## Elbows
+
+`elbowRouting` draws the lines of an [indented tree](/docs/layout#indented-trees): each edge leaves the parent through its bottom, goes down a trunk that the children share, and enters the child through its side.
+
+<LiveExample slug="indented-tree" />
+
+```ts
+import { elbowRouting } from '@bruno00o/graph/routing'
+
+elbowRouting()
+
+elbowRouting({ trunk: 'target', radius: 0 })
+```
+
+- `trunk` is the end of the edges where the parent is: `'source'`, the default, when they point from parent to child, `'target'` when they point from child to parent.
+- `radius` rounds the corner, `0` for a sharp one.
+
+The trunk stands under the middle of the parent. When the children start before that, as under a wide box, it moves halfway between the left borders of the parent and the child, so it does not run behind the children.
+
+Elbows go straight to their node: they do not go around the nodes in their way, and edges between the same two nodes share one line. Every edge has its own part of the trunk, so translucent edges look darker where they overlap: prefer an opaque color.
 
 ## When routes are computed
 
@@ -119,20 +140,20 @@ Routing and bridges are not available on a [map](/docs/map): edges stay straight
 
 ## Write your own routing
 
-`routing` takes any object of the [`EdgeRouting`](/docs/api/define-graph#routing) shape. `start` receives the node positions, the box of each node and the group that holds it, and reports one polyline per edge, from the center of its source to the center of its target, through `end`. A routing that draws every edge as an elbow:
+`routing` takes any object of the [`EdgeRouting`](/docs/api/define-graph#routing) shape. `start` receives the node positions, the box of each node and the group that holds it, and reports one polyline per edge, from the center of its source to the center of its target, through `end`. A routing that draws every edge as a step, with its two bends halfway across:
 
 ```ts
 import type { EdgeRouting } from '@bruno00o/graph'
 
-const elbows: EdgeRouting<Link> = {
-  name: 'elbows',
+const steps: EdgeRouting<Link> = {
+  name: 'steps',
   options: {},
   radius: 8,
   maxEdges: 100_000,
   start(graph, listener) {
     const count = graph.edges.length
     const offsets = new Uint32Array(count + 1)
-    const points = new Float32Array(count * 3 * 2)
+    const points = new Float32Array(count * 4 * 2)
     for (let edge = 0; edge < count; edge++) {
       const source = graph.ends[edge * 2] ?? 0
       const target = graph.ends[edge * 2 + 1] ?? 0
@@ -140,8 +161,9 @@ const elbows: EdgeRouting<Link> = {
       const ay = graph.xy[source * 2 + 1] ?? 0
       const bx = graph.xy[target * 2] ?? 0
       const by = graph.xy[target * 2 + 1] ?? 0
-      points.set([ax, ay, ax, by, bx, by], edge * 6)
-      offsets[edge + 1] = (edge + 1) * 3
+      const middle = (ax + bx) / 2
+      points.set([ax, ay, middle, ay, middle, by, bx, by], edge * 8)
+      offsets[edge + 1] = (edge + 1) * 4
     }
     listener.end({ offsets, points })
     return { stop: () => {} }

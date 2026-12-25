@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Key, Layout, LayoutGraph } from '../types'
-import { grid, type LayersDirection, layers, radial, rings, tree } from './index'
+import { grid, indentedTree, type LayersDirection, layers, radial, rings, tree } from './index'
 
 function run(layout: Layout, graph: LayoutGraph): Promise<Float32Array> {
   return new Promise((resolve) => layout.start(graph, { progress: () => {}, end: resolve }))
@@ -236,7 +236,7 @@ describe('layers with round groups and fixed nodes', () => {
 
 describe('instant layouts with fixed members in groups', () => {
   it('keeps the moving nodes of two pinned groups apart', async () => {
-    for (const layout of [grid(), rings(), radial(), tree()]) {
+    for (const layout of [grid(), rings(), radial(), tree(), indentedTree()]) {
       const graph = twoPinnedGroups()
       expect(overlaps(graph, await run(layout, graph))).toEqual([])
     }
@@ -245,7 +245,7 @@ describe('instant layouts with fixed members in groups', () => {
   it('keeps moving nodes apart on random graphs', async () => {
     const failures: string[] = []
     for (let seed = 1; seed <= 150; seed++) {
-      for (const layout of [grid(), rings(), radial(), tree()]) {
+      for (const layout of [grid(), rings(), radial(), tree(), indentedTree()]) {
         const graph = sample(seed + 20_000, false)
         const xy = await run(layout, graph)
         const found = [...overlaps(graph, xy), ...moved(graph, xy)]

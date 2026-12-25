@@ -281,7 +281,7 @@ const legend = createLegend(graph, { hidden: 'off' })
 
 ## Layout after a change
 
-A fold, an unfold, a change of `groups()` or of `merge` changes the graph that the layout sees. By default, only the nodes never shown before are placed, as [new nodes](/docs/layout#when-it-runs), and an unfolded group pushes its neighbors aside. With `force`, the nodes it does not push keep their place. With `layers`, `tree`, `grid`, `rings`, `radial` and `geo`, every free node is laid out again the first time a group unfolds: with `layers`, [`keepPositions`](/docs/layout#keep-nodes-in-place) opens it in place. `relayout: true` runs the layout of the definition again over every node it may move, so that the drawing closes the gaps and makes room.
+A fold, an unfold, a change of `groups()` or of `merge` changes the graph that the layout sees. By default, only the nodes never shown before are placed, as [new nodes](/docs/layout#when-it-runs), and an unfolded group pushes its neighbors aside. With `force`, the nodes it does not push keep their place. With `layers`, `tree`, `indentedTree`, `grid`, `rings`, `radial` and `geo`, every free node is laid out again the first time a group unfolds: with `layers`, [`keepPositions`](/docs/layout#keep-nodes-in-place) opens it in place. `relayout: true` runs the layout of the definition again over every node it may move, so that the drawing closes the gaps and makes room.
 
 ```ts
 defineGraph({

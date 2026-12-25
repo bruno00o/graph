@@ -1,6 +1,6 @@
 ---
 title: Layouts
-description: Place nodes that have no coordinates with a force simulation, in layers, as a tree, on a grid, in rings, around a root or by longitude and latitude, and frame the result.
+description: Place nodes that have no coordinates with a force simulation, in layers, as a tree or an indented list, on a grid, in rings, around a root or by longitude and latitude, and frame the result.
 ---
 
 <LiveExample slug="force-layout" />
@@ -136,13 +136,41 @@ tree({ direction: 'right', bothSides: true }) // a mind map
 - **Root.** `root` is a key or a list of keys. Without it, each separate part of the graph starts from its only node that no edge leads into, else from its only node that no edge leaves, so edges may point from parent to child or from child to parent. Otherwise it starts from the node with the most edges.
 - **Both sides.** With `bothSides`, the branches of the root grow on its two sides: the first ones in `direction`, the others the opposite way, cut where both sides take about the same room.
 - **Spacing.** `layerSpacing` and `nodeSpacing` are the ones of `layers`, both between node borders. [Boxes](/docs/marks#boxes) count with their width and their height, and the nodes of a layer line up on the side of their parent.
-- **Edges.** They are straight by default. [`orthogonalRouting`](/docs/routing) draws them with corners: `axis: 'vertical'` for a tree that grows down or up, `'horizontal'` to the right or to the left.
+- **Edges.** They are straight by default. [`orthogonalRouting`](/docs/routing) draws them with corners: `axis: 'vertical'` for a tree that grows down or up, `'horizontal'` to the right or to the left. With `spacing: 0`, the edges of a node to its children share one trunk, as in an organization chart.
 - **Not quite a tree.** A node with several parents hangs from the first one that the walk from the root reaches. The other edges are drawn, but take no room, so they can cross nodes. For a graph with many of them, prefer `layers`.
 - **New nodes.** When nodes arrive, the drawing makes room for them and stays as close as it can to where it was. With `bothSides`, each branch stays on its side, and a new one goes to the side with more room. `graph.layout.run()` cuts the sides again.
 - **Fixed nodes.** A `root` with `x` and `y` in your data stays where it is and its tree hangs from it. The edges of the other fixed nodes are left out.
 - **Several trees.** They sit side by side in the order of your data, wrapped in rows that keep the whole drawing close to a square.
 
 A tree of 100,000 nodes is laid out in a few tens of milliseconds, however deep it is. See [`tree`](/docs/api/layouts#tree) for every option.
+
+## Indented trees
+
+`indentedTree` draws a hierarchy as a list, like the folders of a file browser: one node per row, each branch right under its parent and further to the right. [`elbowRouting`](/docs/routing#elbows) draws its lines.
+
+<LiveExample slug="indented-tree" />
+
+```ts
+import { defineGraph, edges, nodes } from '@bruno00o/graph'
+import { indentedTree } from '@bruno00o/graph/layouts'
+import { elbowRouting } from '@bruno00o/graph/routing'
+
+const definition = defineGraph({
+  marks: [
+    edges(links, { source: 'parent', target: 'child' }),
+    nodes(items, { size: 11, label: { text: 'label', placement: 'right' } }),
+  ],
+  layout: indentedTree({ root: 'start', indent: 28 }),
+  routing: elbowRouting(),
+})
+```
+
+- **Spacing.** `indent` is how far to the right the children of a node start, from left border to left border. `nodeSpacing` is the gap between two rows.
+- **Root, order and other edges.** They work as in [`tree`](#trees-and-mind-maps): the same `root`, the children in the order of their edges, and each node hanging from the first one that reaches it. Several trees go one under the other.
+- **New nodes.** When a node arrives, the rows under it move down to make room, or the ones above it move up when they are fewer: half of the nodes or more stay where they are.
+- **Which one to choose.** The list takes little width and one row per node, so it suits a side panel and trees of up to about a hundred visible nodes. `tree` shows a large hierarchy whole.
+
+See [`indentedTree`](/docs/api/layouts#indentedtree) for every option.
 
 ## Grid, rings and radial
 
@@ -168,7 +196,7 @@ radial({ root: 'hub' })
 
 The three are centered on the current center of the nodes they move. Their `spacing` is the gap left between the borders of the largest nodes, as in every layout here; it defaults to the largest diameter, and at least 24. A grid also takes one gap per direction, such as `grid({ spacing: { rows: 28, columns: 8 } })` to leave room for labels below the nodes. A fixed `center` or `root`, one with `x` and `y` in your data, stays where it is and the others gather around it. On a grid, columns are as wide as the widest [box](/docs/marks#boxes) and rows as tall as the tallest; rings, radial, `force` and `geo` see a box as the circle around it, so boxes never overlap but sit further apart than they would need to side by side.
 
-These layouts, `layers` and `tree` are not incremental: when nodes arrive, every free node is laid out again, so the layers, the grid or the rings stay whole. `layers` can [keep nodes in place](#keep-nodes-in-place). See [`layers`, `tree`, `grid`, `rings`, `radial`](/docs/api/layouts) for every option.
+These layouts, `layers`, `tree` and `indentedTree` are not incremental: when nodes arrive, every free node is laid out again, so the layers, the grid or the rings stay whole. `layers` can [keep nodes in place](#keep-nodes-in-place). See [`layers`, `tree`, `indentedTree`, `grid`, `rings`, `radial`](/docs/api/layouts) for every option.
 
 Examples: [grid sorted by a field](/examples/sorted-grid), [rings around a center](/examples/ranked-rings), and [radial tree from a root](/examples/radial-tree).
 
@@ -226,7 +254,7 @@ Every layout keeps unfolded [groups](/docs/groups) whole, at every level of nest
 - **`layers`.** The whole graph shares one set of layers, so edges between groups point in the layer direction like the others. A group spans the layers from its first member to its last, and on each of them its members sit side by side, nested groups inside, with room for the padding and the label of every container. A label on the left or right of a container gets the width it is drawn with, measured in its font, background included. An edge that leaves a group goes out through the side its layers flow toward and comes into the next group from the other side: it crosses container borders only where it has to. Groups keep their members close in the direction of the layers, so a long chain makes a tall group.
 - **`geo`.** Nodes keep their geographic place first. Containers that overlap, padding included, are then pushed apart, like the last pass of `force`.
 - **`grid`, `rings` and `radial`.** Each group is laid out on its own with the same layout, from the deepest groups up. In the group above it, a group stands in as a single node the size of its container, and the nodes directly inside a group are laid out together first, as one more block. A grid of groups is a grid of blocks. The blocks are then pushed apart where they still overlap.
-- **`tree`.** Each group is a tree of its own, from the deepest groups up. In the group above it, it takes the place of one node, with the true size of its container and at least 16 units around it.
+- **`tree`, `indentedTree`.** Each group is a tree of its own, from the deepest groups up. In the group above it, it takes the place of one node, with the true size of its container and at least 16 units around it.
 - **Fixed nodes and circles.** With `layers`, when some nodes do not move, because they have `x` and `y` in your data or were left out of the run, or when a container is a circle, the containers are pushed apart after the layout, only across the layers: every edge between two moving nodes still points forward. Fixed nodes keep their place and push the moving nodes and containers aside. Where fixed nodes leave too little room between them, some overlaps may remain.
 - **Fixed members.** When two groups both hold a fixed node, their containers may be unable to move apart. Their moving nodes are then still pushed off each other and off the fixed nodes, while the containers may overlap.
 - **Unfolding.** With a layout in the definition, or a [layout of its own](#a-layout-per-group) in any group, a group that unfolds makes room for itself: the free nodes and containers it would cover glide out of the way over `transitions.layout`. Nodes it shows for the first time are laid out like new nodes. With `relayout: true` in the definition, a fold, an unfold, or a change of [`groups()` or `merge`](/docs/transformations#layout-after-a-change) runs the whole layout again instead.
@@ -267,7 +295,7 @@ defineGraph({ marks, layout: force() })
 ## When it runs
 
 - **First nodes.** The layout runs on the first batch of nodes as soon as it arrives. Unless you passed `initialView`, the view keeps the graph framed while it settles, and once more at the end, as long as you do not pan or zoom.
-- **New nodes.** With `force`, nodes added later are laid out alone. They start next to their placed neighbors and settle there, while the rest of the graph stays still. Nodes that arrive during a run join it. With `layers`, `tree`, `grid`, `rings`, `radial` and `geo`, every free node is laid out again; `tree` stays as close as it can to where it was, and `layers` can [keep the placed ones where they are](#keep-nodes-in-place).
+- **New nodes.** With `force`, nodes added later are laid out alone. They start next to their placed neighbors and settle there, while the rest of the graph stays still. Nodes that arrive during a run join it. With `layers`, `tree`, `indentedTree`, `grid`, `rings`, `radial` and `geo`, every free node is laid out again; `tree` and `indentedTree` stay as close as they can to where they were, and `layers` can [keep the placed ones where they are](#keep-nodes-in-place).
 - **Restored positions.** Nodes placed by [`initialPositions`](/docs/positions#restore-at-mount) count as laid out, so no run starts for them. The nodes that have no entry follow the rule of new nodes above.
 - **New layout.** A definition with another layout, or the same layout with other options, lays out every free node again on the next frame, starting from where the nodes are. Options are compared one by one, so calling `force({ edgeLength: 60 })` again in a render restarts nothing.
 - **No layout.** `layout: null`, the default, turns it off. An automatic run in progress stops, and nodes stay where they are.
@@ -322,7 +350,7 @@ The [drag to pin](/examples/drag-to-pin) example runs the layout again around th
 
 ## Glide to the result
 
-A layout that reports its result at once, without progress, such as `layers`, `tree`, `grid`, `rings`, `radial` and `geo`, does not make nodes jump: they glide from where they are to where they go. The run, and its promise, end when they arrive.
+A layout that reports its result at once, without progress, such as `layers`, `tree`, `indentedTree`, `grid`, `rings`, `radial` and `geo`, does not make nodes jump: they glide from where they are to where they go. The run, and its promise, end when they arrive.
 
 The glide lasts `transitions.layout` milliseconds, 400 by default. `duration` in the run options overrides it for one run, and `0` places nodes at once.
 
@@ -534,4 +562,4 @@ export function circle(radius = 300): Layout {
 - `follow(graph, held, pixel)`, optional, lets the nodes around dragged nodes follow them with `interaction.drag: 'elastic'`. It returns a `LayoutFollower` that the graph calls once per frame. See [Follow a drag](/docs/api/define-graph#follow-a-drag).
 - Two optional fields describe a graph made of groups laid out on their own, and the graph does not set them yet. `blocks` marks the nodes that stand for a whole group: `size` gives the number of nodes in each block, `0` for a plain node, and `items(index)` and `keys(index)` give them. A layout can weigh a block by its `size`, take its default gaps from plain nodes only, or place a block where its nodes belong. `container` is set when the layout places the members of one group: its `key`, its `datum` and whether it is a `circle`. A layout that ignores both still works. See [blocks and containers](/docs/api/layouts#blocks-and-containers) for what the built-in layouts do with them.
 
-See [`force`](/docs/api/force), [`layers`, `tree`, `grid`, `rings`, `radial`](/docs/api/layouts) and [`defineGraph`](/docs/api/define-graph#layout) for the types, and the [layout of your own](/examples/custom-layout) example.
+See [`force`](/docs/api/force), [`layers`, `tree`, `indentedTree`, `grid`, `rings`, `radial`](/docs/api/layouts) and [`defineGraph`](/docs/api/define-graph#layout) for the types, and the [layout of your own](/examples/custom-layout) example.
