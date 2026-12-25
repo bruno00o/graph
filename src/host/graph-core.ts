@@ -1506,8 +1506,14 @@ function openCore<S extends string, M extends Mark, L extends string>(
     )
   }
 
+  function followZoom(): void {
+    const before = positions.version
+    if (spread.frame(performance.now()) || positions.version !== before) request()
+  }
+
   function resting(): boolean {
     if (!idle()) return false
+    followZoom()
     selectTimes()
     syncContainers()
     bundles.follow()

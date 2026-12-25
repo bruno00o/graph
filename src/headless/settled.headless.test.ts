@@ -173,4 +173,39 @@ describe('companions without a page', () => {
     expect(widthOf(wide)).toBeGreaterThan(widthOf(narrow))
     expect(await drawioOf()).toContain('Arial')
   })
+
+  it('waits for the members of a group that spread again when the zoom changes', async () => {
+    const places = [
+      { id: 'g', x: 0, y: 0 },
+      { id: 'a', x: 0, y: 0, parent: 'g' },
+      { id: 'b', x: 10, y: 60, parent: 'g' },
+    ]
+    const graph = createGraph({
+      definition: defineGraph({
+        marks: [nodes(places, { x: 'x', y: 'y', parent: 'parent', size: 20, units: 'screen' })],
+        layout: null,
+      }),
+      initialView: { x: 0, y: 0, zoom: 1 },
+    })
+    await graph.settled()
+    const gapOf = () => {
+      const [a, b] = ['a', 'b'].map((id) => graph.positions.get(id) ?? { x: 0, y: 0 })
+      return Math.hypot((a?.x ?? 0) - (b?.x ?? 0), (a?.y ?? 0) - (b?.y ?? 0))
+    }
+    expect(gapOf()).toBeCloseTo(Math.hypot(10, 60), 3)
+    const gaps: number[] = []
+    for (const zoom of [0.25, 0.26, 0.24, 1]) {
+      graph.view.set({ x: 0, y: 0, zoom })
+      await graph.settled()
+      const gap = gapOf()
+      await new Promise((done) => setTimeout(done, 60))
+      await graph.settled()
+      expect({ zoom, gap }).toEqual({ zoom, gap: gapOf() })
+      gaps.push(gap * zoom)
+    }
+    expect(gaps[0]).toBeGreaterThan(20)
+    expect(gaps[1]).toBeCloseTo(gaps[0] ?? 0, 1)
+    expect(gaps[3]).toBeCloseTo(Math.hypot(10, 60), 3)
+    graph.destroy()
+  })
 })
