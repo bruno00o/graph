@@ -293,7 +293,7 @@ const icons = nodes(items, {
 - The dark theme applies under an element with the class `dark` or `data-theme="dark"`, or when the system prefers dark and the root has neither the class `light` nor `data-theme="light"`. The nearest ancestor wins, so a light graph can sit in a dark page.
 - Switching themes needs no call: the graph resolves its colors again when a class or `data-theme` changes on it or an ancestor, a `style` changes above it, or the system preference changes.
 - With `forced-colors: active` (a contrast theme of the system), `theme.css` sets every token but the categories to a system color, whatever theme the page forces, and with `!important`: to change one there, write `!important` in the same media query. Colors written as values in the options stay as they are.
-- Override a token in your own CSS, after the import, on any element above the graph:
+- Override a token in your own CSS, on any element above the graph. Your rules win before or after the import, except in a cascade layer: import the theme in an earlier layer then. A value on `:root` holds in both themes:
 
 ```css
 :root {

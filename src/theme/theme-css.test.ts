@@ -31,7 +31,8 @@ function parse(source: string): Block[] {
 
 const blocks = parse(readFileSync(new URL('./theme.css', import.meta.url), 'utf8'))
 
-function find(selector: string, media: string | null = null): Block {
+function find(selectors: string, media: string | null = null): Block {
+  const selector = `:where(${selectors})`
   const block = blocks.find((entry) => entry.selector === selector && entry.media === media)
   if (!block) throw new Error(`missing block ${selector}`)
   return block
@@ -46,6 +47,12 @@ const forced = find(
 const system = find(':root:not(.light):not([data-theme="light"])', '(prefers-color-scheme: dark)')
 
 describe('theme.css', () => {
+  it('gives no selector any weight, so the styles of the page win in any order', () => {
+    expect(blocks.map(({ selector }) => selector)).toEqual(
+      blocks.map(() => expect.stringMatching(/^:where\([^()]*(\([^()]*\)[^()]*)*\)$/)),
+    )
+  })
+
   it('forces each theme on any element, inside the other one', () => {
     expect(light.declarations.get('color-scheme')).toBe('light')
     expect(dark.declarations.get('color-scheme')).toBe('dark')

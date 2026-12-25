@@ -5,6 +5,22 @@ description: What changes in your code from one version to the next.
 
 Versions before 1.0 may break the API in a minor release. Each change is listed here with what to do, and [Versioning](/docs/versioning) says what 1.0 promises. The full list of changes is in the [changelog](https://github.com/bruno00o/graph/blob/main/CHANGELOG.md).
 
+## 1.15.2
+
+### Your theme tokens win in any order
+
+A `--graph-*` variable set in your CSS now wins over `theme.css` whatever the order they load in and the scheme the system prefers. Before, it was lost when the theme loaded after your styles, such as with a graph loaded on demand, and when the system preferred a dark scheme. Rules in a cascade layer still lose to the theme: see [Theming](/docs/theming#override-a-token).
+
+A page that follows the system and sets a token on `:root` for its light theme only now keeps that value in the dark one. Give it a dark value too:
+
+```css
+@media (prefers-color-scheme: dark) {
+  :root {
+    --graph-node: #98c1d9;
+  }
+}
+```
+
 ## 1.13.0
 
 ### An earlier measure still knows the removed nodes

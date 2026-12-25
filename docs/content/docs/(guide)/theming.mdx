@@ -53,7 +53,7 @@ In this mode, the system colors win over the tokens you override on `:root` or o
 
 ## Override a token
 
-Set the variables in your own CSS, after the theme. Scope them to any element above the graph.
+Set the variables in your own CSS, on any element above the graph. The selectors of the theme have no specificity, so your rules win whether they load before or after it, as when the graph and its theme arrive in a chunk loaded on demand.
 
 ```css title="styles.css"
 :root {
@@ -67,6 +67,21 @@ Set the variables in your own CSS, after the theme. Scope them to any element ab
 
 .compact-graph {
   --graph-label-background: transparent;
+}
+```
+
+A value set on `:root` holds in the light and the dark theme, as `--graph-cat-1` does here. When it suits one theme only, set the other one too: under `.dark`, or in a `prefers-color-scheme: dark` media query for a page that follows the system.
+
+Rules in a [cascade layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) lose to the theme, which is in none. To override tokens from a layer, import the theme in an earlier one:
+
+```css title="styles.css"
+@layer graph, base;
+@import "@bruno00o/graph/theme.css" layer(graph);
+
+@layer base {
+  :root {
+    --graph-node: #3d5a80;
+  }
 }
 ```
 
