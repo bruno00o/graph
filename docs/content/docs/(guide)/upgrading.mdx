@@ -5,6 +5,18 @@ description: What changes in your code from one version to the next.
 
 Versions before 1.0 may break the API in a minor release. Each change is listed here with what to do, and [Versioning](/docs/versioning) says what 1.0 promises. The full list of changes is in the [changelog](https://github.com/bruno00o/graph/blob/main/CHANGELOG.md).
 
+## 1.16.0
+
+### Ignored options are named in development
+
+`defineGraph` now warns in the console, in development, about an option it does not know: one that is misspelled, or put one level too deep or too high. The option was already ignored, and the graph draws as before.
+
+```
+graph: nodes() ignores label.units. Put units next to label, in the options of nodes().
+```
+
+Move the option where the message says, correct its name, or remove it. Tests that fail on a console warning can now fail on such an option too. If you pass your own fields through the options of a mark, keep them in your own object instead: see [Ignored options](/docs/api/define-graph#ignored-options).
+
 ## 1.15.2
 
 ### Your theme tokens win in any order
