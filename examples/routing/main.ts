@@ -23,7 +23,8 @@ const pick = <T extends string>(name: string, values: readonly T[], fallback: T)
 let direction = pick<LayersDirection>('direction', directions, 'down')
 let mode = pick<Mode>('routing', ['straight', 'orthogonal'], 'orthogonal')
 let bridge = pick<Bridge>('bridges', ['arc', 'gap', 'off'], 'arc')
-let corner: Corner = '6'
+let corner = pick<Corner>('corner', corners, '6')
+const width = Number(params.get('width') ?? 0)
 
 const axisOf = (value: LayersDirection) =>
   value === 'down' || value === 'up' ? 'vertical' : 'horizontal'
@@ -31,7 +32,13 @@ const axisOf = (value: LayersDirection) =>
 const define = () =>
   defineGraph({
     marks: [
-      edges<Link>(links, { source: 'from', target: 'to', arrow: 'target', label: 'id' }),
+      edges<Link>(links, {
+        source: 'from',
+        target: 'to',
+        arrow: 'target',
+        label: 'id',
+        ...(width > 0 ? { width } : {}),
+      }),
       nodes<Item>(items, {
         color: 'group',
         size: 'weight',

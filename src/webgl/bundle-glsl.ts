@@ -2,6 +2,7 @@ export const fixedFlag = 0x80000000
 export const fixedGeo = 0x40000000
 export const fixedCross = 0x20000000
 export const fixedStartMask = 0xffffff
+const miterLimit = 2
 
 export const bundlePath: string = `
 uniform usampler2D edgePath;
@@ -38,5 +39,21 @@ vec2 fixedPoint(uvec4 path, int k, vec2 a, vec2 d, vec2 wraps) {
 }
 vec2 anyPathPoint(uvec4 path, int k, vec2 a, vec2 d, float bend, vec2 wraps) {
   return fixedPath(path) ? fixedPoint(path, k, a, d, wraps) : pathPoint(path, k, a, d, bend);
+}
+`
+
+export const jointNormal: string = `
+vec2 jointNormal(vec2 back, vec2 here, vec2 ahead) {
+  vec2 incoming = here - back;
+  vec2 outgoing = ahead - here;
+  float inLength = length(incoming);
+  float outLength = length(outgoing);
+  if (max(inLength, outLength) < 1e-3) return vec2(0.0, 1.0);
+  vec2 inDir = inLength < 1e-3 ? outgoing / outLength : incoming / inLength;
+  vec2 outDir = outLength < 1e-3 ? inDir : outgoing / outLength;
+  vec2 joined = inDir + outDir;
+  float joinedLength = length(joined);
+  vec2 dir = joinedLength > 1e-6 ? joined / joinedLength : outDir;
+  return vec2(-dir.y, dir.x) / max(abs(dot(dir, inDir)), ${(1 / miterLimit).toFixed(2)});
 }
 `
