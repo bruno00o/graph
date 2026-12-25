@@ -447,32 +447,42 @@ async function focusKeepsLabel(page, key) {
 }
 
 async function cornersKeepWidth(page, width) {
-  const clip = await page.evaluate(async () => {
+  const [line, arrow] = await page.evaluate(async (width) => {
     const { graph, __harness: harness } = window
     graph.positions.set([
       ['n0', { x: 0, y: 0 }],
       ['n1', { x: 120, y: 120 }],
     ])
     graph.view.set({ x: 60, y: 60, zoom: 3 })
-    await harness.settle(10000)
+    await graph.settled()
     await harness.frames(2)
-    const { x, y } = harness.locate('n0')
-    return { x: x - 20, y: y + 60, width: 40, height: 110 }
-  })
-  const { channels, pixels } = decodePng(await page.screenshot({ clip }))
-  const row = (y) =>
-    Array.from({ length: clip.width }, (_, x) => {
-      const at = (y * clip.width + x) * channels
-      return Math.max(
-        ...[0, 1, 2].map((channel) => Math.abs(pixels[at + channel] - pixels[channel])),
-      )
-    }).filter((difference) => difference > 60).length
-  const widths = Array.from({ length: clip.height }, (_, y) => row(y))
+    const from = harness.locate('n0')
+    const to = harness.locate('n1')
+    return [
+      { x: from.x - 20, y: from.y + 60, width: 40, height: 110 },
+      { x: to.x - 3 * width, y: to.y - 80, width: 6 * width, height: 64 },
+    ]
+  }, width)
+  const rowsOf = async (clip) => {
+    const { channels, pixels } = decodePng(await page.screenshot({ clip }))
+    return Array.from({ length: clip.height }, (_, y) =>
+      Array.from({ length: clip.width }, (_, x) => x).filter((x) => {
+        const at = (y * clip.width + x) * channels
+        return [0, 1, 2].some((channel) => Math.abs(pixels[at + channel] - pixels[channel]) > 60)
+      }),
+    )
+  }
+  const widths = (await rowsOf(line)).map((row) => row.length)
   const thinnest = Math.min(...widths)
   if (Math.abs(thinnest - width) > 1 || Math.max(...widths) > width + 1) {
     throw new Failure(
       `a line ${width} wide measures ${thinnest} to ${Math.max(...widths)} by its corner`,
     )
+  }
+  const heads = (await rowsOf(arrow)).filter((row) => row.length > width + 2)
+  const lean = heads.map((row) => Math.abs((row[0] + row.at(-1) + 1) / 2 - arrow.width / 2))
+  if (heads.length < width || Math.max(...lean) > 1) {
+    throw new Failure(`an arrowhead leans by ${Math.max(0, ...lean)} pixels past a corner`)
   }
 }
 

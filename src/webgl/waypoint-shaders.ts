@@ -9,7 +9,8 @@ export const waypointVertex: string = `${header}${nodeData}${edgeData}${endData}
 uniform float arcPiece;
 layout(location = 0) in vec2 corner;
 layout(location = 1) in uint instance;
-out vec2 vPos;
+out vec3 vPos;
+flat out vec3 vSegment;
 out float vClip;
 flat out float vStart;
 flat out float vEnd;
@@ -101,7 +102,9 @@ void main() {
   bool wide = (startHead > 0.0 && before <= start + startHead)
     || (endHead > 0.0 && after >= end - endHead);
   float across = corner.y * (wide ? headWidth : bodyWidth);
-  vPos = vec2(along, across);
+  vec2 offset = jointNormal(back, here, ahead) * across;
+  vPos = jointPosition(k, along, across, offset, back, here, ahead);
+  vSegment = vec3(float((k + 1) & 1), before, along);
   vClip = globe ? worldSide(world) : 1.0;
   vStart = start;
   vEnd = end;
@@ -120,6 +123,6 @@ void main() {
   vColor = paletteColor(line.color);
 #endif
   vOpacity = look.opacity;
-  gl_Position = visible > 0.5 ? toClip(here + jointNormal(back, here, ahead) * across) : hidden;
+  gl_Position = visible > 0.5 ? toClip(here + offset) : hidden;
 }
 `
