@@ -1,6 +1,4 @@
-:root,
-.light,
-[data-theme="light"] {
+:where(:root, .light, [data-theme="light"]) {
   --graph-paper: #f7f7f4;
   --graph-paper-raised: #ffffff;
   --graph-grid: #c4e0dd;
@@ -42,12 +40,11 @@
   color-scheme: light;
 }
 
-:root {
+:where(:root) {
   --graph-font: "Atkinson Hyperlegible Next", system-ui, sans-serif;
 }
 
-.dark,
-[data-theme="dark"] {
+:where(.dark, [data-theme="dark"]) {
   --graph-paper: #0f1113;
   --graph-paper-raised: #171a1d;
   --graph-grid: #1e3233;
@@ -90,7 +87,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not(.light):not([data-theme="light"]) {
+  :where(:root:not(.light):not([data-theme="light"])) {
     --graph-paper: #0f1113;
     --graph-paper-raised: #171a1d;
     --graph-grid: #1e3233;
@@ -134,11 +131,7 @@
 }
 
 @media (forced-colors: active) {
-  :root,
-  .light,
-  .dark,
-  [data-theme="light"],
-  [data-theme="dark"] {
+  :where(:root, .light, .dark, [data-theme="light"], [data-theme="dark"]) {
     --graph-paper: Canvas !important;
     --graph-paper-raised: Canvas !important;
     --graph-grid: color-mix(in srgb, CanvasText 20%, Canvas) !important;
@@ -170,8 +163,7 @@
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: light) {
-  .dark,
-  [data-theme="dark"] {
+  :where(.dark, [data-theme="dark"]) {
     --graph-cat-1: #2769b7;
     --graph-cat-2: #a47c13;
     --graph-cat-3: #12867c;
@@ -188,9 +180,7 @@
 }
 
 @media (forced-colors: active) and (prefers-color-scheme: dark) {
-  :root,
-  .light,
-  [data-theme="light"] {
+  :where(:root, .light, [data-theme="light"]) {
     --graph-cat-1: #6fa7ee;
     --graph-cat-2: #e7bf57;
     --graph-cat-3: #5cc6b9;

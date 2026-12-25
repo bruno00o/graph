@@ -1,4 +1,3 @@
-import themeCss from '@bruno00o/graph/theme.css?raw'
 import type { JSX } from 'react'
 import { messages } from '../messages'
 
@@ -240,22 +239,10 @@ const swatchTokens = [
   'cat-12',
 ] as const
 
-function tokensOf(block: string): ReadonlyMap<string, string> {
-  return new Map(
-    [...block.matchAll(/--graph-([\w-]+):\s*([^;]+);/g)].map((match) => [
-      match[1] ?? '',
-      (match[2] ?? '').trim(),
-    ]),
-  )
-}
-
 const palettes = [
-  { name: messages.home.light, tokens: tokensOf(/:root\s*\{([^}]*)\}/.exec(themeCss)?.[1] ?? '') },
-  {
-    name: messages.home.dark,
-    tokens: tokensOf(/\.dark,[^{]*\{([^}]*)\}/.exec(themeCss)?.[1] ?? ''),
-  },
-]
+  { name: messages.home.light, theme: 'light' },
+  { name: messages.home.dark, theme: 'dark' },
+] as const
 
 export function Swatches(): JSX.Element {
   return (
@@ -266,8 +253,8 @@ export function Swatches(): JSX.Element {
           {swatchTokens.map((token) => (
             <span
               key={token}
-              className="swatch"
-              style={{ background: palette.tokens.get(token) }}
+              className={`swatch ${palette.theme}`}
+              style={{ background: `var(--graph-${token})` }}
             />
           ))}
         </div>
