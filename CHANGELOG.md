@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.16.0](https://github.com/bruno00o/graph/compare/1.15.2...1.16.0) (2026-12-25)
+
+
+### Features
+
+* leave room for the labels when a fit frames the graph ([#511](https://github.com/bruno00o/graph/issues/511)) ([46beafa](https://github.com/bruno00o/graph/commit/46beafac66e8e134948a7583c1c3d9da12ab470b))
+* name the types of a graph and of its marks from their definition ([#509](https://github.com/bruno00o/graph/issues/509)) ([d8a0887](https://github.com/bruno00o/graph/commit/d8a088712791fe60938dc2cc2d4a9bda45d48807))
+* warn in development about the options a definition ignores ([#510](https://github.com/bruno00o/graph/issues/510)) ([b9e4ca7](https://github.com/bruno00o/graph/commit/b9e4ca75330b93457af267e15ad5962a8e2a9077))
+
+
+### Bug Fixes
+
+* frame round groups whole at the end of a layout ([#513](https://github.com/bruno00o/graph/issues/513)) ([39dec2c](https://github.com/bruno00o/graph/commit/39dec2c00f7125557102227c956988a26015a5ab))
+
 ## [1.15.2](https://github.com/bruno00o/graph/compare/1.15.1...1.15.2) (2026-12-25)
 
 
