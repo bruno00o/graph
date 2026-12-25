@@ -1,3 +1,4 @@
+import { checkOptions } from './check-options'
 import { badgeCorners } from './core/badges'
 import { dashCodes } from './core/columns'
 import { historyEngineOf } from './core/history'
@@ -17,6 +18,7 @@ import { type TiltDefinition, type TiltEngine, tiltEngineOf } from './core/tilt-
 import { resolvePadding } from './core/view'
 import { leastWidth, type WidthScaleOptions, widthSlots } from './core/width-scale'
 import { withoutUndefined } from './core/without-undefined'
+import { dev } from './dev'
 import type {
   ResolvedBackground,
   ResolvedBridges,
@@ -576,5 +578,6 @@ export function defineGraph<
     support: resolveSupport(options.support as SupportStateOptions | null | undefined, free),
     pixelRatio: resolveRatio(options.pixelRatio),
   })
+  if (dev) checkOptions(options)
   return definition as unknown as GraphDefinition<S, M, L>
 }

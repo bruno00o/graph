@@ -285,6 +285,16 @@ type PixelRatioOption = 'auto' | 'device' | number
 - `TypeError` when `tilt` is `true`, a raw options object or any value not returned by `stackedLayers()`, including an engine from another package copy, or when `tilt.heights` names a layer that no mark declares.
 - `RangeError` when the gap of `stackedLayers()` cannot produce finite float32 heights for the declared layers.
 
+## Ignored options
+
+TypeScript refuses an unknown option written in place, but not one that comes from a variable or a spread. The graph ignores it, and in development the console names it, once per option, with the place it belongs to when there is one:
+
+```
+graph: nodes() ignores label.units. Put units next to label, in the options of nodes().
+```
+
+`defineGraph` checks its own options and those of the marks it receives, nested objects such as `label`, `container` or `view` included. The list of names is loaded on demand, in development only. An option set to `undefined` is never reported.
+
 ## Result
 
 `defineGraph` returns a `GraphDefinition<S, M, L>`: a frozen object whose only readable field is `marks`. The options are checked and resolved once, then read by the graph alone, so keep in your own variables any option your code needs to read again. `S`, the union of the state names, `M`, the union of the marks, and `L`, the union of the look names, carry the types to `mountGraph`, `createGraph` and `<Graph>`, and can be read back from the type of a definition with `GraphOf`, the type of its graph, and `MarkOf`, the union of its marks:
