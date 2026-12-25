@@ -182,6 +182,7 @@ function hostSurface(map: MapLibreMap, options: MapSurfaceOptions): HostSurface 
         maxZoom: 2 ** map.getMaxZoom(),
         bounds: null,
         padding: defaultViewPadding,
+        fitLabels: false,
         autoFit: 'never',
         fitOnResize: false,
       },

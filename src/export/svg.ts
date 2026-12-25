@@ -12,7 +12,7 @@ import { type Cubic, loopCurve, loopMinimum, loopReach, parallelCurve } from '..
 import { type EdgePaths, maxPathPoints } from '../core/edge-paths'
 import { outlineStride } from '../core/hull-geometry'
 import type { HullShape } from '../core/hull-layer'
-import { atlasFontSize, labelGap, lineHeight } from '../core/label-metrics'
+import { atlasFontSize, labelGap, lineHeight, placementDirections } from '../core/label-metrics'
 import {
   boxBadgeInset,
   boxDistance,
@@ -64,7 +64,7 @@ import {
   plateRadius,
 } from '../webgl/shaders'
 import { type ExportFrame, frameSight, screenExtent, screenRadius } from './frame'
-import { placementDirections, selectLabels } from './labels'
+import { selectLabels } from './labels'
 import {
   type EdgeLine,
   edgeLine,

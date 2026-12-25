@@ -18,6 +18,7 @@ import {
   labelGap,
   lineHeight,
   nodeLabelSize,
+  placementDirections,
   plateDrop,
   platePadX,
   secondaryFactor,
@@ -763,14 +764,6 @@ export function endAnchor(
   const side = first ? reach : -reach
   return aim(out, cx + (ux / length) * side, cy + (uy / length) * side, ux, uy)
 }
-
-const placementDirections: ReadonlyArray<readonly [number, number]> = [
-  [0, 1],
-  [0, -1],
-  [1, 0],
-  [-1, 0],
-  [0, 0],
-]
 
 interface BoxEdges {
   left: number

@@ -3,14 +3,14 @@ import type { EdgePaths } from '../core/edge-paths'
 import type { GraphModel } from '../core/graph-model'
 import type { Hierarchy } from '../core/hierarchy'
 import { halfWidthOf, shapeExtent } from '../core/node-shape'
-import type { PositionReader, Positions } from '../core/positions'
+import { type PositionReader, Positions } from '../core/positions'
 import type { Projection } from '../core/projection'
 import { isDrawn } from '../core/shape-engine'
 import type { ShapeStore } from '../core/shape-store'
 import type { TiltWaypointBox } from '../core/tilt-engine'
 import type { Bounds } from '../core/view'
 import type { Key } from '../types'
-import type { ContainerBoxes } from './containers'
+import { ContainerBoxes } from './containers'
 import type { FitKeys } from './view-control'
 
 export function nodeBounds(
@@ -204,6 +204,29 @@ export function movedReader(
       const i = at.get(index)
       return i === undefined ? settled.y(index) : (to[i * 2 + 1] ?? 0)
     },
+  }
+}
+
+export function containersAfter(
+  nodes: NodeColumns,
+  hierarchy: Hierarchy,
+  containers: ReadonlySet<number>,
+  reader: Pick<PositionReader, 'x' | 'y'>,
+  zoom: number,
+): (index: number) => Bounds {
+  const positions = new Positions()
+  let boxes: ContainerBoxes | null = null
+  const measure = (): ContainerBoxes => {
+    for (let index = 0; index < nodes.capacity; index++) {
+      if (nodes.alive[index] === 1) positions.set(index, reader.x(index), reader.y(index))
+    }
+    const measured = new ContainerBoxes()
+    measured.sync(containers, 0, hierarchy, nodes, positions, 0, zoom)
+    return measured
+  }
+  return (index) => {
+    boxes ??= measure()
+    return boxes.bounds(index, positions)
   }
 }
 

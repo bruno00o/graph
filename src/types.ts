@@ -2158,6 +2158,15 @@ export interface ViewLimitOptions {
    */
   readonly padding?: number | FitPadding | undefined
   /**
+   * Whether every fit, automatic or not, leaves room for the labels of the nodes it frames, inside
+   * `padding`. It counts every label shown at that zoom, even one hidden by an overlap, and nodes in
+   * screen units at their drawn size, so the frame does not depend on the states or on which labels
+   * are drawn. Edge labels, a label larger than the view and a tilted view are left out, and the
+   * nodes keep at least a quarter of the zoom they would have without labels. No effect on a map.
+   * @default false
+   */
+  readonly fitLabels?: boolean | undefined
+  /**
    * When the view frames the nodes on its own, with `padding`. `'first'` frames the first data
    * and follows the first layout run until the view moves, unless the graph mounts with
    * `initialView` or `view`; a gesture before the first data cancels that first fit. `'layouts'`

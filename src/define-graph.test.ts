@@ -154,10 +154,12 @@ describe('defineGraph', () => {
       maxZoom: 64,
       bounds: null,
       padding,
+      fitLabels: false,
       autoFit: 'first',
       fitOnResize: false,
     })
     expect(defineGraph({ marks: [], view: { fitOnResize: true } }).view.fitOnResize).toBe(true)
+    expect(defineGraph({ marks: [], view: { fitLabels: true } }).view.fitLabels).toBe(true)
     const rect = { minX: -10, minY: -20, maxX: 30, maxY: 40 }
     const limited = defineGraph({ marks: [], view: { minZoom: 0.5, maxZoom: 4, bounds: rect } })
     expect(limited.view).toMatchObject({ minZoom: 0.5, maxZoom: 4, bounds: rect })

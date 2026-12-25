@@ -233,6 +233,7 @@ function resolveView(options: ViewLimitOptions = {}): ResolvedViewLimits {
     maxZoom,
     bounds: resolveBounds(options.bounds ?? null),
     padding: resolveViewPadding(options.padding),
+    fitLabels: options.fitLabels ?? false,
     autoFit,
     fitOnResize: options.fitOnResize ?? false,
   })

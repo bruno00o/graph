@@ -63,6 +63,7 @@ import { followFailed, loadFollow } from './follow-slot'
 import { FrameScheduler } from './frame-scheduler'
 import {
   boundsAfter,
+  containersAfter,
   fitIndices,
   movedReader,
   nodeBounds,
@@ -92,6 +93,7 @@ import { checkDuration, checkFactor, checkFit, checkView, placeable } from './in
 import { type GraphInspection, type GraphProbe, registerGraph } from './inspect'
 import type { GraphInternals, GraphWatcher } from './internals'
 import { isolated, isolateSubscribers } from './isolate'
+import type { LabelRoom } from './label-room'
 import { LayerControl, type LayerListener } from './layer-control'
 import { LayoutHost } from './layout-session'
 import { lensFrame } from './lens'
@@ -686,6 +688,8 @@ function openCore<S extends string, M extends Mark, L extends string>(
       )
     },
     heights: tiltFitHeights,
+    labels: (keys) =>
+      labelRoom(keys, motion.settled(), (index) => containerBoxes.bounds(index, positions)),
     limitBounds: () => bounds(null, positions, currentTiltLayout() === null),
     sceneVersion: () => sceneVersion,
     positionsVersion: () => positions.version,
@@ -751,6 +755,15 @@ function openCore<S extends string, M extends Mark, L extends string>(
             pitched(),
           )
         : box
+    },
+    labelsAfter: (indices, to, keys) => {
+      const reader = movedReader(motion.settled(), indices, to)
+      const zoom = store.get().view.zoom
+      return labelRoom(
+        keys,
+        reader,
+        containersAfter(scene.nodes, hierarchy, projection.containers, reader, zoom),
+      )
     },
     prepare: flushPending,
     containers: () => syncContainers(),
@@ -1010,6 +1023,21 @@ function openCore<S extends string, M extends Mark, L extends string>(
       indices,
       reader,
     )
+  }
+
+  function labelRoom(
+    keys: FitKeys | null,
+    at: LabelRoom['at'],
+    container: LabelRoom['container'],
+  ): LabelRoom {
+    return {
+      nodes: scene.nodes,
+      indices: fitIndices(keys, model, projection, scene.edges),
+      at,
+      container,
+      sight: sight(),
+      width: textWidths.width,
+    }
   }
 
   function checkSurfaceView(

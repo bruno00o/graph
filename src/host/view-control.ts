@@ -19,6 +19,7 @@ import { requestMemory } from './element-keys'
 import type { Emitter, ViewOrigin } from './events'
 import { progress } from './frame-cost'
 import type { FitOptions, GraphState } from './graph-instance'
+import { fitWithLabels, type LabelRoom } from './label-room'
 
 export type ViewCause = 'user' | 'api' | 'agent' | 'userFit' | 'apiFit' | 'agentFit' | 'limit'
 
@@ -91,6 +92,7 @@ export interface ViewSource {
   published(): void
   measure(keys: FitKeys | null): Bounds | null
   heights?(keys: FitKeys | null): readonly number[] | null
+  labels?(keys: FitKeys | null): LabelRoom
   limitBounds(): Bounds | null
   sceneVersion(): number
   positionsVersion(): number
@@ -445,8 +447,13 @@ export class ViewControl {
     this.#source.request()
   }
 
-  frameBox(box: Bounds, fitOptions: FitOptions, keys: FitKeys | null = null): View {
-    const { minZoom, maxZoom, padding } = this.#source.definition().view
+  frameBox(
+    box: Bounds,
+    fitOptions: FitOptions,
+    keys: FitKeys | null = null,
+    room: () => LabelRoom | undefined = () => this.#source.labels?.(keys),
+  ): View {
+    const { minZoom, maxZoom, padding, fitLabels } = this.#source.definition().view
     const cap = Math.max(minZoom, Math.min(maxZoom, fitOptions.maxZoom ?? maxZoom))
     const sides = resolvePadding(fitOptions.padding, padding)
     const limits = { minZoom, maxZoom: cap }
@@ -456,7 +463,10 @@ export class ViewControl {
     if (tilt?.fit && ((view.yaw ?? 0) !== 0 || (view.pitch ?? 0) !== 0)) {
       return tilt.fit(box, viewport, sides, limits, view, this.#source.heights?.(keys) ?? undefined)
     }
-    return fitBounds(box, viewport, sides, limits)
+    const labels = (fitOptions.labels ?? fitLabels) ? room() : undefined
+    return labels
+      ? fitWithLabels(labels, box, viewport, sides, limits)
+      : fitBounds(box, viewport, sides, limits)
   }
 
   fitView(fit: FitRequest): View | null {
@@ -500,8 +510,8 @@ export class ViewControl {
   }
 
   framingFit(): FitRequest {
-    const { padding, maxZoom } = this.frameTarget.options
-    return { keys: this.frameTarget.keys, options: { padding, maxZoom }, automatic: true }
+    const { padding, maxZoom, labels } = this.frameTarget.options
+    return { keys: this.frameTarget.keys, options: { padding, maxZoom, labels }, automatic: true }
   }
 
   frameLayout(): void {

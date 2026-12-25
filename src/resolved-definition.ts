@@ -57,6 +57,7 @@ export interface ResolvedViewLimits {
   readonly maxZoom: number
   readonly bounds: ViewBounds | null
   readonly padding: ResolvedPadding
+  readonly fitLabels: boolean
   readonly autoFit: AutoFit
   readonly fitOnResize: boolean
 }

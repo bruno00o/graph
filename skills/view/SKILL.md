@@ -84,6 +84,7 @@ graph.on('doubleclick', ({ target }) => {
 - An edge counts through its two drawn ends, a node hidden in a folded group frames that group, and a shape counts by the box of its geometry (where its node is drawn, for a pinned one). Unknown keys are ignored.
 - A path, the selection and the result of `graph.paths.reach` pass as they are.
 - `padding` is in screen pixels: a number for every side, or one margin per side to keep nodes clear of a panel over the graph. A side left out takes the `padding` of the definition's `view`, 32 by default.
+- `labels: true` also keeps the labels of the framed nodes inside `padding`; by default a long label can run out of the view. `view: { fitLabels: true }` in the definition does it for every fit, the automatic ones included.
 - `maxZoom` caps one fit, so a single node does not fill the screen.
 - `fit({ nodes: [] })` does nothing.
 - A `fit` right after mount is fine: it waits for the element to have a size, and steers the framing that follows the first layout run. To frame the result of a later run, give `fit` to `graph.layout.run` or set `autoFit: 'layouts'`.
@@ -382,7 +383,7 @@ After a drag, a wheel notch, `view.set` or `view.zoomBy`, a resize keeps the cen
 
 ### MEDIUM Setting `view` limits or `padding` on a map
 
-While the graph is on a map, the map owns the camera: `minZoom`, `maxZoom`, `bounds`, `padding`, `autoFit` and `fitOnResize` change nothing, `update({ view })` moves nothing, and each `fit` takes its own `padding`. They apply again on the canvas (map skill).
+While the graph is on a map, the map owns the camera: `minZoom`, `maxZoom`, `bounds`, `padding`, `fitLabels`, `autoFit` and `fitOnResize` change nothing, `update({ view })` moves nothing, and each `fit` takes its own `padding`. They apply again on the canvas (map skill).
 
 ### MEDIUM Giving the view of one surface to the other
 
@@ -393,7 +394,7 @@ A graph moved with `update({ surface })` keeps one view for each surface. A canv
 The task is done when:
 
 - every `fit` call passes an options object, never a list;
-- limits, `padding`, `autoFit` and `fitOnResize` live in the `view` of `defineGraph`;
+- limits, `padding`, `fitLabels`, `autoFit` and `fitOnResize` live in the `view` of `defineGraph`;
 - a controlled view is mounted with both `view` and `onViewChange`, and the handler always calls `update({ view })`;
 - marks that hand over by zoom are offset by `2 ** 0.25`;
 - `tsc` accepts the code with no cast on `View`, targets or options.

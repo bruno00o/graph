@@ -158,6 +158,11 @@ export interface FitOptions extends ViewOptions {
    */
   readonly padding?: number | FitPadding | undefined
   /**
+   * Whether this fit leaves room for the labels of the nodes it frames, inside `padding`. Defaults
+   * to the `fitLabels` of the `view` of the definition.
+   */
+  readonly labels?: boolean | undefined
+  /**
    * Largest zoom of this fit, so that a single node or a close group does not fill the view. The
    * `maxZoom` of the definition still applies, and gestures keep it as their only limit.
    */
