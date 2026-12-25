@@ -35,6 +35,7 @@ export interface Scope {
   readonly blocks: number[]
   readonly groups: number[]
   readonly edges: number[]
+  readonly origins: number[]
   own: Layout | null
   layout: Layout | null
   runs: boolean
@@ -94,6 +95,7 @@ function structureOf(request: ScopeRequest): Structure | null {
     blocks: [],
     groups: [],
     edges: [],
+    origins: [],
     own: slot < 0 ? request.top : (own[slot] ?? null),
     layout: null,
     runs: false,
@@ -165,7 +167,9 @@ function sortEdges(structure: Structure): void {
       b = above[b] ?? -1
     }
     if (below >= 0 && below === over) continue
-    scopeOf(structure, a).edges.push(below >= 0 ? -1 - below : u, over >= 0 ? -1 - over : v)
+    const scope = scopeOf(structure, a)
+    scope.edges.push(below >= 0 ? -1 - below : u, over >= 0 ? -1 - over : v)
+    scope.origins.push(at / 2)
   }
 }
 
@@ -280,6 +284,7 @@ function partialOf(structure: Structure): boolean {
 interface Remembered {
   readonly layout: Layout
   readonly print: Print
+  readonly edgeItems: ReadonlyMap<number, unknown>
   readonly relative: Float64Array
 }
 
@@ -355,6 +360,7 @@ interface Prepared {
   readonly unit: Unit
   readonly graph: LayoutGraph
   readonly whole: boolean
+  readonly edgeItems: ReadonlyMap<number, unknown>
   print: Print | null
 }
 
@@ -484,9 +490,10 @@ class Composite implements LayoutRun {
   #prepare(scope: Scope): Prepared {
     const before = scope.slot >= 0 ? this.#measure(scope.slot) : null
     const unit = this.#unit(scope)
-    const graph = this.#local(scope, unit)
+    const edgeItems = new Map<number, unknown>()
+    const graph = this.#local(scope, unit, edgeItems)
     const whole = this.#pins.size === 0 && unit.movable.every((flag) => flag === 1)
-    return { before, unit, graph, whole, print: null }
+    return { before, unit, graph, whole, edgeItems, print: null }
   }
 
   #printed(prepared: Prepared): Print {
@@ -502,6 +509,9 @@ class Composite implements LayoutRun {
     const remembered = memory.get(key)
     if (!remembered || !sameLayout(remembered.layout, scope.layout)) return false
     if (!samePrint(remembered.print, this.#printed(prepared))) return false
+    for (const [edge, item] of remembered.edgeItems) {
+      if (prepared.graph.edgeDatum?.(edge) !== item) return false
+    }
     const { unit } = prepared
     const units = unit.leaves.length + unit.blocks.length
     let x = 0
@@ -551,7 +561,12 @@ class Composite implements LayoutRun {
       relative[at * 2] = dx
       relative[at * 2 + 1] = dy
     }
-    memory.set(key, { layout: scope.layout, print: this.#printed(prepared), relative })
+    memory.set(key, {
+      layout: scope.layout,
+      print: this.#printed(prepared),
+      edgeItems: prepared.edgeItems,
+      relative,
+    })
   }
 
   #begin(slot: number, prepared: Prepared, runner: ScopeRunner | null): boolean {
@@ -691,7 +706,7 @@ class Composite implements LayoutRun {
     ]
   }
 
-  #local(scope: Scope, unit: Unit): LayoutGraph {
+  #local(scope: Scope, unit: Unit, edgeItems: Map<number, unknown>): LayoutGraph {
     const structure = this.#structure
     const { graph, tree } = structure
     const leaves = unit.leaves.length
@@ -745,6 +760,7 @@ class Composite implements LayoutRun {
       sources.push(node)
     }
     const pairs: number[] = []
+    const origins: number[] = []
     const blockAt = new Map<number, number>()
     unit.blocks.forEach((slot, offset) => {
       blockAt.set(slot, leaves + offset)
@@ -754,8 +770,11 @@ class Composite implements LayoutRun {
       const b = scope.edges[at + 1] ?? 0
       const from = a < 0 ? blockAt.get(-1 - a) : unit.local.get(a)
       const to = b < 0 ? blockAt.get(-1 - b) : unit.local.get(b)
-      if (from !== undefined && to !== undefined && from !== to) pairs.push(from, to)
+      if (from === undefined || to === undefined || from === to) continue
+      pairs.push(from, to)
+      origins.push(scope.origins[at / 2] ?? 0)
     }
+    const { edgeDatum } = graph
     const groups = scope.groups.length > 0 ? this.#groups(scope, unit, slotLocal, capacity) : null
     const blocks: LayoutBlocks | null = size
       ? {
@@ -802,6 +821,16 @@ class Composite implements LayoutRun {
         const source = sources[at]
         return source === undefined || source < 0 ? undefined : graph.datum(source)
       },
+      ...(edgeDatum
+        ? {
+            edgeDatum: (edge) => {
+              const origin = origins[edge]
+              const item = origin === undefined ? undefined : edgeDatum(origin)
+              edgeItems.set(edge, item)
+              return item
+            },
+          }
+        : {}),
     }
   }
 
