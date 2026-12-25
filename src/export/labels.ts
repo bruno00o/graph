@@ -1,7 +1,7 @@
 import type { EdgeColumns, NodeColumns } from '../core/columns'
 import type { EdgePaths } from '../core/edge-paths'
 import type { HullShape } from '../core/hull-layer'
-import { atlasFontSize, labelGap } from '../core/label-metrics'
+import { atlasFontSize, labelGap, placementDirections } from '../core/label-metrics'
 import { placedShare } from '../core/node-shape'
 import type { Positions } from '../core/positions'
 import type { ShapeStore } from '../core/shape-store'
@@ -42,14 +42,6 @@ export interface Box {
 }
 
 const haloUnits = 1.6
-
-export const placementDirections: ReadonlyArray<readonly [number, number]> = [
-  [0, 1],
-  [0, -1],
-  [1, 0],
-  [-1, 0],
-  [0, 0],
-]
 
 export function selectLabels(
   source: LabelSource,

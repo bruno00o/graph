@@ -34,6 +34,7 @@ import type {
   SurfaceCapabilities,
 } from './graph-instance'
 import { checkDuration, checkFit } from './inputs'
+import type { LabelRoom } from './label-room'
 import { type KeyedScope, keyedLayoutGraph, layoutGraph } from './layout-graph'
 import { positionEvent } from './position-event'
 import type { PositionMotion } from './position-motion'
@@ -104,6 +105,7 @@ export interface LayoutSource {
     to: readonly number[],
     keys: FitKeys | null,
   ): Bounds | null
+  labelsAfter(indices: readonly number[], to: readonly number[], keys: FitKeys | null): LabelRoom
   prepare(): void
   request(): void
   containers(): void
@@ -761,7 +763,8 @@ export class LayoutHost {
       if (box && views.sized()) {
         views.pendingFit = null
         const duration = fit.options.duration ?? current.duration
-        views.animateTo(views.frameBox(box, fit.options), duration, 'apiFit')
+        const room = () => this.#source.labelsAfter(indices, to, fit.keys)
+        views.animateTo(views.frameBox(box, fit.options, null, room), duration, 'apiFit')
         views.framedNow(fit)
         current.fitted = true
       } else if (box) {

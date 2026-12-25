@@ -84,6 +84,23 @@ defineGraph({ marks, view: { padding: { left: 280, top: 16, right: 16, bottom: 1
 
 <api-table path="index.ts" name="FitPadding" />
 
+### Room for labels
+
+A fit frames the nodes, not their labels: a long label beside the last node can run out of the view. `fitLabels: true` makes every fit zoom out until the labels stay inside the padding too, and `labels` decides for one fit.
+
+```ts
+defineGraph({ marks, view: { fitLabels: true } })
+graph.view.fit({ nodes: ['n1', 'n2'], labels: true })
+```
+
+It counts the label of every framed node and unfolded group, even one that an overlap hides, so the view does not depend on which labels are drawn. Nodes in screen units count at their drawn size too. Some labels are left out:
+
+- those the `zoom` range or the `minScreenSize` of their node hides at the zoom of the fit without labels;
+- a label wider or taller than the view inside its padding;
+- the labels of edges, hulls and shapes.
+
+The nodes keep at least a quarter of the zoom they would have without labels, so a few very long names in a small panel can still run out. A [tilted view](#tilted-view-experimental) fits without labels, and a web font that loads after a fit does not repeat it.
+
 ## Zoom
 
 `zoomBy` multiplies the zoom around the center of the view.
