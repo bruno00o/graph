@@ -133,10 +133,10 @@ Children of `<Graph>` render over the canvas and reach the graph through hooks:
 - `useGraphEvent(name, handler)` subscribes for the life of the component.
 - `<Anchor>` pins its children to a node, an edge or a point and follows the view without rendering again. It needs `react-dom`.
 
-A child cannot see the definition: name the marks in the selector's parameter type and in `useGraph<S, M>()`. These types are trusted, not checked, so take them from the definition.
+A child cannot see the definition: name the marks (`MarkOf`) in the selector's parameter type, and the graph (`GraphOf`) for `useGraph()`. These types are trusted, not checked, so take them from the definition.
 
 ```tsx
-import { defineGraph, edges, nodes } from '@bruno00o/graph'
+import { defineGraph, edges, type GraphOf, type MarkOf, nodes } from '@bruno00o/graph'
 import { Anchor, type GraphState, Graph, useGraph, useGraphEvent, useGraphState } from '@bruno00o/graph/react'
 import { shallow } from '@tanstack/store'
 
@@ -149,7 +149,7 @@ const definition = defineGraph({
   marks: [edges(links, { source: 'from', target: 'to' }), nodes(items, { label: 'label' })],
   states: { muted: { opacity: 0.2 } },
 })
-type Marks = (typeof definition.marks)[number]
+type Marks = MarkOf<typeof definition>
 
 function Tooltip() {
   const hovered = useGraphState((state: GraphState<string, Marks>) => state.hovered)
@@ -162,7 +162,7 @@ function Tooltip() {
 }
 
 function Toolbar() {
-  const graph = useGraph<'muted', Marks>()
+  const graph: GraphOf<typeof definition> = useGraph()
   const counts = useGraphState(
     (state) => ({ nodes: state.selection.nodes.length, edges: state.selection.edges.length }),
     { compare: shallow },
@@ -235,10 +235,10 @@ export function LiveGraph() {
 A toolbar, panel or status bar elsewhere in the page gets the instance through the `ref` of `<Graph>`, kept in state, and passes it in the `graph` option of the hooks.
 
 - The instance is `null` on the first render: the hooks then return `undefined` and subscribe to nothing, and follow the graph once it exists.
-- With a typed `graph`, selectors and handlers need no annotation. The package exports no helper for the instance type of a definition: declare `InstanceOf` below once in your app.
+- With a typed `graph`, selectors and handlers need no annotation. `GraphOf<typeof definition>` is the type of the graph of a definition: never write it by hand.
 
 ```tsx
-import { defineGraph, edges, type GraphDefinition, type GraphInstance, nodes } from '@bruno00o/graph'
+import { defineGraph, edges, type GraphOf, nodes } from '@bruno00o/graph'
 import { Graph, useGraphEvent, useGraphState } from '@bruno00o/graph/react'
 import { useState } from 'react'
 
@@ -251,11 +251,9 @@ const definition = defineGraph({
   marks: [edges(links, { source: 'from', target: 'to' }), nodes(items, { label: 'label' })],
 })
 
-type InstanceOf<D> =
-  D extends GraphDefinition<infer S, infer M, infer L> ? GraphInstance<S, M, L> : never
-type SampleInstance = InstanceOf<typeof definition>
+type SampleGraph = GraphOf<typeof definition>
 
-function StatusBar({ graph }: { graph: SampleInstance | null }) {
+function StatusBar({ graph }: { graph: SampleGraph | null }) {
   const selected = useGraphState((state) => state.selection.nodes.length, { graph })
   const [last, setLast] = useState('')
   useGraphEvent(
@@ -274,7 +272,7 @@ function StatusBar({ graph }: { graph: SampleInstance | null }) {
 }
 
 export function Page() {
-  const [graph, setGraph] = useState<SampleInstance | null>(null)
+  const [graph, setGraph] = useState<SampleGraph | null>(null)
   return (
     <>
       <Graph definition={definition} ariaLabel="Sample graph" style={{ height: 480 }} ref={setGraph} />
@@ -439,7 +437,7 @@ export function Label() {
 }
 ```
 
-Annotate the parameter (`(state: GraphState<string, Marks>) => ...`), type `useGraph<S, M>()`, or annotate a handler with the payload type (`(event: GraphPointerEvent<Marks>) => ...`). Source: [TypeScript, React](https://bruno00o.github.io/graph/docs/typescript#react).
+Annotate the parameter (`(state: GraphState<string, Marks>) => ...`), type the graph (`const graph: GraphOf<typeof definition> = useGraph()`), or annotate a handler with the payload type (`(event: GraphPointerEvent<Marks>) => ...`). Source: [TypeScript, React](https://bruno00o.github.io/graph/docs/typescript#react).
 
 ### MEDIUM Reading the graph structure during render
 

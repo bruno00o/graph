@@ -1,4 +1,4 @@
-import { defineGraph, edges, type GraphInstance, nodes } from '@bruno00o/graph'
+import { defineGraph, edges, type GraphInstance, type GraphOf, nodes } from '@bruno00o/graph'
 import { MapGraph } from '@bruno00o/graph/map/react'
 import { Legend, Timeline } from '@bruno00o/graph/react'
 import { Map as MapLibreMap, setWorkerUrl } from 'maplibre-gl'
@@ -87,7 +87,7 @@ const definition = defineGraph({
   },
 })
 
-type Shown = GraphInstance<'match' | 'off', (typeof definition.marks)[number]>
+type Shown = GraphOf<typeof definition>
 
 function assign(ref: Ref<GraphInstance | null>, value: GraphInstance | null): void {
   if (typeof ref === 'function') ref(value)

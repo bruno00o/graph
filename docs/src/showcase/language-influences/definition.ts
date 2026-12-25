@@ -2,11 +2,10 @@ import {
   type AggregateEdge,
   defineGraph,
   edges,
-  type GraphDefinition,
   type GraphEventHandler,
-  type GraphInstance,
-  type GraphState,
+  type GraphOf,
   groups,
+  type MarkOf,
   type NodeGroup,
   nodes,
 } from '@bruno00o/graph'
@@ -130,10 +129,7 @@ export function definitionOf(input: DefinitionInput) {
 
 export type LanguageDefinition = ReturnType<typeof definitionOf>
 
-type Parts<D> = D extends GraphDefinition<infer S, infer M> ? { state: S; mark: M } : never
-
-export type LanguageState = Parts<LanguageDefinition>['state']
-export type LanguageMark = Parts<LanguageDefinition>['mark']
-export type LanguageGraph = GraphInstance<LanguageState, LanguageMark>
-export type LanguageGraphState = GraphState<LanguageState, LanguageMark>
+export type LanguageMark = MarkOf<LanguageDefinition>
+export type LanguageGraph = GraphOf<LanguageDefinition>
+export type LanguageGraphState = LanguageGraph['store']['state']
 export type LanguageClick = GraphEventHandler<'click', LanguageMark>

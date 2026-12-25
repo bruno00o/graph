@@ -1,4 +1,4 @@
-import { defineGraph, type ElementKeys, edges, type Key, nodes } from '@bruno00o/graph'
+import { defineGraph, type ElementKeys, edges, type Key, type MarkOf, nodes } from '@bruno00o/graph'
 import {
   Anchor,
   Graph,
@@ -21,7 +21,7 @@ const definition = defineGraph({
   ],
 })
 
-type Marks = (typeof definition.marks)[number]
+type Marks = MarkOf<typeof definition>
 
 function Tooltip() {
   const hovered = useGraphState((state: GraphState<string, Marks>) => state.hovered)
