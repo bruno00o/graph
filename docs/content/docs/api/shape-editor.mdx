@@ -36,7 +36,7 @@ function useShapeEditor<S extends string = string, M extends Mark = Mark>(
 Does what `<ShapeEditor>` does, and renders again when the state of the editor changes.
 
 ```tsx
-function RemoveButton({ graph }: { graph: GraphInstance<never, Marks> | null }) {
+function RemoveButton({ graph }: { graph: GraphOf<typeof definition> | null }) {
   const { state, editor } = useShapeEditor({ graph, onEdit: save })
   return (
     <button type="button" disabled={state.selected.length === 0} onClick={() => editor?.remove()}>

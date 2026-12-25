@@ -1,7 +1,14 @@
-import { defineGraph, edges, type GraphInstance, type Layout, nodes } from '@bruno00o/graph'
+import {
+  defineGraph,
+  edges,
+  type GraphInstance,
+  type GraphOf,
+  type Layout,
+  nodes,
+} from '@bruno00o/graph'
 import { grid, layers, radial, rings } from '@bruno00o/graph/layouts'
 import { force } from '@bruno00o/graph/layouts/force'
-import { Anchor, Graph, type GraphState, useGraphState, useLegend } from '@bruno00o/graph/react'
+import { Anchor, Graph, useGraphState, useLegend } from '@bruno00o/graph/react'
 import { Maximize, ZoomIn, ZoomOut } from 'lucide-react'
 import { type ReactNode, type Ref, useCallback, useEffect, useMemo, useState } from 'react'
 import { adjacency, degrees, groups, hub, type Item, items, type Link, links } from './data'
@@ -80,11 +87,8 @@ function createDefinition(sizeScale: number, labels: boolean) {
   })
 }
 
-type Definition = ReturnType<typeof createDefinition>
-type Marks = Definition['marks'][number]
-type States = 'match' | 'off'
-type Instance = GraphInstance<States, Marks>
-type Snapshot = GraphState<States, Marks>
+type Instance = GraphOf<ReturnType<typeof createDefinition>>
+type Snapshot = Instance['store']['state']
 
 function Display({
   graph,

@@ -1022,6 +1022,14 @@ export interface GraphInstance<
   update(options: GraphUpdateOptions<S, M, L>): void
 }
 
+/**
+ * Type of the graph mounted with a definition of type `D`: `GraphOf<typeof definition>`. A
+ * `GraphInstance` with the states, the marks and the looks of the definition, such as the one the
+ * ref of `<Graph>` receives.
+ */
+export type GraphOf<D extends GraphDefinition> =
+  D extends GraphDefinition<infer S, infer M, infer L> ? GraphInstance<S, M, L> : never
+
 export type RendererFactory = (
   canvas: HTMLCanvasElement,
   invalidate: () => void,
