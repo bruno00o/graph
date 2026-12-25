@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.15.1](https://github.com/bruno00o/graph/compare/1.15.0...1.15.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* follow the focus and the presses of a graph in a shadow root ([#501](https://github.com/bruno00o/graph/issues/501)) ([7f0aa95](https://github.com/bruno00o/graph/commit/7f0aa95e12821e2769fc7c89020711707dd9e9cc))
+* give group layouts the items of their edges ([#503](https://github.com/bruno00o/graph/issues/503)) ([b88e218](https://github.com/bruno00o/graph/commit/b88e2187bc173d64e2f65d555523cadfa56cce6b))
+* settle after the members of a group spread for a new zoom ([#502](https://github.com/bruno00o/graph/issues/502)) ([e621e35](https://github.com/bruno00o/graph/commit/e621e35105935c05366e7e751c87fde1d327d423))
+
 ## [1.15.0](https://github.com/bruno00o/graph/compare/1.14.0...1.15.0) (2026-12-25)
 
 
