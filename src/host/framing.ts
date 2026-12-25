@@ -233,10 +233,12 @@ export function containersAfter(
 export function boundsAfter(
   nodes: NodeColumns,
   hierarchy: Hierarchy,
+  containers: ReadonlySet<number>,
   reader: () => PositionReader,
   indices: readonly number[],
   to: readonly number[],
   framed: readonly number[] | null,
+  zoom: number,
 ): Bounds | null {
   const moving = new Uint8Array(nodes.capacity)
   for (const index of indices) moving[index] = 1
@@ -282,5 +284,17 @@ export function boundsAfter(
   indices.forEach((index, i) => {
     include(index, to[i * 2] ?? 0, to[i * 2 + 1] ?? 0)
   })
+  if (containers.size > 0) {
+    const moved = movedReader(settled, indices, to)
+    const boxAfter = containersAfter(nodes, hierarchy, containers, moved, zoom)
+    for (const index of containers) {
+      if (nodes.alive[index] !== 1 || (chosen && chosen[index] !== 1)) continue
+      const box = boxAfter(index)
+      minX = Math.min(minX, box.minX)
+      minY = Math.min(minY, box.minY)
+      maxX = Math.max(maxX, box.maxX)
+      maxY = Math.max(maxY, box.maxY)
+    }
+  }
   return maxX < minX ? null : { minX, minY, maxX, maxY }
 }
