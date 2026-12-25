@@ -361,6 +361,7 @@ skills:
       - force
       - layers
       - tree
+      - indentedTree
       - grid
       - rings
       - radial
@@ -387,7 +388,7 @@ skills:
     tasks:
       - Place nodes without coordinates with a force layout
       - Lay out a hierarchy in layers, in a chosen direction
-      - Draw a tree with centered parents or a mind map
+      - Draw a tree with centered parents, a mind map or an indented tree
       - Arrange nodes on a grid, in rings, around a root or by longitude and latitude
       - Run a layout from code, follow its progress and fit the result
       - Save positions and restore them
@@ -439,7 +440,7 @@ skills:
         priority: MEDIUM
         status: active
       - mistake: Expecting an instant layout to be incremental
-        mechanism: layers, tree, grid, rings, radial and geo lay out every free node again when nodes arrive, where force places only the new ones; keepPositions of layers moves the placed nodes as little as it can.
+        mechanism: layers, tree, indentedTree, grid, rings, radial and geo lay out every free node again when nodes arrive, where force places only the new ones; keepPositions of layers moves the placed nodes as little as it can.
         wrong_pattern: |
           layout: grid()
         correct_pattern: |
@@ -598,6 +599,7 @@ skills:
       - loops
       - densityBundling
       - orthogonalRouting
+      - elbowRouting
       - bridges
       - graph.bundling
       - graph.routing
@@ -609,6 +611,7 @@ skills:
       - Draw edges through waypoints or along line geometries
       - Bundle the edges of a dense graph
       - Route edges in horizontal and vertical segments with bridges over crossings
+      - Draw the elbow lines of an indented tree
       - Control parallel edges and loops
     failure_modes:
       - mistake: Setting bundling and routing together
@@ -621,7 +624,7 @@ skills:
         priority: HIGH
         status: active
       - mistake: Importing bundling or routing from the main entry
-        mechanism: densityBundling and orthogonalRouting have their own entry points; the main entry exports neither.
+        mechanism: densityBundling, orthogonalRouting and elbowRouting have their own entry points; the main entry exports none of them.
         wrong_pattern: |
           import { densityBundling } from '@bruno00o/graph'
         correct_pattern: |
@@ -736,6 +739,15 @@ skills:
         correct_pattern: |
           layout: layers(), routing: orthogonalRouting({ axis: 'vertical' })
         source: docs/content/docs/(guide)/routing.mdx
+        priority: MEDIUM
+        status: active
+      - mistake: Drawing elbows from the wrong end
+        mechanism: elbowRouting takes the source of each edge as the parent, so edges that point from child to parent each get a trunk of their own instead of sharing the one of the parent.
+        wrong_pattern: |
+          edges(links, { source: 'child', target: 'parent' }), routing: elbowRouting()
+        correct_pattern: |
+          edges(links, { source: 'child', target: 'parent' }), routing: elbowRouting({ trunk: 'target' })
+        source: docs/content/docs/(guide)/routing.mdx, src/routing/elbow.ts
         priority: MEDIUM
         status: active
       - mistake: "Writing bridges for a map or for bundled paths"
