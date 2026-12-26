@@ -1773,7 +1773,8 @@ export interface StateStyle extends StateLook {
   /**
    * Look of the elements outside the state, while it has at least one member of any kind: a state
    * of edges can dim the nodes and the shapes too. It takes the rank of the state in the priority
-   * order. In a style by kind, it applies to that kind only.
+   * order. In a style by kind, it applies to that kind only. The focused element does not take the
+   * `others` of `selected` and `hovered`, except `hide`.
    */
   readonly others?: StateLook | undefined
   /** Leave out: a style for every kind sets no style by kind. */

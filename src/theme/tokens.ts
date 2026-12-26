@@ -162,13 +162,14 @@ export const builtInStyles: Readonly<Record<'nodes' | 'edges' | 'shapes', BuiltI
       outline: themeColor('ink'),
       outlineWidth: focusRingWidth,
       label: 'always',
+      opacity: 1,
       raise: true,
     },
   },
   edges: {
     selected: { stroke: themeColor('accent'), halo: true, raise: true },
     hovered: { stroke: themeColor('ink'), raise: true },
-    focused: { stroke: themeColor('focus-ring'), raise: true },
+    focused: { stroke: themeColor('focus-ring'), opacity: 1, raise: true },
   },
   shapes: {
     selected: { stroke: themeColor('accent'), strokeWidth: ringWidth, raise: true },
