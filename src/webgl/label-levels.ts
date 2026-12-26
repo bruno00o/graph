@@ -1,4 +1,4 @@
-import { labelAlways, maxStates } from '../core/state-buffers'
+import { labelAlways, maxStates, othersFor } from '../core/state-buffers'
 
 export const labelMin = 8
 export const cullMargin = 400
@@ -11,7 +11,7 @@ export interface MeasuredBlock {
 }
 
 export function labelLevel(mask: number, flags: Int8Array, others = 0): number {
-  let bits = (mask | others) >>> 0
+  let bits = (mask | othersFor(mask, others)) >>> 0
   let shown = false
   while (bits !== 0) {
     const bit = 31 - Math.clz32(bits & -bits)

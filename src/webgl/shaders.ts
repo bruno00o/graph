@@ -144,6 +144,7 @@ float drawnWidth(float width, float least) {
   return least < 0.0 ? width : max(width * min(zoom, 1.0), min(width, least));
 }
 vec4 paletteColor(uint id) { return texelFetch(palette, ivec2(int(id & 255u), int(id >> 8u)), 0); }
+uint othersFor(uint mask, uint others) { return (mask & 4u) == 0u ? others : others & ~3u; }
 struct Look { float opacity; float strokeWidth; float halo; float label; uint fill; uint stroke; uint outline; float outlineWidth; uint labelColor; uint haloColor; uint dash; };
 Look resolve(uint mask, Look look, int table) {
   bool opacity = false;
@@ -158,7 +159,7 @@ Look resolve(uint mask, Look look, int table) {
   bool labelColor = false;
   bool dash = false;
   float base = look.opacity;
-  uint rows = mask | (table == 0 ? stateOthers.x : table == 32 ? stateOthers.y : stateShapes.z);
+  uint rows = mask | othersFor(mask, table == 0 ? stateOthers.x : table == 32 ? stateOthers.y : stateShapes.z);
   int others = table == 128 ? 160 : table + 64;
   for (int bit = 0; bit < 32; bit++) {
     if (rows == 0u) break;
@@ -349,7 +350,7 @@ float edgeShown(ivec2 t, uvec4 topology, uint mask) {
   return min(own, min(nodeShown(texel(topology.x)), nodeShown(texel(topology.y))));
 }
 float edgeFlow(uint mask, float speed) {
-  uint rows = mask | stateOthers.y;
+  uint rows = mask | othersFor(mask, stateOthers.y);
   for (int bit = 0; bit < 32; bit++) {
     if (rows == 0u) break;
     bool present = (rows & 1u) != 0u;

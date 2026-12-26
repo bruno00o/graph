@@ -128,6 +128,19 @@ describe('labelLevel', () => {
     flags[32 + 3] = 2
     expect(labelLevel(1, flags, 1 << 3)).toBe(2)
   })
+
+  it('gives the others of the selection and of the hover up to the focused element', () => {
+    const flags = new Int8Array(64).fill(-1)
+    flags[2] = 2
+    flags[32] = 0
+    flags[33] = 0
+    flags[32 + 4] = 0
+    expect(labelLevel(0b100, flags, 0b11)).toBe(2)
+    expect(labelLevel(0, flags, 0b11)).toBe(0)
+    flags[2] = -1
+    expect(labelLevel(0b100, flags, 0b11)).toBe(1)
+    expect(labelLevel(0b100, flags, 1 << 4)).toBe(0)
+  })
 })
 
 describe('sortBySize', () => {

@@ -1,7 +1,7 @@
 import type { EdgePaths } from '../core/edge-paths'
 import type { Positions } from '../core/positions'
 import type { Scene } from '../core/scene'
-import { type StateBuffers, stateRow, wordFloat } from '../core/state-buffers'
+import { othersFor, type StateBuffers, stateRow, wordFloat } from '../core/state-buffers'
 import type { View } from '../types'
 
 export interface FlowWatchOptions {
@@ -53,7 +53,7 @@ export function createFlowWatch(options: FlowWatchOptions): FlowWatch {
 
   function speedOf(index: number, others: number): number {
     const mask = buffers.edgeMask[index] ?? 0
-    let rows = ((mask & buffers.edgeFlowBits) | (~mask & others)) >>> 0
+    let rows = ((mask & buffers.edgeFlowBits) | (~mask & othersFor(mask, others))) >>> 0
     for (let bit = 0; rows !== 0; bit++, rows >>>= 1) {
       if ((rows & 1) === 0) continue
       const row = stateRow('edges', bit, ((mask >>> bit) & 1) === 1)

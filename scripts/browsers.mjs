@@ -476,6 +476,36 @@ async function focusKeepsLabel(page, key) {
   if (drawn < 20) throw new Failure(`the focus on a selected node draws ${drawn} label pixels`)
 }
 
+async function focusStaysVisible(page, key) {
+  const { clip, selected } = await page.evaluate(async (node) => {
+    const { graph, __harness: harness } = window
+    harness.before = graph.view.get()
+    const selected = node === 'n0' ? 'n1' : 'n0'
+    graph.view.set({ ...graph.positions.get(node), zoom: 2 })
+    graph.focus.set({ kind: 'node', key: node })
+    await harness.frames(2)
+    const { x, y } = harness.locate(node)
+    return { selected, clip: { x: x - 60, y: y - 60, width: 120, height: 160 } }
+  }, key)
+  await page.waitForTimeout(300)
+  const alone = await page.screenshot({ clip })
+  await page.evaluate((node) => {
+    window.graph.selection.set({ nodes: [node] })
+    window.fade(true)
+  }, selected)
+  await page.waitForTimeout(300)
+  const amongFaded = await page.screenshot({ clip })
+  await page.evaluate(() => {
+    window.fade(false)
+    window.graph.focus.set(null)
+    window.graph.selection.clear()
+    window.graph.view.set(window.__harness.before)
+    return window.__harness.frames(2)
+  })
+  const lost = changedPixels(alone, amongFaded)
+  if (lost > 2000) throw new Failure(`the focused node fades with the others on ${lost} pixels`)
+}
+
 async function cornersKeepWidth(page, width) {
   const [line, arrow] = await page.evaluate(async (width) => {
     const { graph, __harness: harness } = window
@@ -613,7 +643,10 @@ async function visit(browser, name, suite, entry) {
     }
     if (entry.media?.forcedColors === 'active') await keepsColors(page)
     if (expect.preview) await previewTakesFocus(page, name)
-    if (expect.focusLabel) await focusKeepsLabel(page, expect.focusLabel)
+    if (expect.focusLabel) {
+      await focusKeepsLabel(page, expect.focusLabel)
+      await focusStaysVisible(page, expect.focusLabel)
+    }
     if (expect.cornerWidth) await cornersKeepWidth(page, expect.cornerWidth)
     const node = await page.evaluate(() => window.__harness.find())
     if (!node) throw new Failure('no node to point at')

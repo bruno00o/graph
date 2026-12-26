@@ -209,7 +209,7 @@ states: {
 }
 ```
 
-By default, a selected node gets an accent ring, a halo and its label; a hovered node an ink ring. A focused node gets a focus ring, a second ring in ink outside it, 3 pixels wide, and its label at every zoom, so it stands out inside a selection and in a large graph seen whole. A selected edge changes color and gets a halo but keeps its width.
+By default, a selected node gets an accent ring, a halo and its label; a hovered node an ink ring. A focused node gets a focus ring, a second ring in ink outside it, 3 pixels wide, and its label at every zoom, so it stands out inside a selection and in a large graph seen whole. It also keeps its own opacity when a state fades it, so that keyboard users always see where they are; set `opacity` on `focused` to change that. A selected edge changes color and gets a halo but keeps its width.
 
 `fill` and `stroke` also take `null`: the element keeps its own color, which removes the color the built-in state would set. With `hovered: { stroke: null }`, a hovered node or edge stays in its mark color instead of taking the ink ring.
 
@@ -227,7 +227,7 @@ An element can be in several states at once. Each property comes from the first 
 
 States draw over [looks](/docs/looks), which draw over the values of the marks.
 
-For an element outside an active state, the `others` style of that state takes its place in the same order. With `hovered: { others: { opacity: 0.3 } }`, a selected node fades while another node is hovered, since `selected` sets no opacity. A property set by a state declared earlier wins over the `others` of a later one.
+For an element outside an active state, the `others` style of that state takes its place in the same order. With `hovered: { others: { opacity: 0.3 } }`, a selected node fades while another node is hovered, since `selected` sets no opacity. A property set by a state declared earlier wins over the `others` of a later one. The focused element is left out of the `others` of `selected` and `hovered`, except for `hide`, so that its ring and its label stay when another element is selected or hovered.
 
 Selected, hovered and focused elements are drawn again above all others, so they stay visible inside a dense cluster.
 

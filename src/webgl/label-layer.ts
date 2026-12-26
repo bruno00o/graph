@@ -47,7 +47,14 @@ import {
   type ShapeLabelSelection,
 } from '../core/shape-engine'
 import type { SizeScales } from '../core/size-scale'
-import { labelAlways, maxStates, noPaint, stateRow, wordFloat } from '../core/state-buffers'
+import {
+  labelAlways,
+  maxStates,
+  noPaint,
+  othersFor,
+  stateRow,
+  wordFloat,
+} from '../core/state-buffers'
 import type { TiltLabelMask, TiltLayout } from '../core/tilt-engine'
 import { type ViewProjection, viewProjection } from '../core/view'
 import { edgeShown, nodeShown, type Sight } from '../core/visibility'
@@ -275,7 +282,7 @@ export function stateOutline(
   others: number,
   base: number,
 ): number {
-  let rest = (mask | others) >>> 0
+  let rest = (mask | othersFor(mask, others)) >>> 0
   if (!paint) rest = 0
   while (rest !== 0) {
     const bit = 31 - Math.clz32(rest & -rest)
@@ -292,7 +299,7 @@ export function stateStroke(
   others: number,
   base: number,
 ): number {
-  let rest = (mask | others) >>> 0
+  let rest = (mask | othersFor(mask, others)) >>> 0
   if (!numbers) rest = 0
   while (rest !== 0) {
     const bit = 31 - Math.clz32(rest & -rest)

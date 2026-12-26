@@ -1,6 +1,12 @@
 import type { EdgeColumns, NodeColumns } from '../core/columns'
 import type { ShapeStore } from '../core/shape-store'
-import { noPaint, type StateBuffers, type StateKind, stateRow } from '../core/state-buffers'
+import {
+  noPaint,
+  othersFor,
+  type StateBuffers,
+  type StateKind,
+  stateRow,
+} from '../core/state-buffers'
 
 export interface Look {
   opacity: number
@@ -35,7 +41,8 @@ function resolve(
   const { numbers, paint, labels } = states
   const base = look.opacity
   let found = 0
-  let rest = ((mask | states.others(kind)) & ~exclude) >>> 0
+  const own = mask & ~exclude
+  let rest = (own | (othersFor(own, states.others(kind)) & ~exclude)) >>> 0
   while (rest !== 0) {
     const bit = 31 - Math.clz32(rest & -rest)
     rest &= rest - 1

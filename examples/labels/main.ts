@@ -50,9 +50,10 @@ interface Settings {
   readonly placement: LabelPlacement
   readonly background: boolean
   readonly truncate: boolean
+  readonly fading: boolean
 }
 
-const define = ({ placement, background, truncate }: Settings) =>
+const define = ({ placement, background, truncate, fading }: Settings) =>
   defineGraph({
     marks: [
       edges<Link>(links, {
@@ -80,10 +81,18 @@ const define = ({ placement, background, truncate }: Settings) =>
       }),
     ],
     scales: { size: { range: [14, 48] } },
-    states: { hovered: { labelColor: 'var(--graph-accent)' } },
+    states: {
+      hovered: { labelColor: 'var(--graph-accent)' },
+      selected: fading ? { others: { opacity: 0.1, label: false } } : {},
+    },
   })
 
-let settings: Settings = { placement: 'bottom', background: false, truncate: false }
+let settings: Settings = {
+  placement: 'bottom',
+  background: false,
+  truncate: false,
+  fading: false,
+}
 const { header, main } = createPage(messages.labels)
 const graph = mountGraph(main, {
   definition: define(settings),
@@ -120,4 +129,4 @@ header.append(
   themeToggle(messages.dark, messages.light),
 )
 
-Object.assign(window, { graph })
+Object.assign(window, { graph, fade: (fading: boolean) => change({ fading }) })

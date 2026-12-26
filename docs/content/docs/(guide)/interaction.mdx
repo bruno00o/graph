@@ -233,7 +233,7 @@ defineGraph({ marks, interaction: { keyboard: { zoom: false, clear: false } } })
 
 Without a focused node, the arrows start from the last selected node, or from the node nearest the center. The view follows the focused node when it gets within 48 pixels of the edge, with `pan: true`. Keys stay within the [view limits](/docs/view#view-limits), like every other move. The focused node's label, or its key, is announced to screen readers through a live region.
 
-The focused node has a ring in `--graph-focus-ring`, a wider one in `--graph-ink` outside it, and its label at every zoom. Restyle it with the [`focused` state](/docs/states#override-the-built-in-states).
+The focused node has a ring in `--graph-focus-ring`, a wider one in `--graph-ink` outside it, and its label at every zoom. It does not fade with the rest of the graph. Restyle it with the [`focused` state](/docs/states#override-the-built-in-states).
 
 While the graph element has the focus of the page and no node does, an outline goes around the whole graph: on arrival, after Escape, or once the focused node leaves the data. A press of the pointer shows none.
 
