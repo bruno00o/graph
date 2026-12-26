@@ -235,7 +235,7 @@ Scope decisions:
 
 #### Failure mode inventory
 
-##### layouts (21)
+##### layouts (20)
 
 | #   | Mistake                                              | Priority | Source                            | Cross-skill |
 | --- | ---------------------------------------------------- | -------- | --------------------------------- | ----------- |
@@ -258,8 +258,7 @@ Scope decisions:
 | 17  | Expecting `edgeSpan` or `last` to act with `rank`    | MEDIUM   | layout guide                      |             |
 | 18  | Computing many small parts without ignoring the rest | MEDIUM   | layout guide, `layout-graph.ts`   |             |
 | 19  | Keeping a node index in a custom layout              | MEDIUM   | layout guide, `layout-slots.ts`   |             |
-| 20  | A `ranks` array made again on every render           | MEDIUM   | layout guide, rings.ts            |             |
-| 21  | Drawing a graph with many cross edges as a `tree`    | MEDIUM   | layout guide, `tree.ts`           |             |
+| 20  | Drawing a graph with many cross edges as a `tree`    | MEDIUM   | layout guide, `tree.ts`           |             |
 
 ##### edges (17)
 
@@ -547,6 +546,10 @@ Every skill was rewritten for the agent that reads it: one rule per bullet, the 
 ### Dash of a state
 
 `dash` in a state look. Failure mode removed: `styling` (one, 17 to 16: `dash` refused in a state look, now false). Sentences changed: `core` and `interaction` (properties of a state look), `edges` (states that set a dash, a flow that keeps its dashes), `shapes`, `styling/references/partly-in-a-state.md` and `styling/references/restyle-a-few-elements.md`. No reference added.
+
+### Lists in layout options and the focused element
+
+Lists in the options of a layout compare by content. Failure mode removed: `layouts` (one, 21 to 20: a `ranks` array made again on every render, now false). Sentences changed: `layouts` (when a layout runs again), `layouts/references/group-layouts.md`, `layouts/references/custom-layout.md`, `interaction` and `interaction/references/keyboard.md` (the focused element stays visible when a state fades the rest). No reference added.
 
 ## Coverage and batch history
 

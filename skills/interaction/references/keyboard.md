@@ -55,5 +55,5 @@ graph.focus.set(null)
 - Without a focused node, arrows start from the last selected node, or the node nearest the center. The view follows the focused node when it comes within 48 pixels of the edge, with `pan: true`.
 - A pointer press removes the focus; losing DOM focus remembers it and gives it back with the keyboard. `focus.set` also moves DOM focus when the keyboard is on, and an unknown key changes nothing.
 - The focused node's label (or its key) is announced to screen readers through a live region. Hidden elements, by zoom, time, layer or state, are skipped.
-- By default the focused node has a `--graph-focus-ring` ring, a 3-pixel `--graph-ink` ring outside it, and `label: 'always'`. Restyle it with `states: { focused: { nodes: { outline, outlineWidth, label } } }`; `outlineWidth: 0` removes the outer ring.
+- By default the focused node has a `--graph-focus-ring` ring, a 3-pixel `--graph-ink` ring outside it, `label: 'always'`, and `opacity: 1`, so it stays visible when a state fades the rest. Restyle it with `states: { focused: { nodes: { outline, outlineWidth, label } } }`; `outlineWidth: 0` removes the outer ring.
 - With no focused node, the graph element outlines itself while it holds the page focus: on arrival, after Escape, or once the focused node leaves the data. A pointer press shows no outline.
