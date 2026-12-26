@@ -8,6 +8,8 @@ export const stateRows: number = maxStates * 6
 export const noPaint = 0xffffffff
 export const builtInRaise = 0b111
 export const labelAlways = 2
+const focusedFlag = 0b100
+const yieldingFlags = 0b011
 
 export type StateKind = 'nodes' | 'edges' | 'shapes'
 
@@ -103,6 +105,10 @@ function setBit(bits: number, flag: number, on: boolean): number {
 
 export function stateRow(kind: StateKind, bit: number, member: boolean): number {
   return (member ? memberRows[kind] : otherRows[kind]) + bit
+}
+
+export function othersFor(mask: number, others: number): number {
+  return ((mask & focusedFlag) === 0 ? others : others & ~yieldingFlags) >>> 0
 }
 
 export class DirtyRange {
