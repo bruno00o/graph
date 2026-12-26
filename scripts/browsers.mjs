@@ -436,6 +436,7 @@ async function clickOpensPreview(page) {
   const at = await page.evaluate(() => window.__harness.locate('north'))
   await page.mouse.click(at.x, at.y)
   if (!(await becomes(page, opened, 'north'))) throw new Failure('a click did not open the preview')
+  await page.evaluate(() => window.__harness.frames(2))
   const title = await page.locator('.preview strong').boundingBox()
   await page.mouse.click(title.x + title.width / 2, title.y + title.height / 2)
   await page.waitForTimeout(600)
