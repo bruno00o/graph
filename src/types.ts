@@ -2415,7 +2415,10 @@ export interface Layout<T = unknown> {
    * again.
    */
   readonly name: string
-  /** Settings, compared one by one with those of the previous definition. */
+  /**
+   * Settings, compared one by one with those of the previous definition: an array of keys, names or
+   * numbers by its content, any other object by identity.
+   */
   readonly options: object
   /**
    * `false` lays out every free node again when nodes arrive. Otherwise only the new nodes run.

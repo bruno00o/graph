@@ -12,6 +12,17 @@ import { enableScopes } from './scopes'
  */
 export type NodeOrder<T> = 'degree' | ((a: T, b: T) => number)
 
+export function listed<K extends Key>(value: KeyList<K> | undefined): readonly K[] | undefined
+export function listed<K extends Key>(
+  value: K | KeyList<K> | undefined,
+): K | readonly K[] | undefined
+export function listed<K extends Key>(
+  value: K | KeyList<K> | undefined,
+): K | readonly K[] | undefined {
+  if (typeof value !== 'object' || value === null || !(Symbol.iterator in value)) return value
+  return Object.freeze([...value])
+}
+
 export function rootKeys(root: Key | KeyList | undefined): readonly Key[] {
   if (root === undefined || root === null) return []
   return typeof root === 'object' ? [...root] : [root]

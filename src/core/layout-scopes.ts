@@ -93,7 +93,14 @@ export function readLayout(value: unknown): Layout | null {
   return isLayout(value) ? value : null
 }
 
+function sameOption(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false
+  return a.every((value, at) => typeof value !== 'object' && Object.is(value, b[at]))
+}
+
 export function sameLayout(a: Layout | null, b: Layout | null): boolean {
   if (a === b) return true
-  return a !== null && b !== null && a.name === b.name && shallowEqual(a.options, b.options)
+  if (a === null || b === null || a.name !== b.name) return false
+  return shallowEqual(a.options, b.options, null, sameOption)
 }

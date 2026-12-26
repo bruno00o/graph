@@ -1,5 +1,14 @@
 import type { Key, KeyList, Layout, LayoutGraph } from '../types'
-import { centroid, degrees, indexOfKey, instant, movers, rootKeys, spacingOf } from './shared'
+import {
+  centroid,
+  degrees,
+  indexOfKey,
+  instant,
+  listed,
+  movers,
+  rootKeys,
+  spacingOf,
+} from './shared'
 import { emptyWalk, linksOf, walkFrom } from './walk'
 
 /** Options of `radial`. */
@@ -79,15 +88,16 @@ function spread(layer: readonly number[], angle: Float64Array, gap: number): num
  * next to the node it was reached from. It ends at once, and nodes glide to their place.
  */
 export function radial(options: RadialOptions = {}): Layout {
+  const root = listed(options.root)
   return instant(
     'radial',
-    options,
+    { ...options, root },
     (graph) => {
       const xy = Float32Array.from(graph.xy)
       const indices = movers(graph)
       if (indices.length === 0) return xy
       const spacing = spacingOf(graph, indices, options.spacing)
-      const roots = rootsOf(graph, indices, options.root)
+      const roots = rootsOf(graph, indices, root)
       const tree = emptyWalk(graph.capacity)
       walkFrom(graph, roots, linksOf(graph), tree)
       let [x, y] = centroid(graph, indices)

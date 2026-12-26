@@ -4,7 +4,7 @@ import { slotsOf } from '../../core/layout-slots'
 import { dev } from '../../dev'
 import type { Accessor, Channel, Key, KeyList, Layout, LayoutGraph } from '../../types'
 import { reader } from '../readers'
-import { centroid, instant, isPlain, movers, rootKeys } from '../shared'
+import { centroid, instant, isPlain, listed, movers, rootKeys } from '../shared'
 import { adjacency, components, distinctEdges } from './adjacency'
 import { acyclicRanks } from './cycles'
 import { type Kept, keptOf, placeKept } from './keep'
@@ -526,14 +526,15 @@ export function layers<T = unknown, E = unknown>(options: LayersOptions<T, E> = 
     weight: readOf(options.edgeWeight),
     drawn: readOf(options.edgeRanked),
   }
+  const settings = { ...options, root: listed(options.root), last: listed(options.last) }
   return instant(
     'layers',
-    options,
+    settings,
     (graph) => {
       const xy = Float32Array.from(graph.xy)
       const indices = movers(graph)
       if (indices.length === 0) return xy
-      const { placed, clusters, kept } = arrange(graph, indices, options, reads)
+      const { placed, clusters, kept } = arrange(graph, indices, settings, reads)
       const direction = options.direction ?? 'down'
       const sideways = direction === 'right' || direction === 'left'
       const flip = direction === 'up' || direction === 'left' ? -1 : 1
