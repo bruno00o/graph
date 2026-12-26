@@ -349,11 +349,12 @@ graph.states.clear('path')
 - `raise: true` draws members above every mark, labels them first and picks them first, in exports too. It is `true` for `selected`, `hovered` and `focused`; `raise: false` draws them in place. A raised shape stays under containers, hulls, edges and nodes.
 - `label: 'always'` shows a label at every zoom (8 pixels at least, or its own size if smaller) and ignores `minScreenSize`. It still gives way to labels it would cover, and it holds after an earlier `label: true`.
 - `hide: true` takes members out of drawing, picking, exports and legend counts, with the edges of a hidden node (groups skill). `others: { hide: true }` keeps only the members while the state has one.
-- Built-in states take the same options, merged with their defaults property by property. `hovered: { others: { opacity: 0.3 } }` fades everything but the hovered element.
+- Built-in states take the same options, merged with their defaults property by property. `hovered: { others: { opacity: 0.3 } }` fades everything but the hovered element and the focused one.
+- The focused element stays visible, so that keyboard users see where they are: it does not take the `others` of `selected` and `hovered`, except `hide`, and `focused` sets `opacity: 1`, which outranks your states. Set a lower `opacity` on `focused` to fade it.
 - Priority: each property comes from the first state that sets it, in the order `selected`, `hovered`, `focused`, then your states in declaration order; `others` takes the rank of its state. The opacity of the winning state multiplies the element's own.
 - A definition holds at most 29 free states and partial looks together; more throws a `RangeError`.
 
-To light a hovered node, its neighbors and the edges between them, fill a free state with `graph.paths.reach(key, { maxCost: 1 })` on `pointerenter` and clear it on `pointerleave`. A built-in `hovered: { others }` spares only the hovered element.
+To light a hovered node, its neighbors and the edges between them, fill a free state with `graph.paths.reach(key, { maxCost: 1 })` on `pointerenter` and clear it on `pointerleave`. A built-in `hovered: { others }` spares only the hovered element and the focused one.
 
 ## Common Mistakes
 

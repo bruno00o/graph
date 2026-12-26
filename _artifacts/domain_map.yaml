@@ -571,15 +571,6 @@ skills:
         source: docs/content/docs/(guide)/layout.mdx
         priority: MEDIUM
         status: active
-      - mistake: A ranks array made again on every render
-        mechanism: Layout options are compared one by one and an array by identity, so a ranks array written inside a definition built at every render makes the layout run again on every update.
-        wrong_pattern: |
-          layout: rings<Item>({ rank: 'group', ranks: ['core', 'edge'] })
-        correct_pattern: |
-          const ranks = ['core', 'edge']; layout: rings<Item>({ rank: 'group', ranks })
-        source: src/layouts/rings.ts, docs/content/docs/(guide)/layout.mdx
-        priority: MEDIUM
-        status: active
   - name: edges
     slug: edges
     domain: appearance

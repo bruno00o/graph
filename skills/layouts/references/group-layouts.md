@@ -49,7 +49,7 @@ await graph.layout.run(undefined, { keys: graph.groups.children('a') })
 
 ## Limits
 
-- Layouts are compared by name and options (a shallow comparison), so `grid()` called again with the same values runs nothing. An option that is a function compares by identity: pass a function declared once.
+- Layouts are compared by name, then option by option, so `grid()` called again with the same values runs nothing. An option that is a function compares by identity: pass a function declared once.
 - On a map, `container.layout` is ignored with a single development warning.
 - Members arranged by a group layout are not spread (`container.spread`): spreading applies to children placed by their data, or by no layout at all.
 - The code that lays out groups loads on demand when a layout of your own is the only one in the app. Layouts wait for it a few milliseconds. If it cannot load, a development warning says so and groups are laid out as if they had no layout.
