@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.16.1](https://github.com/bruno00o/graph/compare/1.16.0...1.16.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* keep a layout whose list options are written again ([#518](https://github.com/bruno00o/graph/issues/518)) ([81ca17d](https://github.com/bruno00o/graph/commit/81ca17d3a44d8893b91967f0bf9c0f1d654ba7f3))
+* keep the focused element visible when the others fade ([#517](https://github.com/bruno00o/graph/issues/517)) ([bc5cbe4](https://github.com/bruno00o/graph/commit/bc5cbe4c6222cb17796ab2682fc2df6133e07e64))
+
 ## [1.16.0](https://github.com/bruno00o/graph/compare/1.15.2...1.16.0) (2026-12-25)
 
 
