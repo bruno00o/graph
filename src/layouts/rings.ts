@@ -1,6 +1,15 @@
 import type { Accessor, Channel, Key, KeyList, Layout, LayoutGraph } from '../types'
 import { reader } from './readers'
-import { centroid, indexOfKey, instant, movers, type NodeOrder, ordered, spacingOf } from './shared'
+import {
+  centroid,
+  indexOfKey,
+  instant,
+  listed,
+  movers,
+  type NodeOrder,
+  ordered,
+  spacingOf,
+} from './shared'
 
 /** Options of `rings`. */
 export interface RingsOptions<T = unknown> {
@@ -48,9 +57,10 @@ export function rings<T = unknown>(options: RingsOptions<T> = {}): Layout<T> {
     throw new TypeError('rings: rank takes a field name or a function')
   }
   const read = rank === undefined ? null : reader<T>(rank)
+  const ranks = listed(options.ranks)
   return instant(
     'rings',
-    options,
+    { ...options, ranks },
     (graph) => {
       const xy = Float32Array.from(graph.xy)
       const indices = movers(graph)
@@ -70,7 +80,7 @@ export function rings<T = unknown>(options: RingsOptions<T> = {}): Layout<T> {
         const gap = Math.max(0, spacing - largestDiameter(graph, indices))
         const rest = sorted.filter((index) => index >= 0 && index !== center)
         const middle = center >= 0 ? center : -1
-        placeRanked(graph, xy, rest, read, options.ranks, x, y, gap, middle)
+        placeRanked(graph, xy, rest, read, ranks, x, y, gap, middle)
         return xy
       }
       let at = 0

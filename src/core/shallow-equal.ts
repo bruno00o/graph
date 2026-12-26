@@ -8,6 +8,7 @@ export function shallowEqual(
   a: object,
   b: object,
   ignored: ReadonlySet<string> | null = null,
+  same: (a: unknown, b: unknown) => boolean = Object.is,
 ): boolean {
   if (a === b) return true
   const keys = definedKeys(a, ignored)
@@ -15,6 +16,6 @@ export function shallowEqual(
   return keys.every(
     (key) =>
       Object.hasOwn(b, key) &&
-      Object.is((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]),
+      same((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]),
   )
 }

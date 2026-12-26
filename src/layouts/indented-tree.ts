@@ -1,6 +1,6 @@
 import type { Key, KeyList, Layout, LayoutGraph } from '../types'
 import { type Forest, gapOf, hangFrom, type Measures, measure, plant, settledShift } from './forest'
-import { instant, isPlain, movers } from './shared'
+import { instant, isPlain, listed, movers } from './shared'
 
 /** Options of `indentedTree`. */
 export interface IndentedTreeOptions {
@@ -62,14 +62,15 @@ function stack(
  * their place. When nodes arrive, the rows part to make room for them.
  */
 export function indentedTree(options: IndentedTreeOptions = {}): Layout {
+  const root = listed(options.root)
   return instant(
     'indentedTree',
-    options,
+    { ...options, root },
     (graph) => {
       const xy = Float32Array.from(graph.xy)
       const indices = movers(graph)
       if (indices.length === 0) return xy
-      const forest = plant(graph, indices, options.root)
+      const forest = plant(graph, indices, root)
       const drawn = stack(graph, forest, measure(graph), options)
       const [dx, dy] = hangFrom(graph, forest, drawn) ? [0, 0] : settledShift(graph, indices, drawn)
       for (const index of indices) {

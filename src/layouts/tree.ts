@@ -1,7 +1,7 @@
 import type { Key, KeyList, Layout, LayoutGraph } from '../types'
 import { type Forest, gapOf, hangFrom, measure, plant, settledShift } from './forest'
 import { shelve } from './layers/pack'
-import { instant, isPlain, movers } from './shared'
+import { instant, isPlain, listed, movers } from './shared'
 import { Tidy } from './tidy'
 
 /** Where the branches of a tree grow. `'down'` puts the root at the top, `'right'` at the left. */
@@ -247,9 +247,10 @@ function gather(forest: Forest, sizes: Sizes, owner: Int32Array, drawn: Float64A
  * where the old one was.
  */
 export function tree(options: TreeOptions = {}): Layout {
+  const root = listed(options.root)
   return instant(
     'tree',
-    options,
+    { ...options, root },
     (graph) => {
       const xy = Float32Array.from(graph.xy)
       const indices = movers(graph)
@@ -258,7 +259,7 @@ export function tree(options: TreeOptions = {}): Layout {
       const sideways = direction === 'right' || direction === 'left'
       const sign = direction === 'up' || direction === 'left' ? -1 : 1
       const sizes = sizesOf(graph, options, sideways)
-      const forest = plant(graph, indices, options.root)
+      const forest = plant(graph, indices, root)
       const back = options.bothSides ? split(graph, forest, sizes, sideways, sign) : null
       const drawn = draw(forest, sizes, back)
       for (let index = 0; index < graph.capacity; index++) {
