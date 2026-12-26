@@ -45,7 +45,7 @@ export function circle(radius = 300): Layout {
 ## What it returns and declares
 
 - `pin(index, x, y)` is called when a node is dragged or set during the run, and `stop()` when the run ends early: do not call the listener after it. A layout that ends at once can leave both empty.
-- `name` and `options` decide whether a new definition lays out again, compared one by one: keep options a flat object.
+- `name` and `options` decide whether a new definition lays out again. Options are compared one by one, an array of keys, names or numbers by its content and any other object by identity: keep options a flat object.
 - `incremental: false` lays out every free node again when nodes arrive. `graph.placed` then holds where each node was, or was gliding to (`x` and `y` per index, `NaN` for a node that arrives): read it to move placed nodes as little as possible. A group that has just unfolded has the place of its folded node. It is missing for every other run.
 - `turns` says how a block may be turned to face its neighbors when the layout places the members of a group: `'free'`, `'flip'` or `'none'` (default).
 

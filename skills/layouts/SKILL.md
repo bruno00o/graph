@@ -271,7 +271,7 @@ export async function sideBySide(graph: GraphInstance, parts: readonly (readonly
 
 - **First batch of nodes**: the whole layout runs. With live sources that report their loading, it waits for all their rows (`waitForData`, core skill).
 - **Nodes added later**: with `force`, only the new nodes run, next to their placed neighbors, while the rest stays still. With the other layouts every free node is laid out again. An array that grows in batches therefore ends up different from one given at once: when it is complete, call `graph.layout.run()`.
-- **Another layout, or other options**: every free node is laid out again on the next frame. Options are compared one by one, so `force({ edgeLength: 60 })` built again in a render restarts nothing.
+- **Another layout, or other options**: every free node is laid out again on the next frame. Options are compared one by one, a list of keys, names or numbers by its content, so `force({ edgeLength: 60 })` or `layers({ last: ['a', 'b'] })` built again in a render restarts nothing. Functions and other objects are compared by identity: declare them once.
 - **`layout: null`** (the default) stops an automatic run and leaves nodes where they are.
 - **A fold, an unfold, a change of `groups()` or `merge`**: nodes never shown before count as nodes added later, so only `force` leaves the others still, and nothing runs without such nodes. `relayout: true` in the definition runs the whole layout again. `groupRoom: true` makes room for a group that grows (groups skill).
 - **The view** follows only the first run. `view: { autoFit: 'layouts' }` frames every run, until the user pans or zooms.
@@ -383,10 +383,6 @@ defineGraph({
   layout: layers({ rank: 'level' }),
 })
 ```
-
-### MEDIUM A `ranks` array made again on every render
-
-Options are compared one by one and an array by identity, so `rings({ rank: 'group', ranks: ['core', 'edge'] })` in a definition built at every render runs the layout again on every update. Declare the array once, outside the definition.
 
 ### MEDIUM Laying out a subset next to nodes that stay as anchors
 
