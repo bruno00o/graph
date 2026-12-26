@@ -3,7 +3,7 @@
   "baseline": "651f9b710b92a59b04c2b3fd7b84c1be53f8a920",
   "items": {
     "skill:skills/core/SKILL.md": {
-      "fingerprint": "f67765c8f339de28afb0e83c0d1ef0da941bbe7ee32022031669b2266e84c432",
+      "fingerprint": "3d8f6cb600408a56964394177b7fd57773eb05c6616205ad4843829145b453cc",
       "snapshot": {
         "docs/content/docs/(guide)/browser-support.mdx": "dc18df2d602b3e77339e6d3fbd0ac87e65da941c4ab09e9a54ad282b570ca5e4",
         "docs/content/docs/(guide)/data.mdx": "ad248544feb3d6ca484081417e60dd4e703ddfd22b452f95dabd1613b75644b0",
@@ -11,14 +11,14 @@
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
         "docs/content/docs/(guide)/quick-start.mdx": "d237e0b32f690a3f42e8e28f171d4ffc290e1692286222354f70665cd8884c67",
         "docs/content/docs/(guide)/states.mdx": "e03cf8b445dc4a6fbf9d75b297c206627be92535da4934d6fba9984a106c0a0c",
-        "docs/content/docs/(guide)/typescript.mdx": "bb5c06e61c1b93743107e2f95cc8ad346cbccdc35893ba0104341e9968601967",
+        "docs/content/docs/(guide)/typescript.mdx": "a3846173cf7a56b73081b5247031898a542486c398d3ea533747f687b9cde78f",
         "docs/content/docs/(guide)/vanilla.mdx": "7624f5a34109de6f5ce32cdc15a4eb1cba7417afd4e3d21cf49799d69e236d19",
-        "docs/content/docs/api/define-graph.mdx": "7b8b080699606986af6f1783230dc6989bc1e291ba4dd7bae76eab6ca3f7e29c",
+        "docs/content/docs/api/define-graph.mdx": "617e2c03d8d424edb5a5ca6b0ba7eaefeecc417196f796006d59d8695669bceb",
         "docs/content/docs/api/events.mdx": "c6f28b485a8d1b6f9900b579b57891964914abf72f7ee84cfaee8a99dd99ed67",
         "docs/content/docs/api/graph-core.mdx": "8588cd98a349adbc24a99fef51d00f6f010f49be77c8c0a52e5fb65972631971",
         "docs/content/docs/api/graph-instance.mdx": "32bce0e1b611ff7009a60607deb3eca8b118719984ef6a0feb061c35b27816e5",
         "docs/content/docs/api/mount-graph.mdx": "f20a6df4e0dd4034733b5d847bd6c3ec137e1a8c08aa62892715860d49cb5e00",
-        "skills/core/SKILL.md": "fa88d4693d08231c006422085c7fd8a693fddaf921410c9ae6c8bd2f9b26957b",
+        "skills/core/SKILL.md": "eb0403d74184be7ec99256207ba04267f9a77c18b7acf0918995c6f9899993f4",
         "skills/core/references/live-data.md": "9c3aa8d8b80089cba899bf1e02b973d73e09043de1bfe991e42839c76666d7cd",
         "skills/core/references/looks.md": "4ff2a45fced8dcb09166efdaa46fa76da8e4eb6e2e107a96a01b39fae74b0b4e",
         "skills/core/references/rendering.md": "1dcdd543a521a32510ea7a7ae0a5ba9b6a4e4dc94c605ccf47d6051c3cc9a230",
@@ -27,49 +27,54 @@
         "src/core/looks.ts": "343b6cc8dde3233f34b87f325bdf4e7f6ac1952a77725fc9f58b52273156650d",
         "src/core/raw.ts": "d04297fb30d75cc597292405bcf74258cb0e62df5eeecd29305829e20b0b1dff",
         "src/core/source-table.ts": "7d443d93a1f56ff7855563ce84450aaceb6f3cef2d8465ec7952cc279253df6e",
-        "src/define-graph.ts": "54668b05b7a09eb0116ab4a5b281bc8b2163aa823502f446ff025dadcfe7aacd",
+        "src/define-graph.ts": "307bb6132b559cc52b24c88a790e883a94df342bed03c55789f0fb25bdc98861",
         "src/host/data-reads.ts": "eb28d5f7787ec7cae028331f4b4e0eb6585fda59d74284e705b725ff29dab368",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
-        "src/host/graph-core.ts": "3ef596a00c21f38be5b24e8c3d7a7a696e6bc11c25506a8317830661dde10771",
-        "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
+        "src/host/graph-core.ts": "5f5b7dc810296c8fd0b8e325733080d9595dfbb069da08a540f4c209ba9c4969",
+        "src/host/graph-instance.ts": "e50b1ff4935b84f0fb92219826dfd86e676b42eda9a5b6c288e38257d106bb71",
         "src/host/render-host.ts": "42c82280fbcb0e4d04f1abe6d1f8c7fb84c9024c384c95f7f49b82b09988f09f",
-        "src/index.ts": "f0098bec04862a7b5e144874c966b9e0c695330eaa6b6d78b49a232082ab405c",
+        "src/index.ts": "84fb001b78a1782c32c4a70cf9f5a896cc5ffe34c47cb3f13f93d51448847699",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
-        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
+        "src/types.ts": "f2ec34716687450216f8eaa7232538a154a129579979438f8d46606912ae8948",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
-      "outcome": "no-change",
-      "reason": "settled() now also waits for the members of a group that spread again after a zoom (PR 502); the skill already says that no layout or animation is left once it resolves.",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
+      "outcome": "updated",
+      "reason": "Says that an option no factory knows is ignored and named by the console in development, and to read it after a change (PR 510).",
       "evidence": [
-        "Diff since 1.15.0 of src/host/graph-core.ts read against the section on the three promises"
+        "skills/core/SKILL.md",
+        "src/check-options.ts",
+        "docs/content/docs/api/define-graph.mdx"
       ]
     },
     "skill:skills/react/SKILL.md": {
-      "fingerprint": "c03ecff2aa9a9ba203c23f878546823d9ecedbfab7829e98eb12a72bdb486b0c",
+      "fingerprint": "231782bea89785d5ee3de1df05125fa3cee17f0f7ebd0eacde43d40297a31474",
       "snapshot": {
-        "docs/content/docs/(guide)/react.mdx": "08d3d88d89f3819efbd6cc8d5409146667c2329b67e78bef250f6401bb01605e",
-        "docs/content/docs/(guide)/typescript.mdx": "bb5c06e61c1b93743107e2f95cc8ad346cbccdc35893ba0104341e9968601967",
+        "docs/content/docs/(guide)/react.mdx": "749468aec40474a1d06652a8fc9449026e815cd2ced2e471309c492b6141de44",
+        "docs/content/docs/(guide)/typescript.mdx": "a3846173cf7a56b73081b5247031898a542486c398d3ea533747f687b9cde78f",
         "docs/content/docs/api/anchor.mdx": "2364f4b923a78d18355a892730bf715ef7ba0b759f347a002051fe5b146ff7f9",
         "docs/content/docs/api/graph-component.mdx": "7e737d0bffa406f7da23818a954593a65bb3d55d90e59791533a7d2bb3f6c534",
-        "docs/content/docs/api/hooks.mdx": "3c84f384df7f631ccd2bceb7dea8c8c728eed4c65a1364b666bd4963867d949b",
-        "skills/react/SKILL.md": "7ecd2b6a98ad6ea222b357af5e068b5321d5d1cfb11910071eb955db710b0c6e",
+        "docs/content/docs/api/hooks.mdx": "607aeebf9fc70ab8d790fae3f8133a6761c37c5cc51a74dea6d6e7c07072d972",
+        "skills/react/SKILL.md": "188318e9efa5c2bf90331d366749ac7d91007e08354dcba05af4463b2326d17f",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/map/react.tsx": "e8f8e65a7a551a1e0849bb46228f1892ffd852d54671a0bcb0ddec3ec911b2f3",
         "src/react/context.ts": "51df2586df88b3345743f4060f286f909494df64776e7fd9368f37d0b0eb9ef4",
         "src/react/graph.tsx": "0d8e72d0c91b4312ba04d94622a170fdfa9232cbadee9ae25db7594859485052",
-        "src/react/index.tsx": "01bdf912f3b5d889d661ca20b24f25cf0ccd8c615d63564eeba7604901f64e9f"
+        "src/react/index.tsx": "025740653ea092924285494b05d87acca02523af9252c2410e07a2c82be2dd17"
       },
-      "head": "19b8d9fceab37da5dd53a6d3c52c91114682cb32",
-      "outcome": "no-change",
-      "reason": "The guide now holds the warning on reads during render that the skill already teaches.",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
+      "outcome": "updated",
+      "reason": "The type of the graph and of its marks now come from GraphOf and MarkOf; the helper written by hand and the sentence that said none was exported are gone (PR 509).",
       "evidence": [
-        "Diff since 1.9.0 of docs/content/docs/(guide)/react.mdx read against the skill"
+        "skills/react/SKILL.md",
+        "src/react/index.tsx",
+        "docs/content/docs/(guide)/typescript.mdx",
+        "docs/content/docs/(guide)/react.mdx"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "0f1f94bfc06650164968c37eff0f0984c61925eb7da73ce1cd71d11e779b0d36",
+      "fingerprint": "b8e64c782b72cee5ef74c62dc7502c8ea0ac0c4d63a26e7d58956e686db95bd7",
       "snapshot": {
         "_artifacts/domain_map.yaml": "53c0468feb9501d6a62f8435b11b978d00f1d04c3fa98d91bd1a018e59fcfb02",
         "_artifacts/skill_spec.md": "c71921655fc9b9721017e2b568387319b7cadb8d64e4cab2948762a1c748fcd4",
@@ -101,7 +106,7 @@
         "docs/content/docs/(guide)/positions.mdx": "976a5f48df285232fb0676ee8eaff0a2e0fd7bb88c7a4f2a37168c157d20e9c9",
         "docs/content/docs/(guide)/previews.mdx": "9242bcf279d8a3f7d1c6e0d1b8a9d77d746e76149eba61c0311296597ef554fc",
         "docs/content/docs/(guide)/quick-start.mdx": "d237e0b32f690a3f42e8e28f171d4ffc290e1692286222354f70665cd8884c67",
-        "docs/content/docs/(guide)/react.mdx": "08d3d88d89f3819efbd6cc8d5409146667c2329b67e78bef250f6401bb01605e",
+        "docs/content/docs/(guide)/react.mdx": "749468aec40474a1d06652a8fc9449026e815cd2ced2e471309c492b6141de44",
         "docs/content/docs/(guide)/routing.mdx": "4add3b33f4a727103ba0bf72b9d65515d99d49b490b143596eb7a3bfc622f85f",
         "docs/content/docs/(guide)/scales.mdx": "953c8fa7e73d4a25a57abefe823325aa8c21c9252b5655b6360d953487d19bb6",
         "docs/content/docs/(guide)/server-side-extracts.mdx": "d4234fe4cc4dfa79cea0c5cd3b519fe108b31cdf5ab993fe32e0663f8f82ef63",
@@ -112,9 +117,9 @@
         "docs/content/docs/(guide)/theming.mdx": "3104c88478c2f77ce30483a16b8f48b4d5326a723f3341c42be443463fa37271",
         "docs/content/docs/(guide)/time.mdx": "ead73e3680d88fb2b916273454080c5ce4d917a06dbbe5935f847a64d4ffab1d",
         "docs/content/docs/(guide)/transformations.mdx": "240be8bed30b8d456b48aa8ee9cbfb8cd8cd7f65a69fb40536e6a99b137c9725",
-        "docs/content/docs/(guide)/typescript.mdx": "bb5c06e61c1b93743107e2f95cc8ad346cbccdc35893ba0104341e9968601967",
+        "docs/content/docs/(guide)/typescript.mdx": "a3846173cf7a56b73081b5247031898a542486c398d3ea533747f687b9cde78f",
         "docs/content/docs/(guide)/vanilla.mdx": "7624f5a34109de6f5ce32cdc15a4eb1cba7417afd4e3d21cf49799d69e236d19",
-        "docs/content/docs/(guide)/view.mdx": "7aafe9c99d9cbcc386f8afce9593080ed7523a85507e9526b146a5b1385ec7fc",
+        "docs/content/docs/(guide)/view.mdx": "6344372a276fade482ec1e30e8dbd44070d769538b8b5dbea722a83ee58b1b3e",
         "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
         "docs/content/docs/api/agent-vite.mdx": "64d6d8be4e368f5c9e665da4dce3016bec4b1a6e69c934869d7515be92c1ea48",
         "docs/content/docs/api/agent.mdx": "e2c5a3be01ee25e3e95cba869d26ba1313be46fa745b5ffb405f486c00647480",
@@ -125,7 +130,7 @@
         "docs/content/docs/api/create-exploration.mdx": "3bd905d354f9ed09c3778a3475eb293e7202bc6d9e702a017174344a4a3c3f69",
         "docs/content/docs/api/create-graph.mdx": "e8a8eb49fb518ab00463b18819f53ec5009c4d6817dc30ba8828518554211367",
         "docs/content/docs/api/cypher-graph.mdx": "f78a2096a958c625e497769bb7d6d515bfc19928b63ee80223f9a180c26ae5c6",
-        "docs/content/docs/api/define-graph.mdx": "7b8b080699606986af6f1783230dc6989bc1e291ba4dd7bae76eab6ca3f7e29c",
+        "docs/content/docs/api/define-graph.mdx": "617e2c03d8d424edb5a5ca6b0ba7eaefeecc417196f796006d59d8695669bceb",
         "docs/content/docs/api/devtools.mdx": "154824212bf4f7394efc66231f3678d5984db846a40d95b2c8288e401b67746f",
         "docs/content/docs/api/edges.mdx": "9bdd548e03f98e31e01c98dffd9755af663c083b1e850d5b3b4508298fa2ff81",
         "docs/content/docs/api/editor.mdx": "1c33f4136478a085153ad4726cd98f99a87823ba7991e65a670cfbfc9ba89e12",
@@ -138,7 +143,7 @@
         "docs/content/docs/api/graph-instance.mdx": "32bce0e1b611ff7009a60607deb3eca8b118719984ef6a0feb061c35b27816e5",
         "docs/content/docs/api/groups.mdx": "da811fbd3e93e3d2fc4705bb607bf2a3cba4e246d10b2c8b9d8369ce0a79f5c6",
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
-        "docs/content/docs/api/hooks.mdx": "3c84f384df7f631ccd2bceb7dea8c8c728eed4c65a1364b666bd4963867d949b",
+        "docs/content/docs/api/hooks.mdx": "607aeebf9fc70ab8d790fae3f8133a6761c37c5cc51a74dea6d6e7c07072d972",
         "docs/content/docs/api/hull.mdx": "3c192acfb729196c214dc96cb2390288b053d48fefa3dbbab51083d0aabe63ed",
         "docs/content/docs/api/layouts.mdx": "854084167e8b6b0705828aed8535b629529d990c6580711e86d967adbd412b24",
         "docs/content/docs/api/legend.mdx": "297430cb4b6da87891ebac13813c1e1bd56bbd4f31143b7cdb83b5060fe331fd",
@@ -153,7 +158,7 @@
         "docs/content/docs/api/preview.mdx": "996c4f0957dae287696f962cfd42263d6f5d5d52d66462b155127587e8858c88",
         "docs/content/docs/api/read-font.mdx": "1ced430bd5aa30259f58677fd87208653d473ff55dc3d97cae08ba0a8070eb16",
         "docs/content/docs/api/routing.mdx": "dcf7488871df3c2d964209d904e987745bd5be1876dfd09ad68bda45e18e195b",
-        "docs/content/docs/api/shape-editor.mdx": "d7d684e32140a332799b307b489cdee76666611d2a342cdadd828aad9efaccf4",
+        "docs/content/docs/api/shape-editor.mdx": "76b6604af7f473b0b7c0697a9cdad1fb4daecbc59c1d5cd3b464f5436233cd71",
         "docs/content/docs/api/shapes.mdx": "b2b3aac8da52ff84dc435c33786248de7f6bd82ad6474902f8899fa229663472",
         "docs/content/docs/api/show-presence.mdx": "0a753e1a58cd450c7c5ffe343661ab7fec58d7634c298caf39bf362eedfa13f4",
         "docs/content/docs/api/subset.mdx": "c853303f9c7a06eafc06b68f40dd9d0a2f6b094a16f4d46d59526d786b825365",
@@ -165,7 +170,7 @@
         "docs/content/docs/api/ways.mdx": "6595764c437c42484f922f45b0c401168c28d063f11a67f053322c5717647c36",
         "docs/content/docs/api/zoom-clusters.mdx": "f263c9291cda853e7d3c0bd1499b12a3b72f62d608a5864c8b48eba943d648f7",
         "skills/agent/SKILL.md": "cf6d9ab959b7ebec4c4c551bd7cb7f7c524ed3b6570a492d7f317362881567ca",
-        "skills/core/SKILL.md": "fa88d4693d08231c006422085c7fd8a693fddaf921410c9ae6c8bd2f9b26957b",
+        "skills/core/SKILL.md": "eb0403d74184be7ec99256207ba04267f9a77c18b7acf0918995c6f9899993f4",
         "skills/core/references/live-data.md": "9c3aa8d8b80089cba899bf1e02b973d73e09043de1bfe991e42839c76666d7cd",
         "skills/core/references/looks.md": "4ff2a45fced8dcb09166efdaa46fa76da8e4eb6e2e107a96a01b39fae74b0b4e",
         "skills/core/references/rendering.md": "1dcdd543a521a32510ea7a7ae0a5ba9b6a4e4dc94c605ccf47d6051c3cc9a230",
@@ -209,7 +214,7 @@
         "skills/paths/SKILL.md": "2eda39b20ed9a9904959549ce597476b6c453414d3504f662cf8b5f5fdbaccaf",
         "skills/paths/references/analysis.md": "39d3dcff66d77da21caaef6e63de00e45d24246baabf6f61e74ac092f80a8c46",
         "skills/paths/references/ways-out.md": "3b459b9e28268f3f118e0669b664a2dba94901fc4dd6793f65eb3bd86e257722",
-        "skills/react/SKILL.md": "7ecd2b6a98ad6ea222b357af5e068b5321d5d1cfb11910071eb955db710b0c6e",
+        "skills/react/SKILL.md": "188318e9efa5c2bf90331d366749ac7d91007e08354dcba05af4463b2326d17f",
         "skills/shapes/SKILL.md": "dbe03b641166f9fdb0d7c03c93680d1f63f375490e69fa46a2a76ca7b0d71d93",
         "skills/shapes/references/labels-and-pins.md": "6f214a7c81bd74f084ccf13d8c5b8827d0e5ad1490ee390f53db23172f810908",
         "skills/shapes/references/maps.md": "ac10b56a60427e4e941c8eba1d65e7e97fb30f6b7edde45d6d9b6e7aa06af9bd",
@@ -228,7 +233,7 @@
         "skills/tools/references/hulls.md": "28cb0e80319f6ec7831a6b2243f756690826e3b6816372e7df76ff737cfae679",
         "skills/tools/references/legend-entries.md": "837fbf08deeedac4f01b2d8be28e8e081064ab62c45338b3efc84fd80c53ef68",
         "skills/tools/references/previews.md": "3b628b2aedfd36e0108105c03db66966bb2db6f77e4a71be74ebd056c1a2d2fc",
-        "skills/view/SKILL.md": "53c2d5b0ca5cc52abd13ed80ef8faa046be6c42ae05d9e55857c00804132ba39",
+        "skills/view/SKILL.md": "9583027fea1fbaf23cdc3bbd65eeb3b805a6c6490de886af92a3148321071e46",
         "skills/view/references/tilt.md": "1a26cb153e23cde2fa9e299eab0eac42961c20855ce774aad2ddd1dcb6e494bb",
         "skills/view/references/zoom-clusters.md": "4dbc37196989606c45d676a60052437fbac211694f71a529d8f1cf31d78054a8",
         "src/agent/act.ts": "ade8054a4e2cddd54b9d9d7c7693467288e6b5ae4837fffe7cdfef8a994ba451",
@@ -275,7 +280,7 @@
         "src/db/persist-shapes.ts": "cf579f150b65367132b19de58c8ae47b79495971f50f985853b1d2f154671b77",
         "src/db/presence.ts": "e726689de3741651670086cc9f965b41ca8ff48c967552261920fc16302a7a58",
         "src/db/subset.ts": "23364a86c1db26a77d85371f1b6e101addc5eb0352500ad63208aec4d3d93398",
-        "src/define-graph.ts": "54668b05b7a09eb0116ab4a5b281bc8b2163aa823502f446ff025dadcfe7aacd",
+        "src/define-graph.ts": "307bb6132b559cc52b24c88a790e883a94df342bed03c55789f0fb25bdc98861",
         "src/devtools/index.ts": "3d9e3657b1c8b4badaf7e87d7fb1ad7957704a026623287e30d017565a9619cc",
         "src/devtools/react.tsx": "015b341e7b502b5942a8b1c5f5c83fe2c87b46f234dcf332e5367f72e2de4cfa",
         "src/editor/draw.ts": "a22f89beef72156dd3d25dea462a60bb2c3e72a9557067ca2a15e75c1aa3eaeb",
@@ -315,12 +320,12 @@
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
         "src/host/folding.ts": "042e1a265c68275ebd482587752decdf4ed85ba75e52e7a2779b1b8f37890068",
         "src/host/follow.ts": "23a09d976cf1b4f0dd6cb6bc5692cc76a3f569c2e31e88b7cde29276657cb1fc",
-        "src/host/graph-core.ts": "3ef596a00c21f38be5b24e8c3d7a7a696e6bc11c25506a8317830661dde10771",
-        "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
+        "src/host/graph-core.ts": "5f5b7dc810296c8fd0b8e325733080d9595dfbb069da08a540f4c209ba9c4969",
+        "src/host/graph-instance.ts": "e50b1ff4935b84f0fb92219826dfd86e676b42eda9a5b6c288e38257d106bb71",
         "src/host/keyboard-input.ts": "a8fe9d8028121e239c792043eee78280ec6292175007998b85ec3310aa50dda1",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
         "src/host/layout-graph.ts": "9a3e77702d6ae3653ec1fa96d33622349127a3c0cdffb5a23f19b81855483e41",
-        "src/host/layout-session.ts": "e3fa3b34ffd415a2bf00d9dc3bb869b5403df6d43dccb3d3ba26c07e38505342",
+        "src/host/layout-session.ts": "855e3e6391e270f13335ff666048f7c1f70c96b1063ade0ca72a0b37eaba39fd",
         "src/host/lens.ts": "45dd963850a9921e3c00476ec1d247881ec5e949a7639db7295f824e8633921e",
         "src/host/picking.ts": "3c2788023c78c7bf1ee64c31b8a8cfcccee95205db8a644537da19dcdd65a298",
         "src/host/placement.ts": "a1cf5ac92e5392085feb20cefda934752dc989b77812a8a2cde817494dc638a8",
@@ -330,10 +335,10 @@
         "src/host/room.ts": "c2517058a75a98a2de8bcf944d65f22517305f47e92cb02f64df866114858a4a",
         "src/host/selection-control.ts": "a4758724ac15b068f070e95b166994a888e5af21726a6163cf3b0f809de07a66",
         "src/host/spread.ts": "28901b092a580945625e78e4ec4a3af0c80891bfccf6f3ad9ce5116a4a936b15",
-        "src/host/view-control.ts": "22115edebda4e03764c0dac94e949fbee90bbe218c6f3f20a595acdc88578d3d",
+        "src/host/view-control.ts": "99843018fdb7d0e9e8e70cb83daa5bdc3fa28a207b26ecc528ac9f28f0174187",
         "src/host/wheel-glide.ts": "d1fe92a37e3703e3f134f775f56c1f7cd6afcca705acbc1db236c674015ff87a",
         "src/hulls.ts": "0d083a6b8c4374b8d1a5d1cba2796ed8e00206e9968a489227464bc7000cd2ca",
-        "src/index.ts": "f0098bec04862a7b5e144874c966b9e0c695330eaa6b6d78b49a232082ab405c",
+        "src/index.ts": "84fb001b78a1782c32c4a70cf9f5a896cc5ffe34c47cb3f13f93d51448847699",
         "src/layouts/chains/index.ts": "41030338e4fb324f2bcc929c6a44abef209ec95c3df632298582ea1d5e49e6b5",
         "src/layouts/force/follow.ts": "3952fde1d1a2546477efc5b48f72c2c8749ab8e6d94d2c36c8a902ee4feca485",
         "src/layouts/force/index.ts": "fdd7f66486ff021e95bde1b12b9fef7a75b7465aa6a663f654b4f686f65e652b",
@@ -351,7 +356,7 @@
         "src/legend/index.ts": "a2ee3d323ac0abd3de3329849b3b967aae715211159989e49526aacb3918eefe",
         "src/legend/view.ts": "614ec70ae69b1a15ca670116bbfddd70aa2c049083130a2963e86a7ccb428cb0",
         "src/map/export.ts": "f02e9fac3f65b68c8fde3ddd1d60689042e44cbdd323f39c07e4cf3245344daa",
-        "src/map/index.ts": "f5dcd4959902ac5cc07aece4b80aee1d56dfd7dfc0ffafaae4aedaa688c491c7",
+        "src/map/index.ts": "455c44e18c1ce8a75f343dbb30d9b140c61c5e928ac8a9e425b4f3030f6d4a12",
         "src/map/react.tsx": "e8f8e65a7a551a1e0849bb46228f1892ffd852d54671a0bcb0ddec3ec911b2f3",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
         "src/minimap/index.ts": "f9b900d6cd199e7278859e22e5962114431a7725cacb4395b6052ac95797b317",
@@ -362,7 +367,7 @@
         "src/query/index.ts": "a9db94902b0883c71a3b354d27ee09552405c9057df38f9c1a1eb889d059eb4e",
         "src/react/context.ts": "51df2586df88b3345743f4060f286f909494df64776e7fd9368f37d0b0eb9ef4",
         "src/react/graph.tsx": "0d8e72d0c91b4312ba04d94622a170fdfa9232cbadee9ae25db7594859485052",
-        "src/react/index.tsx": "01bdf912f3b5d889d661ca20b24f25cf0ccd8c615d63564eeba7604901f64e9f",
+        "src/react/index.tsx": "025740653ea092924285494b05d87acca02523af9252c2410e07a2c82be2dd17",
         "src/routing/elbow.ts": "3b9dea08ae2581afedb9b8e13cc99b074d7ad07024c2622103bebe3a987e1a97",
         "src/routing/index.ts": "6cc2e96dfdd89258ec64096c254d66950388762549636541410ed98fa233b23e",
         "src/shapes/anchor.ts": "faa6c99b6e97aefabe7457db463d272fa46924089916ca0410bbaa0bc9bf2e6b",
@@ -380,14 +385,14 @@
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "45d4c45986bcfacc87f477563d1aa67bb7bee8692c6c9ff4b4e083682faf6ac3",
-        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
+        "src/types.ts": "f2ec34716687450216f8eaa7232538a154a129579979438f8d46606912ae8948",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "c2f8b861ce077c624bab57304c0e42c13c472399",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "The registries name the override of a theme token and the missing stylesheet as before; no skill, task or failure mode is added.",
+      "reason": "The registries already name the typing of a definition, FitOptions and view padding, under which the new options fall; no skill, task or failure mode is added.",
       "evidence": [
         "_artifacts/domain_map.yaml",
         "_artifacts/skill_tree.yaml"
@@ -435,7 +440,7 @@
       ]
     },
     "skill:skills/edges/SKILL.md": {
-      "fingerprint": "4f19a4c12b34fdcbbf206286e7836f332a44fac7fdb86874979350968593c974",
+      "fingerprint": "2d2ba5c847618c41f34073f05e9fe00b5063760cde07cdf05207f7b8567b8a96",
       "snapshot": {
         "docs/content/docs/(guide)/bundling.mdx": "b98a693a62698edf35ecda879a7b19e8660318b4027b7aa10c8c62ef164de5d9",
         "docs/content/docs/(guide)/labels.mdx": "0fd5bb10c2152dbd0eedad074350e184463c8eaf10677e3e1a9b2f83a6c6245f",
@@ -454,17 +459,14 @@
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
         "src/routing/elbow.ts": "3b9dea08ae2581afedb9b8e13cc99b074d7ad07024c2622103bebe3a987e1a97",
         "src/routing/index.ts": "6cc2e96dfdd89258ec64096c254d66950388762549636541410ed98fa233b23e",
-        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
+        "src/types.ts": "f2ec34716687450216f8eaa7232538a154a129579979438f8d46606912ae8948",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
-      "outcome": "updated",
-      "reason": "New section on elbowRouting, its entry point, and the mistake of drawing elbows from the wrong end (PR 499).",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
+      "outcome": "no-change",
+      "reason": "src/types.ts gained MarkOf and view.fitLabels (PR 509, 511); neither belongs to this skill, and the options it names are unchanged.",
       "evidence": [
-        "skills/edges/SKILL.md",
-        "src/routing/elbow.ts",
-        "docs/content/docs/(guide)/routing.mdx",
-        "docs/content/docs/api/routing.mdx"
+        "Diff since 1.15.2 read: src/types.ts"
       ]
     },
     "skill:skills/export/SKILL.md": {
@@ -516,7 +518,7 @@
       ]
     },
     "skill:skills/groups/SKILL.md": {
-      "fingerprint": "79f9cda5d39d228685949fcf282ae619ad45a85e075299a33d882c7026cbb7b2",
+      "fingerprint": "7141f04d48b215fc6c209a40f7cf55f3ba61b3804efb422d584c2a982482f472",
       "snapshot": {
         "docs/content/docs/(guide)/groups.mdx": "b375fcb8e297b37af0514a74f6d743035334aba87a3b8151f724f2275031d8de",
         "docs/content/docs/(guide)/transformations.mdx": "240be8bed30b8d456b48aa8ee9cbfb8cd8cd7f65a69fb40536e6a99b137c9725",
@@ -532,26 +534,25 @@
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
         "src/host/folding.ts": "042e1a265c68275ebd482587752decdf4ed85ba75e52e7a2779b1b8f37890068",
-        "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
+        "src/host/graph-instance.ts": "e50b1ff4935b84f0fb92219826dfd86e676b42eda9a5b6c288e38257d106bb71",
         "src/host/picking.ts": "3c2788023c78c7bf1ee64c31b8a8cfcccee95205db8a644537da19dcdd65a298",
         "src/host/room.ts": "c2517058a75a98a2de8bcf944d65f22517305f47e92cb02f64df866114858a4a",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
-        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
+        "src/types.ts": "f2ec34716687450216f8eaa7232538a154a129579979438f8d46606912ae8948"
       },
-      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
-      "outcome": "updated",
-      "reason": "indentedTree joins the layouts that lay out every free node again when a group unfolds (PR 499).",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
+      "outcome": "no-change",
+      "reason": "src/types.ts and src/host/graph-instance.ts gained GraphOf, MarkOf, view.fitLabels and the labels option of a fit (PR 509, 511); the instance members and options this skill names are unchanged. A round group is now framed whole at the end of a layout (PR 513), which the skill never said otherwise.",
       "evidence": [
-        "skills/groups/SKILL.md",
-        "docs/content/docs/(guide)/transformations.mdx"
+        "Diff since 1.15.2 read: src/types.ts, src/host/graph-instance.ts, src/host/framing.ts"
       ]
     },
     "skill:skills/interaction/SKILL.md": {
-      "fingerprint": "4dc1547559163958bc0407a4f6103d10b69ba364f50ac8e25e2320b86330f390",
+      "fingerprint": "1e4175e9045c23654904d992a949b9a0bc6de799cc671cf90ab9f9feb3e3d108",
       "snapshot": {
         "docs/content/docs/(guide)/interaction.mdx": "cef15b83d31eb3b7c227c3767d1914172e4a9ba090e571484c8a8f6074c44a2d",
         "docs/content/docs/(guide)/states.mdx": "e03cf8b445dc4a6fbf9d75b297c206627be92535da4934d6fba9984a106c0a0c",
-        "docs/content/docs/api/define-graph.mdx": "7b8b080699606986af6f1783230dc6989bc1e291ba4dd7bae76eab6ca3f7e29c",
+        "docs/content/docs/api/define-graph.mdx": "617e2c03d8d424edb5a5ca6b0ba7eaefeecc417196f796006d59d8695669bceb",
         "docs/content/docs/api/events.mdx": "c6f28b485a8d1b6f9900b579b57891964914abf72f7ee84cfaee8a99dd99ed67",
         "skills/interaction/SKILL.md": "17de56ac4720fa92a47d7d8b3900ae62700d515a17896486407dbd3e133b5d12",
         "skills/interaction/references/elastic-drag.md": "6c8a6bf396703a396f7e2c2881f93476a0eb21c8ee2f97c5fed5790e057b6415",
@@ -559,29 +560,28 @@
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
         "src/core/lasso.ts": "30064efdc38e378c728b8795c9fa90ad1e6eb4b30c558e22fb082bf037ab120a",
         "src/core/state-names.ts": "9227429acd1fff687819552f5046459b6af200358232158f87ee9ddf3709ca21",
-        "src/define-graph.ts": "54668b05b7a09eb0116ab4a5b281bc8b2163aa823502f446ff025dadcfe7aacd",
+        "src/define-graph.ts": "307bb6132b559cc52b24c88a790e883a94df342bed03c55789f0fb25bdc98861",
         "src/host/drag-follow.ts": "dfea39ab59d67390337edea2b6cf2c77f8bb29f08a08c3f6a3791624f0644ef9",
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
-        "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
+        "src/host/graph-instance.ts": "e50b1ff4935b84f0fb92219826dfd86e676b42eda9a5b6c288e38257d106bb71",
         "src/host/keyboard-input.ts": "a8fe9d8028121e239c792043eee78280ec6292175007998b85ec3310aa50dda1",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
         "src/host/pointer-input.ts": "7fa5db82beece1ecff3ac687950118fcec21721476bf725b025fe07cda0bf848",
         "src/host/selection-control.ts": "a4758724ac15b068f070e95b166994a888e5af21726a6163cf3b0f809de07a66",
         "src/host/wheel-glide.ts": "d1fe92a37e3703e3f134f775f56c1f7cd6afcca705acbc1db236c674015ff87a",
         "src/layouts/force/follow.ts": "3952fde1d1a2546477efc5b48f72c2c8749ab8e6d94d2c36c8a902ee4feca485",
-        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
+        "src/types.ts": "f2ec34716687450216f8eaa7232538a154a129579979438f8d46606912ae8948"
       },
-      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
-      "outcome": "updated",
-      "reason": "indentedTree joins the layouts without follow in the elastic drag reference (PR 499).",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
+      "outcome": "no-change",
+      "reason": "src/types.ts and src/host/graph-instance.ts gained GraphOf, MarkOf, view.fitLabels and the labels option of a fit (PR 509, 511); the instance members and options this skill names are unchanged. defineGraph resolves the interaction options as before; the key 0 follows view.fitLabels like every fit.",
       "evidence": [
-        "skills/interaction/references/elastic-drag.md",
-        "docs/content/docs/api/define-graph.mdx"
+        "Diff since 1.15.2 read: src/define-graph.ts, src/types.ts, src/host/graph-instance.ts, docs/content/docs/api/define-graph.mdx"
       ]
     },
     "skill:skills/layouts/SKILL.md": {
-      "fingerprint": "4f889f5283051a3e2dd8fa9dc54fa413c65e8df115930a3b2629ac6204cc9638",
+      "fingerprint": "97efe0851c5d4be15a610af9cac818efab05899ec151a0f782c3d16feaff8a42",
       "snapshot": {
         "docs/content/docs/(guide)/layout.mdx": "83a5c3d5d82e0d3dcd90773285669cc3394008e037d3999c8fdddbcab1c13e37",
         "docs/content/docs/(guide)/positions.mdx": "976a5f48df285232fb0676ee8eaff0a2e0fd7bb88c7a4f2a37168c157d20e9c9",
@@ -598,9 +598,9 @@
         "skills/layouts/references/trees.md": "6294943688646bb68860da6809684927046140bd2237ee93981a172a767a4b9d",
         "src/core/layout-slots.ts": "fda731a422e2ff5b9798e5212ae907c4c6ca5b4d9d1a5aeb229f49f6362f85ac",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
-        "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
+        "src/host/graph-instance.ts": "e50b1ff4935b84f0fb92219826dfd86e676b42eda9a5b6c288e38257d106bb71",
         "src/host/layout-graph.ts": "9a3e77702d6ae3653ec1fa96d33622349127a3c0cdffb5a23f19b81855483e41",
-        "src/host/layout-session.ts": "e3fa3b34ffd415a2bf00d9dc3bb869b5403df6d43dccb3d3ba26c07e38505342",
+        "src/host/layout-session.ts": "855e3e6391e270f13335ff666048f7c1f70c96b1063ade0ca72a0b37eaba39fd",
         "src/layouts/chains/index.ts": "41030338e4fb324f2bcc929c6a44abef209ec95c3df632298582ea1d5e49e6b5",
         "src/layouts/force/index.ts": "fdd7f66486ff021e95bde1b12b9fef7a75b7465aa6a663f654b4f686f65e652b",
         "src/layouts/geo.ts": "176b8a93119500fea6605c263c77c751f3c9f930ce6da3bef0966c23c30cfd00",
@@ -613,17 +613,17 @@
         "src/layouts/rings.ts": "462a9603139947f60645319eb30eafa639860258238960f33773fa6c8602c2a0",
         "src/layouts/scopes.ts": "8319d8a20465c535dd214414e1f7b8af07c81ee7bb6e101de3b4eb68f058ea97",
         "src/layouts/tree.ts": "380339ba60e5af84b11824ccbc1ee59e89d4b4ec770fae23d6d4aef5a2fc900c",
-        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
+        "src/types.ts": "f2ec34716687450216f8eaa7232538a154a129579979438f8d46606912ae8948"
       },
-      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "The layouts of a run with container.layout now get the items of their edges (PR 503), as the references on layer edges and custom layouts already say without a restriction.",
+      "reason": "The fit of a run takes the labels option of any fit (PR 511) and frames round groups whole (PR 513); the skill does not list the options of a fit, and what it says of fit and autoFit still holds.",
       "evidence": [
-        "Diff since 1.15.0 of docs/content/docs/(guide)/layout.mdx and src/layouts/scopes.ts read against SKILL.md, layer-edges.md, custom-layout.md and group-layouts.md"
+        "Diff since 1.15.2 read: src/host/layout-session.ts, src/host/graph-instance.ts, src/types.ts"
       ]
     },
     "skill:skills/map/SKILL.md": {
-      "fingerprint": "64a77d8bbca85186c680592c750392e24a6ee8c136ef59cff359c2d9f5330c15",
+      "fingerprint": "fe1b50dc13035565397152e4c8ba31f32c4f12c2fd3ea84b90e016cba33e5b00",
       "snapshot": {
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/positions.mdx": "976a5f48df285232fb0676ee8eaff0a2e0fd7bb88c7a4f2a37168c157d20e9c9",
@@ -638,41 +638,39 @@
         "src/host/position-event.ts": "4d1595dac089312fbce0a1997e909049a17da55b3c4865932c3bfef661bd1f80",
         "src/host/spread.ts": "28901b092a580945625e78e4ec4a3af0c80891bfccf6f3ad9ce5116a4a936b15",
         "src/map/export.ts": "f02e9fac3f65b68c8fde3ddd1d60689042e44cbdd323f39c07e4cf3245344daa",
-        "src/map/index.ts": "f5dcd4959902ac5cc07aece4b80aee1d56dfd7dfc0ffafaae4aedaa688c491c7",
+        "src/map/index.ts": "455c44e18c1ce8a75f343dbb30d9b140c61c5e928ac8a9e425b4f3030f6d4a12",
         "src/map/react.tsx": "e8f8e65a7a551a1e0849bb46228f1892ffd852d54671a0bcb0ddec3ec911b2f3",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
+        "src/types.ts": "f2ec34716687450216f8eaa7232538a154a129579979438f8d46606912ae8948",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "The positions page only adds indentedTree to the layouts that move placed nodes when nodes arrive; a layout does nothing on a map, as the skill says.",
+      "reason": "view.fitLabels does nothing on a map, like the rest of the view of the definition, which the skill already leaves to the map.",
       "evidence": [
-        "docs/content/docs/(guide)/positions.mdx",
-        "skills/map/SKILL.md"
+        "Diff since 1.15.2 read: src/map/index.ts, src/types.ts"
       ]
     },
     "skill:skills/multilayer/SKILL.md": {
-      "fingerprint": "6b12827cfa2c280e91ae3f90bb59113aec943de23370479c28c032d65f10c124",
+      "fingerprint": "f96ffd9d949a82df7eb704ce4c62cfd5d9b5e6e0769e27f507d8978bbbde89c1",
       "snapshot": {
         "docs/content/docs/(guide)/multilayer.mdx": "188a4d9a20bf58bee98dfe181f11f42083d5dff19e11b23aa3d6632db450cbca",
         "docs/content/docs/api/support.mdx": "4289ed748764c7ac8ab7a04b7b577def3f58bcf1c13b6e9980d5f6e3c8f7c79e",
         "skills/multilayer/SKILL.md": "8bc874cb09b55de590f6f25326e2c360d6b6990b8fe661e8798c869ee1167b2d",
-        "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
+        "src/host/graph-instance.ts": "e50b1ff4935b84f0fb92219826dfd86e676b42eda9a5b6c288e38257d106bb71",
         "src/support.ts": "447f57be80e2a3915d79cbda6bed07c747ced73d2d754528bbc7a4c97aba3a83",
-        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
+        "src/types.ts": "f2ec34716687450216f8eaa7232538a154a129579979438f8d46606912ae8948"
       },
-      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
+      "reason": "src/types.ts and src/host/graph-instance.ts gained GraphOf, MarkOf, view.fitLabels and the labels option of a fit (PR 509, 511); the instance members and options this skill names are unchanged. A fit of a tilted view leaves the labels option aside.",
       "evidence": [
-        "skills/multilayer/SKILL.md",
-        "src/types.ts"
+        "Diff since 1.15.2 read: src/types.ts, src/host/graph-instance.ts, src/host/view-control.ts"
       ]
     },
     "skill:skills/paths/SKILL.md": {
-      "fingerprint": "5b76ef9702d19e288e1358491749725ea5d7e8260d7f052bd91983398ad0419f",
+      "fingerprint": "290a7910f8ad8c695374b98144bedc916b3e2131b428119944c3c46806d2ca50",
       "snapshot": {
         "docs/content/docs/(guide)/analysis.mdx": "8e84d390ac68131634984e72b75578c3403abcef7630bd20e97eaa64b6abbd8a",
         "docs/content/docs/(guide)/paths.mdx": "79762b1900e766831d6f3945c9c0c53d9155a91f59458ef9cd43099284fd2790",
@@ -684,19 +682,18 @@
         "skills/paths/references/ways-out.md": "3b459b9e28268f3f118e0669b664a2dba94901fc4dd6793f65eb3bd86e257722",
         "src/analysis/index.ts": "b7b2d4a17da449d15cc87ab12b1c25c660aba4472f3320f021be4f88ed6a8ac4",
         "src/paths.ts": "3752269ca343c394695cf0b355230b212653f3c9882a8b87754832b1a489c9d0",
-        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8",
+        "src/types.ts": "f2ec34716687450216f8eaa7232538a154a129579979438f8d46606912ae8948",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "a01743d309b80287d7c2ccf5f7c05321097f6a7d",
-      "outcome": "updated",
-      "reason": "Teaches communities, its options and previous, and that a result answers after destroy (PR 486, 488 and 489).",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
+      "outcome": "no-change",
+      "reason": "src/types.ts gained MarkOf and view.fitLabels (PR 509, 511); neither belongs to this skill, and the options it names are unchanged.",
       "evidence": [
-        "skills/paths/SKILL.md",
-        "skills/paths/references/analysis.md"
+        "Diff since 1.15.2 read: src/types.ts"
       ]
     },
     "skill:skills/styling/SKILL.md": {
-      "fingerprint": "f8859476384d852e99ced557a4f00a2ef1e894ef8cd4a7870308267eee2f6925",
+      "fingerprint": "f6ba3e5a0f83ab753c88c795cb2a956a656ba4f3e02c6b2ce1c914461dd05129",
       "snapshot": {
         "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
         "docs/content/docs/(guide)/labels.mdx": "0fd5bb10c2152dbd0eedad074350e184463c8eaf10677e3e1a9b2f83a6c6245f",
@@ -718,15 +715,13 @@
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
         "src/theme/theme.css": "9da207660e45288ab6c140ac71f2277537a1ce356773f358015a630078627c1c",
         "src/theme/tokens.ts": "9f2fccbd1edade262fdeaabb7944a9bcb66107ff7a3608cf8045b6be68be2827",
-        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
+        "src/types.ts": "f2ec34716687450216f8eaa7232538a154a129579979438f8d46606912ae8948"
       },
-      "head": "c2f8b861ce077c624bab57304c0e42c13c472399",
-      "outcome": "updated",
-      "reason": "The rule on overriding tokens now says that the styles of the page win before or after the import, except in a cascade layer. The other lines on dark, light and forced colors still hold.",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
+      "outcome": "no-change",
+      "reason": "src/types.ts gained MarkOf and view.fitLabels (PR 509, 511); neither belongs to this skill, and the options it names are unchanged. Label placement and sizes are drawn as before.",
       "evidence": [
-        "src/theme/theme.css",
-        "src/theme/theme-css.dom.test.ts",
-        "docs/content/docs/(guide)/theming.mdx"
+        "Diff since 1.15.2 read: src/types.ts, src/webgl/label-layer.ts"
       ]
     },
     "skill:skills/tanstack-db/SKILL.md": {
@@ -769,7 +764,7 @@
       ]
     },
     "skill:skills/time/SKILL.md": {
-      "fingerprint": "387de6c75dda3b26cdb70a2750d6af6f60032080a19dff7d39778a0e81e9403b",
+      "fingerprint": "10b6c5787f29d8d430fc590bc7199d9ba6884bb7a9a21407bca44f28da0d4d81",
       "snapshot": {
         "docs/content/docs/(guide)/time.mdx": "ead73e3680d88fb2b916273454080c5ce4d917a06dbbe5935f847a64d4ffab1d",
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
@@ -783,18 +778,18 @@
         "src/history/index.ts": "9985c809809a3812e94c3a3ccf4f7e762957f2c73a4b6609b93ecd59befbe5a0",
         "src/history/presence.ts": "a7d46e8c3afa1ede44a1c226919fcfc33c8424e67c90436cc0b8a4e418062207",
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
-        "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
-        "src/react/index.tsx": "01bdf912f3b5d889d661ca20b24f25cf0ccd8c615d63564eeba7604901f64e9f",
+        "src/host/graph-instance.ts": "e50b1ff4935b84f0fb92219826dfd86e676b42eda9a5b6c288e38257d106bb71",
+        "src/react/index.tsx": "025740653ea092924285494b05d87acca02523af9252c2410e07a2c82be2dd17",
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
         "src/timeline/index.ts": "080999a96307ef64453daf9d6be4da3e79af430ad5e6fc96132a6d88768f052d",
         "src/timeline/view.ts": "45d4c45986bcfacc87f477563d1aa67bb7bee8692c6c9ff4b4e083682faf6ac3",
-        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
+        "src/types.ts": "f2ec34716687450216f8eaa7232538a154a129579979438f8d46606912ae8948"
       },
-      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "The time bar reads the focused element through a shared helper with the same result (PR 501).",
+      "reason": "src/types.ts and src/host/graph-instance.ts gained GraphOf, MarkOf, view.fitLabels and the labels option of a fit (PR 509, 511); the instance members and options this skill names are unchanged. The React entry only exports one more type.",
       "evidence": [
-        "Diff since 1.15.0 of src/timeline/view.ts"
+        "Diff since 1.15.2 read: src/types.ts, src/host/graph-instance.ts, src/react/index.tsx"
       ]
     },
     "skill:skills/tools/SKILL.md": {
@@ -838,51 +833,51 @@
       ]
     },
     "skill:skills/view/SKILL.md": {
-      "fingerprint": "0b19f9e130f341aca0ed451b56d496f39973a54937c4d4a9af3480ce52b57070",
+      "fingerprint": "f8b8a8c63e2822ef7e9e04dee6c58c38cf97282025254293aca9f050483e55a9",
       "snapshot": {
-        "docs/content/docs/(guide)/view.mdx": "7aafe9c99d9cbcc386f8afce9593080ed7523a85507e9526b146a5b1385ec7fc",
+        "docs/content/docs/(guide)/view.mdx": "6344372a276fade482ec1e30e8dbd44070d769538b8b5dbea722a83ee58b1b3e",
         "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
-        "docs/content/docs/api/define-graph.mdx": "7b8b080699606986af6f1783230dc6989bc1e291ba4dd7bae76eab6ca3f7e29c",
+        "docs/content/docs/api/define-graph.mdx": "617e2c03d8d424edb5a5ca6b0ba7eaefeecc417196f796006d59d8695669bceb",
         "docs/content/docs/api/graph-instance.mdx": "32bce0e1b611ff7009a60607deb3eca8b118719984ef6a0feb061c35b27816e5",
         "docs/content/docs/api/tilt.mdx": "ab2136e48530b81315cb2c2751e19953e41006c66b98695b274fc9eceeb9315b",
         "docs/content/docs/api/zoom-clusters.mdx": "f263c9291cda853e7d3c0bd1499b12a3b72f62d608a5864c8b48eba943d648f7",
-        "skills/view/SKILL.md": "53c2d5b0ca5cc52abd13ed80ef8faa046be6c42ae05d9e55857c00804132ba39",
+        "skills/view/SKILL.md": "9583027fea1fbaf23cdc3bbd65eeb3b805a6c6490de886af92a3148321071e46",
         "skills/view/references/tilt.md": "1a26cb153e23cde2fa9e299eab0eac42961c20855ce774aad2ddd1dcb6e494bb",
         "skills/view/references/zoom-clusters.md": "4dbc37196989606c45d676a60052437fbac211694f71a529d8f1cf31d78054a8",
         "src/clusters/follow.ts": "68a9582ca00a7eb6c73328a4b15f173cdec11d6e592f2de4067974e76108195a",
         "src/clusters/index.ts": "60ecfcbf184828b6c99aae09d1344c5078ccd1ed31bdcbef10fd583db6c5d7f1",
         "src/core/tilt-engine.ts": "32f8ef5e1ab3d7b343f81268ff58d98a383476598cbaef8e6f96893777e1f2fd",
         "src/core/zoom-range.ts": "d4e664d0658c21479c316c256718be6f954448cfb4011967fe412e8d054a6f79",
-        "src/define-graph.ts": "54668b05b7a09eb0116ab4a5b281bc8b2163aa823502f446ff025dadcfe7aacd",
+        "src/define-graph.ts": "307bb6132b559cc52b24c88a790e883a94df342bed03c55789f0fb25bdc98861",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
-        "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
-        "src/host/view-control.ts": "22115edebda4e03764c0dac94e949fbee90bbe218c6f3f20a595acdc88578d3d",
+        "src/host/graph-instance.ts": "e50b1ff4935b84f0fb92219826dfd86e676b42eda9a5b6c288e38257d106bb71",
+        "src/host/view-control.ts": "99843018fdb7d0e9e8e70cb83daa5bdc3fa28a207b26ecc528ac9f28f0174187",
         "src/tilt/gesture.ts": "065d232c2c99967cc561b724b0acbb1ff7faf8411b8ccac042fed85b37451470",
         "src/tilt/index.ts": "71c030e3b4251aafa88be14d63e9764a65366a23d98d78785609d15ceeeb2b4e",
         "src/tilt/options.ts": "20330519400411108c96dde979fcbc6e1c6ea20dec6a7a6ec83874b2cc215b92",
-        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
+        "src/types.ts": "f2ec34716687450216f8eaa7232538a154a129579979438f8d46606912ae8948"
       },
-      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "updated",
-      "reason": "indentedTree joins the layouts named in the zoom clusters reference (PR 499).",
+      "reason": "Names labels on a fit and view.fitLabels, the default, and that neither the definition view nor fitLabels applies on a map (PR 511).",
       "evidence": [
-        "skills/view/references/zoom-clusters.md",
-        "docs/content/docs/api/define-graph.mdx"
+        "skills/view/SKILL.md",
+        "src/host/view-control.ts",
+        "docs/content/docs/(guide)/view.mdx"
       ]
     },
     "source:docs/content/docs/api/index.mdx": {
-      "fingerprint": "94bc55010da69851bfcce456d98e20ae57afca15f1a2ced1f836f6fb9487e70f",
+      "fingerprint": "eeea6a28dd6001d65f65ef3dd808059a6750131e66fadbe8598bc69b881fde68",
       "snapshot": {
-        "docs/content/docs/api/index.mdx": "b69b81ac8490c528a11d88a4e60f7ad8ee169d3ed93180591ab3637bfdfc8b36"
+        "docs/content/docs/api/index.mdx": "fb6d32d385fdad53aedb00921af9c41d7b5f49a78e56ba1a4b98f7eb9ed5cc0b"
       },
-      "head": "89d4f52230bbadb6781ec88613407c4c2d343822",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "The index names the new functions and types, taught in the layouts and edges skills.",
+      "reason": "Lists GraphOf and MarkOf (PR 509), which the react skill covers.",
       "evidence": [
-        "docs/content/docs/api/index.mdx",
-        "skills/layouts/SKILL.md",
-        "skills/edges/SKILL.md"
+        "skills/react/SKILL.md",
+        "docs/content/docs/api/index.mdx"
       ]
     },
     "source:src/core/key-list.ts": {
@@ -972,15 +967,16 @@
       ]
     },
     "source:src/host/mount-graph.ts": {
-      "fingerprint": "b724ca060aaf00791d1515b87bd071fe266e0c26467108921383d539fcc7a3f8",
+      "fingerprint": "f4f76b3b8924bde60adc8c363e15523bfed0f5c3ff5a5efb83c82b0614da9fa4",
       "snapshot": {
-        "src/host/mount-graph.ts": "4f220af80b1dc3b5dac20686d8fc2d1ede0828fa9f623200a8a4d6c0201cab40"
+        "src/host/mount-graph.ts": "9043dbdf49c3ccb44e4763df8bedfd6ec6b24ca689ae3eaeebdec38136eb3801"
       },
-      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "The host reads the focus inside a shadow root; no public behavior changes in a page.",
+      "reason": "Exports the type GraphOf again (PR 509), which the react skill covers.",
       "evidence": [
-        "Diff since 1.15.0 of src/host/mount-graph.ts"
+        "skills/react/SKILL.md",
+        "src/host/mount-graph.ts"
       ]
     },
     "source:src/host/selection-control.ts": {
@@ -997,16 +993,16 @@
       ]
     },
     "source:docs/content/docs/(guide)/upgrading.mdx": {
-      "fingerprint": "1b33572dd66b20817b44faeb84ee7c33c081d9d26334fad915c00be0d236b145",
+      "fingerprint": "0317ed55b9d8723f5c3918e46a8df22b35c9ca9624f90ac358f837259a4acf23",
       "snapshot": {
-        "docs/content/docs/(guide)/upgrading.mdx": "9f6153a54b7c1296ef76e4ff027ea7d4a9ff0684683ae9f2be31c652a56f8e94"
+        "docs/content/docs/(guide)/upgrading.mdx": "911d2a64f5c85b259fd03bf19fe7ce803f8eadddecf93f729872aa7e20b87ed9"
       },
-      "head": "c2f8b861ce077c624bab57304c0e42c13c472399",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "The 1.15.2 section tells how to give a dark value to a token set on the root; the styling skill already says that such a value holds in both themes.",
+      "reason": "Section 1.16.0 on the warning for ignored options (PR 514), which the core skill covers.",
       "evidence": [
-        "docs/content/docs/(guide)/upgrading.mdx",
-        "skills/styling/SKILL.md"
+        "skills/core/SKILL.md",
+        "docs/content/docs/(guide)/upgrading.mdx"
       ]
     },
     "source:src/core/columns.ts": {
@@ -1106,16 +1102,15 @@
       ]
     },
     "source:src/export/svg.ts": {
-      "fingerprint": "42005068f4b508914a67914845f1eb689b8a2f802a7bbdb3948d12936de734e1",
+      "fingerprint": "d74cb8569978924fe9732826dfe8464e46509ce9cbe4636defc2fae56b8e37be",
       "snapshot": {
-        "src/export/svg.ts": "730dce3cc36e7bdeba34c6d0d738e811959bd303ad03597774cdb8b42d545a41"
+        "src/export/svg.ts": "47a49479e660ad68833cb9df2a368bfa24308e58fa9b4684708b875cc93c3230"
       },
-      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "Right-to-left labels are isolated in the SVG; options and results listed in the export skill do not change.",
+      "reason": "Reads the directions of label placements from label-metrics (PR 511); exports are unchanged.",
       "evidence": [
-        "src/export/svg.test.ts",
-        "src/headless/raster.headless.test.ts"
+        "src/export/svg.ts"
       ]
     },
     "source:src/host/state-registry.ts": {
@@ -1239,7 +1234,7 @@
       ]
     },
     "skill:skills/shapes/SKILL.md": {
-      "fingerprint": "bd76f05382cc17f767402cdfb8cdef316fa245129d3bff54c4104b04d741715d",
+      "fingerprint": "a525abe32632da271049976f35c296ea104d8c207bc672404ca27c7ec13e3fdb",
       "snapshot": {
         "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
         "docs/content/docs/(guide)/shapes.mdx": "00113d85975aa2f5b70623bb0de196987c684ea7c2547904d6b3b4ddd8a7ac19",
@@ -1251,21 +1246,20 @@
         "src/core/shape-store.ts": "d40bcad9fd3805557e5ca61c74c21a992dc8192ba3b5856b958f4620b47f1c4c",
         "src/core/width-scale.ts": "50c4c93ce11bc11bc724beb23b6a95ff362c9d5eaa912c8cb1a54686b072deb9",
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
-        "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee",
+        "src/host/graph-instance.ts": "e50b1ff4935b84f0fb92219826dfd86e676b42eda9a5b6c288e38257d106bb71",
         "src/shapes/anchor.ts": "faa6c99b6e97aefabe7457db463d272fa46924089916ca0410bbaa0bc9bf2e6b",
         "src/shapes/index.ts": "b1862eb6735485ce72ddc698ab30f71b1a2518bd62364e8635a9a32b6cab4c09",
         "src/shapes/pick.ts": "edf9bfa400511cbb732c20611552a1a3884d802fce262a787d62e632774e5f49",
         "src/shapes/read.ts": "f8e38144e04dab502752e9ef1e45a8e001ffb81155ddf85c56665c345eabf3c0",
         "src/shapes/subdivide.ts": "b1576a97844313f4ac12eb43304aac3b01b66837f1871d6005fa7329a147f664",
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
-        "src/types.ts": "06b7b2c8d4c0f45f13bf09f48b88fad8ce81814af1e1f13ddfcbdf94e1dce9b8"
+        "src/types.ts": "f2ec34716687450216f8eaa7232538a154a129579979438f8d46606912ae8948"
       },
-      "head": "6b8253ea6e689c5f1a083c2eddc0390f3d65c4cc",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "Only two things changed in the types: the new placed field read by custom layouts, and the comment of relayout (PR 474, 476 and 477). Nothing this skill says depends on them.",
+      "reason": "src/types.ts and src/host/graph-instance.ts gained GraphOf, MarkOf, view.fitLabels and the labels option of a fit (PR 509, 511); the instance members and options this skill names are unchanged. Labels of shapes are left out of a fit, and shapes are framed as before.",
       "evidence": [
-        "skills/shapes/SKILL.md",
-        "src/types.ts"
+        "Diff since 1.15.2 read: src/types.ts, src/host/graph-instance.ts"
       ]
     },
     "source:docs/content/docs/api/meta.json": {
@@ -1415,15 +1409,16 @@
       ]
     },
     "source:src/host/framing.ts": {
-      "fingerprint": "cc766de1096ec196b706e874b4caf5900c97be901bb27c5c6cbb33f90fb9046d",
+      "fingerprint": "d53a349929e68844c28f718557b6c65f25ea4a6862ee074bcf13dafe80db53c2",
       "snapshot": {
-        "src/host/framing.ts": "54b0e08809f899ad39d729eed5da712b2a858c9377cace99cfb6977aa58a7bf5"
+        "src/host/framing.ts": "5f1081559bca6d9e4b274a98cfb45ef9e5296f3760b3a376002ac66140b40052"
       },
-      "head": "176e7eea1a3d882cf444ca9103f0932520df258a",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "Internal: triangle nodes, covered by the styling, export and file-formats skills; followed edges that cross layers straighten while tilted, covered by the edges and view references.",
+      "reason": "Measures unfolded groups where a layout takes them (PR 511, 513); internal, and no skill described the old framing of round groups.",
       "evidence": [
-        "src/host/framing.ts"
+        "src/host/framing.ts",
+        "src/host/fit.dom.test.ts"
       ]
     },
     "source:src/host/inspect.ts": {
@@ -1547,13 +1542,13 @@
       ]
     },
     "source:src/export/labels.ts": {
-      "fingerprint": "1855b42b14c79817645e76d98252291c4d9eba60a68969c78e9ec93eb18e8c8d",
+      "fingerprint": "42bbed24939ac715e2f3516c8c62d06045b70951f7d9caadab19982c4cbb5007",
       "snapshot": {
-        "src/export/labels.ts": "c63fca930d952357921f297d53549737f859b3332a26601d72565c92a01300e8"
+        "src/export/labels.ts": "adec67dfc8e28c11c59e9c442c5e1b9397c2ebab1f607807293421702c82df7c"
       },
-      "head": "176e7eea1a3d882cf444ca9103f0932520df258a",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "Internal: triangle nodes, covered by the styling, export and file-formats skills.",
+      "reason": "The directions of label placements moved to label-metrics (PR 511); exports are unchanged.",
       "evidence": [
         "src/export/labels.ts"
       ]
@@ -1667,15 +1662,15 @@
       ]
     },
     "source:src/webgl/label-layer.ts": {
-      "fingerprint": "2c9339748562548e35e9ffb5875063b0b7ad518460ab6dc38ab2a1d91554b9ad",
+      "fingerprint": "6736d2a5334331957f08b8bec52595736b98a9b02f8b028b9cb8a7c07a9fec69",
       "snapshot": {
-        "src/webgl/label-layer.ts": "3d2c3ce8a64601294a7f11185c731d79d2988a7169522b81aaf27d79f0be2fcb"
+        "src/webgl/label-layer.ts": "a4e8f882ac92cb85c2136f6025c3edfb0baad9cccee78d2074556d43b4ed47ba"
       },
-      "head": "824868a7f01198c4fe1bb43bccf314d510764e0a",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "Scales a stored line when it is wider than the texture; no public behavior changes.",
+      "reason": "Reads the directions of label placements from label-metrics (PR 511); labels are drawn as before.",
       "evidence": [
-        "src/webgl/label-layer.test.ts"
+        "src/webgl/label-layer.ts"
       ]
     },
     "source:src/webgl/label-levels.ts": {
@@ -1704,12 +1699,12 @@
       ]
     },
     "skill:skills/editor/SKILL.md": {
-      "fingerprint": "e0ad7e27a0c775767941591ef4e3aa170e8adb2a5d148976ff829b664f340131",
+      "fingerprint": "641f23496f7ad750c1122f4650a33b396ef6e4c2cbaf2da800bfb2074ad03405",
       "snapshot": {
         "docs/content/docs/(guide)/editing-shapes.mdx": "3954ac9ec863bacec5554ce4b48d87d861aebb26ab8cddded518c465056e6b22",
         "docs/content/docs/api/editor.mdx": "1c33f4136478a085153ad4726cd98f99a87823ba7991e65a670cfbfc9ba89e12",
         "docs/content/docs/api/persist-shapes.mdx": "7a2cc7d740bc1e48ca101cf2355e2e5e98ac971dac408ab2a89ffd8015a43ebc",
-        "docs/content/docs/api/shape-editor.mdx": "d7d684e32140a332799b307b489cdee76666611d2a342cdadd828aad9efaccf4",
+        "docs/content/docs/api/shape-editor.mdx": "76b6604af7f473b0b7c0697a9cdad1fb4daecbc59c1d5cd3b464f5436233cd71",
         "docs/content/docs/api/show-presence.mdx": "0a753e1a58cd450c7c5ffe343661ab7fec58d7634c298caf39bf362eedfa13f4",
         "skills/editor/SKILL.md": "0a314bfd554a36d59870caea69258bf70e8a5486c3c9bac4ac443893e696c72e",
         "skills/editor/references/persistence.md": "3ae4459897d878f67606fee7d3bb6d9be6e1e7da8fc601822d31ed7f69d04f3c",
@@ -1723,11 +1718,11 @@
         "src/editor/react.tsx": "7d3916cb89ee5391773f93687443996cd7bddd1a5a0d36e0e18e7a550cd4a0d2",
         "src/editor/view.ts": "5eb50070ba0d81023e5419c6163dbd19ad9d27b3a1b7ceee82b9f5dcba2de524"
       },
-      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "The label field and the keys now follow the focus inside a shadow root (PR 501); the keys, the focus rule and the text field are as the skill describes.",
+      "reason": "The example of the shape-editor page names the graph with GraphOf (PR 509); the hook, its options and its state are the same.",
       "evidence": [
-        "Diff since 1.15.0 of src/editor/editor.ts and src/editor/view.ts read against the skill"
+        "Diff since 1.15.2 read: docs/content/docs/api/shape-editor.mdx"
       ]
     },
     "source:docs/content/docs/(guide)/index.mdx": {
@@ -2417,7 +2412,7 @@
       ]
     },
     "skill:skills/headless/SKILL.md": {
-      "fingerprint": "d331d144217e77781e750615b1b8fdb94f4ec079034fb0d9706526ed5821174e",
+      "fingerprint": "7519ffc6ca599bf1275db998047679d6e901e482922ab49bd618e1044f669a8b",
       "snapshot": {
         "docs/content/docs/(guide)/server-side-extracts.mdx": "d4234fe4cc4dfa79cea0c5cd3b519fe108b31cdf5ab993fe32e0663f8f82ef63",
         "docs/content/docs/api/create-graph.mdx": "e8a8eb49fb518ab00463b18819f53ec5009c4d6817dc30ba8828518554211367",
@@ -2435,26 +2430,26 @@
         "src/headless/page.ts": "672c7360ed7f77b0a42d430bb0e3c671fdf222aae8023d20927638079ada2f57",
         "src/headless/read-font.ts": "a28bbe20b7fc1625fe14119c30a8d6fde04cde20aeb7c8a4358a04fe05dbc40b",
         "src/headless/text-estimate.ts": "cde24043d2eab930b442fa45ddee6c6eb62738d0b672f8cf0c94695e1476d859",
-        "src/host/graph-core.ts": "3ef596a00c21f38be5b24e8c3d7a7a696e6bc11c25506a8317830661dde10771",
-        "src/host/graph-instance.ts": "895dc4516c5d8079f44cf9cf435ae5f5859edd75fe5616c69cfb1d4e84cee6ee"
+        "src/host/graph-core.ts": "5f5b7dc810296c8fd0b8e325733080d9595dfbb069da08a540f4c209ba9c4969",
+        "src/host/graph-instance.ts": "e50b1ff4935b84f0fb92219826dfd86e676b42eda9a5b6c288e38257d106bb71"
       },
-      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "settled() now applies the spread of the current zoom before it resolves (PR 502); the advice to await it before every export or read of positions is unchanged.",
+      "reason": "A fit without a page can also count labels (PR 511) and frames round groups whole at the end of a layout (PR 513); what the skill says of fit, fitOnResize and text widths still holds.",
       "evidence": [
-        "Diff since 1.15.0 of src/host/graph-core.ts read against the section on settled()"
+        "Diff since 1.15.2 read: src/host/graph-core.ts, src/host/graph-instance.ts"
       ]
     },
     "source:src/core/label-metrics.ts": {
-      "fingerprint": "e9618d0947920e1a7e872a828e61af14be32912af05ccd7e215296818eb54940",
+      "fingerprint": "7b8b455e466564a4b990319e68607b33e46b0f77bf01719d14e3e88066b3bb2e",
       "snapshot": {
-        "src/core/label-metrics.ts": "d957628e2e4de445e6b7817c3eb70e1c12c0d86a8141e5a3b43ad3fbd53110b9"
+        "src/core/label-metrics.ts": "466215f996db0ddcaf9f1cf876bf82035a785536d1f75d3cd5c5405912239673"
       },
-      "head": "f9dad7c5f78a8c7fa46f4a90ff008aeb8a8069eb",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "Internal module changed by the split of the host from its page and the graph without a page (PRs 253 to 264); its public effect is taught by core, export, headless and layouts.",
+      "reason": "Now holds the directions of label placements, moved from two files (PR 511); same values.",
       "evidence": [
-        "Diff of src/core/label-metrics.ts since 0.32.0 read"
+        "src/core/label-metrics.ts"
       ]
     },
     "source:src/core/label-width.ts": {
@@ -2735,13 +2730,13 @@
       ]
     },
     "source:src/resolved-definition.ts": {
-      "fingerprint": "dfdbf13ae359dea1cbf0a39f4e8b6e53de4a9d0b3122e110830028de9890f5d4",
+      "fingerprint": "84ca110b0a95afbe1abb47f4b1b993be2b1ee84a03b9e3bc9945f2edc378f063",
       "snapshot": {
-        "src/resolved-definition.ts": "f49851679974d36fb8f255eef961785e9e487b03c4c62641f38e4b02b39b5a56"
+        "src/resolved-definition.ts": "28a70b67f293f67340b17855d1fa7cb40a4e5a368a7cf50fbc98af194a23387d"
       },
-      "head": "106cb7fdead88d8b3ad88b2e6528ad70eb5c2b4b",
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
       "outcome": "no-change",
-      "reason": "Tilt plumbing (yaw and pitch on View, engine hooks, flat path unchanged); the tilted view is taught in the view skill and references/tilt.md.",
+      "reason": "Holds the resolved view.fitLabels (PR 511); internal type.",
       "evidence": [
         "src/resolved-definition.ts"
       ]
@@ -4088,6 +4083,45 @@
       "reason": "Internal helpers for focus and events in a shadow root, not exported.",
       "evidence": [
         "src/dom/shadow.ts"
+      ]
+    },
+    "source:src/check-options.ts": {
+      "fingerprint": "335a965269d9062326161bb4364d84cb577060d5e6ed6851e1b231da24984be2",
+      "snapshot": {
+        "src/check-options.ts": "32152628d95f912eda2ca5c61cd6f5398a2896ca1ff4b1d99322210fb83c65c1"
+      },
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
+      "outcome": "no-change",
+      "reason": "Loads the names of the known options in development (PR 510); the core skill describes the warning.",
+      "evidence": [
+        "skills/core/SKILL.md",
+        "src/check-options.ts"
+      ]
+    },
+    "source:src/host/label-room.ts": {
+      "fingerprint": "0886b6cd0f0d28d21317ec10da8e5e59517bd69cea9e9bb7112fc21e5b0f75af",
+      "snapshot": {
+        "src/host/label-room.ts": "6fd2c795100379344060b7051274628ccabe06130f3a4a85e7736a8c9ae0d3b8"
+      },
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
+      "outcome": "no-change",
+      "reason": "Finds the zoom that keeps labels inside the padding (PR 511); the view skill describes the option.",
+      "evidence": [
+        "skills/view/SKILL.md",
+        "src/host/label-room.ts"
+      ]
+    },
+    "source:src/known-options.ts": {
+      "fingerprint": "8a80b30a03e5a64a7b1c810fed2ae6bf8a9eaf431d0a845e943b37c7038277c1",
+      "snapshot": {
+        "src/known-options.ts": "dfab871676cac6fd089aae0b528d8831d55538932b08f1303f8413bf05780e12"
+      },
+      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
+      "outcome": "no-change",
+      "reason": "Table of the known options, loaded on demand in development (PR 510, 511); the core skill describes the warning.",
+      "evidence": [
+        "skills/core/SKILL.md",
+        "src/known-options.ts"
       ]
     }
   }
