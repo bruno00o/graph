@@ -124,7 +124,8 @@ export interface GraphLayoutStatus {
 
 /**
  * Read-only TanStack Store of the graph state, written through the methods of the instance. A
- * subscriber that throws stops neither the others nor the graph: its error goes to `reportError`.
+ * subscriber that throws stops neither the others nor the graph: its error goes to `reportError`, or
+ * to `console.error` in Node, Deno and Bun.
  */
 export type GraphStore<S extends string = string, M extends Mark = Mark> = ReadonlyStore<
   GraphState<S, M>
@@ -925,7 +926,8 @@ export interface GraphCore<
   /**
    * Subscribes to an event until the returned function is called or the `signal` of the options
    * aborts, and subscribes nothing once the graph is destroyed. A handler that throws stops neither
-   * the others nor the graph: its error goes to `reportError`.
+   * the others nor the graph: its error goes to `reportError`, or to `console.error` in Node, Deno
+   * and Bun.
    */
   on<K extends GraphEventName>(
     name: K,

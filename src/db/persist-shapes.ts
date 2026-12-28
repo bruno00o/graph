@@ -248,7 +248,9 @@ export function persistShapes<
     const done = (failed: boolean) => {
       carried.delete(transaction)
       for (const [key, writer] of writers) if (writer === transaction) writers.delete(key)
-      if (failed && list.length > 0) link.lose(list)
+      if (list.length === 0) return
+      if (failed) link.lose(list)
+      else link.saved(list)
     }
     transaction.when('settled').then(
       () => done(false),
@@ -261,7 +263,9 @@ export function persistShapes<
       if (release) {
         for (const edit of batch.same) {
           const writer = writers.get(edit.key)
-          if (writer) carried.get(writer)?.push(edit)
+          const list = writer ? carried.get(writer) : undefined
+          if (list) list.push(edit)
+          else link.saved([edit])
         }
       }
       link.answer(batch.same)

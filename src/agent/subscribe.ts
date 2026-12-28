@@ -1,3 +1,4 @@
+import { report } from '../core/report'
 import type { GraphCore } from '../host/graph-instance'
 import { readKey, rounded, timeOut } from './keys'
 import type { AgentChange, AgentChangeType, AgentOrigin } from './types'
@@ -8,14 +9,6 @@ export interface Changes {
   add(listener: (change: AgentChange) => void): () => void
   clear(): void
   during<T>(work: () => Promise<T>): Promise<T>
-}
-
-function report(error: unknown): void {
-  if (typeof reportError === 'function') reportError(error)
-  else
-    setTimeout(() => {
-      throw error
-    })
 }
 
 export function subscriber(graph: GraphCore): Changes {

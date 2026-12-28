@@ -1,4 +1,9 @@
-import { createCollection, debounceStrategy, localOnlyCollectionOptions } from '@tanstack/db'
+import {
+  createCollection,
+  debounceStrategy,
+  localOnlyCollectionOptions,
+  throttleStrategy,
+} from '@tanstack/db'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineGraph } from '../define-graph'
 import { createShapeEditor, type ShapeEditor } from '../editor/editor'
@@ -42,12 +47,13 @@ vi.mock('../webgl/renderer', () => ({
   createSharedRenderer: () => fakeRenderer(),
 }))
 
-function zoneCollection() {
+function zoneCollection(save: () => Promise<void> = async () => {}) {
   return createCollection(
     localOnlyCollectionOptions({
       id: `zones-${serial++}`,
       getKey: (zone: Zone) => zone.id,
       initialData: start,
+      onUpdate: save,
     }),
   )
 }
@@ -393,6 +399,218 @@ describe('persistShapes', () => {
     })
   })
 
+  describe.each([
+    ['the handlers of the collection', false],
+    ['mutationFn', true],
+  ])('when %s keep the writes of a gesture and refuse its release', (_, mutated) => {
+    const box = start[0]?.geometry
+
+    function refusing() {
+      let refused = false
+      const collection = zoneCollection(async () => {
+        if (refused) throw new Error('refused')
+      })
+      const graph = mount(collection)
+      const editor = createShapeEditor(graph)
+      if (mutated) {
+        persistShapes(editor, {
+          collection,
+          live: 0,
+          strategy: throttleStrategy({ wait: 1, leading: true, trailing: true }),
+          mutationFn: vi.fn(async ({ transaction }) => {
+            if (refused) throw new Error('refused')
+            collection.utils.acceptMutations(transaction)
+          }),
+        })
+      } else {
+        persistShapes(editor, { collection, live: 0 })
+      }
+      const lost = lostKeys(editor)
+      const at = (id: string) => collection.get(id)?.geometry
+      const turn = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 8))
+        dom.flushFrames()
+      }
+      const gesture = async (
+        from: readonly [number, number],
+        moves: readonly (readonly [number, number])[],
+        end: readonly [number, number],
+        saved: boolean,
+        alone = true,
+      ) => {
+        const before = lost.length
+        press(graph, from[0], from[1])
+        for (const [x, y] of moves) {
+          await turn()
+          pointer(graph, 'pointermove', x, y)
+        }
+        if (!alone) await turn()
+        refused = !saved
+        pointer(graph, 'pointermove', end[0], end[1])
+        pointer(graph, 'pointerup', end[0], end[1])
+        dom.flushFrames()
+        if (!saved) await vi.waitFor(() => expect(lost.length).toBeGreaterThan(before))
+        await turn()
+        refused = false
+      }
+      const step = async (name: 'undo' | 'redo') => {
+        editor[name]()
+        await turn()
+      }
+      return { collection, graph, editor, at, gesture, step, turn }
+    }
+
+    it.each([
+      ['in a write of its own', true],
+      ['in the last write of the gesture', false],
+    ])(
+      'undoes to before the gesture, and redoes to the last write kept, refused %s',
+      async (_, alone) => {
+        const { graph, editor, at, gesture, step } = refusing()
+        await gesture(
+          [-200, -150],
+          [
+            [-190, -150],
+            [-180, -150],
+          ],
+          [-150, -150],
+          false,
+          alone,
+        )
+        const kept = at('box')
+        expect(kept).not.toEqual(box)
+        expect(kept).not.toMatchObject({ x: -200 })
+        expect(editor.store.state).toMatchObject({ canUndo: true, pending: [] })
+        await step('undo')
+        expect(at('box')).toEqual(box)
+        expect(editor.store.state).toMatchObject({ canUndo: false, canRedo: true })
+        await step('redo')
+        expect(at('box')).toEqual(kept)
+        await step('undo')
+        expect(at('box')).toEqual(box)
+        graph.destroy()
+      },
+    )
+
+    it('keeps the gestures before it in the history', async () => {
+      const { graph, editor, at, gesture, step } = refusing()
+      await gesture([-200, -150], [[-190, -150]], [-180, -150], true)
+      const first = at('box')
+      expect(first).toMatchObject({ x: -230 })
+      await gesture(
+        [-180, -150],
+        [
+          [-170, -150],
+          [-160, -150],
+        ],
+        [-120, -150],
+        false,
+      )
+      await step('undo')
+      expect(at('box')).toEqual(first)
+      expect(editor.store.state.canUndo).toBe(true)
+      await step('undo')
+      expect(at('box')).toEqual(box)
+      graph.destroy()
+    })
+
+    it('takes back several shapes as one', async () => {
+      const { graph, editor, at, gesture, step } = refusing()
+      const tri = at('tri')
+      graph.selection.set({ shapes: ['box', 'tri'] } as never)
+      await gesture(
+        [-200, -150],
+        [
+          [-190, -150],
+          [-180, -150],
+        ],
+        [-150, -150],
+        false,
+      )
+      expect(at('box')).not.toEqual(box)
+      expect(at('tri')).not.toEqual(tri)
+      expect(editor.store.state.canUndo).toBe(true)
+      await step('undo')
+      expect(at('box')).toEqual(box)
+      expect(at('tri')).toEqual(tri)
+      graph.destroy()
+    })
+
+    it('takes back a resize', async () => {
+      const { graph, at, gesture, step } = refusing()
+      graph.selection.set({ shapes: ['box'] } as never)
+      dom.flushFrames()
+      await gesture(
+        [-150, -100],
+        [
+          [-140, -90],
+          [-130, -80],
+        ],
+        [-100, -50],
+        false,
+      )
+      expect(at('box')).toMatchObject({ x: -250, y: -200 })
+      expect(at('box')).not.toEqual(box)
+      await step('undo')
+      expect(at('box')).toEqual(box)
+      graph.destroy()
+    })
+
+    it('leaves the shape alone once someone else has changed it', async () => {
+      const { collection, graph, editor, at, gesture, step, turn } = refusing()
+      const theirs = { x: 0, y: 0, width: 10, height: 10 }
+      await gesture(
+        [-200, -150],
+        [
+          [-190, -150],
+          [-180, -150],
+        ],
+        [-150, -150],
+        false,
+      )
+      collection.update('box', (draft) => {
+        draft.geometry = theirs
+      })
+      await turn()
+      expect(editor.store.state.canUndo).toBe(false)
+      await step('undo')
+      expect(at('box')).toEqual(theirs)
+      graph.destroy()
+    })
+
+    it('offers nothing once the release is saved and someone else writes a step of the gesture', async () => {
+      const { collection, graph, editor, at, turn } = refusing()
+      press(graph, -200, -150)
+      pointer(graph, 'pointermove', -190, -150)
+      await turn()
+      const passed = structuredClone(at('box')) as ShapeGeometry
+      pointer(graph, 'pointermove', -180, -150)
+      pointer(graph, 'pointermove', -150, -150)
+      pointer(graph, 'pointerup', -150, -150)
+      await turn()
+      expect(at('box')).toMatchObject({ x: -200 })
+      expect(editor.store.state.canUndo).toBe(true)
+      collection.update('box', (draft) => {
+        draft.geometry = passed as never
+      })
+      await turn()
+      expect(editor.store.state.canUndo).toBe(false)
+      graph.destroy()
+    })
+
+    it('stays at the start when every write of the gesture is refused', async () => {
+      const { graph, editor, at, gesture, step } = refusing()
+      await gesture([-200, -150], [[-190, -150]], [-180, -150], true)
+      const first = at('box')
+      await gesture([-180, -150], [], [-120, -150], false)
+      expect(at('box')).toEqual(first)
+      expect(editor.store.state.canUndo).toBe(true)
+      await step('undo')
+      expect(at('box')).toEqual(box)
+      graph.destroy()
+    })
+  })
+
   it('writes the outline of a moved shape, and the draft falls when the row comes back', () => {
     const collection = zoneCollection()
     const graph = mount(collection)
@@ -718,6 +936,7 @@ describe('persistShapes', () => {
       watch: () => () => {},
       handOver: () => [],
       answer: () => {},
+      saved: () => {},
       lose: () => {},
     })
     persistShapes(editor, {
