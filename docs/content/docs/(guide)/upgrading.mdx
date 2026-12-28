@@ -11,6 +11,10 @@ Versions before 1.0 may break the API in a minor release. Each change is listed 
 
 A node or an edge with the keyboard focus keeps its own opacity when a state fades it, and does not take the `others` style of `selected` and `hovered`. Before, its ring and its label could fade away with the rest of the graph. An override such as `focused: { nodes: { opacity: 1 } }` is no longer needed. To fade it, set a lower `opacity` on `focused`.
 
+### A list in the options of a layout is compared by its content
+
+`layers({ last: ['a', 'b'] })`, or `rings({ rank: 'group', ranks: ['core', 'edge'] })`, can now be written in a render: the layout runs again only when the keys or the values change. Before, each new array started it again, and the nodes could move. A `useMemo` or a constant that only kept such a list the same is no longer needed. Functions and other objects are still compared by identity. See [When it runs](/docs/layout#when-it-runs).
+
 ## 1.16.0
 
 ### Ignored options are named in development
