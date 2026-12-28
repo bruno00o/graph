@@ -15,6 +15,7 @@ export interface EditorLink {
   watch(watcher: GestureWatcher): () => void
   handOver(): readonly HandedChange[]
   answer(edits: readonly Handed[]): void
+  saved(edits: readonly Handed[]): void
   lose(edits: readonly Handed[]): void
 }
 

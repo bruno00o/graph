@@ -141,7 +141,7 @@ editor.store.subscribe(() => {
 })
 ```
 
-The undo is selective: an edit whose shapes changed since, by another user, by your code or because the data declined it, is skipped and forgotten, so that undo never brings back a state over a change it did not make. The editor remembers 100 edits by default, none with `history: 0`. Changes that do not come from the editor are not in its history: keep your own for them.
+The undo is selective: an edit whose shapes changed since, by another user, by your code or because the data declined it, is skipped and forgotten, so that undo never brings back a state over a change it did not make. A gesture written while it runs, with `live` in [`persistShapes`](/docs/api/persist-shapes), stays in the history when only its release is refused: the shape rests at the last write kept, and undo takes it back to before the gesture. The editor remembers 100 edits by default, none with `history: 0`. Changes that do not come from the editor are not in its history: keep your own for them.
 
 ## Writing edits back
 

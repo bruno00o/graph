@@ -355,11 +355,14 @@ interface Typing {
   grown: { readonly text: string; readonly zoom: number; readonly outline: Outline } | null
 }
 
+type Versions = readonly (() => Outline)[]
+
 interface Step {
   readonly key: Key
   readonly mark: string | undefined
   readonly before: Snapshot | null
   readonly after: Snapshot | null
+  versions?: Versions | null
 }
 
 interface Proposal {
@@ -376,6 +379,8 @@ interface Written {
   readonly mark: string | undefined
   readonly datum: unknown
   readonly versions: (() => Outline)[]
+  readonly by: Gesture
+  readonly fresh: number
   outline: Outline
   seen: Outline | null
   own: boolean
@@ -628,6 +633,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
   const entries = new Map<Key, Entry>()
   const pending = new Map<Key, Pending>()
   const written = new Map<Key, Written>()
+  const stepOf = new WeakMap<Handed, Step>()
   const timers = new Set<ReturnType<typeof setTimeout>>()
   const watchers = new Set<GestureWatcher>()
   let gesture: Gesture | null = null
@@ -1011,7 +1017,19 @@ export function createShapeEditor<S extends string, M extends Mark>(
     if (ordered && step.before.text !== step.after.text && current.text !== target.text) {
       return false
     }
-    return sameOutline(current.outline, target.outline)
+    if (sameOutline(current.outline, target.outline)) return true
+    return side === 'after' && showsVersion(step, current.outline)
+  }
+
+  function showsVersion({ before, versions }: Step, outline: Outline): boolean {
+    if (!versions || !before || sameOutline(before.outline, outline)) return false
+    return versions.some((version) => sameOutline(version(), outline))
+  }
+
+  function asShown(step: Step): Step {
+    if (!step.versions || !step.after) return step
+    const outline = snapshotOf(step.key)?.outline ?? step.after.outline
+    return { ...step, after: { ...step.after, outline }, versions: null }
   }
 
   function prune(stack: Step[][], side: 'before' | 'after'): boolean {
@@ -1339,7 +1357,12 @@ export function createShapeEditor<S extends string, M extends Mark>(
     graph.selection.set({ ...current, shapes: shapes.filter((other) => other !== key) })
   }
 
-  function propose(changes: readonly Proposed[]): void {
+  function versionsOf(key: Key, released: Gesture | null): Versions | null {
+    const known = released ? written.get(key) : undefined
+    return known && known.by === released ? known.versions.slice(0, known.fresh) : null
+  }
+
+  function propose(changes: readonly Proposed[], released: Gesture | null = null): void {
     const proposals: Proposal[] = []
     for (const [key, outline, shift = null] of changes) {
       const entry = entryOf(key)
@@ -1356,7 +1379,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
         order: after?.order,
         pin: entry.pin,
         look: null,
-        step: { key, mark: mark.name, before, after },
+        step: { key, mark: mark.name, before, after, versions: versionsOf(key, released) },
         shift,
       })
     }
@@ -1366,8 +1389,9 @@ export function createShapeEditor<S extends string, M extends Mark>(
   function submit(proposals: readonly Proposal[], record: boolean): void {
     if (proposals.length === 0 || destroyed || paused) return
     const batch = ++batches
-    for (const { edit, outline, order, pin, look, shift = null } of proposals) {
+    for (const { edit, outline, order, pin, look, step, shift = null } of proposals) {
       pending.set(edit.key, { edit, outline, batch, order, pin, look, shift })
+      if (step.versions) stepOf.set(edit, step)
       const known = written.get(edit.key)
       if (known && outline && !gesture?.keys.includes(edit.key)) known.outline = outline
     }
@@ -1703,7 +1727,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
       publish()
       return
     }
-    const steps = undoStack.pop()
+    const steps = undoStack.pop()?.map(asShown)
     if (!steps) return
     redoStack.push(steps)
     restore(steps, 'before')
@@ -2108,6 +2132,8 @@ export function createShapeEditor<S extends string, M extends Mark>(
         mark: mark.name,
         datum,
         versions,
+        by: current,
+        fresh: known?.by === current ? known.fresh + 1 : 1,
         outline: before.outline,
         seen: null,
         own: false,
@@ -2438,6 +2464,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
                 : null
               return [key, translateOutline(base, current.dx, current.dy), shift]
             }),
+            current,
           )
           return false
         }
@@ -2454,15 +2481,16 @@ export function createShapeEditor<S extends string, M extends Mark>(
         if (current.remove && !current.started) {
           active = null
           const next = removeVertex(current.current, current.part, current.index)
-          if (next !== current.current) propose([[current.key, next]])
+          if (next !== current.current) propose([[current.key, next]], current)
           else changed()
           return false
         }
-        if (current.started || current.inserted) propose([[current.key, current.current]])
-        else changed()
+        if (current.started || current.inserted) {
+          propose([[current.key, current.current]], current)
+        } else changed()
         return false
       }
-      if (current.started) propose([...current.current])
+      if (current.started) propose([...current.current], current)
       else changed()
       return false
     },
@@ -2840,6 +2868,12 @@ export function createShapeEditor<S extends string, M extends Mark>(
     handOver,
     answer(edits) {
       if (settle(edits)) changed()
+    },
+    saved(edits) {
+      for (const edit of edits) {
+        const step = stepOf.get(edit)
+        if (step) step.versions = null
+      }
     },
     lose(edits) {
       if (destroyed || edits.length === 0) return
