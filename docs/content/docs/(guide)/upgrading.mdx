@@ -5,6 +5,12 @@ description: What changes in your code from one version to the next.
 
 Versions before 1.0 may break the API in a minor release. Each change is listed here with what to do, and [Versioning](/docs/versioning) says what 1.0 promises. The full list of changes is in the [changelog](https://github.com/bruno00o/graph/blob/main/CHANGELOG.md).
 
+## 1.16.2
+
+### A broken handler no longer stops Node
+
+Without a page, in Node, Deno and Bun, an error thrown by an event handler, by a subscriber of a store or by a callback such as `onSelectionChange`, and the failure of an edge bundling or routing, are now written with `console.error`, like the error of a layout. Before, they stopped the process as an uncaught error. A server that listened to `uncaughtException` to hear of them should catch them in its handlers instead. Nothing changes in a page.
+
 ## 1.16.1
 
 ### The focused element no longer fades
