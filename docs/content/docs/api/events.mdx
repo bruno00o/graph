@@ -130,7 +130,7 @@ At the end of a layout run, `positionchange` fires before `layoutend`. Nodes tha
 
 ## Errors in handlers
 
-Handlers run one after the other, as the listeners of a DOM element do. A handler that throws stops neither the next handlers of the event nor the graph: a click still selects, a layout run still settles and the frame is still drawn. Its error goes to [`reportError`](https://developer.mozilla.org/docs/Web/API/Window/reportError), which reports it as an uncaught error, with an `error` event on `window` and a line in the console. Where `reportError` is missing, the error is thrown again from a timer, once the graph is done.
+Handlers run one after the other, as the listeners of a DOM element do. A handler that throws stops neither the next handlers of the event nor the graph: a click still selects, a layout run still settles and the frame is still drawn. Its error goes to [`reportError`](https://developer.mozilla.org/docs/Web/API/Window/reportError), which reports it as an uncaught error, with an `error` event on `window` and a line in the console. Where `reportError` is missing, the error is thrown again from a timer, once the graph is done. Without a page, in Node, Deno and Bun, it is written with `console.error` instead, so that a broken handler never stops a server.
 
 The same rule holds for the subscribers of `graph.store`, of the [legend](/docs/api/legend) store and of the [timeline](/docs/api/timeline) store, and for the callbacks of the controlled modes: `onSelectionChange`, `onFoldChange`, `onViewChange`, `onTimeChange` and `onLayerChange`.
 
