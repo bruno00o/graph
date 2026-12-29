@@ -125,6 +125,7 @@ Result: an SVG 1,600 pixels wide framed on the whole graph, and the PNG resvg dr
 - The work runs on the calling thread, in slices of 50 ms between which the event loop runs. The slicing never changes the result.
 - Nothing is animated: a `duration` on `view.set`, `view.fit`, `layout.run` or `positions.set` ends at once.
 - Once the graph is destroyed, `settled()` rejects with the reason of `signal`.
+- An error in an event handler, a store subscriber, a layout, an edge bundling or an edge routing is written with `console.error`: it does not stop the process, and `settled()` still resolves. Catch the rejections of an `async` handler yourself.
 
 ```ts
 import { defineGraph, nodes } from '@bruno00o/graph'

@@ -208,7 +208,7 @@ createShapeEditor(graph, {
 - `editor.duplicate()` (Cmd or Ctrl and D) proposes copies as `'add'` edits whose `datum` is the copied item, and selects them.
 - `editor.raise()` and `editor.lower()` propose `'change'` edits with a new `order`, which the mark must read with its `order` option. `canRaise` and `canLower` in the store grey the buttons.
 - `editor.remove(keys?)` proposes to remove shapes, the selected ones by default.
-- `editor.undo()` and `redo()` (Cmd or Ctrl and Z, with Shift, or Ctrl and Y) propose the edits that take back or make again a whole batch; `canUndo` and `canRedo` drive buttons. A batch whose shapes changed since, by someone else or by your code, is skipped and forgotten. Undoing a removal proposes an `'add'` with the same key and the removed item in `datum`. `history` keeps 100 batches.
+- `editor.undo()` and `redo()` (Cmd or Ctrl and Z, with Shift, or Ctrl and Y) propose the edits that take back or make again a whole batch; `canUndo` and `canRedo` drive buttons. A batch whose shapes changed since, by someone else or by your code, or that the data refused, is skipped and forgotten. Undoing a removal proposes an `'add'` with the same key and the removed item in `datum`. `history` keeps 100 batches.
 - `editor.cancel()` cancels the gesture, the drawing and the text being typed.
 
 ### Type text into shapes
