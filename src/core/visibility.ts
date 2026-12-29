@@ -121,6 +121,19 @@ export function nodeOpacity(nodes: Shown, index: number, sight: Sight): number {
   return nodeHidden(nodes, index, sight) ? 0 : ownOpacity(nodes, index, sight)
 }
 
+export function nodeKept(nodes: Shown, index: number, sight: Sight): boolean {
+  return !nodeHidden(nodes, index, sight) && nodes.time.shown(index, sight.time)
+}
+
+export function edgeKept(nodes: Shown, edges: ShownEdges, index: number, sight: Sight): boolean {
+  return (
+    !edgeHidden(edges, index, sight) &&
+    edges.time.shown(index, sight.time) &&
+    nodeKept(nodes, edges.source[index] ?? 0, sight) &&
+    nodeKept(nodes, edges.target[index] ?? 0, sight)
+  )
+}
+
 export function edgeOwnShown(edges: Shown, index: number, sight: Sight): boolean {
   return !edgeHidden(edges, index, sight) && ownShown(edges, index, sight)
 }

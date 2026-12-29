@@ -71,6 +71,8 @@ export interface StateMasks {
   readonly nodeMask: Uint32Array
   readonly edgeMask: Uint32Array
   readonly shapeMask: Uint32Array
+  readonly nodeMaskVersion: number
+  readonly edgeMaskVersion: number
   halfMask(index: number, end: EdgeEnd): number
 }
 

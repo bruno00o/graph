@@ -296,6 +296,54 @@ On the main thread, the same computations took one task of 0.75 s at 100,000 nod
 
 After one node moved, the graph reads again only the groups and merged edges that change, and the nodes whose `minZoom` changes. See the [groups by zoom with forces](/examples/clusters-and-forces) example.
 
+### Hidden nodes
+
+By default, a group counts every node of the marks it follows, those that a filter hides included: its `count` and its place then differ from what people see up close. With `filtered: true`, the groups hold only the nodes that the states with [`hide`](/docs/states), the layers and the time window leave:
+
+```ts
+import { defineGraph, mountGraph, nodes } from '@bruno00o/graph'
+import { createZoomClusters } from '@bruno00o/graph/clusters'
+
+type Item = { id: string; x: number; y: number; kind: string }
+
+declare const items: Item[]
+declare const container: HTMLElement
+
+const clusters = createZoomClusters<Item>({ radius: 60, filtered: true })
+
+const graph = mountGraph(container, {
+  ariaLabel: 'Filtered nodes grouped by zoom',
+  definition: defineGraph({
+    marks: [
+      nodes(clusters.nodes, {
+        name: 'groups',
+        x: 'x',
+        y: 'y',
+        units: 'screen',
+        label: { text: (group) => String(group.count), placement: 'center' },
+        minZoom: (group) => group.minZoom,
+        maxZoom: (group) => group.maxZoom,
+      }),
+      nodes(items, { name: 'items', x: 'x', y: 'y', minZoom: clusters.minZoom }),
+    ],
+    states: { off: { hide: true } },
+    layout: null,
+  }),
+})
+
+clusters.follow(graph, { nodes: 'items' })
+
+function showOnly(kind: string): void {
+  const off = items.filter((item) => item.kind !== kind)
+  graph.states.set('off', { nodes: off.map((item) => item.id) })
+}
+```
+
+- The groups are computed again at the next rest after the hidden nodes or edges change. A node shown again is drawn alone until then. While the time window moves at every frame, as during playback, the groups can wait until it stops.
+- The hidden nodes stay in the layout, so nothing moves when a filter changes. Dropping a group leaves them where they are, except those of its unfolded stacks.
+- A stack of `groups()` weighs its nodes left, but its own `count` still tells all its nodes. A folded stack whose nodes are all hidden joins no group, though the graph still draws it: put its key, `graph.groups.keyOf(mark, value)`, in the state too.
+- A state whose `others` have `hide` hides the groups as well, since their keys are not in the state. Hide the unwanted nodes with a state of their own instead, as above.
+
 ### Stacks of `groups()`
 
 Nodes at one place often go into a stack made by [`groups()`](/docs/api/groups), folded until people open it. Name the mark of the stacks with the mark of the nodes in `follow`, and give `clusters.minZoom` to both:

@@ -113,6 +113,7 @@ function definitionOf(clusters: FollowedZoomClusters<Item>, items: Item[], links
       }),
       nodes(items, { name: 'items', x: 'x', y: 'y', minZoom: clusters.minZoom }),
     ],
+    states: { off: { hide: true } },
     layout: null,
   })
 }
@@ -126,6 +127,7 @@ function stackedOf(clusters: FollowedZoomClusters<Item>, items: Item[], links: L
       groups(items, { by: 'site', name: 'sites', min: 2, minZoom: clusters.minZoom }),
       nodes(items, { name: 'items', x: 'x', y: 'y', minZoom: clusters.minZoom }),
     ],
+    states: { off: { hide: true } },
     layout: null,
   })
 }
@@ -256,7 +258,7 @@ async function scenario(open: Open, seed: number, size?: number): Promise<string
   return seen
 }
 
-async function stackedScenario(open: Open, seed: number): Promise<string[]> {
+async function stackedScenario(open: Open, seed: number, filtered = false): Promise<string[]> {
   const next = random(seed)
   const count = 60 + Math.floor(next() * 120)
   const places = Array.from({ length: 12 }, () => ({ x: next() * 1600, y: next() * 1200 }))
@@ -273,7 +275,7 @@ async function stackedScenario(open: Open, seed: number): Promise<string[]> {
     from: `n${Math.floor(next() * count)}`,
     to: `n${Math.floor(next() * count)}`,
   }))
-  const clusters = createZoomClusters<Item>({ radius: 30 + next() * 60 })
+  const clusters = createZoomClusters<Item>({ radius: 30 + next() * 60, filtered })
   const graph = open(stackedOf(clusters, items, links))
   clusters.follow(graph, { nodes: ['items', 'sites'], edges: 'links' })
   const seen: string[] = []
@@ -291,6 +293,10 @@ async function stackedScenario(open: Open, seed: number): Promise<string[]> {
       )
       items.push({ id: `m${step}`, ...places[0], site: 's0' })
       graph.update({ definition: stackedOf(clusters, items, links) })
+    }
+    if (filtered) {
+      const nodes = items.filter(() => next() < 0.3).map((item) => item.id)
+      graph.states.set('off', { nodes, edges: links.filter(() => next() < 0.2).map((l) => l.id) })
     }
     await clusters.settled()
     seen.push(describeState(clusters, items))
@@ -330,6 +336,41 @@ describe('createZoomClusters off the main thread', () => {
       expect(fromWorker).toEqual(inScript)
       expect(withoutWorker).toEqual(inScript)
     }
+  })
+
+  it('gives the same groups without the hidden nodes on every path', async () => {
+    for (let seed = 0; seed < 4; seed++) {
+      FakeWorker.mode = 'answer'
+      const fromWorker = await stackedScenario(page, seed, true)
+      FakeWorker.mode = 'missing'
+      const withoutWorker = await stackedScenario(page, seed, true)
+      const inScript = await stackedScenario(direct, seed, true)
+      expect(inScript).not.toEqual(await stackedScenario(direct, seed))
+      expect(fromWorker).toEqual(inScript)
+      expect(withoutWorker).toEqual(inScript)
+    }
+  })
+
+  it('drops a computation when a state hides nodes during it', async () => {
+    FakeWorker.mode = 'hold'
+    const items: Item[] = Array.from({ length: 30 }, (_, at) => ({ id: `n${at}`, x: at * 9, y: 0 }))
+    const clusters = createZoomClusters<Item>({ filtered: true })
+    const graph = page(definitionOf(clusters, items, []))
+    clusters.follow(graph, { nodes: 'items' })
+    const settled = clusters.settled()
+    for (let tick = 0; tick < 50 && FakeWorker.held.length === 0; tick++) {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    }
+    expect(FakeWorker.held.length).toBe(1)
+    FakeWorker.mode = 'answer'
+    graph.states.set('off' as never, { nodes: ['n0', 'n1'] })
+    for (const reply of FakeWorker.held.splice(0)) reply()
+    expect(current(clusters.nodes).size).toBe(0)
+    await settled
+    await clusters.settled()
+    const counts = [...current(clusters.nodes).values()].map((group) => group.count)
+    expect(Math.max(...counts)).toBe(28)
+    expect(clusters.minZoomOf('n0')).toBeNull()
   })
 
   it('gives the same groups when large changes reach the graph in batches', async () => {
