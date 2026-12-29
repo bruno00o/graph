@@ -7,6 +7,7 @@
 - Groups made once
 - Keep the groups in step with a layout and drags
 - Stacks made by `groups()`
+- Leave hidden nodes out
 - Mistakes
 
 ## Groups made once
@@ -130,6 +131,51 @@ await clusters.settled()
 - An unfolded stack stays one element, at the mean of its members, which take their zoom from `clusters.minZoom` like the stack.
 - Dropping a group moves the members of its unfolded stacks, and its folded stacks as single nodes. The edges toward a folded stack count once.
 
+## Leave hidden nodes out
+
+By default a group counts every node of the marks it follows, those that a filter hides included. With `filtered: true`, `createZoomClusters` holds only what the states with `hide`, the layers and the time window leave: counts, places, members and merged edges.
+
+```ts
+import { defineGraph, mountGraph, nodes } from '@bruno00o/graph'
+import { createZoomClusters } from '@bruno00o/graph/clusters'
+
+type Item = { id: string; x: number; y: number; kind: string }
+declare const items: Item[]
+
+const clusters = createZoomClusters<Item>({ filtered: true })
+
+const graph = mountGraph(document.body, {
+  definition: defineGraph({
+    marks: [
+      nodes(clusters.nodes, {
+        name: 'groups',
+        x: 'x',
+        y: 'y',
+        units: 'screen',
+        label: { text: (group) => String(group.count), placement: 'center' },
+        minZoom: (group) => group.minZoom,
+        maxZoom: (group) => group.maxZoom,
+      }),
+      nodes(items, { name: 'items', x: 'x', y: 'y', minZoom: clusters.minZoom }),
+    ],
+    states: { off: { hide: true } },
+    layout: null,
+  }),
+  ariaLabel: 'Filtered nodes grouped by zoom',
+})
+clusters.follow(graph, { nodes: 'items' })
+
+export function showOnly(kind: string) {
+  const off = items.filter((item) => item.kind !== kind)
+  graph.states.set('off', { nodes: off.map((item) => item.id) })
+}
+```
+
+- The groups are computed again at the next rest after the filter changes: `await clusters.settled()` before reading a count. While the time window plays, they can wait until it stops.
+- Hidden nodes stay in the layout and do not move with a dropped group, except those of its unfolded stacks. `minZoomOf` gives `null` for them.
+- A stack weighs its nodes left, but its own `count` still tells all its nodes. A folded stack whose nodes are all hidden joins no group and is still drawn: put its key, `graph.groups.keyOf(mark, value)`, in the state too.
+- `zoomClusters` knows no graph: pass it the nodes already filtered.
+
 ## Mistakes
 
 ### HIGH Clusters made once and positions that change after
@@ -193,6 +239,10 @@ The groups wait for the graph to rest: right after `layout.run()`, a drag or new
 ### MEDIUM Following the nodes without their stacks
 
 With nodes stacked by `groups()`, `follow(graph, { nodes: 'spots' })` reads only the nodes shown alone, so the stacks show at every zoom. Name both marks, `follow(graph, { nodes: ['spots', 'stacks'] })`, and give `clusters.minZoom` to the `minZoom` of both.
+
+### MEDIUM A filter that the groups do not follow
+
+Without `filtered: true`, the groups keep counting the nodes that a `hide` state, a layer or the time window hides, so `count` does not match what shows up close. Filtering by `others: { hide: true }` hides the groups too, since their keys are not members of the state. Set `filtered: true` and put the unwanted nodes in a state with `hide: true`.
 
 ### MEDIUM Groups sized in world units
 

@@ -1250,6 +1250,17 @@ skills:
         source: src/clusters/follow.ts, docs/content/docs/(guide)/zoom.mdx
         priority: MEDIUM
         status: active
+      - mistake: A filter that the groups do not follow
+        mechanism: createZoomClusters counts the hidden nodes unless filtered is true, so counts do not match what shows up close, and a state whose others have hide hides the groups too, since their keys are not members of it.
+        wrong_pattern: |
+          const clusters = createZoomClusters()
+          defineGraph({ marks, states: { only: { others: { hide: true } } } })
+        correct_pattern: |
+          const clusters = createZoomClusters({ filtered: true })
+          defineGraph({ marks, states: { off: { hide: true } } })
+        source: src/clusters/follow.ts, src/clusters/read.ts, docs/content/docs/(guide)/zoom.mdx
+        priority: MEDIUM
+        status: active
       - mistake: Groups sized in world units
         mechanism: The clustering radius is in screen pixels, so groups drawn in world units grow and shrink with the zoom against it.
         wrong_pattern: |
