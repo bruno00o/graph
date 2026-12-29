@@ -333,7 +333,7 @@ graph.states.set('off', { nodes: items.filter((item) => item.weight < 3).map((it
 graph.states.clear('off')
 ```
 
-Use it to filter in the UI. To remove elements from layouts and counts, filter the data array instead. A legend whose `hidden` option names a `hide: true` state filters the graph from the legend (tools skill).
+Use it to filter in the UI. To remove elements from layouts and counts, filter the data array instead. A legend whose `hidden` option names a `hide: true` state filters the graph from the legend (tools skill). Groups made by zoom count hidden nodes unless `createZoomClusters` gets `filtered: true` (view skill).
 
 ### Unfolding, layouts and room
 

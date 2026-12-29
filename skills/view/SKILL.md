@@ -307,7 +307,7 @@ const clusters = zoomClusters(places, { radius: 60 })
 console.log(clusters.nodes.length, clusters.levels, clusters.minZoomOf('a'))
 ```
 
-`zoomClusters` groups the nodes within `radius` screen pixels of each other, one level per zoom doubling, and merges the edges between groups. It returns plain data read once from the positions, to draw with two more marks. When a layout or drags move the nodes, `createZoomClusters` keeps the groups in step. For the marks to write, a click that frames a group, stacks and maps, read [references/zoom-clusters.md](references/zoom-clusters.md).
+`zoomClusters` groups the nodes within `radius` screen pixels of each other, one level per zoom doubling, and merges the edges between groups. It returns plain data read once from the positions, to draw with two more marks. When a layout or drags move the nodes, `createZoomClusters` keeps the groups in step, and its `filtered: true` leaves out the nodes that a filter hides. For the marks to write, a click that frames a group, stacks, filters and maps, read [references/zoom-clusters.md](references/zoom-clusters.md).
 
 ## Common Mistakes
 
