@@ -68,6 +68,7 @@ function mount(): GraphInstance {
             { x: 'x', y: 'y' },
           ),
         ],
+        states: { only: { others: { hide: true } } },
       }),
       ariaLabel: 'graph',
       initialView: { x: 0, y: 0, zoom: 1 },
@@ -133,6 +134,24 @@ describe('the minimap worker', () => {
     expect(worker?.requests).toHaveLength(2)
     worker?.answer()
     expect(shown).toHaveLength(2)
+  })
+
+  it('draws again when one more node joins a state that hides the others', () => {
+    const graph = mount()
+    mountMinimap(graph, { width: 100, height: 60 })
+    vi.runOnlyPendingTimers()
+    const [worker] = workers
+    const drawnNodes = () => {
+      worker?.answer()
+      dom.flushFrames()
+      vi.runOnlyPendingTimers()
+      const alive = worker?.requests.at(-1)?.nodes?.alive
+      return ['a', 'b'].filter((_, index) => alive?.[index] === 1)
+    }
+    graph.states.set('only' as never, { nodes: ['a'] })
+    expect(drawnNodes()).toEqual(['a'])
+    graph.states.add('only' as never, { nodes: ['b'] })
+    expect(drawnNodes()).toEqual(['a', 'b'])
   })
 
   it('draws on the page with a new canvas when the worker fails', () => {

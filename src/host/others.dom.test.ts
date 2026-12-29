@@ -104,6 +104,18 @@ describe('the others of a state', () => {
     expect(internalsOf(graph, 'test').sight().hide).toBeNull()
   })
 
+  it('drops the focus of a node that leaves a state hiding the others', () => {
+    const graph = mount({ only: { others: { hide: true } } })
+    graph.states.set('only', { nodes: ['a', 'b'] })
+    graph.focus.set({ kind: 'node', key: 'b' })
+    dom.flushFrames()
+    expect(graph.focus.get()?.key).toBe('b')
+    graph.states.remove('only', { nodes: ['b'] })
+    dom.flushFrames()
+    expect(graph.isShown({ kind: 'node', key: 'b' })).toBe(false)
+    expect(graph.focus.get()).toBeNull()
+  })
+
   it('lets a state of edges hide the nodes outside it', () => {
     const graph = mount({ route: { others: { hide: true } } })
     graph.states.set('route', { edges: ['ab'] })
