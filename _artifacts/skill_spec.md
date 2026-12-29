@@ -356,7 +356,7 @@ Failure mode inventory:
 
 | Skill       | Mistakes | HIGH | Notes                                                                                                                               |
 | ----------- | -------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| view        | 24       | 5    | `fit` with a list, uncontrolled `update({ view })`, unanswered controlled view, stale `zoomClusters`, a layout that sees the groups |
+| view        | 25       | 5    | `fit` with a list, uncontrolled `update({ view })`, unanswered controlled view, stale `zoomClusters`, a layout that sees the groups |
 | interaction | 13       | 2    | lasso needs two options, unanswered controlled selection, per-node drag, elastic drag without `follow`                              |
 | map         | 16       | 3    | layout on a map, teardown order, view options on a map graph, snapshots, `spread`, Tailwind v4 utilities                            |
 | time        | 19       | 5    | string times, exclusive ends, an empty list of periods, a history built in render                                                   |
@@ -554,6 +554,10 @@ Lists in the options of a layout compare by content. Failure mode removed: `layo
 ### Errors without a page and a refused release
 
 Without a page, the error of a handler, of a store subscriber, of a bundling or of a routing goes to `console.error` and no longer stops the process. A live gesture whose release is refused stays in the undo history. Sentences changed: `interaction` (a handler that throws), `headless` (one bullet on `settled()`), `editor` and `editor/references/persistence.md` (`live`, undo). No failure mode and no reference added.
+
+### Groups by zoom that leave hidden nodes out
+
+`createZoomClusters` takes `filtered`, which leaves out the nodes and edges that a `hide` state, a layer or the time window hides. Failure mode added: `view` (one, 24 to 25: a filter that the groups do not follow). `view` gained a section and a mistake in `references/zoom-clusters.md` and one clause in its entry point; `groups` gained one sentence where it presents `hide`. No reference added.
 
 ## Coverage and batch history
 
