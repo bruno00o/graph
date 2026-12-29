@@ -2873,6 +2873,7 @@ export function createShapeEditor<S extends string, M extends Mark>(
       for (const edit of edits) {
         const step = stepOf.get(edit)
         if (step) step.versions = null
+        followWritten(edit.key)
       }
     },
     lose(edits) {

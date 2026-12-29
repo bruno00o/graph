@@ -598,6 +598,35 @@ describe('persistShapes', () => {
       graph.destroy()
     })
 
+    it.each([
+      ['on its way', false],
+      ['saved', true],
+    ])(
+      'offers nothing after a write of someone else when the last position was already %s at the release',
+      async (_, saved) => {
+        const { collection, graph, editor, at, turn } = refusing()
+        press(graph, -200, -150)
+        pointer(graph, 'pointermove', -190, -150)
+        await vi.waitFor(() => expect(at('box')).toMatchObject({ x: -240 }))
+        const passed = structuredClone(at('box')) as ShapeGeometry
+        pointer(graph, 'pointermove', -150, -150)
+        await vi.waitFor(() => expect(at('box')).toMatchObject({ x: -200 }), { interval: 1 })
+        if (saved) await turn()
+        pointer(graph, 'pointerup', -150, -150)
+        await turn()
+        expect(editor.store.state).toMatchObject({ canUndo: true, pending: [] })
+        collection.update('box', (draft) => {
+          draft.geometry = passed as never
+        })
+        await turn()
+        expect(editor.store.state.canUndo).toBe(false)
+        editor.undo()
+        await turn()
+        expect(at('box')).toEqual(passed)
+        graph.destroy()
+      },
+    )
+
     it('stays at the start when every write of the gesture is refused', async () => {
       const { graph, editor, at, gesture, step } = refusing()
       await gesture([-200, -150], [[-190, -150]], [-180, -150], true)
