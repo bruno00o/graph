@@ -190,7 +190,7 @@ When events fire:
 - `dragstart`, `drag` and `dragend` carry `keys`, every moved node: the whole selection when the dragged node is selected, the nodes inside a dragged group, the hidden members of a dragged folded group (and its key only when its data places it).
 - `positionchange` reports the positions, with `origin` `'drag'`, `'api'`, `'layout'` or `'agent'`; on a map it also carries `geo`, the same nodes in degrees.
 
-A handler that throws stops neither the other handlers nor the click: its error goes to `reportError`. A handler may destroy the graph. Pass a `signal` to remove handlers together, and give `graph.signal`, which aborts when the graph is destroyed, to listeners you add elsewhere.
+A handler that throws stops neither the other handlers nor the click: its error goes to `reportError`, or `console.error` without a page (Node, Deno and Bun). A handler may destroy the graph. Pass a `signal` to remove handlers together, and give `graph.signal`, which aborts when the graph is destroyed, to listeners you add elsewhere.
 
 ### Drag nodes, and pin some
 
