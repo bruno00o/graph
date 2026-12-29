@@ -551,6 +551,10 @@ Every skill was rewritten for the agent that reads it: one rule per bullet, the 
 
 Lists in the options of a layout compare by content. Failure mode removed: `layouts` (one, 21 to 20: a `ranks` array made again on every render, now false). Sentences changed: `layouts` (when a layout runs again), `layouts/references/group-layouts.md`, `layouts/references/custom-layout.md`, `interaction` and `interaction/references/keyboard.md` (the focused element stays visible when a state fades the rest). No reference added.
 
+### Errors without a page and a refused release
+
+Without a page, the error of a handler, of a store subscriber, of a bundling or of a routing goes to `console.error` and no longer stops the process. A live gesture whose release is refused stays in the undo history. Sentences changed: `interaction` (a handler that throws), `headless` (one bullet on `settled()`), `editor` and `editor/references/persistence.md` (`live`, undo). No failure mode and no reference added.
+
 ## Coverage and batch history
 
 - 0.22.0, foundation: Intent 0.5.6 set up (single package, records in `_artifacts/`), CI workflow, packaging, consumer docs page `agent-skills`, full plan of eighteen skills, and the `core` and `react` skills written from `src/` and the docs at commit 651f9b7. Both skills pass `intent validate` with typechecked examples, including four `expect-error` fences. Fresh consumer and discovery checks are recorded in the review state evidence. Before merge, the pull request gate moved to validation only, with the source review before each release.
