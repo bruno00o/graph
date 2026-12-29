@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.17.0](https://github.com/bruno00o/graph/compare/1.16.2...1.17.0) (2026-12-29)
+
+
+### Features
+
+* leave hidden nodes out of the zoom clusters that follow a graph ([#528](https://github.com/bruno00o/graph/issues/528)) ([a264afa](https://github.com/bruno00o/graph/commit/a264afa846ae80594d03a2c24d569ceae8730db3))
+
+
+### Bug Fixes
+
+* keep groups unfolded when they are unfolded right after the graph is made ([#530](https://github.com/bruno00o/graph/issues/530)) ([c874054](https://github.com/bruno00o/graph/commit/c8740548bbfaa45489b6feba6c033ff5b4efafe2))
+* stop offering an undo that would erase a move made by someone else ([#532](https://github.com/bruno00o/graph/issues/532)) ([2051853](https://github.com/bruno00o/graph/commit/2051853a570da8966fdbedb351e9d4d710c25d46))
+* update the minimap and the focus when a state that hides the others changes members ([#531](https://github.com/bruno00o/graph/issues/531)) ([0b3005a](https://github.com/bruno00o/graph/commit/0b3005a774a409e35d0b38360e1cdbfc37a2b2ee))
+
 ## [1.16.2](https://github.com/bruno00o/graph/compare/1.16.1...1.16.2) (2026-12-29)
 
 
