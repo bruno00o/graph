@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net'
 import { join, resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
@@ -8,6 +9,8 @@ import { fumadocsMdx } from 'fumadocs-mdx/vite'
 import { defineConfig, type Plugin } from 'vite'
 import { imagetools } from 'vite-imagetools'
 import { graphAgent } from '../src/agent/vite.ts'
+
+setDefaultAutoSelectFamilyAttemptTimeout(5000)
 
 const library = resolve(import.meta.dirname, '../src')
 const { DOCS_BASE: requestedBase = '/' } = process.env
