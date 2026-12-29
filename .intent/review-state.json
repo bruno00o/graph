@@ -74,10 +74,10 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "aa3bce6dbbe98b9c22e77cb00da7fd58099cd09e059df32057fc44ef1d8c614d",
+      "fingerprint": "4d17a4b4c38d94a43d4accbc0bf144aa471b26ef03f698fa4b59a10812cdfdd4",
       "snapshot": {
-        "_artifacts/domain_map.yaml": "500a07002fd4b2450b53a6065f714fde597badfda84aced7d0ee67aef2187662",
-        "_artifacts/skill_spec.md": "1c622ee3ceb1cc48ac2ad509de7713a9b74ed3b68382e793eb0a10a52ee2c8f3",
+        "_artifacts/domain_map.yaml": "ec80212793a9ecf6d5eb11a4d9d2f1a70f01ac6a3c4fdef8b5196f106c13e84f",
+        "_artifacts/skill_spec.md": "239c4bc897e1202fea17e1aae0cb154cf45872089333c9f6000f2dd6eafa9073",
         "_artifacts/skill_tree.yaml": "f02f62d81a00e234a2ea35bb195f9233ed05f5773fe72d9c731339a3f913d2d5",
         "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
         "docs/content/docs/(guide)/analysis.mdx": "8e84d390ac68131634984e72b75578c3403abcef7630bd20e97eaa64b6abbd8a",
@@ -120,7 +120,7 @@
         "docs/content/docs/(guide)/typescript.mdx": "a3846173cf7a56b73081b5247031898a542486c398d3ea533747f687b9cde78f",
         "docs/content/docs/(guide)/vanilla.mdx": "7624f5a34109de6f5ce32cdc15a4eb1cba7417afd4e3d21cf49799d69e236d19",
         "docs/content/docs/(guide)/view.mdx": "6344372a276fade482ec1e30e8dbd44070d769538b8b5dbea722a83ee58b1b3e",
-        "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
+        "docs/content/docs/(guide)/zoom.mdx": "b2b433a3411aa5e9daadfd74ae94d99b5d725cf8d8d7e0e2975d41faa09d00a7",
         "docs/content/docs/api/agent-vite.mdx": "64d6d8be4e368f5c9e665da4dce3016bec4b1a6e69c934869d7515be92c1ea48",
         "docs/content/docs/api/agent.mdx": "e2c5a3be01ee25e3e95cba869d26ba1313be46fa745b5ffb405f486c00647480",
         "docs/content/docs/api/analysis.mdx": "7a0850f9fee348689cdfa50f786316d109f3a25087ce5b3039dac87e5d3d251b",
@@ -168,7 +168,7 @@
         "docs/content/docs/api/timeline.mdx": "e04baa0986452ae1a50bb96e68c7e9da1f8a7287f16d3cab1bf420b0de8717fb",
         "docs/content/docs/api/use-hover-preview.mdx": "da7c09cdf0df4f7a62ee3b30eeecab382ccf17bd07162763fe52c7bbb1ddb92d",
         "docs/content/docs/api/ways.mdx": "6595764c437c42484f922f45b0c401168c28d063f11a67f053322c5717647c36",
-        "docs/content/docs/api/zoom-clusters.mdx": "f263c9291cda853e7d3c0bd1499b12a3b72f62d608a5864c8b48eba943d648f7",
+        "docs/content/docs/api/zoom-clusters.mdx": "d4b2a162a215ad654cda221c8aea9ac2178fed25725060a88d6ba1c00257fe39",
         "skills/agent/SKILL.md": "cf6d9ab959b7ebec4c4c551bd7cb7f7c524ed3b6570a492d7f317362881567ca",
         "skills/core/SKILL.md": "eb0403d74184be7ec99256207ba04267f9a77c18b7acf0918995c6f9899993f4",
         "skills/core/references/live-data.md": "9c3aa8d8b80089cba899bf1e02b973d73e09043de1bfe991e42839c76666d7cd",
@@ -188,7 +188,7 @@
         "skills/file-formats/SKILL.md": "baf35d4e54d5741d1d662570f8483c3cf0439836061a112bba020700339528d2",
         "skills/file-formats/references/csv-and-dot.md": "a907ef8330ae089ccbc23aa248a5c00c922122bca55da21d30707df5f7583b84",
         "skills/file-formats/references/writing.md": "ab36e83797fb73b249957cd892730ff312b155df3cde2779aa857f29f1e2c29b",
-        "skills/groups/SKILL.md": "27c4c88f527887e7cf840f1a81fe7ca4bcb383592fe2e1b5866b8fa40b1c368b",
+        "skills/groups/SKILL.md": "5a467ee6eec6441c34e719ce29753768a680446d792aeb43f3ef9f92e0ced65d",
         "skills/groups/references/group-room.md": "0415864eaa9abdb89c730d74db5b4d37216a2aea13723b5b7934e719e66c3da1",
         "skills/groups/references/open-merges.md": "905927d5500585f18aa7f64073620cca110126a91ffb8db22ead6554415c58e0",
         "skills/groups/references/two-way-lines.md": "1cd873a885adfee05ebb6dd9a54c1994d4c152e8480817776cf14f96bf1a2c33",
@@ -233,9 +233,9 @@
         "skills/tools/references/hulls.md": "28cb0e80319f6ec7831a6b2243f756690826e3b6816372e7df76ff737cfae679",
         "skills/tools/references/legend-entries.md": "837fbf08deeedac4f01b2d8be28e8e081064ab62c45338b3efc84fd80c53ef68",
         "skills/tools/references/previews.md": "3b628b2aedfd36e0108105c03db66966bb2db6f77e4a71be74ebd056c1a2d2fc",
-        "skills/view/SKILL.md": "9583027fea1fbaf23cdc3bbd65eeb3b805a6c6490de886af92a3148321071e46",
+        "skills/view/SKILL.md": "8392ec39e9efa6f7331b1e75db0a7fd4b0cae83d76ae4df16f94c5da4dc4df8a",
         "skills/view/references/tilt.md": "1a26cb153e23cde2fa9e299eab0eac42961c20855ce774aad2ddd1dcb6e494bb",
-        "skills/view/references/zoom-clusters.md": "4dbc37196989606c45d676a60052437fbac211694f71a529d8f1cf31d78054a8",
+        "skills/view/references/zoom-clusters.md": "7557be45c8848298b3b33c280aad17a0340da8e0521ad416ee028812c92b256a",
         "src/agent/act.ts": "ade8054a4e2cddd54b9d9d7c7693467288e6b5ae4837fffe7cdfef8a994ba451",
         "src/agent/agent.ts": "679656ad864884ff43b26d3f448dc203200b10066f9834cf3cef70d5090a34cf",
         "src/agent/cli.ts": "60879463b64d136642b66b439c872a6873c8cf63c208b255f2862b173dadad21",
@@ -248,7 +248,7 @@
         "src/analysis/index.ts": "b7b2d4a17da449d15cc87ab12b1c25c660aba4472f3320f021be4f88ed6a8ac4",
         "src/bundling/density.ts": "607e5b3d0bc8e84719501ee527969d5d9cbd933d59f20895689bd73f6d97ee9a",
         "src/bundling/index.ts": "271cc7d9daa6b057b7aeeac9877d8e073b5e6513f801e306f964a03d2cec6ffd",
-        "src/clusters/follow.ts": "68a9582ca00a7eb6c73328a4b15f173cdec11d6e592f2de4067974e76108195a",
+        "src/clusters/follow.ts": "d9b8c76a737676aa94d9da957e24188b9d02dfab83d1d1b9df7b2b423b5fa57d",
         "src/clusters/index.ts": "60ecfcbf184828b6c99aae09d1344c5078ccd1ed31bdcbef10fd583db6c5d7f1",
         "src/core/badges.ts": "ec6e9893337e85c2cfc55a8d9464c030651454841b43fa4d54a8f37ae8bebfec",
         "src/core/chain.ts": "9175d51bc02d550ee54b0fbf68f041e0f50e327302269170efb57bcd5065d0fe",
@@ -284,7 +284,7 @@
         "src/devtools/index.ts": "3d9e3657b1c8b4badaf7e87d7fb1ad7957704a026623287e30d017565a9619cc",
         "src/devtools/react.tsx": "015b341e7b502b5942a8b1c5f5c83fe2c87b46f234dcf332e5367f72e2de4cfa",
         "src/editor/draw.ts": "a22f89beef72156dd3d25dea462a60bb2c3e72a9557067ca2a15e75c1aa3eaeb",
-        "src/editor/editor.ts": "7ab42877ec2980903b3ca8ca91364e0582865d3973c9a3860afb877cbc429a3a",
+        "src/editor/editor.ts": "461e8261934cd4f22e10a167187004a771526d0a128510a8032e410314d1ac5a",
         "src/editor/edits.ts": "439204c5d900bd464c3f4b2af7455c49c2042b27c3194c4c51857fee5c942138",
         "src/editor/index.ts": "c01bcb3f845d604122efd3e0396473e4eb5e1e7adb9d107f57f1fca5c3109f65",
         "src/editor/react.tsx": "7d3916cb89ee5391773f93687443996cd7bddd1a5a0d36e0e18e7a550cd4a0d2",
@@ -318,7 +318,7 @@
         "src/host/drag-follow.ts": "dfea39ab59d67390337edea2b6cf2c77f8bb29f08a08c3f6a3791624f0644ef9",
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
-        "src/host/folding.ts": "042e1a265c68275ebd482587752decdf4ed85ba75e52e7a2779b1b8f37890068",
+        "src/host/folding.ts": "cadb68035df08b7ee66b05b6272872d583e9bd17e07940b8e48185ed9c995d5e",
         "src/host/follow.ts": "23a09d976cf1b4f0dd6cb6bc5692cc76a3f569c2e31e88b7cde29276657cb1fc",
         "src/host/graph-core.ts": "5f5b7dc810296c8fd0b8e325733080d9595dfbb069da08a540f4c209ba9c4969",
         "src/host/graph-instance.ts": "473836c7d892c058ee8f6ed9d0b296677627ba7ea60b670fcfb3361a750ccddf",
@@ -363,7 +363,7 @@
         "src/paths.ts": "3752269ca343c394695cf0b355230b212653f3c9882a8b87754832b1a489c9d0",
         "src/preview/hover.ts": "0327d962d96cc5ccd1dd7e303f308953322ebfade200a5cccf1226ff0608ecc5",
         "src/preview/react.tsx": "7fba0dd6e38477125fb5a9d1366c547e21dfa17cae469858f16122599e17b7c3",
-        "src/preview/subgraph.ts": "3d8653070c603daf6d45c3bc2d1f96a5933855f1cc3e15163988ea9396340cbd",
+        "src/preview/subgraph.ts": "f47e6ea5d53305e84aa81191fbafbf9d9cb56a7ab9a98c21df0608bc12ff25a4",
         "src/query/index.ts": "a9db94902b0883c71a3b354d27ee09552405c9057df38f9c1a1eb889d059eb4e",
         "src/react/context.ts": "51df2586df88b3345743f4060f286f909494df64776e7fd9368f37d0b0eb9ef4",
         "src/react/graph.tsx": "0d8e72d0c91b4312ba04d94622a170fdfa9232cbadee9ae25db7594859485052",
@@ -390,13 +390,13 @@
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "da1015b2b9eb2f9f63cc791d09a32f6cdc325c83",
+      "head": "1dcdf927e6f6ffcf83494ce7d1fe0b3073f40a40",
       "outcome": "updated",
-      "reason": "A section of skill_spec.md names the sentences that changed for the errors without a page and for a refused release; no skill, reference or failure mode was added or removed, so domain_map.yaml and skill_tree.yaml stand.",
+      "reason": "One failure mode of view added in domain_map.yaml and counted in skill_spec.md, whose new section names the sentences that changed; no skill or reference was added, so skill_tree.yaml stands.",
       "evidence": [
-        "_artifacts/skill_spec.md",
         "_artifacts/domain_map.yaml",
-        "_artifacts/skill_tree.yaml"
+        "_artifacts/skill_spec.md",
+        "pnpm exec intent maintainer sync has nothing to synchronize"
       ]
     },
     "source:docs/content/docs/(guide)/agent-skills.mdx": {
@@ -520,12 +520,12 @@
       ]
     },
     "skill:skills/groups/SKILL.md": {
-      "fingerprint": "58020e4220a47916540d7b761867631d437bc49f26093ccd92590377aa91fec5",
+      "fingerprint": "7c1c5c6f9de3c06761e04dbd6712a5aa65a2fe9f9b5b216c56412eebfaa9ec47",
       "snapshot": {
         "docs/content/docs/(guide)/groups.mdx": "b375fcb8e297b37af0514a74f6d743035334aba87a3b8151f724f2275031d8de",
         "docs/content/docs/(guide)/transformations.mdx": "240be8bed30b8d456b48aa8ee9cbfb8cd8cd7f65a69fb40536e6a99b137c9725",
         "docs/content/docs/api/groups.mdx": "da811fbd3e93e3d2fc4705bb607bf2a3cba4e246d10b2c8b9d8369ce0a79f5c6",
-        "skills/groups/SKILL.md": "27c4c88f527887e7cf840f1a81fe7ca4bcb383592fe2e1b5866b8fa40b1c368b",
+        "skills/groups/SKILL.md": "5a467ee6eec6441c34e719ce29753768a680446d792aeb43f3ef9f92e0ced65d",
         "skills/groups/references/group-room.md": "0415864eaa9abdb89c730d74db5b4d37216a2aea13723b5b7934e719e66c3da1",
         "skills/groups/references/open-merges.md": "905927d5500585f18aa7f64073620cca110126a91ffb8db22ead6554415c58e0",
         "skills/groups/references/two-way-lines.md": "1cd873a885adfee05ebb6dd9a54c1994d4c152e8480817776cf14f96bf1a2c33",
@@ -535,19 +535,20 @@
         "src/core/projection.ts": "f981a8235a5ffeb15abf92ea7c95b842cd4bff63a7f076115d9df78dc9bc65ec",
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
-        "src/host/folding.ts": "042e1a265c68275ebd482587752decdf4ed85ba75e52e7a2779b1b8f37890068",
+        "src/host/folding.ts": "cadb68035df08b7ee66b05b6272872d583e9bd17e07940b8e48185ed9c995d5e",
         "src/host/graph-instance.ts": "473836c7d892c058ee8f6ed9d0b296677627ba7ea60b670fcfb3361a750ccddf",
         "src/host/picking.ts": "3c2788023c78c7bf1ee64c31b8a8cfcccee95205db8a644537da19dcdd65a298",
         "src/host/room.ts": "c2517058a75a98a2de8bcf944d65f22517305f47e92cb02f64df866114858a4a",
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
         "src/types.ts": "c18ac4befffcc87c6e35b59f3a126d42a010dedb75eb3ecf327452ef7ca3fcaa"
       },
-      "head": "da1015b2b9eb2f9f63cc791d09a32f6cdc325c83",
-      "outcome": "no-change",
-      "reason": "src/host/graph-instance.ts only changed two sentences of JSDoc, on where the error of a store subscriber or of an event handler goes without a page (PR 522); no type changed and this skill does not state it.",
+      "head": "1dcdf927e6f6ffcf83494ce7d1fe0b3073f40a40",
+      "outcome": "updated",
+      "reason": "Says that groups made by zoom count hidden nodes unless createZoomClusters gets filtered: true (PR 528). src/host/folding.ts only makes unfold, toggle and set hold when called right after the graph is made (PR 530), which the skill already takes for granted.",
       "evidence": [
-        "Diff since 1.16.1 read: src/host/graph-instance.ts",
-        "skills/groups/SKILL.md"
+        "src/clusters/follow.ts",
+        "src/host/folding.ts",
+        "src/host/fold-before-read.headless.test.ts"
       ]
     },
     "skill:skills/interaction/SKILL.md": {
@@ -800,7 +801,7 @@
       ]
     },
     "skill:skills/tools/SKILL.md": {
-      "fingerprint": "c34c6bd095856344048d2097e9ca901d1b462f412870d1ad36c8a34fcd2eb762",
+      "fingerprint": "f869fc8743237d3403666f2c4f085c75d53f47acab43b3ba6e12fec1d8b4d248",
       "snapshot": {
         "docs/content/docs/(guide)/devtools.mdx": "a5b5fda977b664a437482af9c59e62691f6a7321bdbdcbf271f0b45888bbe900",
         "docs/content/docs/(guide)/drawing-layers.mdx": "bd972c6ae70efe7a279b9d1af7edccfda418ff5f3dc39d7d38c2327d5b081b11",
@@ -829,29 +830,31 @@
         "src/minimap/index.ts": "f9b900d6cd199e7278859e22e5962114431a7725cacb4395b6052ac95797b317",
         "src/preview/hover.ts": "0327d962d96cc5ccd1dd7e303f308953322ebfade200a5cccf1226ff0608ecc5",
         "src/preview/react.tsx": "7fba0dd6e38477125fb5a9d1366c547e21dfa17cae469858f16122599e17b7c3",
-        "src/preview/subgraph.ts": "3d8653070c603daf6d45c3bc2d1f96a5933855f1cc3e15163988ea9396340cbd",
+        "src/preview/subgraph.ts": "f47e6ea5d53305e84aa81191fbafbf9d9cb56a7ab9a98c21df0608bc12ff25a4",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "b88e2187bc173d64e2f65d555523cadfa56cce6b",
+      "head": "1dcdf927e6f6ffcf83494ce7d1fe0b3073f40a40",
       "outcome": "no-change",
-      "reason": "The preview and the legend now work in a shadow root (PR 501); what opens and closes a preview is as references/previews.md describes.",
+      "reason": "The class that reads what is hidden by key moved from src/preview/subgraph.ts to src/host/key-visibility.ts, shared with the groups by zoom (PR 528); subgraphOf and its filtered option behave the same.",
       "evidence": [
-        "Diff since 1.15.0 of src/legend/view.ts and src/preview/hover.ts read against references/previews.md"
+        "src/preview/subgraph.ts",
+        "src/host/key-visibility.ts",
+        "the tests of src/preview"
       ]
     },
     "skill:skills/view/SKILL.md": {
-      "fingerprint": "b216d9d0502c43721554ff8a416b0b6b1d616ecedf7c6601a613d260a0fa7d64",
+      "fingerprint": "4b775c15f2a0f9bc2275a34e33020aed32a5b55c755a58a0dbd813f19576516e",
       "snapshot": {
         "docs/content/docs/(guide)/view.mdx": "6344372a276fade482ec1e30e8dbd44070d769538b8b5dbea722a83ee58b1b3e",
-        "docs/content/docs/(guide)/zoom.mdx": "5efaab088dfdddca23b19824ce2e425037684365ca23786da7996481164f72db",
+        "docs/content/docs/(guide)/zoom.mdx": "b2b433a3411aa5e9daadfd74ae94d99b5d725cf8d8d7e0e2975d41faa09d00a7",
         "docs/content/docs/api/define-graph.mdx": "617e2c03d8d424edb5a5ca6b0ba7eaefeecc417196f796006d59d8695669bceb",
         "docs/content/docs/api/graph-instance.mdx": "32bce0e1b611ff7009a60607deb3eca8b118719984ef6a0feb061c35b27816e5",
         "docs/content/docs/api/tilt.mdx": "ab2136e48530b81315cb2c2751e19953e41006c66b98695b274fc9eceeb9315b",
-        "docs/content/docs/api/zoom-clusters.mdx": "f263c9291cda853e7d3c0bd1499b12a3b72f62d608a5864c8b48eba943d648f7",
-        "skills/view/SKILL.md": "9583027fea1fbaf23cdc3bbd65eeb3b805a6c6490de886af92a3148321071e46",
+        "docs/content/docs/api/zoom-clusters.mdx": "d4b2a162a215ad654cda221c8aea9ac2178fed25725060a88d6ba1c00257fe39",
+        "skills/view/SKILL.md": "8392ec39e9efa6f7331b1e75db0a7fd4b0cae83d76ae4df16f94c5da4dc4df8a",
         "skills/view/references/tilt.md": "1a26cb153e23cde2fa9e299eab0eac42961c20855ce774aad2ddd1dcb6e494bb",
-        "skills/view/references/zoom-clusters.md": "4dbc37196989606c45d676a60052437fbac211694f71a529d8f1cf31d78054a8",
-        "src/clusters/follow.ts": "68a9582ca00a7eb6c73328a4b15f173cdec11d6e592f2de4067974e76108195a",
+        "skills/view/references/zoom-clusters.md": "7557be45c8848298b3b33c280aad17a0340da8e0521ad416ee028812c92b256a",
+        "src/clusters/follow.ts": "d9b8c76a737676aa94d9da957e24188b9d02dfab83d1d1b9df7b2b423b5fa57d",
         "src/clusters/index.ts": "60ecfcbf184828b6c99aae09d1344c5078ccd1ed31bdcbef10fd583db6c5d7f1",
         "src/core/tilt-engine.ts": "32f8ef5e1ab3d7b343f81268ff58d98a383476598cbaef8e6f96893777e1f2fd",
         "src/core/zoom-range.ts": "d4e664d0658c21479c316c256718be6f954448cfb4011967fe412e8d054a6f79",
@@ -865,12 +868,16 @@
         "src/tilt/options.ts": "20330519400411108c96dde979fcbc6e1c6ea20dec6a7a6ec83874b2cc215b92",
         "src/types.ts": "c18ac4befffcc87c6e35b59f3a126d42a010dedb75eb3ecf327452ef7ca3fcaa"
       },
-      "head": "da1015b2b9eb2f9f63cc791d09a32f6cdc325c83",
-      "outcome": "no-change",
-      "reason": "src/host/graph-instance.ts only changed two sentences of JSDoc, on where the error of a store subscriber or of an event handler goes without a page (PR 522); no type changed and this skill does not state it.",
+      "head": "1dcdf927e6f6ffcf83494ce7d1fe0b3073f40a40",
+      "outcome": "updated",
+      "reason": "The option filtered of createZoomClusters (PR 528): a section with a typed example and a common mistake in references/zoom-clusters.md, one clause in the skill.",
       "evidence": [
-        "Diff since 1.16.1 read: src/host/graph-instance.ts",
-        "skills/view/SKILL.md"
+        "src/clusters/follow.ts",
+        "src/clusters/read.ts",
+        "src/clusters/filtered.headless.test.ts",
+        "src/clusters/filtered.dom.test.ts",
+        "docs/content/docs/(guide)/zoom.mdx",
+        "docs/content/docs/api/zoom-clusters.mdx"
       ]
     },
     "source:docs/content/docs/api/index.mdx": {
@@ -1074,28 +1081,31 @@
       ]
     },
     "source:src/core/state-buffers.ts": {
-      "fingerprint": "8119077ee7216bd3439fc4ee5ef021ecbdf59c902964d17538bbda299671c223",
+      "fingerprint": "efee01d20f1b17392241ad08be275b59858dd5683b359b4f328a533bd47eddd3",
       "snapshot": {
-        "src/core/state-buffers.ts": "2a6f02785e45b7e3b138e7384b3d8dd47fa5f9131fc79100ec7b25cbdc34b079"
+        "src/core/state-buffers.ts": "019e046f6ff1df489215a7996575a0d6171d4ff29cb9ac106729dd2e78c6e3d7"
       },
-      "head": "555a1fa40dee63b1d631cd7a8c234257adaa0a57",
+      "head": "1dcdf927e6f6ffcf83494ce7d1fe0b3073f40a40",
       "outcome": "no-change",
-      "reason": "Leaves the focused element out of the others of selected and hovered (PR 517); the interaction skill describes it.",
+      "reason": "Internal state masks: the hide filter gets a new serial for each member of a state that hides the others, so the minimap and the focus follow (PR 531); the interaction skill already states what others with hide does.",
       "evidence": [
-        "skills/interaction/SKILL.md",
-        "src/core/state-buffers.ts"
+        "src/core/state-buffers.ts",
+        "src/core/state-buffers.test.ts",
+        "src/host/others.dom.test.ts",
+        "src/minimap/worker-channel.dom.test.ts"
       ]
     },
     "source:src/core/visibility.ts": {
-      "fingerprint": "0aeae5674eb09780040a9473bfe843c8ecb17bba36511273973e373e5881f14b",
+      "fingerprint": "1bb9bd673986e9cb5fea89a50dd69411fc1e3fcb45d0432ebf1f1fda82470195",
       "snapshot": {
-        "src/core/visibility.ts": "8bbbcf8a113c909ceb790af25c1c6b2685f7550f8b9867cff20bc264d22a439f"
+        "src/core/visibility.ts": "1d6a87d8812f9dc95c6f67b12dad26b18486f13a3c08a569550a263144a9683c"
       },
-      "head": "ce4e77ddc158139baeb6c0e7b00a5a7b21d5c407",
+      "head": "1dcdf927e6f6ffcf83494ce7d1fe0b3073f40a40",
       "outcome": "no-change",
-      "reason": "Core internals of PRs 170, 172 or 174 (shape visibility, label levels, pin lookup); the behavior is in the shapes skill.",
+      "reason": "Internal tests of what is hidden, with two more functions for the groups by zoom (PR 528); the view skill states the behavior.",
       "evidence": [
-        "Diff of src/core/visibility.ts since 0.25.0 read in PRs 170, 172 and 174"
+        "src/core/visibility.ts",
+        "src/clusters/filtered.headless.test.ts"
       ]
     },
     "source:src/export/look.ts": {
@@ -1711,7 +1721,7 @@
       ]
     },
     "skill:skills/editor/SKILL.md": {
-      "fingerprint": "4f86f02fc7919ae210890863a89758867d93d9d6c5b7f1f9d2b073c04fb04b0f",
+      "fingerprint": "7c06e9ba917a38ff30e18a7f531c202a2b624856482d73913a69fc392b6ffc4e",
       "snapshot": {
         "docs/content/docs/(guide)/editing-shapes.mdx": "0199d05853dbeb8da50003c4b72a2cbccccc907bef86bf3918b49d780a26fcd9",
         "docs/content/docs/api/editor.mdx": "1c33f4136478a085153ad4726cd98f99a87823ba7991e65a670cfbfc9ba89e12",
@@ -1724,21 +1734,20 @@
         "src/db/persist-shapes.ts": "09e4ef9cbfbd1ede24663b6754f6b86ae67d3a72a222a3c5fefd93b90cfef611",
         "src/db/presence.ts": "e726689de3741651670086cc9f965b41ca8ff48c967552261920fc16302a7a58",
         "src/editor/draw.ts": "a22f89beef72156dd3d25dea462a60bb2c3e72a9557067ca2a15e75c1aa3eaeb",
-        "src/editor/editor.ts": "7ab42877ec2980903b3ca8ca91364e0582865d3973c9a3860afb877cbc429a3a",
+        "src/editor/editor.ts": "461e8261934cd4f22e10a167187004a771526d0a128510a8032e410314d1ac5a",
         "src/editor/edits.ts": "439204c5d900bd464c3f4b2af7455c49c2042b27c3194c4c51857fee5c942138",
         "src/editor/index.ts": "c01bcb3f845d604122efd3e0396473e4eb5e1e7adb9d107f57f1fca5c3109f65",
         "src/editor/react.tsx": "7d3916cb89ee5391773f93687443996cd7bddd1a5a0d36e0e18e7a550cd4a0d2",
         "src/editor/view.ts": "5eb50070ba0d81023e5419c6163dbd19ad9d27b3a1b7ceee82b9f5dcba2de524"
       },
-      "head": "da1015b2b9eb2f9f63cc791d09a32f6cdc325c83",
-      "outcome": "updated",
-      "reason": "Says that a live gesture whose release is refused rests at the last write kept and still undoes to before the gesture (PR 523), in the persistence reference, and that undo skips a batch the data refused, in the skill.",
+      "head": "1dcdf927e6f6ffcf83494ce7d1fe0b3073f40a40",
+      "outcome": "no-change",
+      "reason": "src/editor/editor.ts gained one line: once a release is saved, the editor forgets the positions of the gesture, so undo is no longer offered over a move made by someone else (PR 532). The skill already says that undo skips a batch whose shapes changed since, by someone else included.",
       "evidence": [
+        "src/editor/editor.ts",
+        "src/db/persist-shapes.dom.test.ts",
         "skills/editor/SKILL.md",
-        "skills/editor/references/persistence.md",
-        "docs/content/docs/api/persist-shapes.mdx",
-        "docs/content/docs/(guide)/editing-shapes.mdx",
-        "src/editor/editor.ts"
+        "skills/editor/references/persistence.md"
       ]
     },
     "source:docs/content/docs/(guide)/index.mdx": {
@@ -3221,15 +3230,16 @@
       ]
     },
     "source:src/clusters/read.ts": {
-      "fingerprint": "907eeffdb0169e476873642cdb0f9a2d5d070dce9adb5ce49d61ed1a39bdd353",
+      "fingerprint": "819c5e6f27e30019cacd0fb31ee10f1b706e0e2a9a306d414963a82b1b7143c0",
       "snapshot": {
-        "src/clusters/read.ts": "e184b76f484fce367fea3277778c371156ba07232b99157b2ad15c1e7c6819f4"
+        "src/clusters/read.ts": "25274475c93f944995d404ad0a0806b5f015294d577de44a163cb3609a6f512c"
       },
-      "head": "e968f627bc3786514b60eac7778fda38efea036c",
+      "head": "1dcdf927e6f6ffcf83494ce7d1fe0b3073f40a40",
       "outcome": "no-change",
-      "reason": "Taught where its skill was updated in the same PR (groups, interaction, map, tanstack-db, tools, view), or internal.",
+      "reason": "Internal reader of createZoomClusters: it leaves hidden nodes out with filtered (PR 528) and relies on the serial of the hide filter (PR 531); the view skill states the behavior.",
       "evidence": [
-        "Diff of src/clusters/read.ts since 0.39.0 read"
+        "src/clusters/read.ts",
+        "src/clusters/filtered.headless.test.ts"
       ]
     },
     "source:src/clusters/worker.ts": {
@@ -4169,6 +4179,20 @@
       "reason": "The flow of a focused edge follows the same rule (PR 517); internal.",
       "evidence": [
         "src/host/flows.ts"
+      ]
+    },
+    "source:src/host/key-visibility.ts": {
+      "fingerprint": "3386dec35ab53d6e23a15f469770f34aeb4708b00211d7b9fb96e9ba2fc6b1ca",
+      "snapshot": {
+        "src/host/key-visibility.ts": "ff5951310f100c419c9a9a5be52c0e9f3c9286037426ce8bdf69f7e1f3f22386"
+      },
+      "head": "1dcdf927e6f6ffcf83494ce7d1fe0b3073f40a40",
+      "outcome": "no-change",
+      "reason": "Internal class moved out of src/preview/subgraph.ts (PR 528), shared by subgraphOf and the groups by zoom; the tools and view skills state both.",
+      "evidence": [
+        "src/host/key-visibility.ts",
+        "src/preview/subgraph.ts",
+        "src/clusters/read.ts"
       ]
     }
   }
