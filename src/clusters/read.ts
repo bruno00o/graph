@@ -41,15 +41,13 @@ export function sightKey(internals: GraphInternals, stacks: () => boolean): stri
   const { time, layers, hide } = internals.sight()
   if (time === null && layers === null && hide === null) return ''
   const { nodes, edges } = internals.scene
-  const others = hide !== null && (hide.otherNodes | hide.otherEdges) !== 0
   const window =
     time === null
       ? ''
       : stacks()
         ? time.serial
         : `${nodes.time.step(time)}:${edges.time.step(time)}`
-  const masks = others ? `${hide.masks.nodeMaskVersion}:${hide.masks.edgeMaskVersion}` : ''
-  return `${window},${layers?.serial ?? ''},${hide?.serial ?? ''},${masks}`
+  return `${window},${layers?.serial ?? ''},${hide?.serial ?? ''}`
 }
 
 export type Steps<T> = Generator<undefined, T, unknown>

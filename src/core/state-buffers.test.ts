@@ -152,6 +152,48 @@ describe('StateBuffers', () => {
     expect(states.hide).toBeNull()
   })
 
+  it('gives the hide filter a new serial for each member of a state that hides the others', () => {
+    for (const kind of ['nodes', 'edges', 'shapes'] as const) {
+      const states = new StateBuffers()
+      states.reserve(3, 3, 3)
+      const set = (index: number, mask: number) =>
+        kind === 'nodes'
+          ? states.setNode(index, mask)
+          : kind === 'edges'
+            ? states.setEdge(index, mask)
+            : states.setShape(index, mask)
+      states.setStyle(kind, 3, null, { hide: true })
+      states.setStyle(kind, 4, { opacity: 0.5 })
+      set(0, 1 << 3)
+      const one = states.hide?.serial
+      set(1, 1 << 3)
+      const two = states.hide?.serial
+      expect(two).not.toBe(one)
+      set(1, (1 << 3) | (1 << 4))
+      expect(states.hide?.serial).toBe(two)
+      set(1, 1 << 4)
+      expect(states.hide?.serial).not.toBe(two)
+    }
+  })
+
+  it('gives the hide filter a new serial when one half alone joins such a state', () => {
+    const states = new StateBuffers()
+    states.reserve(2, 2)
+    states.setStyle('edges', 3, null, { hide: true })
+    states.setEdge(0, 1 << 3)
+    states.setEdgeHalves(0, 1 << 3, 0)
+    const one = states.hide?.serial
+    states.setEdgeHalves(0, 1 << 3, 1 << 3)
+    const both = states.hide?.serial
+    expect(both).not.toBe(one)
+    states.clearEdgeHalves(0)
+    expect(states.hide?.serial).toBe(both)
+    states.setEdgeHalves(0, 0, 1 << 3)
+    const other = states.hide?.serial
+    states.clearEdgeHalves(0)
+    expect(states.hide?.serial).not.toBe(other)
+  })
+
   it('marks the always labels of members and of others', () => {
     const states = new StateBuffers()
     states.setStyle('nodes', 6, { label: 'always' }, { label: 'always' })
