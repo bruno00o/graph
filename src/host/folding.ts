@@ -403,13 +403,18 @@ export class FoldControl {
       },
       unfold: (keys) => {
         this.check(keys, 'groups.unfold')
+        prepare()
         if (!keys) return this.ask([])
         const removed = new Set(keys)
         this.ask(this.base().filter((key) => !removed.has(key)))
       },
-      toggle: (key) => this.toggle(key),
+      toggle: (key) => {
+        prepare()
+        this.toggle(key)
+      },
       set: (keys) => {
         this.check(keys, 'groups.set')
+        prepare()
         this.ask(keys)
       },
       parent: (key) => {
