@@ -1,3 +1,4 @@
+import { edgeKept, nodeKept, type Sight } from '../core/visibility'
 import type { GraphInternals } from '../host/internals'
 import type { Key } from '../types'
 
@@ -23,6 +24,12 @@ export interface ReadPlan {
   readonly stacked: Uint8Array
   readonly edgeSlot: number
   readonly stacks: boolean
+  readonly filter: ReadFilter | null
+}
+
+export interface ReadFilter {
+  readonly sight: Sight
+  keeps(key: Key): boolean
 }
 
 export interface GroupReads {
@@ -30,9 +37,25 @@ export interface GroupReads {
   parent(key: Key): Key | undefined
 }
 
+export function sightKey(internals: GraphInternals, stacks: () => boolean): string {
+  const { time, layers, hide } = internals.sight()
+  if (time === null && layers === null && hide === null) return ''
+  const { nodes, edges } = internals.scene
+  const others = hide !== null && (hide.otherNodes | hide.otherEdges) !== 0
+  const window =
+    time === null
+      ? ''
+      : stacks()
+        ? time.serial
+        : `${nodes.time.step(time)}:${edges.time.step(time)}`
+  const masks = others ? `${hide.masks.nodeMaskVersion}:${hide.masks.edgeMaskVersion}` : ''
+  return `${window},${layers?.serial ?? ''},${hide?.serial ?? ''},${masks}`
+}
+
 export type Steps<T> = Generator<undefined, T, unknown>
 
 const chunk = 8192
+const keyChunk = 1024
 
 function* sameNumbers(
   left: Float64Array | Int32Array,
@@ -73,7 +96,8 @@ export function* sameReading(left: Reading, right: Reading): Steps<boolean> {
     (yield* sameNumbers(left.source, right.source)) &&
     (yield* sameNumbers(left.target, right.target)) &&
     (yield* sameKeys(left.ownerKeys, right.ownerKeys)) &&
-    (yield* sameNumbers(left.ownerPoint, right.ownerPoint))
+    (yield* sameNumbers(left.ownerPoint, right.ownerPoint)) &&
+    (yield* sameNumbers(left.innerWeight, right.innerWeight))
   )
 }
 
@@ -83,10 +107,43 @@ function countOf(datum: unknown): number {
   return typeof count === 'number' && count >= 1 && Number.isFinite(count) ? Math.floor(count) : 1
 }
 
-function massOf(internals: GraphInternals, plan: ReadPlan, at: number): number {
-  return plan.stacked[internals.scene.nodes.slot[at] ?? 0] === 1
-    ? countOf(internals.datum('nodes', at))
-    : 1
+function* readKept(
+  internals: GraphInternals,
+  plan: ReadPlan,
+  filter: ReadFilter,
+  capacity: number,
+): Steps<Map<number, number>> {
+  const kept = new Map<number, number>()
+  let read = 0
+  for (let at = 0; at < capacity; at++) {
+    const { nodes } = internals.scene
+    if (nodes.alive[at] === 1 && plan.stacked[nodes.slot[at] ?? 0] === 1) {
+      const datum = internals.datum('nodes', at) as { readonly keys?: readonly Key[] } | undefined
+      const keys = datum?.keys ?? []
+      let count = 0
+      for (const key of keys) {
+        if (filter.keeps(key)) count++
+        if (++read % keyChunk === 0) yield
+      }
+      kept.set(at, count)
+    }
+    if ((at & (chunk - 1)) === chunk - 1) yield
+  }
+  return kept
+}
+
+function massOf(
+  internals: GraphInternals,
+  plan: ReadPlan,
+  kept: ReadonlyMap<number, number> | null,
+  at: number,
+): number {
+  const { nodes } = internals.scene
+  const { filter } = plan
+  const stacked = plan.stacked[nodes.slot[at] ?? 0] === 1
+  if (filter !== null && nodes.container[at] === 0 && !nodeKept(nodes, at, filter.sight)) return 0
+  if (!stacked) return 1
+  return kept === null ? countOf(internals.datum('nodes', at)) : (kept.get(at) ?? 0)
 }
 
 function depthOf(groups: GroupReads, key: Key, limit: number): number {
@@ -156,6 +213,9 @@ export function* readScene(
 ): Steps<Reading> {
   const capacity = internals.scene.nodes.capacity
   const piles = plan.stacks ? yield* readPiles(internals, plan, groups, capacity) : null
+  const { filter } = plan
+  const kept =
+    filter !== null && plan.stacks ? yield* readKept(internals, plan, filter, capacity) : null
   const owner = piles?.owner ?? null
   const leafOf = new Int32Array(capacity).fill(-1)
   const index = new Int32Array(capacity)
@@ -176,12 +236,13 @@ export function* readScene(
       if (owner !== null && (owner[at] ?? -1) >= 0) continue
       const key = nodes.keys[at]
       if (key === undefined) continue
+      const mass = stacked || filter !== null ? massOf(internals, plan, kept, at) : 1
+      if (mass === 0) continue
       const leaf = keys.length
       leafOf[at] = leaf
       keys.push(key)
       index[leaf] = at
       if (weight !== null) {
-        const mass = stacked ? massOf(internals, plan, at) : 1
         weight[leaf] = mass
         if (mass !== 1) heavy = true
       }
@@ -192,7 +253,7 @@ export function* readScene(
         let placed = 0
         for (const member of piles?.members.get(at) ?? []) {
           if (nodes.container[member] !== 0 || positions.placed[member] !== 1) continue
-          const part = massOf(internals, plan, member)
+          const part = massOf(internals, plan, kept, member)
           sumX += internals.baseX(member) * part
           sumY += internals.baseY(member) * part
           placed += part
@@ -232,7 +293,7 @@ export function* readScene(
         if (container[member] !== 0) continue
         innerKeys.push(key)
         inner.push(member)
-        innerWeight.push(massOf(internals, plan, member))
+        innerWeight.push(massOf(internals, plan, kept, member))
       }
     }
     for (let point = next; point <= count; point++) innerStart[point] = inner.length
@@ -255,6 +316,7 @@ export function* readScene(
         const from = leafOf[edges.source[at] ?? 0] ?? -1
         const to = leafOf[edges.target[at] ?? 0] ?? -1
         if (key === undefined || from < 0 || to < 0) continue
+        if (filter !== null && !edgeKept(internals.scene.nodes, edges, at, filter.sight)) continue
         const edge = edgeKeys.length
         edgeKeys.push(key)
         source[edge] = from

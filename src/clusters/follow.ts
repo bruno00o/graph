@@ -4,6 +4,7 @@ import { groupingOf, readGroupKey } from '../core/group-keys'
 import { dev } from '../dev'
 import type { GraphCore } from '../host/graph-instance'
 import { type GraphInternals, internalsOf } from '../host/internals'
+import { KeyVisibility } from '../host/key-visibility'
 import type {
   Accessor,
   Key,
@@ -42,12 +43,14 @@ import {
 } from './objects'
 import {
   type GroupReads,
+  type ReadFilter,
   type Reading,
   type ReadPlan,
   readScene,
   type Steps,
   sameKeys,
   sameReading,
+  sightKey,
 } from './read'
 import { ClusterWorkers } from './workers'
 
@@ -91,6 +94,13 @@ export interface ZoomClusterFollowOptions<N = unknown> {
    * @default true
    */
   readonly directed?: boolean | undefined
+  /**
+   * Leaves out the nodes and edges that the time window, the hidden layers or a state with `hide`
+   * keep from drawing, and the edges of such nodes: no group counts them, and the groups are
+   * computed again at the next rest when they change. The zoom never leaves anything out.
+   * @default false
+   */
+  readonly filtered?: boolean | undefined
 }
 
 /**
@@ -195,6 +205,7 @@ const stride = 4096
 interface Stamp {
   readonly scene: number
   readonly positions: number
+  readonly sight: string
 }
 
 interface Applied {
@@ -269,6 +280,7 @@ type Outcome = 'same' | 'stale' | 'applied' | 'gone'
 interface Run {
   scene: number
   positions: number
+  readonly sight: string
   committed: boolean
   sync: boolean
   running: boolean
@@ -298,10 +310,18 @@ function namesOf(given: unknown): readonly string[] {
   return []
 }
 
+function filterOf(graph: GraphCore, internals: GraphInternals): ReadFilter | null {
+  const sight = internals.sight()
+  if (sight.time === null && sight.layers === null && sight.hide === null) return null
+  const visibility = new KeyVisibility(graph, internals)
+  return { sight, keeps: (key) => visibility.node(key) }
+}
+
 function planOf(
   internals: GraphInternals,
   names: readonly string[],
   edgeSlot: number,
+  filter: ReadFilter | null = null,
 ): Plan | null {
   const marks = internals.definition().marks
   const count = marks.reduce((total, each) => total + (each.type === 'nodes' ? 1 : 0), 0)
@@ -325,7 +345,7 @@ function planOf(
     slot++
   }
   if (!any) return null
-  return { followed, stacked, edgeSlot, stacks: groupings.length > 0, groupings }
+  return { followed, stacked, edgeSlot, stacks: groupings.length > 0, groupings, filter }
 }
 
 function groupKeyOf(datum: unknown): string | undefined {
@@ -462,6 +482,7 @@ export function createZoomClusters<N = unknown>(
   }
   const crossFade = flag(caller, 'crossFade', options.crossFade, true)
   const directed = flag(caller, 'directed', options.directed, true)
+  const filtered = flag(caller, 'filtered', options.filtered, false)
   const keyOf = toAccessor<N, unknown>((options.key ?? 'id') as string | Accessor<N, unknown>)
   const low = crossFade ? 1 / fade : 1
   const high = crossFade ? fade : 1
@@ -609,8 +630,19 @@ export function createZoomClusters<N = unknown>(
       refresh.push(reading.keys[changed[at] ?? 0] as Key)
       if (at % stride === stride - 1) yield
     }
+    if (filtered && previous !== null) yield* refreshLeft(refresh, previous, next)
     yield* refreshMembers(refresh, previous, next)
     return { groups, links, groupChanges, edgeChanges, refresh, groupDeletes, edgeDeletes }
+  }
+
+  function* refreshLeft(refresh: Key[], previous: Applied, next: Lookup): Steps<void> {
+    const { keys, keyIndex, levelZoom } = previous
+    if (keyIndex === next.keyIndex) return
+    for (let at = 0; at < keys.length; at++) {
+      const key = keys[at] as Key
+      if (!next.keyIndex.has(key) && !Number.isNaN(levelZoom[at] ?? Number.NaN)) refresh.push(key)
+      if (at % stride === stride - 1) yield
+    }
   }
 
   function* refreshMembers(refresh: Key[], previous: Applied | null, next: Lookup): Steps<void> {
@@ -685,13 +717,23 @@ export function createZoomClusters<N = unknown>(
     let held: ReadonlySet<Key> = new Set()
     let meansAt = -1
 
-    function dirty(stamp: Stamp): boolean {
+    const stacks = (): boolean => planOf(internals, nodeNames, -1)?.stacks ?? false
+
+    function stampNow(): Stamp {
+      const { scene, positions } = internals.stamp()
+      return { scene, positions, sight: filtered ? sightKey(internals, stacks) : '' }
+    }
+
+    function same(left: Stamp, right: Stamp): boolean {
       return (
-        forced ||
-        checked === null ||
-        stamp.scene !== checked.scene ||
-        stamp.positions !== checked.positions
+        left.scene === right.scene &&
+        left.positions === right.positions &&
+        left.sight === right.sight
       )
+    }
+
+    function dirty(stamp: Stamp): boolean {
+      return forced || checked === null || !same(stamp, checked)
     }
 
     function* deliver(run: Run, built: Built): Generator<Signal, boolean, unknown> {
@@ -703,15 +745,14 @@ export function createZoomClusters<N = unknown>(
         groupDeletes.length +
         edgeDeletes.length
       if (run.sync || total <= firstBatch) {
-        const now = internals.stamp()
-        const foreign = now.scene !== run.scene || now.positions !== run.positions
+        const foreign = !same(stampNow(), run)
         groupSource.apply(
           groupDeletes.length > 0 ? groupChanges.concat(groupDeletes) : groupChanges,
         )
         edgeSource.apply(edgeDeletes.length > 0 ? edgeChanges.concat(edgeDeletes) : edgeChanges)
         if (refresh.length > 0) core.refresh({ nodes: refresh })
         internals.idle()
-        if (!foreign) checked = internals.stamp()
+        if (!foreign) checked = stampNow()
         return foreign
       }
       const parts: readonly (readonly [number, (from: number, to: number) => void])[] = [
@@ -724,12 +765,11 @@ export function createZoomClusters<N = unknown>(
       yield breath
       const rates = parts.map(() => aim / firstBatch)
       const done = parts.map(() => 0)
-      let expected: Stamp = { scene: run.scene, positions: run.positions }
+      let expected: Stamp = { scene: run.scene, positions: run.positions, sight: run.sight }
       let foreign = false
       let kind = 0
       while (kind < parts.length) {
-        const now = internals.stamp()
-        if (now.scene !== expected.scene || now.positions !== expected.positions) foreign = true
+        if (!same(stampNow(), expected)) foreign = true
         const begin = performance.now()
         let budget = aim
         let used = 0
@@ -755,19 +795,24 @@ export function createZoomClusters<N = unknown>(
           kind++
         }
         internals.idle()
-        expected = internals.stamp()
+        expected = stampNow()
         const spent = performance.now() - begin
         const factor = Math.min(8, Math.max(0.5, spent / Math.max(used, 1e-3)))
         for (const each of touched) rates[each] = (rates[each] ?? 1) * factor
         if (kind < parts.length) yield breath
       }
-      if (!foreign) checked = internals.stamp()
+      if (!foreign) checked = stampNow()
       return foreign
     }
 
     function* pass(run: Run): Generator<Signal, Outcome, ClusterResult | undefined> {
       const edgeSlot = names.edges === undefined ? -1 : slotOf(internals, 'edges', names.edges)
-      const plan = planOf(internals, nodeNames, edgeSlot)
+      const plan = planOf(
+        internals,
+        nodeNames,
+        edgeSlot,
+        filtered ? filterOf(core, internals) : null,
+      )
       if (plan === null) return 'same'
       const reading = yield* readScene(internals, plan, groupReads)
       if (last !== null && (yield* sameReading(last, reading))) return 'same'
@@ -794,14 +839,7 @@ export function createZoomClusters<N = unknown>(
       const result = yield { job }
       if (result === undefined) return 'gone'
       const quiet = internals.idle()
-      const stamp = internals.stamp()
-      if (
-        run.cancelled ||
-        !quiet ||
-        dragging ||
-        stamp.scene !== run.scene ||
-        stamp.positions !== run.positions
-      ) {
+      if (run.cancelled || !quiet || dragging || !same(stampNow(), run)) {
         return 'stale'
       }
       run.committed = true
@@ -859,7 +897,7 @@ export function createZoomClusters<N = unknown>(
     }
 
     function begin(): Run {
-      const stamp = internals.stamp()
+      const stamp = stampNow()
       forced = false
       let resolve: () => void = () => {}
       const done = new Promise<void>((settle) => {
@@ -868,6 +906,7 @@ export function createZoomClusters<N = unknown>(
       const run: Run = {
         scene: stamp.scene,
         positions: stamp.positions,
+        sight: stamp.sight,
         committed: false,
         sync,
         running: false,
@@ -977,10 +1016,10 @@ export function createZoomClusters<N = unknown>(
       run.local = null
       run.gen?.return('gone')
       if (outcome === 'same' && !run.cancelled) {
-        checked = { scene: run.scene, positions: run.positions }
+        checked = { scene: run.scene, positions: run.positions, sight: run.sight }
       }
       run.resolve()
-      if (!stopped && !dragging && task === null && dirty(internals.stamp())) schedule()
+      if (!stopped && !dragging && task === null && dirty(stampNow())) schedule()
     }
 
     function abandon(run: Run): void {
@@ -995,7 +1034,7 @@ export function createZoomClusters<N = unknown>(
       if (stopped || dragging || task !== null) return
       const quiet = internals.idle()
       if (stopped || dragging || task !== null) return
-      if (!dirty(internals.stamp())) return
+      if (!dirty(stampNow())) return
       if (!quiet) {
         checkTimer = setTimeout(check, retry)
         return
@@ -1016,7 +1055,7 @@ export function createZoomClusters<N = unknown>(
       if (stopped || dragging) return 'done'
       const running = task as Run | null
       if (running !== null) return running.done
-      if (!dirty(internals.stamp())) return 'done'
+      if (!dirty(stampNow())) return 'done'
       if (!quiet) return 'busy'
       const run = begin()
       return sync ? 'busy' : run.done
@@ -1116,15 +1155,9 @@ export function createZoomClusters<N = unknown>(
 
     function frame(): void {
       if (stopped) return
-      const stamp = internals.stamp()
+      const stamp = stampNow()
       const run = task
-      if (
-        run !== null &&
-        !run.committed &&
-        (stamp.scene !== run.scene || stamp.positions !== run.positions)
-      ) {
-        abandon(run)
-      }
+      if (run !== null && !run.committed && !same(stamp, run)) abandon(run)
       if (structure !== null && stamp.positions !== meansAt) {
         followMeans(structure, stamp.scene)
         const after = internals.stamp().positions
@@ -1138,11 +1171,11 @@ export function createZoomClusters<N = unknown>(
             checked.scene === stamp.scene &&
             checked.positions === stamp.positions
           ) {
-            checked = { scene: stamp.scene, positions: after }
+            checked = { scene: stamp.scene, positions: after, sight: checked.sight }
           }
         }
       }
-      if (task === null && dirty(internals.stamp())) schedule()
+      if (task === null && dirty(stampNow())) schedule()
     }
 
     function movedBy(point: Key): readonly Key[] {
