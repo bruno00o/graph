@@ -71,8 +71,6 @@ export interface StateMasks {
   readonly nodeMask: Uint32Array
   readonly edgeMask: Uint32Array
   readonly shapeMask: Uint32Array
-  readonly nodeMaskVersion: number
-  readonly edgeMaskVersion: number
   halfMask(index: number, end: EdgeEnd): number
 }
 
@@ -291,6 +289,7 @@ export class StateBuffers {
         this.hideVersion++
       }
     }
+    if (((before ^ mask) & this.#shapeOthersHide) !== 0) this.hideVersion++
     this.shapeMask[index] = mask >>> 0
     this.shapeDirty.add(index)
     this.shapeMaskVersion++
@@ -308,6 +307,7 @@ export class StateBuffers {
         this.hideVersion++
       }
     }
+    if (((before ^ mask) & this.#nodeOthersHide) !== 0) this.hideVersion++
     this.nodeMask[index] = mask >>> 0
     this.nodeDirty.add(index)
     this.nodeMaskVersion++
@@ -377,9 +377,15 @@ export class StateBuffers {
     return (end === 'source' ? this.edgeNear[index] : this.edgeFar[index]) ?? 0
   }
 
+  #halvesTurn(index: number, near: number, far: number): boolean {
+    const turned = (this.halfMask(index, 'source') ^ near) | (this.halfMask(index, 'target') ^ far)
+    return (turned & this.#edgeOthersHide) !== 0
+  }
+
   setEdgeHalves(index: number, near: number, far: number): void {
     const halved = this.edgeHalved[index] === 1
     if (halved && this.edgeNear[index] === near >>> 0 && this.edgeFar[index] === far >>> 0) return
+    if (this.#halvesTurn(index, near, far)) this.hideVersion++
     this.edgeHalved = grow(this.edgeHalved, index + 1)
     this.edgeNear = grow(this.edgeNear, index + 1)
     this.edgeFar = grow(this.edgeFar, index + 1)
@@ -402,6 +408,8 @@ export class StateBuffers {
 
   clearEdgeHalves(index: number): void {
     if (this.edgeHalved[index] !== 1) return
+    const whole = this.edgeMask[index] ?? 0
+    if (this.#halvesTurn(index, whole, whole)) this.hideVersion++
     const before = hiddenHalves(this.edgeNear[index] ?? 0, this.edgeFar[index] ?? 0, this.edgeHide)
     if (before !== 0) {
       this.#hiddenHalves -= before
@@ -426,6 +434,7 @@ export class StateBuffers {
         this.hideVersion++
       }
     }
+    if (((before ^ mask) & this.#edgeOthersHide) !== 0) this.hideVersion++
     this.edgeMask[index] = mask >>> 0
     this.edgeDirty.add(index)
     this.edgeMaskVersion++
