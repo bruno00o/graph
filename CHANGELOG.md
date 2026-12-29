@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.16.2](https://github.com/bruno00o/graph/compare/1.16.1...1.16.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* keep Node running when a handler or an edge path fails ([#522](https://github.com/bruno00o/graph/issues/522)) ([b1a854a](https://github.com/bruno00o/graph/commit/b1a854adda52d06419a2f778781fb1b823c20baa))
+* undo a live gesture whose release is refused ([#523](https://github.com/bruno00o/graph/issues/523)) ([0e0eb91](https://github.com/bruno00o/graph/commit/0e0eb915667cd28372ce9f89aa12a6a031e2859b))
+
 ## [1.16.1](https://github.com/bruno00o/graph/compare/1.16.0...1.16.1) (2026-12-26)
 
 
