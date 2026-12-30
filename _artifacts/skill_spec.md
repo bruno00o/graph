@@ -559,6 +559,10 @@ Without a page, the error of a handler, of a store subscriber, of a bundling or 
 
 `createZoomClusters` takes `filtered`, which leaves out the nodes and edges that a `hide` state, a layer or the time window hides. Failure mode added: `view` (one, 24 to 25: a filter that the groups do not follow). `view` gained a section and a mistake in `references/zoom-clusters.md` and one clause in its entry point; `groups` gained one sentence where it presents `hide`. No reference added.
 
+### DOT labels that grow without end
+
+`readDot` refuses a file whose labels make more than 67,108,864 characters in all once their escapes are read. No failure mode added or removed: `file-formats` names the case where it lists what throws a `FormatError`. Bridges that follow a zoom and the view after a layout, fixed in the same version, change no sentence of `edges`, `layouts` or `view`.
+
 ## Coverage and batch history
 
 - 0.22.0, foundation: Intent 0.5.6 set up (single package, records in `_artifacts/`), CI workflow, packaging, consumer docs page `agent-skills`, full plan of eighteen skills, and the `core` and `react` skills written from `src/` and the docs at commit 651f9b7. Both skills pass `intent validate` with typechecked examples, including four `expect-error` fences. Fresh consumer and discovery checks are recorded in the review state evidence. Before merge, the pull request gate moved to validation only, with the source review before each release.
