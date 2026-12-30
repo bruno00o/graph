@@ -4,6 +4,7 @@ import type { Scene } from '../core/scene'
 import type { TiltEngine } from '../core/tilt-engine'
 import { dev } from '../dev'
 import { watchFonts } from '../dom/fonts'
+import { awaitSize, forgetSize, takeSize } from '../dom/size'
 import type { TextWidths } from '../dom/text-width'
 import { observeTheme, type ResolvedTheme, type ThemeWatch } from '../dom/theme'
 import type { ResolvedDefinition } from '../resolved-definition'
@@ -30,6 +31,10 @@ function sameTheme(a: ResolvedTheme | null, b: ResolvedTheme): boolean {
 function samePalette(kept: Uint8Array, colors: Uint8Array): boolean {
   for (let at = 0; at < kept.length; at++) if (kept[at] !== colors[at]) return false
   return true
+}
+
+function sameSize(a: number, b: number): boolean {
+  return Math.abs(a - b) < 0.01
 }
 
 export interface RenderSource {
@@ -65,6 +70,8 @@ export class RenderHost {
   #ratioQuery: MediaQueryList | null = null
   #themeWatch: ThemeWatch | null = null
   #resizeObserver: ResizeObserver | null = null
+  #element: HTMLElement | null = null
+  #measured = false
   #fontWatch: (() => void) | null = null
   #listened: HTMLCanvasElement | null = null
   readonly #renderers = new Map<HostSurface, Renderer>()
@@ -357,8 +364,10 @@ export class RenderHost {
       this.#resizeObserver = new ResizeObserver((entries) => {
         const entry = entries[entries.length - 1]
         themeWatch.check()
-        if (entry) this.resize(entry.contentRect.width, entry.contentRect.height)
+        if (entry) this.#observed(entry.contentRect.width, entry.contentRect.height)
       })
+      this.#element = element
+      awaitSize(element)
       this.#resizeObserver.observe(element)
     } else {
       const { width, height } = element.getBoundingClientRect()
@@ -366,6 +375,23 @@ export class RenderHost {
     }
     this.#watchRatio()
     this.#fontWatch = watchFonts(this.#onFonts)
+  }
+
+  measure(inFrame: boolean): void {
+    if (!this.#element || !this.#source.surface().ownCanvas) return
+    const size = takeSize(this.#element, inFrame)
+    if (!size) return
+    this.#measured = true
+    this.resize(size.width, size.height, false)
+  }
+
+  #observed(width: number, height: number): void {
+    const measured = this.#measured
+    if (this.#element) forgetSize(this.#element)
+    this.#measured = false
+    const state = this.#source.state()
+    if (measured && sameSize(state.width, width) && sameSize(state.height, height)) return
+    this.resize(width, height)
   }
 
   readonly #onFonts = (families: LoadedFamilies): void => {
@@ -523,6 +549,7 @@ export class RenderHost {
     this.#wake = undefined
     this.#kept.drop()
     this.cost.stop()
+    if (this.#element) forgetSize(this.#element)
     this.#resizeObserver?.disconnect()
     this.#ratioQuery?.removeEventListener('change', this.#onRatio)
     this.#themeWatch?.stop()

@@ -135,6 +135,7 @@ class StillRender implements PageRender {
   }
 
   drawn(): void {}
+  measure(): void {}
   attach(): void {}
   detach(): void {}
   listen(): void {}
