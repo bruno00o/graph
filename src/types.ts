@@ -2163,7 +2163,9 @@ export interface ViewLimitOptions {
    * `padding`. It counts every label shown at that zoom, even one hidden by an overlap, and nodes in
    * screen units at their drawn size, so the frame does not depend on the states or on which labels
    * are drawn. Edge labels, a label larger than the view and a tilted view are left out, and the
-   * nodes keep at least a quarter of the zoom they would have without labels. No effect on a map.
+   * nodes keep at least a quarter of the zoom they would have without labels. An automatic fit is
+   * done again when a web font of the labels loads after it, unless the view has moved since. No
+   * effect on a map.
    * @default false
    */
   readonly fitLabels?: boolean | undefined

@@ -99,7 +99,9 @@ It counts the label of every framed node and unfolded group, even one that an ov
 - a label wider or taller than the view inside its padding;
 - the labels of edges, hulls and shapes.
 
-The nodes keep at least a quarter of the zoom they would have without labels, so a few very long names in a small panel can still run out. A [tilted view](#tilted-view-experimental) fits without labels, and a web font that loads after a fit does not repeat it.
+The nodes keep at least a quarter of the zoom they would have without labels, so a few very long names in a small panel can still run out. A [tilted view](#tilted-view-experimental) fits without labels.
+
+When a web font loads after the graph framed its nodes on its own, the labels change width, so the graph frames them again, at once, unless the view moved in between. A fit from `view.fit` or `layout.run` is not repeated.
 
 ## Zoom
 
