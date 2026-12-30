@@ -60,6 +60,25 @@ describe('round trips', () => {
     })
   }
 
+  it('reads integers written with an exponent back as numbers', () => {
+    const values = [1e21, -5.972e24, 12]
+    const nodes = values.map((mass, at) => ({ id: `n${at}`, attributes: { mass } }))
+    for (const declared of [[], [{ name: 'mass', type: 'long' }]] as const) {
+      const input: GraphFile = {
+        graph: { directed: true, attributes: {} },
+        nodes,
+        edges: [],
+        schema: { nodes: declared, edges: [], graph: [] },
+        issues: [],
+      }
+      for (const [name, trip] of Object.entries(formats)) {
+        const back = trip(input)
+        expect(byId(back.nodes), name).toEqual(nodes)
+        expect(back.issues, name).toEqual([])
+      }
+    }
+  })
+
   it('keeps the data of the generated graph through JSON Graph Format', () => {
     const graph = generateGraph(7, 30, 50, {
       tricky: true,
