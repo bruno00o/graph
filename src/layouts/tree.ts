@@ -218,6 +218,7 @@ function gather(forest: Forest, sizes: Sizes, owner: Int32Array, drawn: Float64A
     top[tree] = Math.min(top[tree] ?? 0, y - halfAlong)
     bottom[tree] = Math.max(bottom[tree] ?? 0, y + halfAlong)
   }
+  const lead = top.map((start) => -start)
   const { across, along } = shelve(
     Array.from({ length: trees }, (_, tree) => tree),
     {
@@ -227,7 +228,8 @@ function gather(forest: Forest, sizes: Sizes, owner: Int32Array, drawn: Float64A
     },
     {
       height: bottom.map((end, tree) => end - (top[tree] ?? 0)),
-      lead: top.map((start) => -start),
+      head: lead,
+      lead,
     },
     sizes.layerSpacing,
   )

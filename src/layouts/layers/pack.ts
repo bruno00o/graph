@@ -96,7 +96,7 @@ export function spansOf(
 export function shelve(
   chosen: readonly number[],
   { left, width, size }: Spans,
-  { height, lead }: Pick<Rows, 'height' | 'lead'>,
+  { height, head, lead }: Pick<Rows, 'height' | 'head' | 'lead'>,
   gap: number,
   least = 0,
 ): Shelves {
@@ -109,26 +109,35 @@ export function shelve(
     widest = Math.max(widest, width[c] ?? 0)
     row += (width[c] ?? 0) + gap
   }
+  const over = (c: number): number => (head[c] ?? 0) - (lead[c] ?? 0)
   const place = (limit: number, write: boolean): [number, number] => {
-    let cursor = 0
     let reach = 0
     let shelf = 0
-    let shelfHeight = 0
-    for (const c of sorted) {
-      if (cursor > 0 && cursor + (width[c] ?? 0) > limit) {
-        shelf += shelfHeight + gap
-        cursor = 0
-        shelfHeight = 0
+    let bottom = 0
+    let level = 0
+    for (let from = 0; from < sorted.length; ) {
+      let cursor = 0
+      let rise = 0
+      let tall = 0
+      let to = from
+      for (; to < sorted.length; to++) {
+        const c = sorted[to] ?? 0
+        if (cursor > 0 && cursor + (width[c] ?? 0) > limit) break
+        if (write) across[c] = cursor - (left[c] ?? 0)
+        reach = Math.max(reach, cursor + (width[c] ?? 0))
+        cursor += (width[c] ?? 0) + gap
+        rise = Math.max(rise, over(c))
       }
-      if (write) {
-        across[c] = cursor - (left[c] ?? 0)
-        along[c] = shelf + (lead[c] ?? 0)
+      if (from === 0) level = rise
+      for (; from < to; from++) {
+        const c = sorted[from] ?? 0
+        tall = Math.max(tall, (height[c] ?? 0) + (rise - over(c)))
+        if (write) along[c] = shelf + (lead[c] ?? 0) + (rise - level)
       }
-      reach = Math.max(reach, cursor + (width[c] ?? 0))
-      cursor += (width[c] ?? 0) + gap
-      shelfHeight = Math.max(shelfHeight, height[c] ?? 0)
+      bottom = shelf + tall
+      shelf = bottom + gap
     }
-    return [reach, shelf + shelfHeight]
+    return [reach, bottom]
   }
   let best = widest
   let bestSide = Number.POSITIVE_INFINITY
