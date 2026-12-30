@@ -3,8 +3,8 @@ import type { ExampleMeta } from '../types'
 export default {
   title: 'Failure impact',
   description:
-    'One company infrastructure seen through three layers of edges: service connections ride on network links, which ride on cables. Click an edge to light what carries it and what it carries, and cut a cable to see which services fall.',
-  hint: 'Click an edge to light its carriers and its cargo. Switch to Cut, then click a cable to drop everything it carries. Double-click a merged line to open the links it merges.',
+    'What breaks when one ingredient runs out? A dependency graph in three layers of edges: recipes are made with preparations, which are made with ingredients. Click an edge to light what it depends on and what depends on it, and remove an ingredient to see which recipes are lost.',
+  hint: 'Click an edge to light what it is made with and what is made with it. Switch to Remove, then click a thick ingredient line to lose everything made with it. Double-click a merged line to open its preparations.',
   category: 'analysis',
   order: 120,
   tags: ['Vanilla'],
