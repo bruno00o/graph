@@ -37,6 +37,40 @@ function rootsOf(graph: LayoutGraph, indices: readonly number[], root: RadialOpt
   return best < 0 ? [] : [best]
 }
 
+interface Cluster {
+  readonly count: number
+  readonly sum: number
+}
+
+function closeRing(clusters: readonly Cluster[], gap: number): number[] {
+  const starts = clusters.map((cluster) => cluster.sum / cluster.count)
+  const before: number[] = []
+  let count = 0
+  for (const cluster of clusters) {
+    before.push(count)
+    count += cluster.count
+  }
+  const slid = starts.map((start, at) => start - (before[at] ?? 0) * gap)
+  const room = Math.max(0, 2 * Math.PI - count * gap)
+  let low = slid[0] ?? 0
+  let high = (slid[slid.length - 1] ?? 0) - room
+  if (high - low < 1e-9) return starts
+  for (let step = 0; step < 48; step++) {
+    const middle = (low + high) / 2
+    let pull = 0
+    for (const [at, value] of slid.entries()) {
+      const weight = clusters[at]?.count ?? 0
+      if (value < middle) pull += weight * (middle - value)
+      else if (value > middle + room) pull += weight * (middle + room - value)
+    }
+    if (pull > 0) high = middle
+    else low = middle
+  }
+  return slid.map(
+    (value, at) => Math.min(low + room, Math.max(low, value)) + (before[at] ?? 0) * gap,
+  )
+}
+
 function spread(layer: readonly number[], angle: Float64Array, gap: number): number[] {
   const order = layer.map((_, at) => at)
   order.sort((a, b) => (angle[layer[a] ?? 0] ?? 0) - (angle[layer[b] ?? 0] ?? 0))
@@ -54,9 +88,9 @@ function spread(layer: readonly number[], angle: Float64Array, gap: number): num
     const from = (cut + at) % desired.length
     return (desired[from] ?? 0) + (from < cut ? 2 * Math.PI : 0)
   })
-  const clusters: { count: number; sum: number }[] = []
+  const clusters: Cluster[] = []
   for (const value of line) {
-    let cluster = { count: 1, sum: value }
+    let cluster: Cluster = { count: 1, sum: value }
     for (;;) {
       const previous = clusters[clusters.length - 1]
       if (!previous) break
@@ -70,10 +104,11 @@ function spread(layer: readonly number[], angle: Float64Array, gap: number): num
     }
     clusters.push(cluster)
   }
+  const starts = closeRing(clusters, gap)
   const placed = new Array<number>(layer.length)
   let at = 0
-  for (const cluster of clusters) {
-    const first = cluster.sum / cluster.count
+  for (const [rank, cluster] of clusters.entries()) {
+    const first = starts[rank] ?? 0
     for (let k = 0; k < cluster.count; k++) {
       const slot = order[(cut + at) % desired.length] ?? 0
       placed[slot] = first + k * gap
