@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.17.1](https://github.com/bruno00o/graph/compare/1.17.0...1.17.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* find edge bridges again when a zoom changes the size of nodes sized in pixels ([#535](https://github.com/bruno00o/graph/issues/535)) ([4f473db](https://github.com/bruno00o/graph/commit/4f473dba2900cf9fc5c1b4fde32ab8fae955f4ce))
+* frame a layout result as view.fit does when tilted or for members of an unfolded group ([#537](https://github.com/bruno00o/graph/issues/537)) ([4da4916](https://github.com/bruno00o/graph/commit/4da4916a36169d419cacdfcfcdab63f16b637560))
+* refuse a DOT file whose labels grow without end with a FormatError ([#536](https://github.com/bruno00o/graph/issues/536)) ([2f5073c](https://github.com/bruno00o/graph/commit/2f5073c9717dccedfdc9bc6026b6d2f7f5b3879b))
+
 ## [1.17.0](https://github.com/bruno00o/graph/compare/1.16.2...1.17.0) (2026-12-29)
 
 
