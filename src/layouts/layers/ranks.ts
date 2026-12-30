@@ -22,12 +22,12 @@ export function layerNodes(
     lengths,
     weights,
   )
-  const top = new Int32Array(count).fill(Number.MAX_SAFE_INTEGER)
+  const top = new Int32Array(count).fill(0x7fffffff)
   for (let node = 0; node < count; node++) {
     const c = component[node] ?? 0
     top[c] = Math.min(top[c] ?? 0, layer[node] ?? 0)
   }
-  const high = new Int32Array(count).fill(Number.MIN_SAFE_INTEGER)
+  const high = new Int32Array(count)
   for (let node = 0; node < count; node++) {
     const c = component[node] ?? 0
     const value = pinned[node] === 1 ? 0 : (layer[node] ?? 0) - (top[c] ?? 0)
@@ -67,7 +67,7 @@ export function nestedLayers(
     top[c] = Math.min(top[c] ?? 0, ranked[node] ?? 0)
   }
   const layer = new Int32Array(real)
-  const high = new Int32Array(count).fill(Number.MIN_SAFE_INTEGER)
+  const high = new Int32Array(count)
   for (let node = 0; node < real; node++) {
     const c = part[node] ?? 0
     const value = pinned[node] === 1 ? 0 : (ranked[node] ?? 0) - (top[c] ?? 0)

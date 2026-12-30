@@ -229,6 +229,14 @@ describe('layers', () => {
     expect(point(xy, 3)[1]).toBe(point(xy, 0)[1])
   })
 
+  it('starts lone nodes and separate components on the same line', async () => {
+    const graph = graphOf({ count: 10, edges: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7] })
+    for (const last of [undefined, ['n9']]) {
+      const xy = await run(graph, { layerSpacing: 40, last })
+      for (const index of [6, 8, 9]) expect(point(xy, index)[1]).toBe(point(xy, 0)[1])
+    }
+  })
+
   it('keeps a dense graph with long edges about as wide as its widest layer', async () => {
     const count = 1500
     const xy = await run(graphOf({ count, edges: hierarchy(count, 1500, 12) }), { nodeSpacing: 10 })
