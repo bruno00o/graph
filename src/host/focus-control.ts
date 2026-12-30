@@ -4,7 +4,7 @@ import type { Scene } from '../core/scene'
 import { nearestNode, nodeToward } from '../core/spatial'
 import type { TiltLayout } from '../core/tilt-engine'
 import { centeredView, toScreen, viewProjection } from '../core/view'
-import type { Sight } from '../core/visibility'
+import { nodeShown, type Sight } from '../core/visibility'
 import { activeAround } from '../dom/shadow'
 import type { ResolvedDefinition } from '../resolved-definition'
 import type { Key, Point } from '../types'
@@ -35,6 +35,7 @@ export interface FocusSource {
   definition(): ResolvedDefinition
   sight(): Sight
   target(kind: 'node' | 'edge', key: Key): GraphTarget | null
+  focusable(target: GraphTarget): boolean
   prepare(): void
   request(): void
   destroyed(): boolean
@@ -167,6 +168,7 @@ export class FocusControl {
     if (from < 0) {
       const selected = registry.members('selected').nodes
       const last = selected[selected.length - 1]
+      const lastIndex = last === undefined ? -1 : (model.node(last)?.index ?? -1)
       const center = policy?.center ?? view
       const currentPoint = current ? this.point(current) : null
       const origin = currentPoint
@@ -175,8 +177,8 @@ export class FocusControl {
           : currentPoint
         : center
       index =
-        last !== undefined
-          ? (model.node(last)?.index ?? -1)
+        scene.nodes.alive[lastIndex] === 1 && nodeShown(scene.nodes, lastIndex, seen)
+          ? lastIndex
           : nearestNode(origin, scene.nodes, positions, seen, project)
     }
     const key = index >= 0 ? scene.nodes.keys[index] : undefined
@@ -201,7 +203,7 @@ export class FocusControl {
         ? this.#source.target(remembered.kind, remembered.key)
         : null
     this.remembered = null
-    if (restored) this.set(restored, 'user')
+    if (restored && this.#source.focusable(restored)) this.set(restored, 'user')
     else if (!this.#source.state().focused) this.setRing(focusOutline)
   }
 

@@ -163,7 +163,7 @@ The selection, and the members of a state, hold `shapes` when the definition has
 
 <api-table path="index.ts" name="GraphFocus" />
 
-`set` also moves the DOM focus to the graph element when the keyboard is on. An unknown key changes nothing.
+`set` also moves the DOM focus to the graph element when the keyboard is on. An unknown key changes nothing, and neither does an element hidden by a state, a layer or the time window. An element out of its zoom range can take the focus.
 
 ## States
 

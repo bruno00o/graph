@@ -1,5 +1,6 @@
 import { panBy, toScreen, viewProjection, zoomAround } from '../core/view'
 import type { ResolvedDefinition } from '../resolved-definition'
+import type { GraphTarget } from './events'
 import type { FocusControl } from './focus-control'
 import { keyDuration } from './focus-control'
 import type { FoldControl } from './folding'
@@ -21,6 +22,7 @@ export interface KeyboardSource {
   definition(): ResolvedDefinition
   cancelLasso(): boolean
   prepare(): void
+  shown(target: GraphTarget): boolean
   tool(): PointerTool | null
   gesture(): PointerTool | null
 }
@@ -73,16 +75,17 @@ export class KeyboardInput {
         return true
       }
       case 'activate':
+        if (!focused || !this.#source.shown(focused)) return false
         if (
           action.toggle &&
           interaction.fold &&
-          focused?.kind === 'node' &&
+          focused.kind === 'node' &&
           folds.isGroup(focused.key)
         ) {
           folds.toggle(focused.key)
           return true
         }
-        if (!focused || interaction.select === false) return false
+        if (interaction.select === false) return false
         selection.select(focused, action.additive)
         return true
       case 'escape': {

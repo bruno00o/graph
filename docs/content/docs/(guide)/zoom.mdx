@@ -38,6 +38,7 @@ A hidden element is gone, not only transparent:
 - an edge is hidden while one of its ends is hidden, whatever its own range;
 - a hidden node hides its label and its badges, and its anchors leave the screen;
 - it is not picked: hover, click, double click and the lasso pass through it, and the arrow keys move the focus over shown nodes only; a hidden [shape](/docs/shapes) is neither drawn nor picked;
+- it loses the hover, and keeps the keyboard focus, so that zooming out and back in does not lose the place: Enter and Space do nothing until it shows again;
 - the [legend](/docs/minimap-and-legend) counts only shown elements, and the minimap draws only them;
 - envelopes wrap only shown nodes;
 - [exports](/docs/export) draw what is shown at the zoom of the export, the zoom of the view by default, and a `'graph'` region frames shown elements only.
