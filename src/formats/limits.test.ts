@@ -237,3 +237,40 @@ describe('nesting depth', () => {
     expect(() => writeJsonGraph({ nodes: [{ id: 'a', tree }], edges: [] })).not.toThrow()
   })
 })
+
+describe('label size', () => {
+  it.each([
+    [
+      'the graph name repeated',
+      `graph ${'g'.repeat(1_000_000)} {\n`,
+      `a [label="${'\\G'.repeat(1000)}"] }`,
+    ],
+    [
+      'a default label with the graph name on many nodes',
+      `graph ${'g'.repeat(100_000)} { node [label="to \\G"]\n`,
+      `${each(3000, (index) => `n${index}`, ' ')} }`,
+    ],
+    [
+      'an edge label with its ends repeated',
+      `digraph {\n`,
+      `${'a'.repeat(500_000)} -> b [label="${'\\E'.repeat(2000)}"] }`,
+    ],
+    ['a graph label', `graph ${'g'.repeat(1_000_000)} {\n`, `label="${'\\G'.repeat(1000)}" }`],
+  ])('refuses DOT labels that grow without end: %s', (_, head, body) => {
+    let error: FormatError | undefined
+    expect(
+      duration(() => {
+        error = failure(() => readDot(head + body))
+      }),
+    ).toBeLessThan(budget)
+    expect(error?.message).toContain('labels read their escapes into more than 67108864 characters')
+    expect(error?.line).toBe(2)
+  })
+
+  it('reads a long DOT graph name in many labels', () => {
+    const name = 'g'.repeat(1000)
+    const nodes = each(5000, (index) => `n${index}`, ' ')
+    const file = readDot(`graph ${name} { node [label="\\N of \\G"] ${nodes} }`)
+    expect(file.nodes[4999]?.label).toBe(`n4999 of ${name}`)
+  })
+})
