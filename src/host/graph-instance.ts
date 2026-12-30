@@ -236,7 +236,8 @@ export interface GraphFocus<M extends Mark = Mark> {
   get(): GraphTarget<M> | null
   /**
    * Moves the focus to an element, or removes it with `null`. When the keyboard is on, the graph
-   * element takes the DOM focus; an unknown key changes nothing.
+   * element takes the DOM focus. An unknown key, or an element hidden by a state, a layer or the
+   * time window, changes nothing.
    */
   set(element: GraphElement | null): void
 }

@@ -203,7 +203,7 @@ export function createGraphHost<
         set: (next) => {
           given.prepare()
           const resolved = next ? given.target(next.kind, next.key) : null
-          if (next && (!resolved || given.concealed(resolved))) return
+          if (next && (!resolved || !given.focusable(resolved))) return
           focus.remembered = null
           focus.set(resolved, 'api')
           if (destroyed()) return

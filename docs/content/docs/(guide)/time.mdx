@@ -122,6 +122,7 @@ An element outside the window behaves like one outside its [zoom range](/docs/zo
 
 - it is not drawn, and neither are its label, its badges and the edges that end on it; its anchors leave the screen;
 - it is not picked: hover, click and the lasso pass through it, and the arrow keys move the focus over shown nodes only;
+- it loses the hover, and the keyboard focus too, which a zoom range leaves in place;
 - the [legend](/docs/minimap-and-legend) counts only shown elements, the minimap draws only them, and envelopes wrap only them;
 - [exports](/docs/export) draw what the current window shows, or the window of their `window` option, and a `'graph'` region frames shown elements only;
 - [`graph.paths`](/docs/paths) with `visible: true` walks over shown nodes and edges only.

@@ -270,7 +270,7 @@ Exports follow the same rule. See [Labels in states](/docs/labels#labels-in-stat
 
 ## Hide members
 
-`hide: true` takes the members of a state out of the drawing: they are neither drawn, labeled, picked, exported nor counted by the legend, and the edges of a hidden node hide with them. They keep their position, their selection and their other states, and come back as they were when they leave the state.
+`hide: true` takes the members of a state out of the drawing: they are neither drawn, labeled, picked, exported nor counted by the legend, and the edges of a hidden node hide with them. They lose the hover and the keyboard focus. They keep their position, their selection and their other states, and come back as they were when they leave the state.
 
 ```ts
 states: { off: { hide: true } }

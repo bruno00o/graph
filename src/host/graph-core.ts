@@ -34,8 +34,11 @@ import { readWindow } from '../core/time-range'
 import { type Bounds, tiltActive, zoomAround } from '../core/view'
 import {
   detailStep,
+  edgeKept,
   edgeOwnShown,
+  edgeShown,
   filtered,
+  nodeKept,
   nodeShown,
   type Sight,
   shapeShown,
@@ -240,7 +243,8 @@ export interface HostParts {
   request(): void
   destroyed(): boolean
   target(kind: GraphTarget['kind'], key: Key): GraphTarget | null
-  concealed(target: GraphTarget): boolean
+  shown(target: GraphTarget): boolean
+  focusable(target: GraphTarget): boolean
   edgeKeys(index: number, sight: Sight, visit: (key: Key) => void): void
   edgeIndex(key: Key): number
   containers(): ContainerSource | null
@@ -351,7 +355,6 @@ function openCore<S extends string, M extends Mark, L extends string>(
     options.time ?? options.initialTime ?? null,
     options.onTimeChange,
   )
-  let hideChecked = 0
   let toldCount: GraphCount = noCount
   let countDue = 0
   let countLater: ReturnType<typeof setTimeout> | undefined
@@ -464,7 +467,9 @@ function openCore<S extends string, M extends Mark, L extends string>(
       scene,
       emitter,
       reorder: () => registry.reorder(),
-      dropHidden,
+      dropHidden: () => {
+        if (layers.filter || buffers.hide) dropHidden()
+      },
     },
     options.hiddenLayers ?? options.initialHiddenLayers ?? [],
     options.onLayerChange as LayerListener,
@@ -891,7 +896,14 @@ function openCore<S extends string, M extends Mark, L extends string>(
     sight,
     prepare: flushPending,
     target: (kind, key) => picker.target(kind, key),
-    concealed,
+    shown: (target) => {
+      selectTimes()
+      return !concealed(target) && visible(target, sight(), true)
+    },
+    focusable: (target) => {
+      selectTimes()
+      return !concealed(target) && visible(target, sight('focused'), false)
+    },
     edgeKeys: (index, seen, visit) =>
       forEachEdgeKey(projection, scene.edges.keys, index, seen, visit),
     edgeIndex: (key) => projection.edgeIndexOf(key),
@@ -945,29 +957,25 @@ function openCore<S extends string, M extends Mark, L extends string>(
 
   function dropHidden(): void {
     const hovered = store.get().hovered
-    if (hovered && !targetShown(hovered)) pointer.hover(null, null)
+    if (hovered && !visible(hovered, sight(), true)) pointer.hover(null, null)
     const focused = store.get().focused
-    if (focused && !targetShown(focused)) focus.set(null)
+    if (focused && !visible(focused, sight(), false)) focus.set(null)
   }
 
-  function targetShown(element: GraphTarget): boolean {
-    if (!layers.filter && !buffers.hide) return true
-    const seen = sight()
+  function visible(element: GraphTarget, seen: Sight, atZoom: boolean): boolean {
     if (element.kind === 'shape') {
       const index = model.shape(element.key)?.index ?? -1
       return index < 0 || shapeShown(scene.shapes, index, seen)
     }
     if (element.kind === 'node') {
       const index = model.node(element.key)?.index ?? -1
-      return index < 0 || nodeShown(scene.nodes, index, seen)
+      return index < 0 || (atZoom ? nodeShown : nodeKept)(scene.nodes, index, seen)
     }
     const index = projection.edgeIndexOf(element.key)
     return (
       index < 0 ||
       scene.edges.alive[index] !== 1 ||
-      (edgeOwnShown(scene.edges, index, seen) &&
-        nodeShown(scene.nodes, scene.edges.source[index] ?? 0, seen) &&
-        nodeShown(scene.nodes, scene.edges.target[index] ?? 0, seen))
+      (atZoom ? edgeShown : edgeKept)(scene.nodes, scene.edges, index, seen)
     )
   }
 
@@ -1448,10 +1456,7 @@ function openCore<S extends string, M extends Mark, L extends string>(
     followHost()?.frame()
     bridges.follow()
     followSight()
-    if (buffers.hideVersion !== hideChecked) {
-      hideChecked = buffers.hideVersion
-      dropHidden()
-    }
+    dropHidden()
     if (destroyed) return
     if (emitter.has('countchange')) {
       tellCount()
