@@ -68,6 +68,7 @@ const idStart = /[A-Za-z_\u0080-￿]/
 const idChar = /[A-Za-z_0-9\u0080-￿]/
 const numberText = /-?(?:\d+(?:\.\d*)?|\.\d+)/y
 const maxSubgraphDepth = 256
+const maxLabelLength = 2 ** 26
 const singlePunct: ReadonlySet<string> = new Set(['{', '}', '[', ']', '=', ';', ',', ':', '+'])
 const nodeShapes: Readonly<Record<string, 'circle' | 'square' | 'diamond' | 'triangle' | 'box'>> = {
   ellipse: 'circle',
@@ -251,14 +252,6 @@ function joinStrings(tokens: Token[], text: string): Token[] {
   return joined
 }
 
-function escapedLabel(value: string, names: Readonly<Record<string, string>>): string {
-  const text = value.replace(/\\(.)/gs, (_, char: string) => {
-    if (char === 'n' || char === 'l' || char === 'r') return '\n'
-    return names[char] ?? char
-  })
-  return text.endsWith('\n') ? text.slice(0, -1) : text
-}
-
 class DotReader {
   readonly #text: string
   readonly #tokens: Token[]
@@ -275,6 +268,8 @@ class DotReader {
   #strict = false
   #graphId: string | undefined
   #graphLabel: string | undefined
+  #graphLabelPosition = 0
+  #labelLength = 0
 
   constructor(text: string, options: ReadOptions) {
     this.#text = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text
@@ -312,7 +307,8 @@ class DotReader {
     }
     if (this.#graphId !== undefined) graph.id = this.#graphId
     if (this.#graphLabel !== undefined) {
-      graph.label = escapedLabel(this.#graphLabel, { G: this.#graphId ?? '' })
+      const names = { G: this.#graphId ?? '' }
+      graph.label = this.#escapedLabel(this.#graphLabel, names, this.#graphLabelPosition)
     }
     return this.#builder.finish<N, E>(graph, { nodes: [], edges: [], graph: [] })
   }
@@ -395,14 +391,14 @@ class DotReader {
       for (const [name, value] of entries) {
         if (token.value === 'node') scope.nodeDefaults.set(name, value)
         else if (token.value === 'edge') scope.edgeDefaults.set(name, value)
-        else this.#setGraphAttribute(name, value)
+        else this.#setGraphAttribute(name, value, token.pos)
       }
       return
     }
     const next = this.#tokens[this.#index + 1]
     if (isName(token) && next?.kind === 'punct' && next.value === '=') {
       this.#index += 2
-      this.#setGraphAttribute(this.#nameOf(token), this.#value())
+      this.#setGraphAttribute(this.#nameOf(token), this.#value(), token.pos)
       return
     }
     const first = this.#operand()
@@ -418,7 +414,7 @@ class DotReader {
       return
     }
     const { ref } = first
-    this.#applyNode(this.#ensureNode(ref.name, ref.pos), entries)
+    this.#applyNode(this.#ensureNode(ref.name, ref.pos), entries, ref.pos)
   }
 
   #refs(operand: Operand): NodeRef[] {
@@ -548,15 +544,15 @@ class DotReader {
         this.#strictEdges.set(key, draft)
       } else if (given.has(draft)) return
       given.add(draft)
-      this.#applyEdge(draft, entries)
+      this.#applyEdge(draft, entries, pos)
       return
     }
-    this.#applyEdge(this.#newEdge(source, target, pos), entries)
+    this.#applyEdge(this.#newEdge(source, target, pos), entries, pos)
   }
 
   #newEdge(source: string, target: string, pos: number): EdgeDraft {
     const draft: EdgeDraft = { source, target, directed: this.#directed, attributes: {} }
-    this.#applyEdge(draft, this.#scope().edgeDefaults.entries())
+    this.#applyEdge(draft, this.#scope().edgeDefaults.entries(), pos)
     this.#builder.addEdge(draft, pos)
     return draft
   }
@@ -568,7 +564,7 @@ class DotReader {
       draft = { id: name, attributes: {} }
       this.#nodes.set(name, draft)
       this.#nodePositions.set(name, pos)
-      this.#applyNode(draft, this.#scope().nodeDefaults.entries())
+      this.#applyNode(draft, this.#scope().nodeDefaults.entries(), pos)
     }
     return draft
   }
@@ -603,17 +599,34 @@ class DotReader {
     return this.#nameOf(token)
   }
 
-  #setGraphAttribute(name: string, value: AttributeValue): void {
+  #setGraphAttribute(name: string, value: AttributeValue, pos: number): void {
     if (!this.#scope().root) return
-    if (name === 'label') this.#graphLabel = String(value)
-    else setField(this.#graphAttributes, name, value)
+    if (name === 'label') {
+      this.#graphLabel = String(value)
+      this.#graphLabelPosition = pos
+    } else setField(this.#graphAttributes, name, value)
   }
 
-  #applyNode(draft: NodeDraft, entries: Entry[]): void {
+  #escapedLabel(value: string, names: Readonly<Record<string, string>>, pos: number): string {
+    let length = this.#labelLength + value.length
+    const text = value.replace(/\\(.)/gs, (_, char: string) => {
+      const read = char === 'n' || char === 'l' || char === 'r' ? '\n' : (names[char] ?? char)
+      length += read.length
+      if (length > maxLabelLength) {
+        const message = `labels read their escapes into more than ${maxLabelLength} characters`
+        failAt('dot', this.#text, pos, message)
+      }
+      return read
+    })
+    if (text !== value) this.#labelLength = length
+    return text.endsWith('\n') ? text.slice(0, -1) : text
+  }
+
+  #applyNode(draft: NodeDraft, entries: Entry[], pos: number): void {
     const merged = new Map<string, AttributeValue>()
     for (const [name, value] of entries) merged.set(name, value)
     for (const [name, value] of merged) {
-      if (this.#fields && this.#nodeField(draft, name, value, merged)) continue
+      if (this.#fields && this.#nodeField(draft, name, value, merged, pos)) continue
       setField(draft.attributes, name, value)
     }
   }
@@ -623,9 +636,11 @@ class DotReader {
     name: string,
     value: AttributeValue,
     merged: Map<string, AttributeValue>,
+    pos: number,
   ): boolean {
     if (name === 'label' && (typeof value === 'string' || typeof value === 'number')) {
-      draft.label = escapedLabel(String(value), { N: draft.id, G: this.#graphId ?? '' })
+      const names = { N: draft.id, G: this.#graphId ?? '' }
+      draft.label = this.#escapedLabel(String(value), names, pos)
       return true
     }
     if (name === 'fillcolor' && typeof value === 'string' && value !== '') {
@@ -654,24 +669,25 @@ class DotReader {
     return false
   }
 
-  #applyEdge(draft: EdgeDraft, entries: Entry[]): void {
+  #applyEdge(draft: EdgeDraft, entries: Entry[], pos: number): void {
     const merged = new Map<string, AttributeValue>()
     for (const [name, value] of entries) merged.set(name, value)
     for (const [name, value] of merged) {
-      if (this.#fields && this.#edgeField(draft, name, value)) continue
+      if (this.#fields && this.#edgeField(draft, name, value, pos)) continue
       setField(draft.attributes, name, value)
     }
   }
 
-  #edgeField(draft: EdgeDraft, name: string, value: AttributeValue): boolean {
+  #edgeField(draft: EdgeDraft, name: string, value: AttributeValue, pos: number): boolean {
     if (name === 'label' && (typeof value === 'string' || typeof value === 'number')) {
       const operator = this.#directed ? '->' : '--'
-      draft.label = escapedLabel(String(value), {
+      const names = {
         E: `${draft.source}${operator}${draft.target}`,
         T: draft.source,
         H: draft.target,
         G: this.#graphId ?? '',
-      })
+      }
+      draft.label = this.#escapedLabel(String(value), names, pos)
       return true
     }
     if (name === 'color' && typeof value === 'string' && value !== '') {
