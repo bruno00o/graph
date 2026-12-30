@@ -90,6 +90,7 @@ interface Options {
   readonly color?: string
   readonly size?: number
   readonly shape?: 'circle' | 'box'
+  readonly units?: 'screen'
 }
 
 function definition(options: Options) {
@@ -116,6 +117,7 @@ function definition(options: Options) {
         color: () => options.color ?? '#336699',
         shape: () => options.shape ?? 'circle',
         width: () => 20,
+        units: options.units ?? 'world',
       }),
     ],
     states: { off: { hide: true } },
@@ -570,6 +572,36 @@ describe('bridges in the host', () => {
     settle()
     settle()
     expect(input?.bridges ?? null).toBeNull()
+  })
+
+  it.each(['circle', 'box'] as const)(
+    'follows the zoom when a %s has a size in pixels',
+    (shape) => {
+      const graph = mount({ bridges: true, units: 'screen', size: 40, shape })
+      const at = (zoom: number) => {
+        graph.view.set({ x: 100, y: 150, zoom })
+        dom.flushFrames()
+        settle()
+        settle()
+        return input?.bridges?.count ?? 0
+      }
+      expect([at(1), at(0.15), at(1), at(4)]).toEqual([1, 0, 1, 1])
+    },
+  )
+
+  it('does not search again on a zoom when sizes are in world units', () => {
+    const graph = mount({ bridges: true })
+    settle()
+    settle()
+    const collect = vi.spyOn(BridgeFinder.prototype, 'collect')
+    for (const zoom of [0.15, 1, 4]) {
+      graph.view.set({ x: 100, y: 150, zoom })
+      dom.flushFrames()
+      settle()
+      settle()
+    }
+    expect(collect).not.toHaveBeenCalled()
+    expect(input?.bridges?.count).toBe(1)
   })
 
   it('draws no bridges without the option, or for a hidden layer', () => {
