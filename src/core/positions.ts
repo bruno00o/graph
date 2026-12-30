@@ -431,7 +431,7 @@ function placeNear(
       sumX += positions.x(other.index)
       sumY += positions.y(other.index)
       count++
-      if (anchor < 0) anchor = other.index
+      if (anchor < 0 || other.index < anchor) anchor = other.index
     }
   }
   if (count === 0) {
@@ -535,7 +535,7 @@ function placeAround(
     sumX += positions.x(other)
     sumY += positions.y(other)
     count++
-    if (anchor < 0) anchor = other
+    if (anchor < 0 || other < anchor) anchor = other
   }
   const spread = (first: number[]) => {
     let front = first
