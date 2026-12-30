@@ -301,6 +301,38 @@ describe('layers', () => {
     expect(point(right, 1)[0] - point(right, 0)[0]).toBeCloseTo(120, 3)
   })
 
+  it('keeps separate components of uneven boxes apart in each direction', async () => {
+    const next = random(5)
+    const count = 40
+    const pairs = Array.from({ length: 8 }, (_, at) => [at * 2, at * 2 + 1]).flat()
+    const part = (index: number) => (index < 16 ? index >> 1 : index)
+    for (const direction of ['down', 'up', 'right', 'left'] as const) {
+      const extents = Float32Array.from({ length: count * 2 }, () => 5 + Math.floor(next() * 60))
+      const graph = {
+        ...graphOf({ count, edges: pairs }),
+        radius: Float32Array.from({ length: count }, (_, at) =>
+          Math.hypot(extents[at * 2] ?? 0, extents[at * 2 + 1] ?? 0),
+        ),
+        extents,
+      }
+      const xy = await run(graph, { direction, nodeSpacing: 10, layerSpacing: 20 })
+      let tightest = Number.POSITIVE_INFINITY
+      for (let a = 0; a < count; a++) {
+        for (let b = a + 1; b < count; b++) {
+          if (part(a) === part(b)) continue
+          const [dx, dy] = [0, 1].map(
+            (axis) =>
+              Math.abs((xy[a * 2 + axis] ?? 0) - (xy[b * 2 + axis] ?? 0)) -
+              (extents[a * 2 + axis] ?? 0) -
+              (extents[b * 2 + axis] ?? 0),
+          )
+          tightest = Math.min(tightest, Math.max(dx ?? 0, dy ?? 0))
+        }
+      }
+      expect(tightest).toBeGreaterThan(19.99)
+    }
+  })
+
   it('puts each node on the layer of its rank, in the order of the ranks', async () => {
     const tiers = [5, 2, 2, 9, null, 5, 9, -1]
     const graph = {
