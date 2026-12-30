@@ -145,6 +145,7 @@ export type PageRender = Pick<
   | 'detach'
   | 'listen'
   | 'enter'
+  | 'measure'
   | 'resize'
   | 'refreshRatio'
   | 'refreshTheme'
@@ -1427,7 +1428,11 @@ function openCore<S extends string, M extends Mark, L extends string>(
     flushPending()
     if (destroyed) return
     selectTimes()
-    views.settle()
+    scheduler.hush(() => {
+      render.measure(true)
+      if (!destroyed) views.settle()
+    })
+    if (destroyed) return
     views.step(now)
     if (pointer.autoPanning) pointer.stepAutoPan(now)
     views.send()
@@ -1587,6 +1592,8 @@ function openCore<S extends string, M extends Mark, L extends string>(
     settleCheck = undefined
     if (destroyed || settling.length === 0) return
     flushPending()
+    if (destroyed) return
+    render.measure(false)
     if (destroyed) return
     views.settle()
     const rested = resting()

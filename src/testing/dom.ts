@@ -19,11 +19,12 @@ export function fakeRenderer(): Renderer {
   }
 }
 
-export function installDom(width = 800, height = 600): FakeDom {
+export function installDom(width = 800, height = 600, lateObserver = false): FakeDom {
   let frames = new Map<number, FrameRequestCallback>()
   let running = new Map<number, FrameRequestCallback>()
   let lastFrame = 0
   const observers = new Set<(width: number, height: number) => void>()
+  let unreported: (() => void)[] = []
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
     frames.set(++lastFrame, callback)
     return lastFrame
@@ -36,6 +37,9 @@ export function installDom(width = 800, height = 600): FakeDom {
     running = frames
     frames = new Map()
     for (const callback of running.values()) callback(time())
+    const reports = unreported
+    unreported = []
+    for (const report of reports) report()
   }
   vi.stubGlobal(
     'ResizeObserver',
@@ -51,10 +55,13 @@ export function installDom(width = 800, height = 600): FakeDom {
         )
       }
       observe() {
-        this.#callback(
-          [{ contentRect: { width, height } } as ResizeObserverEntry],
-          this as unknown as ResizeObserver,
-        )
+        const report = () =>
+          this.#callback(
+            [{ contentRect: { width, height } } as ResizeObserverEntry],
+            this as unknown as ResizeObserver,
+          )
+        if (lateObserver) unreported.push(report)
+        else report()
       }
       unobserve() {}
       disconnect() {}
