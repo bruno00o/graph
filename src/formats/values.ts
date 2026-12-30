@@ -69,6 +69,10 @@ export function formatScalar(value: AttributeValue): string {
   return JSON.stringify(value)
 }
 
+function writesDigits(value: AttributeValue): boolean {
+  return typeof value === 'number' && Number.isInteger(value) && Math.abs(value) < 1e21
+}
+
 function scalarFits(type: ScalarType, value: AttributeValue): boolean {
   switch (type) {
     case 'string':
@@ -77,7 +81,7 @@ function scalarFits(type: ScalarType, value: AttributeValue): boolean {
       return typeof value === 'boolean'
     case 'integer':
     case 'long':
-      return Number.isInteger(value) || (typeof value === 'string' && integerText.test(value))
+      return writesDigits(value) || (typeof value === 'string' && integerText.test(value))
     case 'float':
     case 'double':
       return typeof value === 'number'
@@ -98,7 +102,7 @@ function scalarTypeOf(value: AttributeValue): ScalarType | 'other' {
     case 'boolean':
       return 'boolean'
     case 'number':
-      if (!Number.isInteger(value)) return 'double'
+      if (!writesDigits(value)) return 'double'
       return value >= minInteger && value <= maxInteger ? 'integer' : 'long'
     default:
       return 'other'
