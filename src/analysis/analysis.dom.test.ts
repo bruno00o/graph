@@ -33,10 +33,10 @@ const links: Link[] = [
   { id: 'ce2', from: 'c', to: 'e2' },
 ]
 
-function definition(): GraphDefinition {
+function definition(drawn: readonly Link[] = links): GraphDefinition {
   return defineGraph({
     marks: [
-      edges<Link>(links, { source: 'from', target: 'to' }),
+      edges<Link>(drawn, { source: 'from', target: 'to' }),
       nodes<Item>(items, { parent: 'parent' }),
     ],
     transitions: { layout: 0 },
@@ -92,6 +92,21 @@ describe('the measures of a mounted graph', () => {
       ['g'],
     ])
     graph.destroy()
+  })
+
+  it('leaves the loops of the members of a folded group out', () => {
+    const loops = ['a', 'c', 'g'].map((key) => ({ id: `${key}${key}`, from: key, to: key }))
+    const ranks = (drawn: readonly Link[]) => {
+      const graph = mount({ definition: definition(drawn), initialFolded: ['g'] })
+      const rank = nodeRank(graph, { visible: true })
+      const values = ['g', 'c', 'e1'].map((key) => rank.of(key))
+      graph.destroy()
+      return values
+    }
+    const [inside, shown, group] = loops.map((loop) => ranks([...links, loop]))
+    expect(inside).toEqual(ranks(links))
+    expect(shown).not.toEqual(ranks(links))
+    expect(group).not.toEqual(ranks(links))
   })
 
   it('empties after destroy', () => {

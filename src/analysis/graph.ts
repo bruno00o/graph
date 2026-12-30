@@ -82,9 +82,10 @@ export function buildWorking(
     let v = endNode[t] ?? -1
     if (u < 0 || v < 0) continue
     if (groups) {
+      const loop = s === t && groups.representative(u) === u
       u = groups.representative(u)
       v = groups.representative(v)
-      if (u < 0 || v < 0 || (u === v && s !== t)) continue
+      if (u < 0 || v < 0 || (u === v && !loop)) continue
     }
     if (s === t && !loops) continue
     const a = pos[u] ?? -1
