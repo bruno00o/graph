@@ -84,7 +84,7 @@ graph.on('doubleclick', ({ target }) => {
 - An edge counts through its two drawn ends, a node hidden in a folded group frames that group, and a shape counts by the box of its geometry (where its node is drawn, for a pinned one). Unknown keys are ignored.
 - A path, the selection and the result of `graph.paths.reach` pass as they are.
 - `padding` is in screen pixels: a number for every side, or one margin per side to keep nodes clear of a panel over the graph. A side left out takes the `padding` of the definition's `view`, 32 by default.
-- `labels: true` also keeps the labels of the framed nodes inside `padding`; by default a long label can run out of the view. `view: { fitLabels: true }` in the definition does it for every fit, the automatic ones included.
+- `labels: true` also keeps the labels of the framed nodes inside `padding`; by default a long label can run out of the view. `view: { fitLabels: true }` in the definition does it for every fit, the automatic ones included. An automatic fit is done again when a web font loads after it, unless the view has moved since; a fit you called is not, so load the font first.
 - `maxZoom` caps one fit, so a single node does not fill the screen.
 - `fit({ nodes: [] })` does nothing.
 - A `fit` right after mount is fine: it waits for the element to have a size, and steers the framing that follows the first layout run. To frame the result of a later run, give `fit` to `graph.layout.run` or set `autoFit: 'layouts'`.
@@ -269,7 +269,7 @@ const swap = defineGraph({
 })
 ```
 
-- Out of its range an element is absent: not drawn, picked, lassoed, focused, counted by the legend, drawn by the minimap, wrapped by a hull or exported at that zoom. An edge hides with either end, and a node hides its label, badges and anchors.
+- Out of its range an element is absent: not drawn, picked, lassoed, counted by the legend, drawn by the minimap, wrapped by a hull or exported at that zoom. An edge hides with either end, and a node hides its label, badges and anchors. The element loses the hover but keeps the keyboard focus, so that zooming back in does not lose the place; Enter and Space do nothing until it shows again.
 - It stays in the data, the selection and the states. Layouts still place it and `view.fit` still frames it, so the graph does not jump when elements appear.
 - To hand one mark over to another at zoom `t`, stop the outgoing mark at `t * 2 ** 0.25` and start the incoming one at `t / 2 ** 0.25`, as above.
 - To show a node once it is at least 6 pixels wide, set `minZoom: (item) => 6 / item.diameter` with `size: raw((item) => item.diameter)`.
