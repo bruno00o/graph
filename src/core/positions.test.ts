@@ -186,6 +186,32 @@ describe('placing nodes without a position among nodes placed by the data', () =
     expect(distance(at('e'), at('b'))).toBeLessThan(40)
   })
 
+  it('keeps apart the nodes with the same neighbors, whatever the order of their edges', () => {
+    const placed = [
+      { id: 'a', x: 0, y: 0 },
+      { id: 'b', x: 300, y: 0 },
+    ]
+    const links = [
+      { id: 'as', from: 'a', to: 's' },
+      { id: 'bs', from: 'b', to: 's' },
+      { id: 'bt', from: 'b', to: 't' },
+      { id: 'at', from: 'a', to: 't' },
+    ]
+    const together = mixed()
+    together.update([...placed, { id: 's' }, { id: 't' }], links)
+    expect(together.distance(together.at('s'), together.at('t'))).toBeGreaterThan(20)
+    const later = mixed()
+    later.update(placed)
+    later.update([...placed, { id: 's' }], links.slice(0, 2))
+    later.update([...placed, { id: 's' }, { id: 't' }], links)
+    expect(later.distance(later.at('s'), later.at('t'))).toBeGreaterThan(20)
+    const loose = setup()
+    const base = [{ id: 'a' }, { id: 'b' }]
+    loose.update(base)
+    loose.update([...base, { id: 's' }, { id: 't' }], links)
+    expect(loose.at('s')).not.toEqual(loose.at('t'))
+  })
+
   it('sizes the rings with the unit of the node, such as pixels at the zoom of the view', () => {
     const unit: PlacementUnit = (index) => (index === 2 ? 0.001 : 1)
     const { update, at, distance } = mixed(unit)
