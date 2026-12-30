@@ -46,6 +46,7 @@ export class BridgeHost {
   #patient = false
   #waiting: number | null = null
   #stamp = ''
+  #zoom: number | null = null
   #warned = false
 
   constructor(context: BridgeContext) {
@@ -100,8 +101,10 @@ export class BridgeHost {
     if (!this.#options) return
     const { positions, paths } = this.#context
     const stamp = `${positions.version}:${paths.version}:${paths.pointsVersion}`
-    if (stamp === this.#stamp) return
+    const zoom = this.#zoom === null ? null : this.#context.zoom()
+    if (stamp === this.#stamp && zoom === this.#zoom) return
     this.#stamp = stamp
+    this.#zoom = zoom
     this.#schedule()
   }
 
@@ -166,6 +169,7 @@ export class BridgeHost {
     const zoom = this.#context.zoom()
     const outline = this.#outline
     const sight = this.#context.sight()
+    this.#zoom = null
     const finder = new BridgeFinder({
       edges,
       positions,
@@ -173,6 +177,7 @@ export class BridgeHost {
       maxEdges: options.maxEdges,
       shown: (edge) => edgeShown(nodes, edges, edge, sight),
       radius: (node) => {
+        if (nodes.screenUnits[node] === 1) this.#zoom = zoom
         nodeOutline(nodes, boxes, node, positions.x(node), positions.y(node), zoom, outline)
         if (outline.shape === triangleShape) return outline.halfHeight
         return outline.shape === boxShape ? outline.halfWidth : outline.radius
