@@ -508,6 +508,19 @@ export class ViewControl {
     return true
   }
 
+  refitLabels(): void {
+    const last = this.#lastFit
+    if (!last?.automatic || this.moved || this.pendingFit || this.pendingBounds) return
+    if (!(last.options.labels ?? this.#source.definition().view.fitLabels)) return
+    const animation = this.animation
+    if (!animation) {
+      this.pendingFit = last
+      return
+    }
+    const target = this.fitView(last)
+    if (target) this.animation = { ...animation, to: this.constrain(target) }
+  }
+
   stillFraming(): boolean {
     const mode = this.#source.definition().view.autoFit
     if (mode === 'layouts') return !this.moved

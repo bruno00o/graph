@@ -14,6 +14,7 @@ import type { GraphState, HostSurface, RendererFactory } from './graph-instance'
 import { KeptFrame } from './kept-frame'
 import type { PaletteColors } from './palette-colors'
 import type { Renderer, RendererContext } from './renderer'
+import type { ViewControl } from './view-control'
 
 type Given = 'none' | 'losing' | 'lost' | 'restoring'
 
@@ -39,6 +40,7 @@ export interface RenderSource {
   readonly colors: ColorSource
   readonly palette: PaletteColors
   readonly textWidths: TextWidths
+  readonly views: Pick<ViewControl, 'refitLabels'>
   paths(): EdgePaths
   pixelRatio(): PixelRatioOption
   state(): GraphState
@@ -374,6 +376,7 @@ export class RenderHost {
     const measured = source.textWidths.reload(families)
     const drawn = this.renderer?.reloadFonts?.(families) ?? false
     if (measured && source.scene.remeasure()) source.remeasured()
+    if (measured) source.views.refitLabels()
     if (measured || drawn) source.request()
   }
 
