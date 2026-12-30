@@ -155,6 +155,29 @@ describe('grid', () => {
     expect(ended).toBe(false)
   })
 
+  it('keeps the nodes of a crowded ring apart all the way around', async () => {
+    let tightest = Number.POSITIVE_INFINITY
+    for (let seed = 1; seed <= 60; seed++) {
+      const graph = graphOf({ points: origin(200), edges: hierarchy(200, 0, seed) })
+      const xy = await run(radial({ root: 'n0' }), graph)
+      const [cx, cy] = point(xy, 0)
+      const rings = new Map<number, number[]>()
+      for (let index = 1; index < 200; index++) {
+        const [x, y] = point(xy, index)
+        const radius = Math.round(Math.hypot(x - cx, y - cy))
+        rings.set(radius, [...(rings.get(radius) ?? []), Math.atan2(y - cy, x - cx)])
+      }
+      for (const [radius, angles] of rings) {
+        angles.sort((a, b) => a - b)
+        angles.forEach((angle, at) => {
+          const next = angles[at + 1] ?? (angles[0] ?? 0) + 2 * Math.PI
+          tightest = Math.min(tightest, (next - angle) * radius)
+        })
+      }
+    }
+    expect(tightest).toBeGreaterThan(33.5)
+  })
+
   it('stays in place when it runs again on the nodes it just placed', async () => {
     const edges = hierarchy(200, 120, 3)
     const points = Array.from({ length: 200 }, () => [40, -25] as const)
