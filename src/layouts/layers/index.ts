@@ -6,6 +6,7 @@ import type { Accessor, Channel, Key, KeyList, Layout, LayoutGraph } from '../..
 import { reader } from '../readers'
 import { centroid, instant, isPlain, listed, movers, rootKeys } from '../shared'
 import { adjacency, components, distinctEdges } from './adjacency'
+import { moveAside } from './aside'
 import { acyclicRanks } from './cycles'
 import { type Kept, keptOf, placeKept } from './keep'
 import { placeKeptNested } from './keep-nested'
@@ -153,6 +154,8 @@ const sidesOf: Readonly<Record<LayersDirection, Sides>> = {
 
 interface Arranged {
   readonly placed: Float64Array
+  readonly nodeSpacing: number
+  readonly layerSpacing: number
   readonly clusters: Clusters | null
   readonly kept?: boolean
 }
@@ -479,12 +482,13 @@ function placeFlat(
 ): Arranged {
   if (kept) {
     const placed = placeKept(layered, kept, nodeSpacing, layerSpacing, depth)
-    return { placed, clusters: null, kept: true }
+    return { placed, nodeSpacing, layerSpacing, clusters: null, kept: true }
   }
   orderLayers(layered)
   sortAdjacency(layered)
   const across = relaxNodes(layered, nodeSpacing)
-  return { placed: pack(layered, across, layerSpacing, depth), clusters: null }
+  const placed = pack(layered, across, layerSpacing, depth)
+  return { placed, nodeSpacing, layerSpacing, clusters: null }
 }
 
 function placeNested(
@@ -498,7 +502,7 @@ function placeNested(
 ): Arranged {
   if (kept) {
     const placed = placeKeptNested(layered, nest, kept, nodeSpacing, layerSpacing, depth)
-    return { placed, clusters, kept: true }
+    return { placed, nodeSpacing, layerSpacing, clusters, kept: true }
   }
   orderNested(layered, nest)
   sortAdjacency(layered)
@@ -510,14 +514,17 @@ function placeNested(
   })
   return {
     placed: pack(layered, across, layerSpacing, depth, nest.side, extentsOf(layered, nest, depth)),
+    nodeSpacing,
+    layerSpacing,
     clusters,
   }
 }
 
 /**
  * A layout that draws a directed graph in layers, every edge between moving nodes pointing from one
- * layer to a later one. It ends at once, and nodes glide to their place. Fixed nodes stay put and
- * push moving nodes aside across the layers; where they leave too little room, overlaps may remain.
+ * layer to a later one. It ends at once, and nodes glide to their place. Fixed nodes stay put, and
+ * a moving node closer to one than `nodeSpacing` moves aside along its layer. With unfolded groups,
+ * containers are pushed aside too, and overlaps may remain where fixed nodes leave too little room.
  */
 export function layers<T = unknown, E = unknown>(options: LayersOptions<T, E> = {}): Layout<T> {
   const reads: Reads<T, E> = {
@@ -534,7 +541,12 @@ export function layers<T = unknown, E = unknown>(options: LayersOptions<T, E> = 
       const xy = Float32Array.from(graph.xy)
       const indices = movers(graph)
       if (indices.length === 0) return xy
-      const { placed, clusters, kept } = arrange(graph, indices, settings, reads)
+      const { placed, nodeSpacing, layerSpacing, clusters, kept } = arrange(
+        graph,
+        indices,
+        settings,
+        reads,
+      )
       const direction = options.direction ?? 'down'
       const sideways = direction === 'right' || direction === 'left'
       const flip = direction === 'up' || direction === 'left' ? -1 : 1
@@ -554,6 +566,7 @@ export function layers<T = unknown, E = unknown>(options: LayersOptions<T, E> = 
       if (clusters && (clusters.round || indices.length < countAlive(graph))) {
         separate(graph, xy, sideways ? 'y' : 'x')
       }
+      if (!clusters) moveAside(graph, indices, xy, { sideways, nodeSpacing, layerSpacing })
       return xy
     },
     false,
