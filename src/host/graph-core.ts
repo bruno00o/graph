@@ -119,6 +119,7 @@ import { hostSurfaceOf } from './surface-registry'
 import { TimeControl } from './time-control'
 import {
   type FitKeys,
+  type FramedBounds,
   fitRequest,
   originOf,
   sameView,
@@ -275,6 +276,7 @@ const idleLayout = Object.freeze({ running: false, progress: 0 })
 const idleBundling = Object.freeze({ running: false })
 const rebaseDistance = 2 ** 20
 const countPace = 10
+const noContainers: ReadonlySet<number> = new Set()
 
 export function createGraphCore<
   S extends string = string,
@@ -730,33 +732,27 @@ function openCore<S extends string, M extends Mark, L extends string>(
     sceneVersion: () => sceneVersion,
     dragging: () => pointer.dragging(),
     boundsAfter: (indices, to, keys) => {
-      const box = withShapes(
+      const tilted = levelledLayout() !== null
+      const nodesAfter = (framed: FitKeys | null) =>
         boundsAfter(
           scene.nodes,
           hierarchy,
-          projection.containers,
+          tilted ? noContainers : projection.containers,
           () => motion.settled(),
           indices,
           to,
-          fitIndices(keys, model, projection, scene.edges),
+          fitIndices(framed, model, projection, scene.edges),
           store.get().view.zoom,
-        ),
+        )
+      if (tilted) return tiltedAfter(nodesAfter, keys)
+      const box = withShapes(
+        nodesAfter(keys),
         keys,
         scene.shapes,
         (key) => model.shape(key)?.index ?? -1,
         scene.shapes.pinCount > 0 ? movedReader(motion.settled(), indices, to) : motion.settled(),
       )
-      return levelledLayout()
-        ? withWaypoints(
-            box,
-            keys,
-            projection,
-            scene.edges,
-            bundles.paths,
-            motion.settled(),
-            pitched(),
-          )
-        : box
+      return box && { box }
     },
     labelsAfter: (indices, to, keys) => {
       const reader = movedReader(motion.settled(), indices, to)
@@ -1166,6 +1162,39 @@ function openCore<S extends string, M extends Mark, L extends string>(
     return layout.engine.fitHeights(layout, scene.nodes, () =>
       keys === null ? null : fitIndices(keys, model, projection, scene.edges, false),
     )
+  }
+
+  function tiltedAfter(
+    nodesAfter: (keys: FitKeys | null) => Bounds | null,
+    keys: FitKeys | null,
+  ): FramedBounds | null {
+    const layout = definition.tilt?.hostLayout(
+      {},
+      surface,
+      sceneVersion,
+      positions.version,
+      scene.markLayers,
+      true,
+      () => ({ ...tiltLayoutBounds(), bounds: nodesAfter(null) }),
+      store.get().view.pitch ?? 0,
+    )
+    if (!layout) return null
+    const chosen =
+      keys &&
+      withWaypoints(
+        nodesAfter(keys),
+        keys,
+        projection,
+        scene.edges,
+        bundles.paths,
+        motion.settled(),
+        pitched(),
+      )
+    const box = layout.engine.fitBounds(layout, chosen, keys === null)
+    const heights = layout.engine.fitHeights(layout, scene.nodes, () =>
+      fitIndices(keys, model, projection, scene.edges),
+    )
+    return box && { box, heights }
   }
 
   function currentTiltFrame(): TiltFrame | null {

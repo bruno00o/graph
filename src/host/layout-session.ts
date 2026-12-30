@@ -8,7 +8,6 @@ import type { Positions } from '../core/positions'
 import type { Projection } from '../core/projection'
 import { reportReading } from '../core/report'
 import type { Scene } from '../core/scene'
-import type { Bounds } from '../core/view'
 import { dev } from '../dev'
 import type { ResolvedDefinition } from '../resolved-definition'
 import type {
@@ -40,7 +39,13 @@ import { positionEvent } from './position-event'
 import type { PositionMotion } from './position-motion'
 import { clearRoom, RoomLedger, same } from './room'
 import type { SpreadHost } from './spread'
-import { type FitKeys, type FitRequest, fitRequest, type ViewControl } from './view-control'
+import {
+  type FitKeys,
+  type FitRequest,
+  type FramedBounds,
+  fitRequest,
+  type ViewControl,
+} from './view-control'
 
 export interface LayoutSettings {
   readonly fit: FitRequest | null
@@ -104,7 +109,7 @@ export interface LayoutSource {
     indices: readonly number[],
     to: readonly number[],
     keys: FitKeys | null,
-  ): Bounds | null
+  ): FramedBounds | null
   labelsAfter(indices: readonly number[], to: readonly number[], keys: FitKeys | null): LabelRoom
   prepare(): void
   request(): void
@@ -759,17 +764,18 @@ export class LayoutHost {
     const fit = current.fit ?? (views.stillFraming() ? views.framingFit() : null)
     views.framing = false
     if (fit) {
-      const box = this.#source.boundsAfter(indices, to, fit.keys)
-      if (box && views.sized()) {
+      const after = this.#source.boundsAfter(indices, to, fit.keys)
+      if (after && views.sized()) {
         views.pendingFit = null
         const duration = fit.options.duration ?? current.duration
         const room = () => this.#source.labelsAfter(indices, to, fit.keys)
-        views.animateTo(views.frameBox(box, fit.options, null, room), duration, 'apiFit')
+        const target = views.frameBox(after.box, fit.options, fit.keys, room, after.heights)
+        views.animateTo(target, duration, 'apiFit')
         views.framedNow(fit)
         current.fitted = true
-      } else if (box) {
+      } else if (after) {
         views.pendingFit = null
-        views.pendingBounds = { box, options: fit.options, fit }
+        views.pendingBounds = { ...after, options: fit.options, fit }
         current.fitted = true
       }
     }

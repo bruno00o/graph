@@ -263,19 +263,11 @@ export function boundsAfter(
     if (nodes.shape[index] === containerShape || (chosen && chosen[index] !== 1)) return
     const { side, top, bottom } = shapeExtent(nodes.shape[index])
     const radius = nodes.screenUnits[index] === 1 ? 0 : (nodes.size[index] ?? 0) / 2
-    let wide = nodes.screenUnits[index] === 1 ? 0 : halfWidthOf(nodes, index) * side
-    let above = radius * top
-    let below = radius * bottom
-    for (let at = hierarchy.parent[index] ?? -1; at >= 0; at = hierarchy.parent[at] ?? -1) {
-      if (nodes.shape[at] !== containerShape) continue
-      wide += nodes.padding[at] ?? 0
-      above += nodes.padding[at] ?? 0
-      below += nodes.padding[at] ?? 0
-    }
+    const wide = nodes.screenUnits[index] === 1 ? 0 : halfWidthOf(nodes, index) * side
     minX = Math.min(minX, x - wide)
-    minY = Math.min(minY, y - above)
+    minY = Math.min(minY, y - radius * top)
     maxX = Math.max(maxX, x + wide)
-    maxY = Math.max(maxY, y + below)
+    maxY = Math.max(maxY, y + radius * bottom)
   }
   for (let index = 0; index < nodes.capacity; index++) {
     if (nodes.alive[index] === 1 && moving[index] !== 1)

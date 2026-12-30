@@ -57,8 +57,12 @@ export interface FitRequest {
   readonly cause?: ViewCause
 }
 
-export interface PendingBounds {
+export interface FramedBounds {
   readonly box: Bounds
+  readonly heights?: readonly number[]
+}
+
+export interface PendingBounds extends FramedBounds {
   readonly options: FitOptions
   readonly fit: FitRequest
 }
@@ -452,6 +456,7 @@ export class ViewControl {
     fitOptions: FitOptions,
     keys: FitKeys | null = null,
     room: () => LabelRoom | undefined = () => this.#source.labels?.(keys),
+    heights?: readonly number[],
   ): View {
     const { minZoom, maxZoom, padding, fitLabels } = this.#source.definition().view
     const cap = Math.max(minZoom, Math.min(maxZoom, fitOptions.maxZoom ?? maxZoom))
@@ -461,7 +466,8 @@ export class ViewControl {
     const view = this.base()
     const tilt = this.#source.definition().tilt
     if (tilt?.fit && ((view.yaw ?? 0) !== 0 || (view.pitch ?? 0) !== 0)) {
-      return tilt.fit(box, viewport, sides, limits, view, this.#source.heights?.(keys) ?? undefined)
+      const levels = heights ?? this.#source.heights?.(keys) ?? undefined
+      return tilt.fit(box, viewport, sides, limits, view, levels)
     }
     const labels = (fitOptions.labels ?? fitLabels) ? room() : undefined
     return labels
@@ -528,13 +534,10 @@ export class ViewControl {
   settle(): void {
     const pendingBounds = this.pendingBounds
     if (pendingBounds && this.sized()) {
-      this.animateTo(
-        this.frameBox(pendingBounds.box, pendingBounds.options, pendingBounds.fit.keys),
-        0,
-        'apiFit',
-      )
+      const { box, options, fit, heights } = pendingBounds
+      this.animateTo(this.frameBox(box, options, fit.keys, undefined, heights), 0, 'apiFit')
       this.pendingBounds = null
-      this.framedNow(pendingBounds.fit)
+      this.framedNow(fit)
     }
     const pendingFit = this.pendingFit
     if (!pendingFit || (pendingFit.automatic && this.#source.waiting())) return
