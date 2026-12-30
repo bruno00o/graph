@@ -3,7 +3,7 @@
   "baseline": "651f9b710b92a59b04c2b3fd7b84c1be53f8a920",
   "items": {
     "skill:skills/core/SKILL.md": {
-      "fingerprint": "4cd1acb1c68e22f72d7e497c0a8460ba843e56e57f40d298e7fb79700b24e504",
+      "fingerprint": "0af1974310733f146658409b4a478e4d129834322a8537fb4d4a28837f068eab",
       "snapshot": {
         "docs/content/docs/(guide)/browser-support.mdx": "dc18df2d602b3e77339e6d3fbd0ac87e65da941c4ab09e9a54ad282b570ca5e4",
         "docs/content/docs/(guide)/data.mdx": "ad248544feb3d6ca484081417e60dd4e703ddfd22b452f95dabd1613b75644b0",
@@ -31,7 +31,7 @@
         "src/host/data-reads.ts": "eb28d5f7787ec7cae028331f4b4e0eb6585fda59d74284e705b725ff29dab368",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
-        "src/host/graph-core.ts": "5f5b7dc810296c8fd0b8e325733080d9595dfbb069da08a540f4c209ba9c4969",
+        "src/host/graph-core.ts": "ed2ec636219388cc2e40077617d0e16768f5d331e2aca9370f7dcb773dd453b9",
         "src/host/graph-instance.ts": "473836c7d892c058ee8f6ed9d0b296677627ba7ea60b670fcfb3361a750ccddf",
         "src/host/render-host.ts": "42c82280fbcb0e4d04f1abe6d1f8c7fb84c9024c384c95f7f49b82b09988f09f",
         "src/index.ts": "84fb001b78a1782c32c4a70cf9f5a896cc5ffe34c47cb3f13f93d51448847699",
@@ -39,13 +39,12 @@
         "src/types.ts": "c18ac4befffcc87c6e35b59f3a126d42a010dedb75eb3ecf327452ef7ca3fcaa",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "da1015b2b9eb2f9f63cc791d09a32f6cdc325c83",
+      "head": "f138122cadd317caebcfcdb54ba279447834ac42",
       "outcome": "no-change",
-      "reason": "events.mdx and the JSDoc of graph-instance.ts say that the error of a handler goes to console.error without a page (PR 522). This skill speaks only of option functions that throw, which already went there; the interaction and headless skills carry the handlers.",
+      "reason": "graph-core.ts changes only how the end of a layout is framed in a tilted view; the skill says nothing about it.",
       "evidence": [
-        "skills/core/SKILL.md",
-        "docs/content/docs/api/events.mdx",
-        "src/host/graph-instance.ts"
+        "src/host/graph-core.ts: boundsAfter, tiltedAfter",
+        "skills/core/SKILL.md: automatic layout and fit"
       ]
     },
     "skill:skills/react/SKILL.md": {
@@ -74,10 +73,10 @@
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "4d17a4b4c38d94a43d4accbc0bf144aa471b26ef03f698fa4b59a10812cdfdd4",
+      "fingerprint": "8cf43ecf492c9b13939243e2fed213e47a53ab1dbd170b3ef1043451f3079c8a",
       "snapshot": {
         "_artifacts/domain_map.yaml": "ec80212793a9ecf6d5eb11a4d9d2f1a70f01ac6a3c4fdef8b5196f106c13e84f",
-        "_artifacts/skill_spec.md": "239c4bc897e1202fea17e1aae0cb154cf45872089333c9f6000f2dd6eafa9073",
+        "_artifacts/skill_spec.md": "c63939898e48f41afc70a65186331c13516c994e27d186a9399900027fbfc496",
         "_artifacts/skill_tree.yaml": "f02f62d81a00e234a2ea35bb195f9233ed05f5773fe72d9c731339a3f913d2d5",
         "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
         "docs/content/docs/(guide)/analysis.mdx": "8e84d390ac68131634984e72b75578c3403abcef7630bd20e97eaa64b6abbd8a",
@@ -137,7 +136,7 @@
         "docs/content/docs/api/events.mdx": "4358c264e111bd3726d02793ae05658266a36438cc26ad06206fd23d101db5cd",
         "docs/content/docs/api/export.mdx": "1332912b0787d211741b7c1baa30ff981f7e204e8d27610fefe3f082ce694090",
         "docs/content/docs/api/force.mdx": "ff6c85dd9895b88ec9cc389b746de6a99563a9aacf855440df6e52ebae15b037",
-        "docs/content/docs/api/formats.mdx": "b9a0d1db6c53836b28cbddf8b6445078352c192782a3cfd69eddaa29788a50c7",
+        "docs/content/docs/api/formats.mdx": "90ea46f5f35f1e408bfd86897252ece159d29a6adb5f0de78027fec1e8c5110c",
         "docs/content/docs/api/graph-component.mdx": "7e737d0bffa406f7da23818a954593a65bb3d55d90e59791533a7d2bb3f6c534",
         "docs/content/docs/api/graph-core.mdx": "8588cd98a349adbc24a99fef51d00f6f010f49be77c8c0a52e5fb65972631971",
         "docs/content/docs/api/graph-instance.mdx": "32bce0e1b611ff7009a60607deb3eca8b118719984ef6a0feb061c35b27816e5",
@@ -185,7 +184,7 @@
         "skills/export/SKILL.md": "a0168265220e234960f0010267b5f8e119337d773e7260f89cdc4fb36b7d7b9b",
         "skills/export/references/diagrams.md": "54ff95cd04b21d0a9d71fc2789caba1422847303a6fda73f1a6b63f300fae8c8",
         "skills/export/references/png-without-a-page.md": "d399ea8028ed49894042910295d1b4fdc73414d877e470f1f72b8f36e60aff65",
-        "skills/file-formats/SKILL.md": "baf35d4e54d5741d1d662570f8483c3cf0439836061a112bba020700339528d2",
+        "skills/file-formats/SKILL.md": "f2ceb6aaa33d4fc8d222252125316a3b18658cfdb63d59bd71c1b157fdfeffa9",
         "skills/file-formats/references/csv-and-dot.md": "a907ef8330ae089ccbc23aa248a5c00c922122bca55da21d30707df5f7583b84",
         "skills/file-formats/references/writing.md": "ab36e83797fb73b249957cd892730ff312b155df3cde2779aa857f29f1e2c29b",
         "skills/groups/SKILL.md": "5a467ee6eec6441c34e719ce29753768a680446d792aeb43f3ef9f92e0ced65d",
@@ -297,7 +296,7 @@
         "src/export/vsdx.ts": "94e0d2d221753240ceac24b7a955e71fb512717e9e45c830f0195e74fdeb4b90",
         "src/formats/csv.ts": "9f7fcd5bb788844267044cb31681f92503219e5e82356a70a17c50fcf2baec32",
         "src/formats/detect.ts": "ba71e962afeb4e909d9eb2ae73e74e4a68e995cda7b3144c3349bbeafcf026e8",
-        "src/formats/dot.ts": "386b50a169b5b6b99b47a6c78eacad3c6276eff77acab6ca060dfca09dd09526",
+        "src/formats/dot.ts": "dac02c563d0cf015ac1bbef0c8d436aca76ff964570cdd32baa42e790c6797fa",
         "src/formats/errors.ts": "af85d0fac19fdfac1a519115946ae108e8396c3052281d3ea0952bc5203a92e1",
         "src/formats/gexf.ts": "ecd22a8d141054bfd061a064c55a76d03b48aaed4b4d098dee749787b71958a6",
         "src/formats/graphml.ts": "a6df80fa4233db741e7d1a0a279b4e77a5291c7f3a91d76dc051207775283dd5",
@@ -320,12 +319,12 @@
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
         "src/host/folding.ts": "cadb68035df08b7ee66b05b6272872d583e9bd17e07940b8e48185ed9c995d5e",
         "src/host/follow.ts": "23a09d976cf1b4f0dd6cb6bc5692cc76a3f569c2e31e88b7cde29276657cb1fc",
-        "src/host/graph-core.ts": "5f5b7dc810296c8fd0b8e325733080d9595dfbb069da08a540f4c209ba9c4969",
+        "src/host/graph-core.ts": "ed2ec636219388cc2e40077617d0e16768f5d331e2aca9370f7dcb773dd453b9",
         "src/host/graph-instance.ts": "473836c7d892c058ee8f6ed9d0b296677627ba7ea60b670fcfb3361a750ccddf",
         "src/host/keyboard-input.ts": "a8fe9d8028121e239c792043eee78280ec6292175007998b85ec3310aa50dda1",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
         "src/host/layout-graph.ts": "9a3e77702d6ae3653ec1fa96d33622349127a3c0cdffb5a23f19b81855483e41",
-        "src/host/layout-session.ts": "855e3e6391e270f13335ff666048f7c1f70c96b1063ade0ca72a0b37eaba39fd",
+        "src/host/layout-session.ts": "9348feab00f0b7653e88091a9f5ee9f21fc4e85b6f46959cd529aec1e1b4c0da",
         "src/host/lens.ts": "45dd963850a9921e3c00476ec1d247881ec5e949a7639db7295f824e8633921e",
         "src/host/picking.ts": "3c2788023c78c7bf1ee64c31b8a8cfcccee95205db8a644537da19dcdd65a298",
         "src/host/placement.ts": "a1cf5ac92e5392085feb20cefda934752dc989b77812a8a2cde817494dc638a8",
@@ -335,7 +334,7 @@
         "src/host/room.ts": "c2517058a75a98a2de8bcf944d65f22517305f47e92cb02f64df866114858a4a",
         "src/host/selection-control.ts": "a4758724ac15b068f070e95b166994a888e5af21726a6163cf3b0f809de07a66",
         "src/host/spread.ts": "28901b092a580945625e78e4ec4a3af0c80891bfccf6f3ad9ce5116a4a936b15",
-        "src/host/view-control.ts": "99843018fdb7d0e9e8e70cb83daa5bdc3fa28a207b26ecc528ac9f28f0174187",
+        "src/host/view-control.ts": "f964b2d556dc598793d5a0c9eee4b025649a17334f2cb939cde897b0ca433f14",
         "src/host/wheel-glide.ts": "d1fe92a37e3703e3f134f775f56c1f7cd6afcca705acbc1db236c674015ff87a",
         "src/hulls.ts": "0d083a6b8c4374b8d1a5d1cba2796ed8e00206e9968a489227464bc7000cd2ca",
         "src/index.ts": "84fb001b78a1782c32c4a70cf9f5a896cc5ffe34c47cb3f13f93d51448847699",
@@ -390,13 +389,11 @@
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "1dcdf927e6f6ffcf83494ce7d1fe0b3073f40a40",
+      "head": "f138122cadd317caebcfcdb54ba279447834ac42",
       "outcome": "updated",
-      "reason": "One failure mode of view added in domain_map.yaml and counted in skill_spec.md, whose new section names the sentences that changed; no skill or reference was added, so skill_tree.yaml stands.",
+      "reason": "skill_spec.md records the DOT limit; no failure mode, skill or reference is added or removed, so domain_map.yaml and skill_tree.yaml stay.",
       "evidence": [
-        "_artifacts/domain_map.yaml",
-        "_artifacts/skill_spec.md",
-        "pnpm exec intent maintainer sync has nothing to synchronize"
+        "_artifacts/skill_spec.md: DOT labels that grow without end"
       ]
     },
     "source:docs/content/docs/(guide)/agent-skills.mdx": {
@@ -495,16 +492,16 @@
       ]
     },
     "skill:skills/file-formats/SKILL.md": {
-      "fingerprint": "566a7f995c8859239659d92e180ce8ab535e0418a73aa31fde31df88c2e2c4bb",
+      "fingerprint": "47636024b339821ca56c28d8577c1072155b95fb04b4ca59603f7089c4c3bc08",
       "snapshot": {
         "docs/content/docs/(guide)/file-formats.mdx": "41e69461a6db62f47ab6d7e7be8d63da6d1ec0202e5e51f77dde09d9cf1f4459",
-        "docs/content/docs/api/formats.mdx": "b9a0d1db6c53836b28cbddf8b6445078352c192782a3cfd69eddaa29788a50c7",
-        "skills/file-formats/SKILL.md": "baf35d4e54d5741d1d662570f8483c3cf0439836061a112bba020700339528d2",
+        "docs/content/docs/api/formats.mdx": "90ea46f5f35f1e408bfd86897252ece159d29a6adb5f0de78027fec1e8c5110c",
+        "skills/file-formats/SKILL.md": "f2ceb6aaa33d4fc8d222252125316a3b18658cfdb63d59bd71c1b157fdfeffa9",
         "skills/file-formats/references/csv-and-dot.md": "a907ef8330ae089ccbc23aa248a5c00c922122bca55da21d30707df5f7583b84",
         "skills/file-formats/references/writing.md": "ab36e83797fb73b249957cd892730ff312b155df3cde2779aa857f29f1e2c29b",
         "src/formats/csv.ts": "9f7fcd5bb788844267044cb31681f92503219e5e82356a70a17c50fcf2baec32",
         "src/formats/detect.ts": "ba71e962afeb4e909d9eb2ae73e74e4a68e995cda7b3144c3349bbeafcf026e8",
-        "src/formats/dot.ts": "386b50a169b5b6b99b47a6c78eacad3c6276eff77acab6ca060dfca09dd09526",
+        "src/formats/dot.ts": "dac02c563d0cf015ac1bbef0c8d436aca76ff964570cdd32baa42e790c6797fa",
         "src/formats/errors.ts": "af85d0fac19fdfac1a519115946ae108e8396c3052281d3ea0952bc5203a92e1",
         "src/formats/gexf.ts": "ecd22a8d141054bfd061a064c55a76d03b48aaed4b4d098dee749787b71958a6",
         "src/formats/graphml.ts": "a6df80fa4233db741e7d1a0a279b4e77a5291c7f3a91d76dc051207775283dd5",
@@ -512,11 +509,13 @@
         "src/formats/json-graph.ts": "60f6eade970061f329dbf93fa76bb65ab41e4d0ee5096ed7b4889cefe5593e42",
         "src/formats/types.ts": "1730032437189189b73575d8944b30918158c95c00245d01ca408199b5e16ccb"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
+      "head": "f138122cadd317caebcfcdb54ba279447834ac42",
       "outcome": "updated",
-      "reason": "Cells of a list column that stay text (PR 439).",
+      "reason": "The skill now names the DOT labels that grow without end among what throws a FormatError, as the API page does.",
       "evidence": [
-        "skills/file-formats/references/csv-and-dot.md"
+        "src/formats/dot.ts: maxLabelLength",
+        "docs/content/docs/api/formats.mdx",
+        "src/formats/limits.test.ts: label size"
       ]
     },
     "skill:skills/groups/SKILL.md": {
@@ -586,7 +585,7 @@
       ]
     },
     "skill:skills/layouts/SKILL.md": {
-      "fingerprint": "897433c71eae7341f0c3e0e7cafd681a3f64612f63cb5d64b37f1c5ac1277bca",
+      "fingerprint": "0888896d0bf88d1cfd4d697d5e15eaa309e285dc885295da36cdcdc52d3a6141",
       "snapshot": {
         "docs/content/docs/(guide)/layout.mdx": "28c9a06c708b5f729d6ff6b1c7683f111a5b9c131ab83bdfa13f5df3dbd7b6eb",
         "docs/content/docs/(guide)/positions.mdx": "976a5f48df285232fb0676ee8eaff0a2e0fd7bb88c7a4f2a37168c157d20e9c9",
@@ -605,7 +604,7 @@
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/graph-instance.ts": "473836c7d892c058ee8f6ed9d0b296677627ba7ea60b670fcfb3361a750ccddf",
         "src/host/layout-graph.ts": "9a3e77702d6ae3653ec1fa96d33622349127a3c0cdffb5a23f19b81855483e41",
-        "src/host/layout-session.ts": "855e3e6391e270f13335ff666048f7c1f70c96b1063ade0ca72a0b37eaba39fd",
+        "src/host/layout-session.ts": "9348feab00f0b7653e88091a9f5ee9f21fc4e85b6f46959cd529aec1e1b4c0da",
         "src/layouts/chains/index.ts": "41030338e4fb324f2bcc929c6a44abef209ec95c3df632298582ea1d5e49e6b5",
         "src/layouts/force/index.ts": "fdd7f66486ff021e95bde1b12b9fef7a75b7465aa6a663f654b4f686f65e652b",
         "src/layouts/geo.ts": "176b8a93119500fea6605c263c77c751f3c9f930ce6da3bef0966c23c30cfd00",
@@ -620,12 +619,13 @@
         "src/layouts/tree.ts": "f2d6057a8c4922b317cb1d6e3b4a1709e4e5ad2ebef757d138e3d2696b210624",
         "src/types.ts": "c18ac4befffcc87c6e35b59f3a126d42a010dedb75eb3ecf327452ef7ca3fcaa"
       },
-      "head": "da1015b2b9eb2f9f63cc791d09a32f6cdc325c83",
+      "head": "f138122cadd317caebcfcdb54ba279447834ac42",
       "outcome": "no-change",
-      "reason": "src/host/graph-instance.ts only changed two sentences of JSDoc, on where the error of a store subscriber or of an event handler goes without a page (PR 522); no type changed and the error of a layout, which this skill states, is unchanged.",
+      "reason": "The skill says that fit frames the result at the final positions; the fix makes the view the one of view.fit there.",
       "evidence": [
-        "Diff since 1.16.1 read: src/host/graph-instance.ts",
-        "skills/layouts/SKILL.md"
+        "src/host/layout-session.ts: glide",
+        "src/host/fit-after-layout.dom.test.ts",
+        "skills/layouts/SKILL.md: fit of layout.run"
       ]
     },
     "skill:skills/map/SKILL.md": {
@@ -843,7 +843,7 @@
       ]
     },
     "skill:skills/view/SKILL.md": {
-      "fingerprint": "4b775c15f2a0f9bc2275a34e33020aed32a5b55c755a58a0dbd813f19576516e",
+      "fingerprint": "27e24b11c48b5c427ed63d936f52f0f2f22a429ef995b55aa28b89111ee1c4bc",
       "snapshot": {
         "docs/content/docs/(guide)/view.mdx": "6344372a276fade482ec1e30e8dbd44070d769538b8b5dbea722a83ee58b1b3e",
         "docs/content/docs/(guide)/zoom.mdx": "b2b433a3411aa5e9daadfd74ae94d99b5d725cf8d8d7e0e2975d41faa09d00a7",
@@ -862,22 +862,18 @@
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
         "src/host/graph-instance.ts": "473836c7d892c058ee8f6ed9d0b296677627ba7ea60b670fcfb3361a750ccddf",
-        "src/host/view-control.ts": "99843018fdb7d0e9e8e70cb83daa5bdc3fa28a207b26ecc528ac9f28f0174187",
+        "src/host/view-control.ts": "f964b2d556dc598793d5a0c9eee4b025649a17334f2cb939cde897b0ca433f14",
         "src/tilt/gesture.ts": "065d232c2c99967cc561b724b0acbb1ff7faf8411b8ccac042fed85b37451470",
         "src/tilt/index.ts": "71c030e3b4251aafa88be14d63e9764a65366a23d98d78785609d15ceeeb2b4e",
         "src/tilt/options.ts": "20330519400411108c96dde979fcbc6e1c6ea20dec6a7a6ec83874b2cc215b92",
         "src/types.ts": "c18ac4befffcc87c6e35b59f3a126d42a010dedb75eb3ecf327452ef7ca3fcaa"
       },
-      "head": "1dcdf927e6f6ffcf83494ce7d1fe0b3073f40a40",
-      "outcome": "updated",
-      "reason": "The option filtered of createZoomClusters (PR 528): a section with a typed example and a common mistake in references/zoom-clusters.md, one clause in the skill.",
+      "head": "f138122cadd317caebcfcdb54ba279447834ac42",
+      "outcome": "no-change",
+      "reason": "frameBox takes the layer heights of the places after a run; options and behavior of view.fit do not change.",
       "evidence": [
-        "src/clusters/follow.ts",
-        "src/clusters/read.ts",
-        "src/clusters/filtered.headless.test.ts",
-        "src/clusters/filtered.dom.test.ts",
-        "docs/content/docs/(guide)/zoom.mdx",
-        "docs/content/docs/api/zoom-clusters.mdx"
+        "src/host/view-control.ts: frameBox, settle",
+        "skills/view/references/tilt.md"
       ]
     },
     "source:docs/content/docs/api/index.mdx": {
@@ -1431,16 +1427,16 @@
       ]
     },
     "source:src/host/framing.ts": {
-      "fingerprint": "d53a349929e68844c28f718557b6c65f25ea4a6862ee074bcf13dafe80db53c2",
+      "fingerprint": "94cc134aebb8514e68035478b9f559449927877b7329892f752a98ea38f3b2e8",
       "snapshot": {
-        "src/host/framing.ts": "5f1081559bca6d9e4b274a98cfb45ef9e5296f3760b3a376002ac66140b40052"
+        "src/host/framing.ts": "8d8d4cf387188c5bb0dd7b601f9f068ab60e142ab29418593232023519b1ae9e"
       },
-      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
+      "head": "f138122cadd317caebcfcdb54ba279447834ac42",
       "outcome": "no-change",
-      "reason": "Measures unfolded groups where a layout takes them (PR 511, 513); internal, and no skill described the old framing of round groups.",
+      "reason": "Internal bounds after a layout: the padding of a group no longer counts around some of its members, as in view.fit.",
       "evidence": [
-        "src/host/framing.ts",
-        "src/host/fit.dom.test.ts"
+        "src/host/framing.ts: boundsAfter",
+        "src/host/fit-after-layout.dom.test.ts"
       ]
     },
     "source:src/host/inspect.ts": {
@@ -2439,7 +2435,7 @@
       ]
     },
     "skill:skills/headless/SKILL.md": {
-      "fingerprint": "e70d7287e7c0a67a3b953773d22ffac2afd1eaba8def008deb7d65008c3864cc",
+      "fingerprint": "c1bab3fb28ffc3f652522b28f90c222285c8b10b4f1d267db6e28b74804d3669",
       "snapshot": {
         "docs/content/docs/(guide)/server-side-extracts.mdx": "7e1c3407dee92866070983725c983991c0b75df4f2794fd811d74aee95d412f5",
         "docs/content/docs/api/create-graph.mdx": "e8a8eb49fb518ab00463b18819f53ec5009c4d6817dc30ba8828518554211367",
@@ -2457,16 +2453,15 @@
         "src/headless/page.ts": "672c7360ed7f77b0a42d430bb0e3c671fdf222aae8023d20927638079ada2f57",
         "src/headless/read-font.ts": "a28bbe20b7fc1625fe14119c30a8d6fde04cde20aeb7c8a4358a04fe05dbc40b",
         "src/headless/text-estimate.ts": "cde24043d2eab930b442fa45ddee6c6eb62738d0b672f8cf0c94695e1476d859",
-        "src/host/graph-core.ts": "5f5b7dc810296c8fd0b8e325733080d9595dfbb069da08a540f4c209ba9c4969",
+        "src/host/graph-core.ts": "ed2ec636219388cc2e40077617d0e16768f5d331e2aca9370f7dcb773dd453b9",
         "src/host/graph-instance.ts": "473836c7d892c058ee8f6ed9d0b296677627ba7ea60b670fcfb3361a750ccddf"
       },
-      "head": "da1015b2b9eb2f9f63cc791d09a32f6cdc325c83",
-      "outcome": "updated",
-      "reason": "Says that the error of a handler, a subscriber, a layout, a bundling or a routing is written with console.error, does not stop the process and leaves settled() resolving, and that an async handler answers for its rejections (PR 522).",
+      "head": "f138122cadd317caebcfcdb54ba279447834ac42",
+      "outcome": "no-change",
+      "reason": "What settled() waits for and what createGraph offers do not change; bridges that follow a zoom are still part of settled().",
       "evidence": [
-        "skills/headless/SKILL.md",
-        "docs/content/docs/(guide)/server-side-extracts.mdx",
-        "src/headless/handler-errors.headless.test.ts"
+        "src/host/graph-core.ts: resting, idle",
+        "src/host/bridges.ts: follow, busy"
       ]
     },
     "source:src/core/label-metrics.ts": {
@@ -2566,15 +2561,16 @@
       ]
     },
     "source:src/host/bridges.ts": {
-      "fingerprint": "63a5661600ac4b2c2df17a96aa4a8651a7ac7f87887a221695477c50ceb76312",
+      "fingerprint": "f9263fab933b6a685a81357c2b9b126d758dd7c89ecc2d7c63f499759be7f9fc",
       "snapshot": {
-        "src/host/bridges.ts": "b683f1de60fc5bd4b98da41b1a02101f86df74919bad0f67675f0c028d23aba7"
+        "src/host/bridges.ts": "d362f73a2716c5eeea4d8bd02d013b6a167d5f37783d542afb07219891112f56"
       },
-      "head": "ce9c6c80abeea448f9f7130e9bf87a4868f5831c",
+      "head": "f138122cadd317caebcfcdb54ba279447834ac42",
       "outcome": "no-change",
-      "reason": "Internal change of a fix whose user-facing behaviour is covered by the skills above.",
+      "reason": "Bridges are searched again on a zoom when an end has a size in pixels; the edges skill describes where jumps are drawn and stays right.",
       "evidence": [
-        "src/host/bridges.ts"
+        "src/host/bridges.ts: follow",
+        "skills/edges/SKILL.md: Bridges over crossings"
       ]
     },
     "source:src/host/bundles.ts": {
