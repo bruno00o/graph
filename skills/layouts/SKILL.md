@@ -281,6 +281,7 @@ export async function sideBySide(graph: GraphInstance, parts: readonly (readonly
 
 - Positions from data win. A mark with `x` and `y` channels pins every node whose values are finite. It still pushes and pulls the others, so free nodes settle around it. A node whose `x` or `y` is `null` is free.
 - A node dragged during a run, or set with `graph.positions.set`, stays pinned until the run ends.
+- `layers` moves a free node aside along its layer when it would sit closer to a fixed one than `nodeSpacing`; the order of the layer stays. With unfolded groups, overlaps can remain where fixed nodes leave too little room.
 - `grid`, `rings` and `radial` give fixed nodes no place, so holes can remain where fixed nodes sit.
 - A node moves with its data only when its own `x` or `y` changes: a node the user dragged does not jump back when another field changes. `graph.positions.reset(keys?, { duration })` puts nodes back where their data places them.
 
