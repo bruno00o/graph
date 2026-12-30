@@ -7,70 +7,79 @@ import {
   nodes,
 } from '@bruno00o/graph'
 import '../shared/overlays.css'
-import { createInfrastructure } from './data'
+import { createKitchen } from './data'
 import './failure-impact.css'
 import { messages } from './messages'
 
-const infrastructure = createInfrastructure()
-const edgeTotal =
-  infrastructure.services.length + infrastructure.links.length + infrastructure.cables.length
-const serviceIds = new Set<Key>(infrastructure.services.map((service) => service.id))
-const linkIds = new Set<Key>(infrastructure.links.map((link) => link.id))
-const cableIds = new Set<Key>(infrastructure.cables.map((cable) => cable.id))
+const kitchen = createKitchen()
+const edgeTotal = kitchen.recipes.length + kitchen.preparations.length + kitchen.ingredients.length
+const recipeIds = new Set<Key>(kitchen.recipes.map((recipe) => recipe.id))
+const preparationIds = new Set<Key>(kitchen.preparations.map((preparation) => preparation.id))
+const ingredientIds = new Set<Key>(kitchen.ingredients.map((ingredient) => ingredient.id))
+
+const preparationNames = new Map<Key, string>(
+  kitchen.preparations.map((preparation) => [preparation.id, preparation.name]),
+)
+const namesOf = (keys: readonly Key[]) =>
+  keys.map((key) => preparationNames.get(key) ?? String(key))
 
 const definition = defineGraph({
   marks: [
-    edges(infrastructure.services, {
-      name: 'services',
-      layer: 'services',
+    edges(kitchen.recipes, {
+      name: 'recipes',
+      layer: 'recipes',
       source: 'from',
       target: 'to',
-      supportedBy: 'over',
+      supportedBy: 'madeWith',
       stroke: 'var(--graph-cat-2)',
       width: 2.5,
       dash: 'dashed',
     }),
-    edges(infrastructure.links, {
-      name: 'network',
-      layer: 'network',
+    edges(kitchen.preparations, {
+      name: 'preparations',
+      layer: 'preparations',
       source: 'from',
       target: 'to',
-      supportedBy: 'over',
+      supportedBy: 'madeWith',
       stroke: 'var(--graph-cat-1)',
       width: 2,
       merge: true,
       aggregate: {
-        label: { text: (aggregate) => String(aggregate.count), background: true, size: 13 },
+        label: { text: (aggregate) => String(aggregate.count), background: true, size: 16 },
       },
       ends: {
-        source: { label: { text: 'fromPort', size: 13, background: true } },
-        target: { label: { text: 'toPort', size: 13, background: true } },
+        source: { label: { text: 'made', size: 16, background: true } },
+        target: { label: { text: 'used', size: 16, background: true } },
       },
     }),
-    edges(infrastructure.cables, {
-      name: 'cabling',
-      layer: 'cabling',
+    edges(kitchen.ingredients, {
+      name: 'ingredients',
+      layer: 'ingredients',
       source: 'from',
       target: 'to',
       stroke: 'var(--graph-edge)',
       width: 4,
       ends: {
-        source: { label: { text: 'fromPort', size: 13, background: true } },
-        target: { label: { text: 'toPort', size: 13, background: true } },
+        source: { label: { text: 'stock', size: 16, background: true } },
+        target: { label: { text: 'used', size: 16, background: true } },
       },
     }),
-    nodes(infrastructure.places, {
+    nodes(kitchen.items, {
       x: 'x',
       y: 'y',
       parent: 'parent',
       color: 'kind',
-      size: (place) => (place.kind === 'app' ? 11 : 13),
-      label: 'label',
-      container: { padding: 16 },
+      size: 20,
+      label: {
+        text: 'label',
+        size: 16,
+        placement: (item) => (item.parent === null || item.kind === 'tool' ? 'top' : 'bottom'),
+      },
+      container: { padding: (item) => (item.parent === null ? 27 : 32) },
     }),
   ],
   scales: {
-    color: { domain: ['app', 'host', 'switch', 'rack'] },
+    color: { domain: ['dish', 'ingredient', 'tool', 'place'] },
   },
   view: { padding: { top: 56, right: 264, bottom: 44, left: 16 } },
   states: {
@@ -91,13 +100,13 @@ const definition = defineGraph({
 export function mount(container: HTMLElement): GraphInstance {
   const graph = mountGraph(container, {
     definition,
-    ariaLabel: messages.graphLabel(infrastructure.places.length, edgeTotal),
+    ariaLabel: messages.graphLabel(kitchen.items.length, edgeTotal),
   })
 
   const bundles: readonly (readonly Key[])[] = (() => {
     const found = new Map<string, readonly Key[]>()
-    for (const link of infrastructure.links) {
-      const id = graph.merges.of(link.id)
+    for (const preparation of kitchen.preparations) {
+      const id = graph.merges.of(preparation.id)
       if (id === null) continue
       const members = graph.merges.members(id)
       if (members.length > 1 && !found.has(id)) found.set(id, members)
@@ -130,10 +139,10 @@ export function mount(container: HTMLElement): GraphInstance {
   const layerGroup = document.createElement('div')
   layerGroup.className = 'example-actions-group impact-layer-group'
   const layerButtons: {
-    readonly name: 'services' | 'network' | 'cabling'
+    readonly name: 'recipes' | 'preparations' | 'ingredients'
     readonly button: HTMLButtonElement
   }[] = []
-  for (const name of ['services', 'network', 'cabling'] as const) {
+  for (const name of ['recipes', 'preparations', 'ingredients'] as const) {
     const label = messages.layerShort[name] ?? name
     const button = document.createElement('button')
     button.type = 'button'
@@ -156,14 +165,14 @@ export function mount(container: HTMLElement): GraphInstance {
     }
   }
 
-  let cutting = false
-  const cutCables = new Set<Key>()
+  let removing = false
+  const removed = new Set<Key>()
   let downEdges: ReadonlySet<Key> = new Set()
   let describeHover: ((down: ReadonlySet<Key>) => string) | null = null
 
   function syncMode(): void {
-    modeButton.textContent = messages.mode(cutting)
-    modeButton.setAttribute('aria-pressed', String(cutting))
+    modeButton.textContent = messages.mode(removing)
+    modeButton.setAttribute('aria-pressed', String(removing))
   }
 
   function renderStatus(): void {
@@ -171,36 +180,32 @@ export function mount(container: HTMLElement): GraphInstance {
   }
 
   function renderImpact(): void {
-    if (cutCables.size === 0) {
+    if (removed.size === 0) {
       summary.textContent = messages.impactEmpty
       body.replaceChildren()
       renderStatus()
       return
     }
-    const affected = infrastructure.services.filter((service) => downEdges.has(service.id))
-    const downLinks = infrastructure.links.filter((link) => downEdges.has(link.id))
-    summary.textContent = messages.impactSummary(cutCables.size, downLinks.length, affected.length)
-    const rows: HTMLElement[] = []
-    if (affected.length === 0) {
-      const none = document.createElement('p')
-      none.textContent = messages.impactNone
-      rows.push(none)
-    } else {
-      const title = document.createElement('h2')
-      title.textContent = messages.impactServices
-      const list = document.createElement('ul')
-      for (const service of affected) {
-        const item = document.createElement('li')
-        item.textContent = service.name
-        list.append(item)
-      }
-      rows.push(title, list)
+    const affected = kitchen.recipes.filter((recipe) => downEdges.has(recipe.id))
+    const lost = kitchen.preparations.filter((preparation) => downEdges.has(preparation.id))
+    summary.textContent = messages.impactSummary(removed.size, lost.length, affected.length)
+    const title = document.createElement('h2')
+    title.textContent = messages.impactRecipes
+    const list = document.createElement('ul')
+    for (const recipe of affected) {
+      const item = document.createElement('li')
+      item.textContent = recipe.name
+      list.append(item)
     }
+    const rows: HTMLElement[] = [title, list]
     for (const members of bundles) {
       const down = members.filter((key) => graph.states.has('down', { kind: 'edge', key })).length
       if (down === 0 || down === members.length) continue
       const line = document.createElement('p')
-      line.textContent = messages.impactBundle(down, members.length)
+      line.textContent = messages.impactMerged(
+        messages.merged(namesOf(members)),
+        messages.lostOf(down, members.length),
+      )
       rows.push(line)
     }
     body.replaceChildren(...rows)
@@ -208,9 +213,9 @@ export function mount(container: HTMLElement): GraphInstance {
   }
 
   function applyDown(): void {
-    const down = new Set<Key>(cutCables)
-    for (const cable of cutCables) {
-      for (const key of graph.support.carried(cable).edges) down.add(key)
+    const down = new Set<Key>(removed)
+    for (const ingredient of removed) {
+      for (const key of graph.support.carried(ingredient).edges) down.add(key)
     }
     downEdges = down
     graph.states.set('down', { edges: [...down] })
@@ -218,8 +223,8 @@ export function mount(container: HTMLElement): GraphInstance {
   }
 
   graph.on('click', ({ target }) => {
-    if (!cutting || target?.kind !== 'edge' || target.mark !== 'cabling') return
-    cutCables.add(target.key)
+    if (!removing || target?.kind !== 'edge' || target.mark !== 'ingredients') return
+    removed.add(target.key)
     applyDown()
   })
 
@@ -243,26 +248,23 @@ export function mount(container: HTMLElement): GraphInstance {
       for (const carrier of graph.support.carriers(key).edges) carriers.add(carrier)
       for (const carried of graph.support.carried(key).edges) load.add(carried)
     }
-    if (target.mark === 'services') {
-      const over = [...carriers].filter((key) => linkIds.has(key)).length
-      describeHover = () => messages.service(target.datum.name, over)
-    } else if (target.mark === 'network') {
-      const cables = [...carriers].filter((key) => cableIds.has(key)).length
-      const connections = [...load].filter((key) => serviceIds.has(key)).length
-      const base = () => messages.link(target.datum.name, cables, connections)
-      if (!aggregate || aggregate.count < 2) {
-        describeHover = base
-      } else {
-        describeHover = (down) => {
-          const cut = aggregate.keys.filter((key) => down.has(key)).length
-          return cut > 0 && cut < aggregate.count
-            ? `${base()}. ${messages.merged(aggregate.count)}. ${messages.impactBundle(cut, aggregate.count)}`
-            : `${base()}. ${messages.merged(aggregate.count)}`
-        }
+    if (target.mark === 'recipes') {
+      const preparations = [...carriers].filter((key) => preparationIds.has(key)).length
+      describeHover = () => messages.recipe(target.datum.name, preparations)
+    } else if (target.mark === 'preparations') {
+      const ingredients = [...carriers].filter((key) => ingredientIds.has(key)).length
+      const recipes = [...load].filter((key) => recipeIds.has(key)).length
+      const base = messages.preparation(messages.merged(namesOf(keys)), ingredients, recipes)
+      describeHover = (down) => {
+        const lost = keys.filter((key) => down.has(key)).length
+        return lost > 0 && lost < keys.length
+          ? `${base}. ${messages.lostOf(lost, keys.length)}`
+          : base
       }
-    } else if (target.mark === 'cabling') {
-      const links = [...load].filter((key) => linkIds.has(key)).length
-      describeHover = () => messages.cable(target.datum.name, links)
+    } else if (target.mark === 'ingredients') {
+      const preparations = [...load].filter((key) => preparationIds.has(key)).length
+      const { name, stock, used } = target.datum
+      describeHover = () => messages.ingredient(name, stock, used, preparations)
     } else {
       describeHover = null
     }
@@ -275,12 +277,12 @@ export function mount(container: HTMLElement): GraphInstance {
   })
 
   modeButton.addEventListener('click', () => {
-    cutting = !cutting
+    removing = !removing
     syncMode()
   })
 
   restoreButton.addEventListener('click', () => {
-    cutCables.clear()
+    removed.clear()
     applyDown()
   })
 
