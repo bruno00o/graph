@@ -5,6 +5,30 @@ description: What changes in your code from one version to the next.
 
 Versions before 1.0 may break the API in a minor release. Each change is listed here with what to do, and [Versioning](/docs/versioning) says what 1.0 promises. The full list of changes is in the [changelog](https://github.com/bruno00o/graph/blob/main/CHANGELOG.md).
 
+## 1.17.2
+
+### Some drawings move a little
+
+Nodes no longer cover each other in these cases, so these drawings change:
+
+- `radial`, when a ring is crowded;
+- `layers`, when the separate parts of the graph have boxes of different sizes, or when some nodes have `x` and `y` in the data;
+- without a layout, when several nodes arrive next to the same neighbors.
+
+In `layers`, lone nodes and small separate parts now start on the first line too, instead of below an empty one. If your tests compare images or positions of such graphs, update them.
+
+### Exports work right after `settled()`
+
+On a page, `settled()` and `drawn()` now resolve once the graph has the size of its container and is framed. Before, just after the mount, `exportPng` and `exportSvg` could throw because the graph measured less than one pixel. A delay added to wait for that size is no longer needed.
+
+### An element hidden by the time window loses the focus
+
+It loses the hover and the keyboard focus, as an element hidden by a state or a layer already did, and `focuschange` says so. An element out of its zoom range keeps the focus, but Enter and Space do nothing until it shows again. `graph.focus.set` ignores an element hidden by a state, a layer or the time window: show it first. See [Keyboard](/docs/interaction#keyboard).
+
+### `fitLabels` frames again after a late web font
+
+With `fitLabels: true`, the graph frames its nodes again when a web font loads after the automatic fit, unless the view has moved since. A call to `view.fit` made only for that is no longer needed. See [Room for labels](/docs/view#room-for-labels).
+
 ## 1.16.2
 
 ### A broken handler no longer stops Node

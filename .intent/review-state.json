@@ -1009,18 +1009,18 @@
       ]
     },
     "source:docs/content/docs/(guide)/upgrading.mdx": {
-      "fingerprint": "64cb20c20d453b1a9631b4473f0621536905466aae05b500efc9fd7afe98e680",
+      "fingerprint": "f49d248a7c2f210147c34056b14a8491f8bf31a709107c84fd4ab5bec6632347",
       "snapshot": {
-        "docs/content/docs/(guide)/upgrading.mdx": "92e4c4a5cd71d4a83a4c489b5f649b24a076e523977c8ee79af8533e6fa74c94"
+        "docs/content/docs/(guide)/upgrading.mdx": "2c0f213b66746510446e91c19f5e2d2a0b955ed31f64ce8644de66a0c87c4938"
       },
-      "head": "da1015b2b9eb2f9f63cc791d09a32f6cdc325c83",
+      "head": "691f0fee5429df6c7d76a0511fd811091b8f6f44",
       "outcome": "no-change",
-      "reason": "Gained the 1.16.2 section on errors without a page (PR 522), stated by interaction and headless, and the 1.16.1 note on lists in layout options (PR 524), already stated by layouts.",
+      "reason": "The page gains the 1.17.2 section: drawings that change, exports after settled(), focus of hidden elements and fitLabels with a late font. The skills already say what they need of it.",
       "evidence": [
-        "docs/content/docs/(guide)/upgrading.mdx",
-        "skills/headless/SKILL.md",
-        "skills/interaction/SKILL.md",
-        "skills/layouts/SKILL.md"
+        "docs/content/docs/(guide)/upgrading.mdx: 1.17.2",
+        "skills/interaction/references/keyboard.md: Focus",
+        "skills/view/SKILL.md: fitLabels",
+        "skills/layouts/SKILL.md: Which nodes move"
       ]
     },
     "source:src/core/columns.ts": {
