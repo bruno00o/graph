@@ -1,6 +1,7 @@
 import { matchesText } from '../examples/search'
 import type { Example } from '../examples/types'
 import { messages } from '../messages'
+import { searchSite } from './site-search'
 
 interface ToolResult {
   readonly content: readonly { readonly type: 'text'; readonly text: string }[]
@@ -95,8 +96,7 @@ function readerOf(url: string): Record<string, unknown> {
 async function searchDocs(input: ToolInput): Promise<ToolResult> {
   const query = wordsOf(input.query)
   if (query === '') return answer(text.queryText, true)
-  const { staticClient } = await import('fumadocs-core/search/client/orama-static')
-  const results = await staticClient({ from: `${base}api/search` }).search(query)
+  const results = await searchSite(query)
   const limit = limitOf(input.limit)
   const seen = new Set<string>()
   const hits: Record<string, unknown>[] = []

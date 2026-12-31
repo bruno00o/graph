@@ -1,7 +1,7 @@
 import {
   type SearchResult,
   type SearchResultItem,
-  useStaticSearch,
+  experimental_useSearch as useSearch,
 } from 'fumadocs-core/search/client'
 import {
   SearchDialog,
@@ -15,6 +15,7 @@ import {
 } from 'fumadocs-ui/components/dialog/search'
 import type { SharedProps } from 'fumadocs-ui/contexts/search'
 import { type JSX, useMemo } from 'react'
+import { searchSite } from '../lib/site-search'
 import { messages } from '../messages'
 
 function dropRoot<T extends { readonly breadcrumbs?: string[] }>(record: T): T {
@@ -30,7 +31,7 @@ function trimmed(data: SearchResult | undefined): { data?: SearchResult } {
 }
 
 export default function StaticSearchDialog(props: SharedProps): JSX.Element {
-  const { data, ...search } = useStaticSearch({ from: `${import.meta.env.BASE_URL}api/search` })
+  const { data, ...search } = useSearch(searchSite)
   const results = useMemo(() => trimmed(data), [data])
   return (
     <SearchDialog {...search} {...results} {...props}>
