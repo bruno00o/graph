@@ -5,6 +5,12 @@ description: What changes in your code from one version to the next.
 
 Versions before 1.0 may break the API in a minor release. Each change is listed here with what to do, and [Versioning](/docs/versioning) says what 1.0 promises. The full list of changes is in the [changelog](https://github.com/bruno00o/graph/blob/main/CHANGELOG.md).
 
+## 1.17.3
+
+### The Menu key fires `contextmenu`
+
+While the graph has the focus of the page, the Menu key now fires `contextmenu`, with the focused element as `target`, or `null` when no element has the focus. A menu you open in that handler works from the keyboard too. If you listen to the `contextmenu` of `graph.element` yourself to serve that key, remove your listener, or the menu opens twice. See [Open a menu](/docs/accessibility#open-a-menu).
+
 ## 1.17.2
 
 ### Some drawings move a little

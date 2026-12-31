@@ -284,7 +284,7 @@ controller.abort()
 Events: `click`, `doubleclick`, `contextmenu`, `pointermove`, `pointerenter`, `pointerleave`, `dragstart`, `drag`, `dragend`, `positionchange`, `selectionchange`, `focuschange`, `foldchange`, `mergechange`, `viewchange`, `surfacechange`, `suspendchange`, `timechange`, `layerchange`, `lenschange`, `issueschange`, `countchange`, `zoomhint`, `layoutstart`, `layoutend`, `loadingchange`.
 
 - A target is a node or an edge, plus `kind: 'shape'` when the definition has a shape mark. An untyped `GraphInstance` (a helper that takes the instance) may see all three kinds: narrow on `target.kind` before reading `endpoints` or `datum`.
-- For a status line, listen to `countchange` (`{ count }`) instead of calling `count()` on every frame. It fires at most once per frame, when the counts differ from the last ones reported, whatever changed them (data, folding, zoom, time, layers, `hide`). Counting is spaced out on large graphs, and the last change is always reported. A listener added late reads `graph.count()` once when it subscribes.
+- For a status line, listen to `countchange` (`{ count }`) instead of calling `count()` on every frame. It fires at most once per frame, when the counts differ from the last ones reported, whatever changed them (data, folding, zoom, time, layers, `hide`). It stays silent when a filter replaces elements by as many others, so refresh a list drawn from `graph.shown()` after that filter too. Counting is spaced out on large graphs, and the last change is always reported. A listener added late reads `graph.count()` once when it subscribes.
 
 ### Replace the data
 

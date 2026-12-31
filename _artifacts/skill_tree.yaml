@@ -337,13 +337,14 @@ skills:
       Use when configuring how people work with a @bruno00o/graph graph:
       selection modes, node drag (for all nodes or some), the lasso, what the
       wheel and a trackpad do (zoom, pan or scroll the page, and how a mouse
-      notch glides), touch, auto-pan, turning gestures off, keyboard navigation
-      and focus; reacting to clicks, hovers, drags and the pointer; controlling
-      the selection from application state; and styling states beyond a basic
-      highlight: fading everything outside a state, drawing members above the
-      rest, hiding members, always showing their labels, or styling nodes, edges
-      and shapes apart. The first graph, plain states and event basics are in
-      the core skill; moving the view from code is in the view skill.
+      notch glides), touch, auto-pan, turning gestures off, keyboard navigation,
+      focus and accessibility; reacting to clicks, hovers, drags and the
+      pointer; controlling the selection from application state; and styling
+      states beyond a basic highlight: fading everything outside a state,
+      drawing members above the rest, hiding members, always showing their
+      labels, or styling nodes, edges and shapes apart. The first graph, plain
+      states and event basics are in the core skill; moving the view from code
+      is in the view skill.
     sources:
       - src/types.ts
       - src/define-graph.ts
@@ -360,6 +361,7 @@ skills:
       - src/host/element-keys.ts
       - src/core/state-names.ts
       - docs/content/docs/(guide)/interaction.mdx
+      - docs/content/docs/(guide)/accessibility.mdx
       - docs/content/docs/(guide)/states.mdx
       - docs/content/docs/api/events.mdx
       - docs/content/docs/api/define-graph.mdx

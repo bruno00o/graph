@@ -11,6 +11,7 @@ With `keyboard: true`, the default, the element is focusable (`tabindex="0"`, `r
 | Shift and arrows | Pan the view by a tenth of its size, with `pan: true` |
 | `+` and `-` | Zoom in and out, with `zoom: true` |
 | `0` | Fit the whole graph, with `pan` and `zoom` both true |
+| Menu | Fire `contextmenu` on the focused element, or on the background without one |
 | PageUp and PageDown | With the tilt engine (view skill), change the pitch; with Shift, rotate |
 | Home | With the tilt engine, return to a flat view |
 
@@ -58,3 +59,16 @@ graph.focus.set(null)
 - The focused node's label (or its key) is announced to screen readers through a live region. Hidden elements, by zoom, time, layer or state, are skipped.
 - By default the focused node has a `--graph-focus-ring` ring, a 3-pixel `--graph-ink` ring outside it, `label: 'always'`, and `opacity: 1`, so it stays visible when a state fades the rest. Restyle it with `states: { focused: { nodes: { outline, outlineWidth, label } } }`; `outlineWidth: 0` removes the outer ring.
 - With no focused node, the graph element outlines itself while it holds the page focus: on arrival, after Escape, or once the focused node leaves the data or loses the focus by hiding. A pointer press shows no outline.
+
+## Reach everything without a pointer
+
+The keyboard fires `selectionchange`, `focuschange`, `foldchange` and `contextmenu`, never `click`, `doubleclick` or `pointerenter`. Open a card on `selectionchange` rather than `click`, and show a tooltip on `focuschange` as well as `pointerenter`; otherwise keyboard users never see them.
+
+These gestures have no key, so give them one, or a button:
+
+- Move a node: on Alt and the arrows, which the graph leaves to the page, call `graph.positions.set` with the focused key. The lens opens on Alt by default (tools skill), so change one of the two when both are on.
+- Reach an edge: `graph.focus.set({ kind: 'edge', key })`, then Enter selects it. The arrows visit nodes only.
+- Select a shape: `graph.selection.set({ shapes: [key] })`. Open merged edges: `graph.merges.toggle(id)`.
+- A Mac keyboard has no Menu key, so put the actions of a context menu in the page too.
+
+A screen reader on a phone has no arrow keys: a list or a table beside the graph is its only way in. Build it from `graph.shown()`, name the neighbors of the selected node, and refresh it on `countchange` and after your own filters. The graph announces the focus only; write a selection or a filter in a live region of the page. The [Accessibility guide](https://bruno00o.github.io/graph/docs/accessibility) has the code of each.

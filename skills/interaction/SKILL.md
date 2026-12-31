@@ -3,8 +3,8 @@ name: interaction
 description: >
   Use when configuring how people work with a @bruno00o/graph graph: selection
   modes, node drag (for all nodes or some), the lasso, what the wheel and a trackpad do (zoom, pan or
-  scroll the page, and how a mouse notch glides), touch, auto-pan, turning gestures off, keyboard navigation and
-  focus; reacting to clicks, hovers, drags and the pointer; controlling the
+  scroll the page, and how a mouse notch glides), touch, auto-pan, turning gestures off, keyboard navigation,
+  focus and accessibility; reacting to clicks, hovers, drags and the pointer; controlling the
   selection from application state; and styling states beyond a basic highlight:
   fading everything outside a state, drawing members above the rest, hiding
   members, always showing their labels, or styling nodes, edges and shapes apart. The
@@ -34,6 +34,7 @@ sources:
   - src/host/element-keys.ts
   - src/core/state-names.ts
   - docs/content/docs/(guide)/interaction.mdx
+  - docs/content/docs/(guide)/accessibility.mdx
   - docs/content/docs/(guide)/states.mdx
   - docs/content/docs/api/events.mdx
   - docs/content/docs/api/define-graph.mdx
@@ -185,7 +186,7 @@ When events fire:
 
 - `click` fires before the default selection, so a handler sees the selection as it was.
 - A double-click the graph handles (a group to fold, a merged edge to open) runs after the handlers, unless one calls `originalEvent.preventDefault()`.
-- `contextmenu` does not stop the menu of the browser: call `originalEvent.preventDefault()` to show your own.
+- `contextmenu` fires on a secondary click, and on the Menu key with the focused element as `target` and its place as `point` and `world`. It does not stop the menu of the browser: call `originalEvent.preventDefault()` to show your own.
 - `pointermove` fires at most once per frame, and the graph tracks the pointer for it only while a handler is subscribed. During a drag its target is the dragged node.
 - `dragstart`, `drag` and `dragend` carry `keys`, every moved node: the whole selection when the dragged node is selected, the nodes inside a dragged group, the hidden members of a dragged folded group (and its key only when its data places it).
 - `positionchange` reports the positions, with `origin` `'drag'`, `'api'`, `'layout'` or `'agent'`; on a map it also carries `geo`, the same nodes in degrees.
@@ -300,7 +301,7 @@ const definition = defineGraph({
 })
 ```
 
-`zoom: false` leaves `+` and `-` to the page, `fit: false` leaves `0`, `clear: false` leaves Escape once no lasso is drawn. For the whole key table, `graph.focus` and what screen readers hear, see [references/keyboard.md](references/keyboard.md).
+`zoom: false` leaves `+` and `-` to the page, `fit: false` leaves `0`, `clear: false` leaves Escape once no lasso is drawn. For the whole key table, `graph.focus`, what screen readers hear and the gestures that need a key of your own, see [references/keyboard.md](references/keyboard.md).
 
 ### Style states beyond a highlight
 
@@ -464,7 +465,7 @@ The task is done when:
 - a controlled selection is mounted with `selection` and `onSelectionChange`, and every request is answered with `update({ selection })`;
 - handlers narrow `target` on `kind`, and are removed with a `signal` or the function `on` returns;
 - `others` states are by kind where only one kind must fade;
-- keyboard is left on, with `KeyboardOptions` for the keys the page uses itself;
+- keyboard is left on, with `KeyboardOptions` for the keys the page uses itself, and every card, tooltip and menu opens without a pointer;
 - `tsc` accepts the code with no cast on targets or state names.
 
 ## References
@@ -472,7 +473,7 @@ The task is done when:
 Every page has a Markdown version: add `.md` to its URL.
 
 - [Elastic drag](references/elastic-drag.md): what follows, events, reduced motion, a layout of your own
-- [Keyboard](references/keyboard.md): the keys, turning some off, focus and announcements
+- [Keyboard](references/keyboard.md): the keys, turning some off, focus and announcements, reaching everything without a pointer
 - [Wheel glide](references/wheel-glide.md): what counts as a notch, what stops a glide, saving the view
-- [Interaction](https://bruno00o.github.io/graph/docs/interaction), [States](https://bruno00o.github.io/graph/docs/states), [Events](https://bruno00o.github.io/graph/docs/api/events), [defineGraph](https://bruno00o.github.io/graph/docs/api/define-graph#interaction), [GraphInstance](https://bruno00o.github.io/graph/docs/api/graph-instance)
-- Examples: [selection](https://bruno00o.github.io/graph/examples/selection), [named states](https://bruno00o.github.io/graph/examples/named-states), [selection synced with a list](https://bruno00o.github.io/graph/examples/controlled-selection), [keyboard navigation](https://bruno00o.github.io/graph/examples/keyboard-navigation), [event log](https://bruno00o.github.io/graph/examples/event-log), [context menu](https://bruno00o.github.io/graph/examples/context-menu), [hover neighborhood](https://bruno00o.github.io/graph/examples/hover-neighborhood), [filter by degree](https://bruno00o.github.io/graph/examples/degree-filter), [page that scrolls](https://bruno00o.github.io/graph/examples/navigation)
+- [Interaction](https://bruno00o.github.io/graph/docs/interaction), [Accessibility](https://bruno00o.github.io/graph/docs/accessibility), [States](https://bruno00o.github.io/graph/docs/states), [Events](https://bruno00o.github.io/graph/docs/api/events), [defineGraph](https://bruno00o.github.io/graph/docs/api/define-graph#interaction), [GraphInstance](https://bruno00o.github.io/graph/docs/api/graph-instance)
+- Examples: [selection](https://bruno00o.github.io/graph/examples/selection), [named states](https://bruno00o.github.io/graph/examples/named-states), [selection synced with a list](https://bruno00o.github.io/graph/examples/controlled-selection), [a table beside the graph](https://bruno00o.github.io/graph/examples/graph-and-table), [keyboard navigation](https://bruno00o.github.io/graph/examples/keyboard-navigation), [event log](https://bruno00o.github.io/graph/examples/event-log), [context menu](https://bruno00o.github.io/graph/examples/context-menu), [hover neighborhood](https://bruno00o.github.io/graph/examples/hover-neighborhood), [filter by degree](https://bruno00o.github.io/graph/examples/degree-filter), [page that scrolls](https://bruno00o.github.io/graph/examples/navigation)
