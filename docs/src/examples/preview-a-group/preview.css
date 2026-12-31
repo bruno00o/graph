@@ -1,0 +1,70 @@
+.chapter-card {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: baseline;
+  width: 320px;
+  padding: 10px 12px 12px;
+  border: 1px solid color-mix(in srgb, var(--graph-ink) 22%, var(--graph-paper));
+  border-radius: 6px;
+  background: var(--graph-paper-raised);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--graph-ink) 16%, transparent);
+  color: var(--graph-ink);
+  font-family: var(--graph-font);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.chapter-card h2,
+.chapter-card p {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.chapter-card h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chapter-card p {
+  color: var(--graph-ink-muted);
+}
+
+.chapter-graph {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 212px;
+}
+
+.chapter-card button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--graph-ink) 50%, var(--graph-paper));
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chapter-card button:hover {
+  background: color-mix(in srgb, var(--graph-accent) 14%, transparent);
+}
+
+.chapter-card button:focus-visible {
+  outline: 2px solid var(--graph-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .chapter-card {
+    width: 290px;
+  }
+
+  .chapter-graph {
+    height: 180px;
+  }
+}
