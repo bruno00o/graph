@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 140,
   tags: ['React'],
+  keywords: ['tiles', 'openstreetmap', 'imagery'],
   api: ['map'],
   guides: ['map'],
 } satisfies ExampleMeta

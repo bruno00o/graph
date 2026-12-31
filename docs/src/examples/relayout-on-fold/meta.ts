@@ -8,6 +8,7 @@ export default {
   category: 'structure',
   order: 80,
   tags: ['Vanilla'],
+  keywords: ['collapse', 'expand', 'reflow', 'compact'],
   api: ['define-graph', 'force', 'graph-instance'],
   guides: ['transformations#layout-after-a-change', 'groups#positions-and-layouts'],
 } satisfies ExampleMeta

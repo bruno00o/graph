@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 165,
   tags: ['Vanilla'],
+  keywords: ['time series', 'status', 'temporal', 'playback'],
   api: ['history', 'timeline'],
   guides: ['time#values-over-time', 'time#events'],
   thumbnail: { panels: true },

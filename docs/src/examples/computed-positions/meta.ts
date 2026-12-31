@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 140,
   tags: ['Vanilla'],
+  keywords: ['manual layout', 'swimlanes', 'compound layout'],
   api: ['layouts', 'graph-instance'],
   guides: ['layout#positions-from-your-code', 'layout#compute-without-moving'],
 } satisfies ExampleMeta

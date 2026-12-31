@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 95,
   tags: ['Vanilla'],
+  keywords: ['multilevel', 'coarsening', 'mesh'],
   api: ['force'],
   guides: ['layout#large-graphs', 'layout#engines'],
 } satisfies ExampleMeta

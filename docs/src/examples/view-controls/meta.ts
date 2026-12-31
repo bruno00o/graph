@@ -8,6 +8,7 @@ export default {
   category: 'basics',
   order: 60,
   tags: ['Vanilla'],
+  keywords: ['toolbar', 'camera', 'reset view', 'center'],
   api: ['graph-instance', 'define-graph'],
   guides: ['view', 'view#screen-and-world-coordinates'],
 } satisfies ExampleMeta

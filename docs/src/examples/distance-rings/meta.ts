@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 60,
   tags: ['Vanilla'],
+  keywords: ['concentric', 'circles', 'hops'],
   api: ['layouts', 'shapes', 'graph-instance'],
   guides: ['layout#grid-rings-and-radial', 'shapes#pin-shapes-to-nodes', 'shapes#labels'],
 } satisfies ExampleMeta

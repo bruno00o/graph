@@ -8,6 +8,7 @@ export default {
   category: 'interaction',
   order: 30,
   tags: ['React'],
+  keywords: ['popover', 'detail panel', 'sidebar', 'hover card'],
   api: ['graph-component', 'hooks', 'anchor'],
   guides: ['react'],
 } satisfies ExampleMeta

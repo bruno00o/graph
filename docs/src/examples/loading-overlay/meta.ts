@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 150,
   tags: ['Vanilla', 'TanStack DB'],
+  keywords: ['spinner', 'placeholder', 'skeleton', 'async'],
   api: ['graph-instance', 'define-graph', 'events'],
   guides: ['data#loading', 'tanstack-db#know-when-it-is-loaded'],
 } satisfies ExampleMeta

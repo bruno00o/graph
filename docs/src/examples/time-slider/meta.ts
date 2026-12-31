@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 70,
   tags: ['React'],
+  keywords: ['scrubber', 'playback', 'histogram', 'range'],
   api: ['graph-component', 'timeline'],
   guides: ['time#controlled-window', 'time#react'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 100,
   tags: ['Vanilla'],
+  keywords: ['clusters', 'compound graph'],
   api: ['force', 'nodes'],
   guides: ['layout#groups', 'groups'],
 } satisfies ExampleMeta

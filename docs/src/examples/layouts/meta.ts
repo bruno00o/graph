@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 20,
   tags: ['Vanilla'],
+  keywords: ['hierarchical', 'auto layout', 'arrange', 'circular'],
   api: ['layouts', 'force'],
   guides: ['layout'],
 } satisfies ExampleMeta

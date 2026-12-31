@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 110,
   tags: ['React'],
+  keywords: ['small multiples', 'thumbnails', 'dashboard', 'context lost'],
   api: ['graph-component', 'graph-instance'],
   guides: ['react#many-graphs-on-a-page', 'browser-support#many-graphs-on-a-page'],
   thumbnail: { panels: true },

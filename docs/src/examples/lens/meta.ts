@@ -8,6 +8,7 @@ export default {
   category: 'interaction',
   order: 20,
   tags: ['Vanilla'],
+  keywords: ['fisheye', 'magnifier', 'loupe'],
   api: ['define-graph', 'graph-instance'],
   guides: ['lens'],
 } satisfies ExampleMeta

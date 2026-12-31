@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 40,
   tags: ['Vanilla'],
+  keywords: ['semantic zoom', 'level of detail', 'clustering'],
   api: ['nodes', 'edges'],
   guides: ['zoom#recipes', 'zoom#show-elements-by-zoom'],
 } satisfies ExampleMeta

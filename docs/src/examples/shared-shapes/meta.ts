@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 140,
   tags: ['React', 'TanStack DB'],
+  keywords: ['whiteboard', 'collaboration', 'multiplayer', 'realtime', 'cursors'],
   api: ['persist-shapes', 'show-presence', 'shape-editor', 'shapes'],
   guides: [
     'editing-shapes#saving-edits',

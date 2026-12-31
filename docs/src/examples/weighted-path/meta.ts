@@ -8,6 +8,7 @@ export default {
   category: 'analysis',
   order: 60,
   tags: ['Vanilla'],
+  keywords: ['dijkstra', 'distance', 'edge label'],
   api: ['paths', 'graph-instance'],
   guides: ['paths#weights-and-direction', 'drawing-layers#anchored-html'],
 } satisfies ExampleMeta

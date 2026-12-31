@@ -8,6 +8,7 @@ export default {
   category: 'basics',
   order: 0,
   tags: ['Vanilla'],
+  keywords: ['getting started', 'hello world', 'minimal', 'starter'],
   api: ['define-graph', 'nodes', 'edges', 'mount-graph'],
   guides: ['quick-start', 'marks', 'data'],
 } satisfies ExampleMeta

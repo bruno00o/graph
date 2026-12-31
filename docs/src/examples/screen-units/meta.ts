@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 100,
   tags: ['Vanilla'],
+  keywords: ['constant size', 'fixed size', 'pixels'],
   api: ['nodes', 'define-graph'],
   guides: ['marks#screen-units', 'zoom'],
 } satisfies ExampleMeta

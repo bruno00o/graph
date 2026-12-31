@@ -8,6 +8,7 @@ export default {
   category: 'analysis',
   order: 40,
   tags: ['Vanilla'],
+  keywords: ['islands', 'subgraph', 'disconnected'],
   api: ['paths', 'nodes', 'edges'],
   guides: ['paths#without-a-graph', 'paths#within-reach'],
 } satisfies ExampleMeta

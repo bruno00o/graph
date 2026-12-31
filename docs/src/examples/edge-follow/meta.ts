@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 125,
   tags: ['Vanilla'],
+  keywords: ['metro map', 'offset', 'shared path'],
   api: ['edges'],
   guides: ['marks#follow'],
 } satisfies ExampleMeta

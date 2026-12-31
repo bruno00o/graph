@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 30,
   tags: ['Vanilla'],
+  keywords: ['matrix', 'table', 'tiles'],
   api: ['layouts'],
   guides: ['layout#grid-rings-and-radial'],
 } satisfies ExampleMeta

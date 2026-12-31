@@ -30,6 +30,8 @@ download(await exportPng(graph), 'graph.png')
 download(new Blob([await exportSvg(graph)], { type: 'image/svg+xml' }), 'graph.svg')
 ```
 
+See the [export to PNG and SVG](/examples/export) example.
+
 ## Region and scale
 
 By default, the file shows what the graph shows: the same area, the same zoom, the same labels, the background grid, the [shapes](/docs/shapes) and the hulls. `region: 'graph'` frames every node instead, with the shapes, labels, loops, curved edges and hulls that reach past them, and a `padding` in CSS pixels around them.
@@ -209,6 +211,8 @@ Moving a node in Visio keeps its edges attached: their ends slide along the outl
 Labels at the ends of an edge become separate text shapes, which stay in place when a node moves. Pictures are left out, as are halos, flows, badges, hulls, the background grid and the shapes of `shapes()` marks. The page background is a locked rectangle under the drawing, or nothing with `background: 'transparent'`. Each shape keeps the key of its element in a `Key` shape data field. Fonts take the first family of the theme, with Calibri instead of `system-ui` and `sans-serif`.
 
 The parts of the file are compressed with `CompressionStream`, where the browser or Node has it, and stored uncompressed otherwise.
+
+The [editable diagrams](/examples/editable-diagrams) example saves one graph as a draw.io diagram and as a Visio drawing.
 
 ## Defaults side by side
 

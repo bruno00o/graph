@@ -8,6 +8,7 @@ export default {
   category: 'basics',
   order: 40,
   tags: ['Vanilla'],
+  keywords: ['dark mode', 'light mode', 'design tokens', 'brand colors', 'skin'],
   api: ['theme-tokens', 'mount-graph'],
   guides: ['theming', 'theming#override-a-token'],
 } satisfies ExampleMeta

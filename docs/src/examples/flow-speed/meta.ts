@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 60,
   tags: ['Vanilla'],
+  keywords: ['animated edges', 'marching ants'],
   api: ['edges'],
   guides: ['marks#flows'],
 } satisfies ExampleMeta

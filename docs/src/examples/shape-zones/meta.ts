@@ -8,6 +8,7 @@ export default {
   category: 'structure',
   order: 100,
   tags: ['Vanilla'],
+  keywords: ['background areas', 'regions', 'floor plan', 'annotations'],
   api: ['shapes', 'graph-instance', 'events', 'legend'],
   guides: [
     'shapes#color-by-data',

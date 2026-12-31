@@ -1,5 +1,5 @@
 import type { Item, Node } from 'fumadocs-core/page-tree'
-import { examples } from '../examples/catalog'
+import { examples, examplesOfGuide } from '../examples/catalog'
 import { categories } from '../examples/categories'
 import { messages } from '../messages'
 import { showcases } from '../showcase/catalog'
@@ -79,12 +79,20 @@ async function bodyOf(page: DocsPage): Promise<string> {
   return cleaned(text ?? '').trim()
 }
 
+function examplesMarkdown(page: DocsPage): string[] {
+  const linked = examplesOfGuide(page.slugs.join('/'))
+  if (linked.length === 0) return []
+  const links = linked.map(({ slug, title }) => entry(title, absoluteUrl(`examples/${slug}`), ''))
+  return ['', `## ${messages.docs.examples}`, '', ...links]
+}
+
 export async function pageMarkdown(page: DocsPage): Promise<string> {
   const title = page.data.title ?? page.slugs.join('/')
   const description = page.data.description ?? ''
   const lines = [`# ${title}`, '']
   if (description) lines.push(`> ${description}`, '')
   lines.push(`${messages.agents.pageLabel}: ${absoluteUrl(page.url)}`, '', await bodyOf(page))
+  lines.push(...examplesMarkdown(page))
   return `${lines.join('\n').trimEnd()}\n`
 }
 

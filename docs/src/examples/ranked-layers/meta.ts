@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 75,
   tags: ['Vanilla'],
+  keywords: ['swimlanes', 'pipeline', 'stages', 'hierarchical', 'tiers'],
   api: ['layouts'],
   guides: ['layout#layers-by-rank'],
 } satisfies ExampleMeta

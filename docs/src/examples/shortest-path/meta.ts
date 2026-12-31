@@ -8,6 +8,7 @@ export default {
   category: 'analysis',
   order: 10,
   tags: ['Vanilla'],
+  keywords: ['dijkstra', 'route', 'fewest hops'],
   api: ['paths', 'graph-instance'],
   guides: ['paths', 'marks#flows'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 130,
   tags: ['Vanilla'],
+  keywords: ['import', 'open a file', 'graphviz', 'xml'],
   api: ['formats'],
   guides: ['file-formats'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 100,
   tags: ['React'],
+  keywords: ['tailwind', 'radix', 'design system', 'dark mode', 'admin'],
   api: ['graph-component', 'hooks', 'anchor', 'legend'],
   guides: ['react', 'theming', 'minimap-and-legend'],
 } satisfies ExampleMeta

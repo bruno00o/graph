@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 120,
   tags: ['Vanilla', 'TanStack Query'],
+  keywords: ['neo4j', 'property graph'],
   api: ['cypher-graph', 'create-exploration'],
   guides: ['cypher', 'tanstack-query'],
   harness: { select: false },

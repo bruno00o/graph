@@ -8,6 +8,7 @@ export default {
   category: 'interaction',
   order: 110,
   tags: ['React'],
+  keywords: ['find', 'autocomplete', 'filter', 'locate', 'highlight'],
   api: ['graph-component', 'hooks', 'graph-instance'],
   guides: ['interaction#keyboard', 'states#style-the-others', 'view#fit'],
   thumbnail: { panels: true },

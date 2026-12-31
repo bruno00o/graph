@@ -8,6 +8,7 @@ export default {
   category: 'interaction',
   order: 130,
   tags: ['Vanilla'],
+  keywords: ['whiteboard', 'annotate', 'sketch', 'drawing tool'],
   api: ['editor', 'shapes'],
   guides: ['editing-shapes#drawing-shapes', 'editing-shapes#text', 'editing-shapes#undo-and-redo'],
 } satisfies ExampleMeta

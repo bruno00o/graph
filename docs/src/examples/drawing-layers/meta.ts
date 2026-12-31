@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 30,
   tags: ['Vanilla'],
+  keywords: ['convex hull', 'overlay'],
   api: ['define-graph', 'hull', 'graph-instance'],
   guides: ['drawing-layers'],
 } satisfies ExampleMeta

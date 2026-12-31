@@ -7,6 +7,7 @@ import { Icon } from '../../components/icon'
 import { ThumbnailPair } from '../../components/thumbnail'
 import { examples } from '../../examples/catalog'
 import { type CategoryId, categories } from '../../examples/categories'
+import { matchesText } from '../../examples/search'
 import { type Example, type ExampleTag, exampleTags } from '../../examples/types'
 import { homeOptions } from '../../lib/layout'
 import { previewImage } from '../../lib/og'
@@ -38,25 +39,10 @@ function readSearch(search: Record<string, unknown>): GallerySearch {
   }
 }
 
-function fold(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-}
-
-const haystacks = new Map(
-  examples.map((example) => [example, fold(`${example.title} ${example.description}`)]),
-)
-
 function matches(example: Example, filters: GallerySearch): boolean {
   if (filters.category && example.category !== filters.category) return false
   if (filters.tag && !example.tags.includes(filters.tag)) return false
-  const words = fold(filters.q ?? '')
-    .split(/\s+/)
-    .filter((word) => word.length > 0)
-  const haystack = haystacks.get(example) ?? ''
-  return words.every((word) => haystack.includes(word))
+  return matchesText(example, filters.q ?? '')
 }
 
 export const Route = createFileRoute('/examples/')({

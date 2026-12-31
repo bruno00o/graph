@@ -8,6 +8,14 @@ export default {
   category: 'analysis',
   order: 90,
   tags: ['Vanilla'],
+  keywords: [
+    'ancestors',
+    'descendants',
+    'lineage',
+    'dependencies',
+    'impact',
+    'parents and children',
+  ],
   api: ['paths', 'layouts'],
   guides: ['paths#weights-and-direction', 'layout#layers'],
 } satisfies ExampleMeta

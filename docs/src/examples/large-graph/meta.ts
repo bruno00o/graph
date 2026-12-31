@@ -8,6 +8,7 @@ export default {
   category: 'basics',
   order: 10,
   tags: ['Vanilla'],
+  keywords: ['performance', 'big data', 'scale', 'huge', 'benchmark'],
   api: ['define-graph', 'nodes', 'edges', 'mount-graph'],
   guides: ['data', 'vanilla'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 20,
   tags: ['Vanilla'],
+  keywords: ['image', 'screenshot', 'save as', 'print'],
   api: ['export'],
   guides: ['export#png-and-svg', 'export#region-and-scale'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 100,
   tags: ['React'],
+  keywords: ['animation', 'spatiotemporal', 'playback', 'history'],
   api: ['map', 'timeline'],
   guides: ['map#time', 'time#timeline'],
 } satisfies ExampleMeta

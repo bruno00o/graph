@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 85,
   tags: ['React'],
+  keywords: ['conditional colors', 'custom legend', 'toggle', 'filter'],
   api: ['legend', 'define-graph'],
   guides: ['minimap-and-legend#a-legend-declared-by-the-application'],
 } satisfies ExampleMeta

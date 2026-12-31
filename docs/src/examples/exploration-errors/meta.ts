@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 90,
   tags: ['React', 'TanStack Query'],
+  keywords: ['spinner', 'error handling', 'async', 'lazy load'],
   api: ['create-exploration', 'graph-component', 'hooks'],
   guides: ['tanstack-query#read-the-exploration-state', 'states'],
   harness: { select: false },

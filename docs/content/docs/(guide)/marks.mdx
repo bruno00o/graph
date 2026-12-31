@@ -296,6 +296,8 @@ edges(links, { source: 'from', target: 'to', follow: 'over' })
 - Laying out the chains runs in slices of a few milliseconds between frames, the lines in view first, so a large network does not freeze the page: until a slice reaches a line, it keeps its previous trace. `settled()` waits for the last slice.
 - In a [tilted view](/docs/view#tilted-view-experimental), places are worked out in the plane: an edge whose chain meets nodes at several heights draws straight under the tilt and keeps its lane, leaving a gap in the pack, so nothing moves while the view tilts. An edge that follows a straightened one straightens too, with one development warning per graph. A chain whose nodes share one height keeps its bends, and exports always draw the chain.
 
+Examples: [edges along their carriers](/examples/edge-follow), and [lanes over shared sections](/examples/shared-lanes).
+
 ## Edge ends
 
 `ends` splits an edge in two: the line from the source node to the split takes the `source` options, the rest takes the `target` options. Each end has its own color, width, dash pattern and label, so one edge can show a value per direction.
@@ -356,6 +358,8 @@ nodes(places, {
 ```
 
 The order holds inside each mark and each [layer](/docs/multilayer), in the PNG and SVG exports, and among raised elements: a selected node still draws above every mark. Labels keep their own priority, by size. Without `order`, nothing is sorted. With it, a change of order sorts again: about 20 ms for 500,000 nodes, and about 4 ms when a handful of nodes change.
+
+See the [draw order](/examples/draw-order) example.
 
 ## Restyle a few elements
 

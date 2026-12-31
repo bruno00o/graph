@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 30,
   tags: ['Vanilla'],
+  keywords: ['hairball', 'clutter', 'readability'],
   api: ['bundling', 'force'],
   guides: ['bundling'],
 } satisfies ExampleMeta

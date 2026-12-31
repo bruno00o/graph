@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 70,
   tags: ['Vanilla', 'TanStack DB'],
+  keywords: ['reactive', 'sql', 'realtime', 'filter'],
   api: ['nodes', 'define-graph'],
   guides: ['tanstack-db#filter-a-large-collection', 'data#edges-that-arrive-first'],
 } satisfies ExampleMeta

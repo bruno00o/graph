@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 45,
   tags: ['Vanilla'],
+  keywords: ['rectangle', 'card', 'flowchart', 'auto width'],
   api: ['nodes', 'layouts'],
   guides: ['marks#boxes', 'marks#text-inside-a-node', 'layout#layers'],
 } satisfies ExampleMeta

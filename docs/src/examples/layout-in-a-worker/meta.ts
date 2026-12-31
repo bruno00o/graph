@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 120,
   tags: ['React'],
+  keywords: ['background thread', 'server side', 'offscreen', 'performance'],
   api: ['create-graph', 'graph-core', 'mount-graph', 'export'],
   guides: ['server-side-extracts', 'positions#restore-at-mount'],
 } satisfies ExampleMeta

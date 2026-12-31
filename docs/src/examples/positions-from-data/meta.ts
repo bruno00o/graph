@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 40,
   tags: ['Vanilla'],
+  keywords: ['preset', 'fixed layout', 'custom coordinates'],
   api: ['nodes', 'define-graph'],
   guides: ['positions#positions-from-your-data', 'data#update-the-data'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 120,
   tags: ['Vanilla'],
+  keywords: ['geographic', 'projection', 'overlap removal'],
   api: ['layouts'],
   guides: ['layout#geography', 'map#with-and-without-a-map'],
 } satisfies ExampleMeta

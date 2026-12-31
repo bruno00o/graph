@@ -8,6 +8,7 @@ export default {
   category: 'analysis',
   order: 50,
   tags: ['Vanilla'],
+  keywords: ['dijkstra', 'travel time', 'reachability', 'isochrone'],
   api: ['paths', 'define-graph'],
   guides: ['paths#within-reach', 'scales#color'],
   thumbnail: { panels: true },

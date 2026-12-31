@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 68,
   tags: ['Vanilla'],
+  keywords: ['hierarchical', 'sugiyama', 'minimum length'],
   api: ['layouts'],
   guides: ['layout#layer-edges'],
 } satisfies ExampleMeta

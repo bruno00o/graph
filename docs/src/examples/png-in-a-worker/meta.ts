@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 130,
   tags: ['Vanilla'],
+  keywords: ['batch', 'background thread', 'thumbnails'],
   api: ['create-graph', 'export'],
   guides: ['server-side-extracts#in-a-browser-or-a-worker', 'export#png-and-svg'],
 } satisfies ExampleMeta

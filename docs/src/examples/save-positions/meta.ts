@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 50,
   tags: ['Vanilla'],
+  keywords: ['persist', 'local storage', 'remember layout'],
   api: ['graph-instance', 'force'],
   guides: ['positions#save-and-restore', 'layout#save-the-result'],
 } satisfies ExampleMeta

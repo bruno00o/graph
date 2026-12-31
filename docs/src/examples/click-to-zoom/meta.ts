@@ -8,6 +8,7 @@ export default {
   category: 'interaction',
   order: 50,
   tags: ['Vanilla'],
+  keywords: ['focus', 'camera', 'animate', 'center on a node'],
   api: ['graph-instance', 'events'],
   guides: ['view#fit', 'interaction#events'],
 } satisfies ExampleMeta

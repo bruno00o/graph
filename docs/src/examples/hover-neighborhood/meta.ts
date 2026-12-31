@@ -8,6 +8,7 @@ export default {
   category: 'interaction',
   order: 40,
   tags: ['Vanilla'],
+  keywords: ['highlight', 'mouseover', 'dim'],
   api: ['events', 'paths'],
   guides: ['interaction#events', 'states#fade-the-rest-on-hover', 'paths#within-reach'],
 } satisfies ExampleMeta

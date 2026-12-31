@@ -72,6 +72,8 @@ Set the variables in your own CSS, on any element above the graph. The selectors
 
 A value set on `:root` holds in the light and the dark theme, as `--graph-cat-1` does here. When it suits one theme only, set the other one too: under `.dark`, or in a `prefers-color-scheme: dark` media query for a page that follows the system.
 
+A token can also read a variable of your design system, as the [shadcn/ui dashboard](/examples/shadcn-dashboard) example does.
+
 Rules in a [cascade layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) lose to the theme, which is in none. To override tokens from a layer, import the theme in an earlier one:
 
 ```css title="styles.css"

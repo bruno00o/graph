@@ -8,6 +8,7 @@ export default {
   category: 'structure',
   order: 10,
   tags: ['Vanilla'],
+  keywords: ['compound graph', 'subgraph', 'collapse', 'expand', 'hierarchy'],
   api: ['nodes', 'edges', 'layouts'],
   guides: ['groups'],
 } satisfies ExampleMeta

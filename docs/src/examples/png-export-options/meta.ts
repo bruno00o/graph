@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 60,
   tags: ['Vanilla'],
+  keywords: ['screenshot', 'resolution', 'dpi', 'print'],
   api: ['export'],
   guides: [
     'export#region-and-scale',

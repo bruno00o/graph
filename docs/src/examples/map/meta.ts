@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 30,
   tags: ['React'],
+  keywords: ['geographic', 'geospatial', 'gis', 'coordinates'],
   api: ['map', 'hull'],
   guides: ['map'],
 } satisfies ExampleMeta

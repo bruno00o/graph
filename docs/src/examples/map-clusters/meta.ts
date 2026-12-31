@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 190,
   tags: ['React'],
+  keywords: ['clustering', 'marker cluster', 'geographic', 'aggregation'],
   api: ['zoom-clusters', 'map', 'nodes', 'edges'],
   guides: ['zoom#group-nodes-by-zoom', 'map'],
   harness: { select: false },

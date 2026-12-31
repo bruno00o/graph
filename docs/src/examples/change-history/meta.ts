@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 160,
   tags: ['React'],
+  keywords: ['version history', 'audit log', 'diff', 'time travel'],
   api: ['timeline'],
   guides: ['time#events', 'time#a-moment-instead-of-a-window'],
   thumbnail: { panels: true },

@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 65,
   tags: ['React'],
+  keywords: ['stable layout', 'mental map', 'incremental layout', 'expand'],
   api: ['layouts', 'graph-component', 'graph-instance'],
   guides: ['layout#keep-nodes-in-place', 'groups#controlled-folding'],
   thumbnail: { panels: true },

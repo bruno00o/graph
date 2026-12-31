@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 120,
   tags: ['Vanilla'],
+  keywords: ['pattern'],
   api: ['define-graph'],
   guides: ['drawing-layers#background-grid'],
   thumbnail: { panels: true },

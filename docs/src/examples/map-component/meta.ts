@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 110,
   tags: ['React'],
+  keywords: ['geographic', 'geospatial'],
   api: ['map-graph', 'legend', 'timeline'],
   guides: ['react#maps', 'map#react'],
 } satisfies ExampleMeta

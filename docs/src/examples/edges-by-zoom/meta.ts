@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 70,
   tags: ['Vanilla'],
+  keywords: ['semantic zoom', 'level of detail', 'clutter'],
   api: ['edges'],
   guides: ['zoom#show-elements-by-zoom'],
 } satisfies ExampleMeta

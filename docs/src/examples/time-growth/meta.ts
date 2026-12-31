@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 50,
   tags: ['Vanilla'],
+  keywords: ['cumulative', 'evolution', 'animation', 'playback'],
   api: ['timeline', 'graph-instance'],
   guides: ['time#brush-step-and-play', 'states'],
 } satisfies ExampleMeta

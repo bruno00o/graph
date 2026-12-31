@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 60,
   tags: ['Vanilla'],
+  keywords: ['palette', 'color scale', 'hue'],
   api: ['define-graph', 'nodes', 'edges', 'legend'],
   guides: ['scales#color', 'scales#functions', 'theming#colors-in-your-options'],
 } satisfies ExampleMeta

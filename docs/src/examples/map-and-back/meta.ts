@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 170,
   tags: ['Vanilla'],
+  keywords: ['geographic', 'toggle', 'transition'],
   api: ['map', 'mount-graph', 'minimap'],
   guides: ['map#with-and-without-a-map'],
 } satisfies ExampleMeta

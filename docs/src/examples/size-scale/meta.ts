@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 50,
   tags: ['Vanilla'],
+  keywords: ['bubble', 'proportional', 'radius'],
   api: ['define-graph', 'nodes'],
   guides: ['scales#size-and-width', 'scales#functions'],
 } satisfies ExampleMeta

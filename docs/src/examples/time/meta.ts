@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 20,
   tags: ['Vanilla'],
+  keywords: ['temporal', 'playback', 'animation', 'dynamic graph', 'history'],
   api: ['timeline', 'graph-instance'],
   guides: ['time'],
 } satisfies ExampleMeta

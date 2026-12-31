@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 115,
   tags: ['Vanilla'],
+  keywords: ['highlight changes', 'realtime', 'blink', 'loading state'],
   api: ['define-graph', 'graph-instance'],
   guides: ['looks', 'looks#set-a-look', 'looks#what-a-change-costs'],
 } satisfies ExampleMeta

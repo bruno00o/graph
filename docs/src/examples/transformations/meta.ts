@@ -8,6 +8,7 @@ export default {
   category: 'structure',
   order: 20,
   tags: ['Vanilla'],
+  keywords: ['aggregate', 'summarize', 'collapse'],
   api: ['edges', 'groups', 'legend'],
   guides: ['transformations'],
 } satisfies ExampleMeta

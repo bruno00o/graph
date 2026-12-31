@@ -8,6 +8,7 @@ export default {
   category: 'structure',
   order: 40,
   tags: ['Vanilla'],
+  keywords: ['visibility', 'range', 'show and hide'],
   api: ['define-graph', 'graph-instance'],
   guides: ['transformations#hide-without-losing-state', 'states'],
   thumbnail: { panels: true },

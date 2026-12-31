@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 150,
   tags: ['React'],
+  keywords: ['regions', 'zones', 'overlay'],
   api: ['shapes', 'map'],
   guides: ['map#shapes', 'shapes#on-a-map'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 40,
   tags: ['Vanilla'],
+  keywords: ['symbol', 'marker', 'geometry'],
   api: ['nodes', 'define-graph'],
   guides: ['marks#node-options', 'marks#channels-and-styles', 'scales#functions'],
 } satisfies ExampleMeta

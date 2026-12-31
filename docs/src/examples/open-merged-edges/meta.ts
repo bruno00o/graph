@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 130,
   tags: ['Vanilla'],
+  keywords: ['expand', 'multigraph', 'ungroup', 'aggregate'],
   api: ['graph-instance', 'define-graph'],
   guides: ['transformations#open-one-merged-edge', 'interaction#events'],
 } satisfies ExampleMeta

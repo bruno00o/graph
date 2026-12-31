@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 130,
   tags: ['React'],
+  keywords: ['polyline', 'geometry', 'roads', 'trails', 'gis'],
   api: ['edges', 'map'],
   guides: ['map#routes-along-a-network', 'marks#waypoints'],
 } satisfies ExampleMeta

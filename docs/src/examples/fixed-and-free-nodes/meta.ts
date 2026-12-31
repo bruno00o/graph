@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 80,
   tags: ['Vanilla'],
+  keywords: ['pinned', 'partial layout'],
   api: ['nodes', 'force', 'graph-instance'],
   guides: ['layout#which-nodes-move', 'positions'],
 } satisfies ExampleMeta
