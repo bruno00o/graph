@@ -3,7 +3,7 @@
   "baseline": "651f9b710b92a59b04c2b3fd7b84c1be53f8a920",
   "items": {
     "skill:skills/core/SKILL.md": {
-      "fingerprint": "6eae053a431ba7ee87d51fb6e13d00811fde02bf7eb8b180233d34aef20d43c3",
+      "fingerprint": "346e39ec3562dcf0d05d3f930867e44011b306d1b84657a282b62c9b8404766f",
       "snapshot": {
         "docs/content/docs/(guide)/browser-support.mdx": "dc18df2d602b3e77339e6d3fbd0ac87e65da941c4ab09e9a54ad282b570ca5e4",
         "docs/content/docs/(guide)/data.mdx": "ad248544feb3d6ca484081417e60dd4e703ddfd22b452f95dabd1613b75644b0",
@@ -14,11 +14,11 @@
         "docs/content/docs/(guide)/typescript.mdx": "a3846173cf7a56b73081b5247031898a542486c398d3ea533747f687b9cde78f",
         "docs/content/docs/(guide)/vanilla.mdx": "7624f5a34109de6f5ce32cdc15a4eb1cba7417afd4e3d21cf49799d69e236d19",
         "docs/content/docs/api/define-graph.mdx": "617e2c03d8d424edb5a5ca6b0ba7eaefeecc417196f796006d59d8695669bceb",
-        "docs/content/docs/api/events.mdx": "4358c264e111bd3726d02793ae05658266a36438cc26ad06206fd23d101db5cd",
+        "docs/content/docs/api/events.mdx": "d830969f34730b1ef4aa5c15d64db69dc845277e8fe6ec144e2f445883592ed5",
         "docs/content/docs/api/graph-core.mdx": "8588cd98a349adbc24a99fef51d00f6f010f49be77c8c0a52e5fb65972631971",
-        "docs/content/docs/api/graph-instance.mdx": "b21750b74ee8a6421c951fe6708489822944932ada957b8f545c6ba847a653a1",
+        "docs/content/docs/api/graph-instance.mdx": "e214a50b3b6dba1c30b8b553e9255572b894fe2425b75dbf558f4ebecc9d642a",
         "docs/content/docs/api/mount-graph.mdx": "f20a6df4e0dd4034733b5d847bd6c3ec137e1a8c08aa62892715860d49cb5e00",
-        "skills/core/SKILL.md": "eb0403d74184be7ec99256207ba04267f9a77c18b7acf0918995c6f9899993f4",
+        "skills/core/SKILL.md": "81583da5b79922535cc5f6ef93115af029c1d517e888e5dcc4fb7b53b62f52af",
         "skills/core/references/live-data.md": "9c3aa8d8b80089cba899bf1e02b973d73e09043de1bfe991e42839c76666d7cd",
         "skills/core/references/looks.md": "4ff2a45fced8dcb09166efdaa46fa76da8e4eb6e2e107a96a01b39fae74b0b4e",
         "skills/core/references/rendering.md": "1dcdd543a521a32510ea7a7ae0a5ba9b6a4e4dc94c605ccf47d6051c3cc9a230",
@@ -30,7 +30,7 @@
         "src/define-graph.ts": "307bb6132b559cc52b24c88a790e883a94df342bed03c55789f0fb25bdc98861",
         "src/host/data-reads.ts": "eb28d5f7787ec7cae028331f4b4e0eb6585fda59d74284e705b725ff29dab368",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
-        "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
+        "src/host/events.ts": "d6258f039261cbac9b89aa5c427b9af7a658a55293e38d2e302d82b817babc99",
         "src/host/graph-core.ts": "eb35784a8ebdba013ba0d9f4da2a6047a8ec5db0cc9e1ef4b425062a18af4f48",
         "src/host/graph-instance.ts": "a26d24bae3bf50817b1de013f04158d66c4fff03a9a64e5d1acf1232a860f705",
         "src/host/render-host.ts": "d9da5bf9e54fecad7ad894a12aa8ea1112c44f8aac44e38c52d66ea956c16a78",
@@ -39,17 +39,16 @@
         "src/types.ts": "bad87b34bcbe10b36b5453d752e1e715b9a4b56c74b15e0700d6f4972e10f1c5",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "3cb17435c359fc7cbafb345a53259b8e24582264",
-      "outcome": "no-change",
-      "reason": "settled() and drawn() now also resolve with the size of the container known, and hidden elements lose the focus; what the skill says to wait for, and when, stays right.",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
+      "outcome": "updated",
+      "reason": "countchange stays silent when as many elements replace others; contextmenu keeps its name in the event list.",
       "evidence": [
-        "src/host/render-host.ts: measure",
-        "src/host/graph-core.ts: dropHidden",
-        "skills/core/SKILL.md: Three promises to wait on"
+        "src/host/data-reads.ts",
+        "docs/content/docs/api/events.mdx"
       ]
     },
     "skill:skills/react/SKILL.md": {
-      "fingerprint": "231782bea89785d5ee3de1df05125fa3cee17f0f7ebd0eacde43d40297a31474",
+      "fingerprint": "4554e196e1993ebfb0dd83e880d4e1c4eb38b545e4e9c0530b40bf555028837f",
       "snapshot": {
         "docs/content/docs/(guide)/react.mdx": "749468aec40474a1d06652a8fc9449026e815cd2ced2e471309c492b6141de44",
         "docs/content/docs/(guide)/typescript.mdx": "a3846173cf7a56b73081b5247031898a542486c398d3ea533747f687b9cde78f",
@@ -60,25 +59,23 @@
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/map/react.tsx": "e8f8e65a7a551a1e0849bb46228f1892ffd852d54671a0bcb0ddec3ec911b2f3",
         "src/react/context.ts": "51df2586df88b3345743f4060f286f909494df64776e7fd9368f37d0b0eb9ef4",
-        "src/react/graph.tsx": "0d8e72d0c91b4312ba04d94622a170fdfa9232cbadee9ae25db7594859485052",
+        "src/react/graph.tsx": "8015b3e1c4b900ae8e90603bcbea0ddfb11049a331f78effbf5992ecac1f8737",
         "src/react/index.tsx": "025740653ea092924285494b05d87acca02523af9252c2410e07a2c82be2dd17"
       },
-      "head": "79f96698e4803bf9886b7967d9d53499f469aacf",
-      "outcome": "updated",
-      "reason": "The type of the graph and of its marks now come from GraphOf and MarkOf; the helper written by hand and the sentence that said none was exported are gone (PR 509).",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
+      "outcome": "no-change",
+      "reason": "Only the JSDoc of onContextMenu changed; the skill sends to the interaction skill for events.",
       "evidence": [
-        "skills/react/SKILL.md",
-        "src/react/index.tsx",
-        "docs/content/docs/(guide)/typescript.mdx",
-        "docs/content/docs/(guide)/react.mdx"
+        "src/react/graph.tsx"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "b538ecd24ddeaac00287e9d67545dd1f63a1015d9e7b5ea33817d60d1de74276",
+      "fingerprint": "42806ab7fe674170ffcd4270bb8ea1bb0079c0931bad067d2d0c2535908a31ac",
       "snapshot": {
         "_artifacts/domain_map.yaml": "ec80212793a9ecf6d5eb11a4d9d2f1a70f01ac6a3c4fdef8b5196f106c13e84f",
         "_artifacts/skill_spec.md": "f0d47a3fbab90f0f72598ca392e7125eeec45b881e7c9215cdfd551e90943fe7",
-        "_artifacts/skill_tree.yaml": "f02f62d81a00e234a2ea35bb195f9233ed05f5773fe72d9c731339a3f913d2d5",
+        "_artifacts/skill_tree.yaml": "024d46f0347259eec3d3c42429a85ba3cf72b8f6d43ce7adf0110eb0ddc39a2b",
+        "docs/content/docs/(guide)/accessibility.mdx": "f90a09c896508e09b93f23e6ec283eb26fcf113b432350ea098dc33000e7dba2",
         "docs/content/docs/(guide)/agent.mdx": "1e6931ad315c363326dbbb32b8908bc1f415eac1436ebe9f84ad0d31be2963fc",
         "docs/content/docs/(guide)/analysis.mdx": "8e84d390ac68131634984e72b75578c3403abcef7630bd20e97eaa64b6abbd8a",
         "docs/content/docs/(guide)/browser-support.mdx": "dc18df2d602b3e77339e6d3fbd0ac87e65da941c4ab09e9a54ad282b570ca5e4",
@@ -88,22 +85,22 @@
         "docs/content/docs/(guide)/devtools.mdx": "a5b5fda977b664a437482af9c59e62691f6a7321bdbdcbf271f0b45888bbe900",
         "docs/content/docs/(guide)/drawing-layers.mdx": "bd972c6ae70efe7a279b9d1af7edccfda418ff5f3dc39d7d38c2327d5b081b11",
         "docs/content/docs/(guide)/editing-shapes.mdx": "0199d05853dbeb8da50003c4b72a2cbccccc907bef86bf3918b49d780a26fcd9",
-        "docs/content/docs/(guide)/export.mdx": "8b33699df91277e43028f596e2200b0f3f4ff166eba10590ef602d44dbc3c153",
+        "docs/content/docs/(guide)/export.mdx": "552374f2f8c6c7b9f24e2f0df38ff69f50833dfa84efc538705e78cbc7df8e34",
         "docs/content/docs/(guide)/file-formats.mdx": "41e69461a6db62f47ab6d7e7be8d63da6d1ec0202e5e51f77dde09d9cf1f4459",
         "docs/content/docs/(guide)/groups.mdx": "b375fcb8e297b37af0514a74f6d743035334aba87a3b8151f724f2275031d8de",
         "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
         "docs/content/docs/(guide)/installation.mdx": "ff2f10110ac0bd780ff4e99afd55dd4d3a248857ef02db4f4f9252c3945cbdda",
-        "docs/content/docs/(guide)/interaction.mdx": "41778c9adf4d4fae8896474a3c64592efa8be417159eca5789cab23c47f8151f",
+        "docs/content/docs/(guide)/interaction.mdx": "b43685ba2ae4c554744a5974db4eb8b4bf1474575042ddd2bd585c9293eb3a4f",
         "docs/content/docs/(guide)/labels.mdx": "0fd5bb10c2152dbd0eedad074350e184463c8eaf10677e3e1a9b2f83a6c6245f",
         "docs/content/docs/(guide)/layout.mdx": "15754ba9bbb6cf87b94abf08f32da508f1ee0eaf85f27757a79b395f3afff5b0",
         "docs/content/docs/(guide)/lens.mdx": "175c2f78a9f174344d13cdc9b2383b50a40ecf65d00e189995182503676eaf5a",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
-        "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
-        "docs/content/docs/(guide)/marks.mdx": "42a7715a96fa6a1e305bc8be5f6faf73c58a96dd1cb45d1e32d1ab6e91de27bd",
+        "docs/content/docs/(guide)/map.mdx": "4c35913fa3822eda035d78ce1340671bd863fd1f89212cbc276fa4a6eb54496b",
+        "docs/content/docs/(guide)/marks.mdx": "6fbe0f921148d346ce901c54b908fb8612a7b36c7134693ee8dd6fb981a7e708",
         "docs/content/docs/(guide)/minimap-and-legend.mdx": "f98c362b2e69761406e2afe2b8d8085e36056d75414982c5cf450c57cc20f66c",
         "docs/content/docs/(guide)/multilayer.mdx": "188a4d9a20bf58bee98dfe181f11f42083d5dff19e11b23aa3d6632db450cbca",
         "docs/content/docs/(guide)/paths.mdx": "79762b1900e766831d6f3945c9c0c53d9155a91f59458ef9cd43099284fd2790",
-        "docs/content/docs/(guide)/positions.mdx": "976a5f48df285232fb0676ee8eaff0a2e0fd7bb88c7a4f2a37168c157d20e9c9",
+        "docs/content/docs/(guide)/positions.mdx": "7ae4e3a23a9d12fa2051deac5cd8b3e41ed37ba0d0b12eaee12a231134f79ec1",
         "docs/content/docs/(guide)/previews.mdx": "9242bcf279d8a3f7d1c6e0d1b8a9d77d746e76149eba61c0311296597ef554fc",
         "docs/content/docs/(guide)/quick-start.mdx": "d237e0b32f690a3f42e8e28f171d4ffc290e1692286222354f70665cd8884c67",
         "docs/content/docs/(guide)/react.mdx": "749468aec40474a1d06652a8fc9449026e815cd2ced2e471309c492b6141de44",
@@ -114,13 +111,13 @@
         "docs/content/docs/(guide)/states.mdx": "3e0ac543b03ef09a72fcebf0f32205cabc5dd9132d1562b70bf6e7d84750bdc9",
         "docs/content/docs/(guide)/tanstack-db.mdx": "f78c0196d05c18d5f27cab3e0215ca8a9c51b3328cb468a72d8ce50e7f043934",
         "docs/content/docs/(guide)/tanstack-query.mdx": "6a1ad350d197965ebd20063e7f985c3346d525ee41142d957feab2909d475ba7",
-        "docs/content/docs/(guide)/theming.mdx": "3104c88478c2f77ce30483a16b8f48b4d5326a723f3341c42be443463fa37271",
+        "docs/content/docs/(guide)/theming.mdx": "0622931f0b5e7f4607eb7f1375d2137ecfc11b3c487b68c50b8e0d742b7bf016",
         "docs/content/docs/(guide)/time.mdx": "c8fafe67e21f051ad362caaf989ff4f63f550e373082b6902ca7f2f76d596e5e",
         "docs/content/docs/(guide)/transformations.mdx": "240be8bed30b8d456b48aa8ee9cbfb8cd8cd7f65a69fb40536e6a99b137c9725",
         "docs/content/docs/(guide)/typescript.mdx": "a3846173cf7a56b73081b5247031898a542486c398d3ea533747f687b9cde78f",
         "docs/content/docs/(guide)/vanilla.mdx": "7624f5a34109de6f5ce32cdc15a4eb1cba7417afd4e3d21cf49799d69e236d19",
-        "docs/content/docs/(guide)/view.mdx": "c723a74d99c2c8ff28cde474f0a35196a00df497c7f864205e7693d1788ee997",
-        "docs/content/docs/(guide)/zoom.mdx": "3ba4515fe14470477dc01b513b6ed14723a73ba0084676df6798b898e4bffd2d",
+        "docs/content/docs/(guide)/view.mdx": "bf08738c6495fe5be9f5d88cbeef2c7b9876eafe01fd1db787f6618192966782",
+        "docs/content/docs/(guide)/zoom.mdx": "7437f36fdbe6fbac64dc443efafca4108afa2d4d88ab9947ee378084fd80d0c0",
         "docs/content/docs/api/agent-vite.mdx": "64d6d8be4e368f5c9e665da4dce3016bec4b1a6e69c934869d7515be92c1ea48",
         "docs/content/docs/api/agent.mdx": "e2c5a3be01ee25e3e95cba869d26ba1313be46fa745b5ffb405f486c00647480",
         "docs/content/docs/api/analysis.mdx": "7a0850f9fee348689cdfa50f786316d109f3a25087ce5b3039dac87e5d3d251b",
@@ -134,13 +131,13 @@
         "docs/content/docs/api/devtools.mdx": "154824212bf4f7394efc66231f3678d5984db846a40d95b2c8288e401b67746f",
         "docs/content/docs/api/edges.mdx": "9bdd548e03f98e31e01c98dffd9755af663c083b1e850d5b3b4508298fa2ff81",
         "docs/content/docs/api/editor.mdx": "1c33f4136478a085153ad4726cd98f99a87823ba7991e65a670cfbfc9ba89e12",
-        "docs/content/docs/api/events.mdx": "4358c264e111bd3726d02793ae05658266a36438cc26ad06206fd23d101db5cd",
+        "docs/content/docs/api/events.mdx": "d830969f34730b1ef4aa5c15d64db69dc845277e8fe6ec144e2f445883592ed5",
         "docs/content/docs/api/export.mdx": "1332912b0787d211741b7c1baa30ff981f7e204e8d27610fefe3f082ce694090",
         "docs/content/docs/api/force.mdx": "ff6c85dd9895b88ec9cc389b746de6a99563a9aacf855440df6e52ebae15b037",
         "docs/content/docs/api/formats.mdx": "90ea46f5f35f1e408bfd86897252ece159d29a6adb5f0de78027fec1e8c5110c",
         "docs/content/docs/api/graph-component.mdx": "7e737d0bffa406f7da23818a954593a65bb3d55d90e59791533a7d2bb3f6c534",
         "docs/content/docs/api/graph-core.mdx": "8588cd98a349adbc24a99fef51d00f6f010f49be77c8c0a52e5fb65972631971",
-        "docs/content/docs/api/graph-instance.mdx": "b21750b74ee8a6421c951fe6708489822944932ada957b8f545c6ba847a653a1",
+        "docs/content/docs/api/graph-instance.mdx": "e214a50b3b6dba1c30b8b553e9255572b894fe2425b75dbf558f4ebecc9d642a",
         "docs/content/docs/api/groups.mdx": "da811fbd3e93e3d2fc4705bb607bf2a3cba4e246d10b2c8b9d8369ce0a79f5c6",
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
         "docs/content/docs/api/hooks.mdx": "607aeebf9fc70ab8d790fae3f8133a6761c37c5cc51a74dea6d6e7c07072d972",
@@ -170,7 +167,7 @@
         "docs/content/docs/api/ways.mdx": "6595764c437c42484f922f45b0c401168c28d063f11a67f053322c5717647c36",
         "docs/content/docs/api/zoom-clusters.mdx": "d4b2a162a215ad654cda221c8aea9ac2178fed25725060a88d6ba1c00257fe39",
         "skills/agent/SKILL.md": "cf6d9ab959b7ebec4c4c551bd7cb7f7c524ed3b6570a492d7f317362881567ca",
-        "skills/core/SKILL.md": "eb0403d74184be7ec99256207ba04267f9a77c18b7acf0918995c6f9899993f4",
+        "skills/core/SKILL.md": "81583da5b79922535cc5f6ef93115af029c1d517e888e5dcc4fb7b53b62f52af",
         "skills/core/references/live-data.md": "9c3aa8d8b80089cba899bf1e02b973d73e09043de1bfe991e42839c76666d7cd",
         "skills/core/references/looks.md": "4ff2a45fced8dcb09166efdaa46fa76da8e4eb6e2e107a96a01b39fae74b0b4e",
         "skills/core/references/rendering.md": "1dcdd543a521a32510ea7a7ae0a5ba9b6a4e4dc94c605ccf47d6051c3cc9a230",
@@ -196,9 +193,9 @@
         "skills/headless/SKILL.md": "643f3d93a7400e4376f48e46e1a14df3a5f89b7bb7532821c77bfc54f69f171d",
         "skills/headless/references/extracts-at-scale.md": "33255a68c845452435737e793be51e9b2cae1118a6fd3cbf85e98d2ee728fb49",
         "skills/headless/references/fonts.md": "6e3f773b9545fcec98b50312ba9183e3b33979c1bdc88eaf4a2e55708b6e05e1",
-        "skills/interaction/SKILL.md": "2b2494fd46f56eaf638fca2eca4126388843d9699ae73c317e2fd92aefb6dbae",
+        "skills/interaction/SKILL.md": "c08eb37cca65d6293a539d40da06272a3acc1af06d14671db89ceab38a24f73a",
         "skills/interaction/references/elastic-drag.md": "6c8a6bf396703a396f7e2c2881f93476a0eb21c8ee2f97c5fed5790e057b6415",
-        "skills/interaction/references/keyboard.md": "bf5c354869c85cbab4336a409a408b6caf058eec71705970001aebce2f567622",
+        "skills/interaction/references/keyboard.md": "0f8f6b6dd77db27f1d6331cf6af2cd488546e192de31bc35f405a54b4d30216f",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
         "skills/layouts/SKILL.md": "8c9017a0c3527570997bb9c5cef53dda2b380367a782ef1cc8fe09edf3f6fb95",
         "skills/layouts/references/chains.md": "006a575df80e6d83503f220b4b0f88e17936507d51e8fbc66d276fe8459005a3",
@@ -229,7 +226,7 @@
         "skills/time/SKILL.md": "02770a1b841253b7d823bcd91dab042aa474245f720c11e242559c5078728bdf",
         "skills/time/references/events.md": "c6be844d96c881edea0306d0cc4b80e7ca7b4ca9f424a78ab616365ead0c39d5",
         "skills/time/references/history.md": "d5dd5746e6afabd3f1673d9e9a12eae4084edb7240f4ed6a085c843ffd3bbc23",
-        "skills/tools/SKILL.md": "68bca0421b4d2f01b971696dab27d312ef7124dceb1176c31325c5fe501483c7",
+        "skills/tools/SKILL.md": "9413279231468960d3f35dae358ed9e885dde866b2e58df619f375321e750a2a",
         "skills/tools/references/hulls.md": "28cb0e80319f6ec7831a6b2243f756690826e3b6816372e7df76ff737cfae679",
         "skills/tools/references/legend-entries.md": "837fbf08deeedac4f01b2d8be28e8e081064ab62c45338b3efc84fd80c53ef68",
         "skills/tools/references/previews.md": "3b628b2aedfd36e0108105c03db66966bb2db6f77e4a71be74ebd056c1a2d2fc",
@@ -317,12 +314,12 @@
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
         "src/host/drag-follow.ts": "dfea39ab59d67390337edea2b6cf2c77f8bb29f08a08c3f6a3791624f0644ef9",
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
-        "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
+        "src/host/events.ts": "d6258f039261cbac9b89aa5c427b9af7a658a55293e38d2e302d82b817babc99",
         "src/host/folding.ts": "cadb68035df08b7ee66b05b6272872d583e9bd17e07940b8e48185ed9c995d5e",
         "src/host/follow.ts": "23a09d976cf1b4f0dd6cb6bc5692cc76a3f569c2e31e88b7cde29276657cb1fc",
         "src/host/graph-core.ts": "eb35784a8ebdba013ba0d9f4da2a6047a8ec5db0cc9e1ef4b425062a18af4f48",
         "src/host/graph-instance.ts": "a26d24bae3bf50817b1de013f04158d66c4fff03a9a64e5d1acf1232a860f705",
-        "src/host/keyboard-input.ts": "641b3d84c733d9753ca4b88f9fa3f68a1e5197f239736046153d772fe07d5056",
+        "src/host/keyboard-input.ts": "d9d7a6c5e953c043821c92b162903f953f3412c3ba61b78c02e29dab03c48b94",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
         "src/host/layout-graph.ts": "9a3e77702d6ae3653ec1fa96d33622349127a3c0cdffb5a23f19b81855483e41",
         "src/host/layout-session.ts": "9348feab00f0b7653e88091a9f5ee9f21fc4e85b6f46959cd529aec1e1b4c0da",
@@ -366,7 +363,7 @@
         "src/preview/subgraph.ts": "f47e6ea5d53305e84aa81191fbafbf9d9cb56a7ab9a98c21df0608bc12ff25a4",
         "src/query/index.ts": "a9db94902b0883c71a3b354d27ee09552405c9057df38f9c1a1eb889d059eb4e",
         "src/react/context.ts": "51df2586df88b3345743f4060f286f909494df64776e7fd9368f37d0b0eb9ef4",
-        "src/react/graph.tsx": "0d8e72d0c91b4312ba04d94622a170fdfa9232cbadee9ae25db7594859485052",
+        "src/react/graph.tsx": "8015b3e1c4b900ae8e90603bcbea0ddfb11049a331f78effbf5992ecac1f8737",
         "src/react/index.tsx": "025740653ea092924285494b05d87acca02523af9252c2410e07a2c82be2dd17",
         "src/routing/elbow.ts": "3b9dea08ae2581afedb9b8e13cc99b074d7ad07024c2622103bebe3a987e1a97",
         "src/routing/index.ts": "6cc2e96dfdd89258ec64096c254d66950388762549636541410ed98fa233b23e",
@@ -390,11 +387,11 @@
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163",
         "src/ways/index.ts": "49172dfd11087d7929371b098c8fbb6cc8a81c65e34f91ba330b03b07110cddc"
       },
-      "head": "3cb17435c359fc7cbafb345a53259b8e24582264",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
       "outcome": "updated",
-      "reason": "skill_spec.md records the changed sentences; no failure mode, skill or reference is added or removed, so domain_map.yaml and skill_tree.yaml stay.",
+      "reason": "The registry follows the description and the sources of the interaction skill.",
       "evidence": [
-        "_artifacts/skill_spec.md: Focus of hidden elements, fixed nodes in layers, late fonts"
+        "_artifacts/skill_tree.yaml"
       ]
     },
     "source:docs/content/docs/(guide)/agent-skills.mdx": {
@@ -410,15 +407,15 @@
       ]
     },
     "source:docs/content/docs/(guide)/meta.json": {
-      "fingerprint": "17f1035ecc9436b3733b13f68fcdc2ce2c8c190670d90e575bb4ba5d9cbf2803",
+      "fingerprint": "1872a38dbfe87f5771801c088174a18e50aa853046ba7400b227c80ef9e104c7",
       "snapshot": {
-        "docs/content/docs/(guide)/meta.json": "54aa2f3c094d1afd1c99cf8ee1eda7ae42823b3952de13caaf7072f87a20df06"
+        "docs/content/docs/(guide)/meta.json": "bcfb0dc05de41d718921ffe2447f469164e60322502a70f5c2e529ddbdda6e17"
       },
-      "head": "1b35b8af299b40069d56be2b149d392365416015",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
       "outcome": "no-change",
-      "reason": "Internal change (looks plumbing, export snapshot, chaining, renderer without a page) whose user-facing behaviour is covered by the skills above.",
+      "reason": "The menu gains the Accessibility guide, which the interaction skill cites.",
       "evidence": [
-        "docs/content/docs/(guide)/meta.json"
+        "skills/interaction/SKILL.md"
       ]
     },
     "skill:skills/cypher/SKILL.md": {
@@ -439,11 +436,11 @@
       ]
     },
     "skill:skills/edges/SKILL.md": {
-      "fingerprint": "484acceb948a33c352d5f49bc647a8314270a5b241c495f0e86841e21e35893b",
+      "fingerprint": "5190f547555a917df194d38f040fbccad0effbc04d8b6d4a85995e816f0032d8",
       "snapshot": {
         "docs/content/docs/(guide)/bundling.mdx": "b98a693a62698edf35ecda879a7b19e8660318b4027b7aa10c8c62ef164de5d9",
         "docs/content/docs/(guide)/labels.mdx": "0fd5bb10c2152dbd0eedad074350e184463c8eaf10677e3e1a9b2f83a6c6245f",
-        "docs/content/docs/(guide)/marks.mdx": "42a7715a96fa6a1e305bc8be5f6faf73c58a96dd1cb45d1e32d1ab6e91de27bd",
+        "docs/content/docs/(guide)/marks.mdx": "6fbe0f921148d346ce901c54b908fb8612a7b36c7134693ee8dd6fb981a7e708",
         "docs/content/docs/(guide)/routing.mdx": "4add3b33f4a727103ba0bf72b9d65515d99d49b490b143596eb7a3bfc622f85f",
         "docs/content/docs/api/bundling.mdx": "da6d79979c997144343299a7a5083996fd91f383d8949973c3caf4d3cafcddf7",
         "docs/content/docs/api/edges.mdx": "9bdd548e03f98e31e01c98dffd9755af663c083b1e850d5b3b4508298fa2ff81",
@@ -461,17 +458,17 @@
         "src/types.ts": "bad87b34bcbe10b36b5453d752e1e715b9a4b56c74b15e0700d6f4972e10f1c5",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "3cb17435c359fc7cbafb345a53259b8e24582264",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
       "outcome": "no-change",
-      "reason": "Only the JSDoc of fitLabels in src/types.ts and of focus.set in src/host/graph-instance.ts changes in the files this skill reads, and this skill covers neither.",
+      "reason": "The marks guide only gains links to examples.",
       "evidence": [
-        "src/types.ts: fitLabels"
+        "docs/content/docs/(guide)/marks.mdx"
       ]
     },
     "skill:skills/export/SKILL.md": {
-      "fingerprint": "52c31f78b6dfff57faac067796986802f24259b27950c9775d4e7a2dcfa64f01",
+      "fingerprint": "cfb63d7dc36b1b7399315ffdb8b509f5345fe9d19c431126a501bd461caebaa5",
       "snapshot": {
-        "docs/content/docs/(guide)/export.mdx": "8b33699df91277e43028f596e2200b0f3f4ff166eba10590ef602d44dbc3c153",
+        "docs/content/docs/(guide)/export.mdx": "552374f2f8c6c7b9f24e2f0df38ff69f50833dfa84efc538705e78cbc7df8e34",
         "docs/content/docs/(guide)/server-side-extracts.mdx": "7e1c3407dee92866070983725c983991c0b75df4f2794fd811d74aee95d412f5",
         "docs/content/docs/api/export.mdx": "1332912b0787d211741b7c1baa30ff981f7e204e8d27610fefe3f082ce694090",
         "skills/export/SKILL.md": "a0168265220e234960f0010267b5f8e119337d773e7260f89cdc4fb36b7d7b9b",
@@ -484,12 +481,11 @@
         "src/export/size.ts": "ffe31ceae62d538bb968a5bf2cb83a1d32d2ffc4953755b235b9316513b31b5f",
         "src/export/vsdx.ts": "94e0d2d221753240ceac24b7a955e71fb512717e9e45c830f0195e74fdeb4b90"
       },
-      "head": "da1015b2b9eb2f9f63cc791d09a32f6cdc325c83",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
       "outcome": "no-change",
-      "reason": "server-side-extracts.mdx gained one bullet on errors that no longer stop the process (PR 522); it changes nothing in the exports, and the headless skill states it.",
+      "reason": "The export guide only gains links to examples.",
       "evidence": [
-        "Diff since 1.16.1 read: docs/content/docs/(guide)/server-side-extracts.mdx",
-        "skills/headless/SKILL.md"
+        "docs/content/docs/(guide)/export.mdx"
       ]
     },
     "skill:skills/file-formats/SKILL.md": {
@@ -520,7 +516,7 @@
       ]
     },
     "skill:skills/groups/SKILL.md": {
-      "fingerprint": "53a51f998d61fcda0572f4b6dae2a3ffd40f4c36660aeaedf442f647521a0a81",
+      "fingerprint": "67cc239eeb5041191c327d55b2f5711f55aefe1f7b39f2e6106162167e1f1f9e",
       "snapshot": {
         "docs/content/docs/(guide)/groups.mdx": "b375fcb8e297b37af0514a74f6d743035334aba87a3b8151f724f2275031d8de",
         "docs/content/docs/(guide)/transformations.mdx": "240be8bed30b8d456b48aa8ee9cbfb8cd8cd7f65a69fb40536e6a99b137c9725",
@@ -534,7 +530,7 @@
         "src/core/member-times.ts": "be1d593fc8ffd679f34658f07b2a29c1fff6ee6dc330d815a93b51e69fe9d796",
         "src/core/projection.ts": "f981a8235a5ffeb15abf92ea7c95b842cd4bff63a7f076115d9df78dc9bc65ec",
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
-        "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
+        "src/host/events.ts": "d6258f039261cbac9b89aa5c427b9af7a658a55293e38d2e302d82b817babc99",
         "src/host/folding.ts": "cadb68035df08b7ee66b05b6272872d583e9bd17e07940b8e48185ed9c995d5e",
         "src/host/graph-instance.ts": "a26d24bae3bf50817b1de013f04158d66c4fff03a9a64e5d1acf1232a860f705",
         "src/host/picking.ts": "3c2788023c78c7bf1ee64c31b8a8cfcccee95205db8a644537da19dcdd65a298",
@@ -542,34 +538,33 @@
         "src/marks.ts": "891d24dc928f2dd5c8d6783f4334f42bb0297f1018d73edf9138ecaeca101b7c",
         "src/types.ts": "bad87b34bcbe10b36b5453d752e1e715b9a4b56c74b15e0700d6f4972e10f1c5"
       },
-      "head": "3cb17435c359fc7cbafb345a53259b8e24582264",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
       "outcome": "no-change",
-      "reason": "Only the JSDoc of fitLabels in src/types.ts and of focus.set in src/host/graph-instance.ts changes in the files this skill reads; the skill already says that focus does not reach a folded group from its members.",
+      "reason": "events.ts only documents contextmenu on the Menu key, which this skill does not cover.",
       "evidence": [
-        "src/types.ts: fitLabels",
-        "src/host/graph-instance.ts: focus.set",
-        "skills/groups/SKILL.md: a hidden node can stay selected"
+        "src/host/events.ts"
       ]
     },
     "skill:skills/interaction/SKILL.md": {
-      "fingerprint": "495e594d003473c492031aad8549450e1c137f7d04fbb4e13152e6b17bb79992",
+      "fingerprint": "6019c8584a2a9ad706b8aee0a3d6c04585945710a2672472a664ef1439cf55f2",
       "snapshot": {
-        "docs/content/docs/(guide)/interaction.mdx": "41778c9adf4d4fae8896474a3c64592efa8be417159eca5789cab23c47f8151f",
+        "docs/content/docs/(guide)/accessibility.mdx": "f90a09c896508e09b93f23e6ec283eb26fcf113b432350ea098dc33000e7dba2",
+        "docs/content/docs/(guide)/interaction.mdx": "b43685ba2ae4c554744a5974db4eb8b4bf1474575042ddd2bd585c9293eb3a4f",
         "docs/content/docs/(guide)/states.mdx": "3e0ac543b03ef09a72fcebf0f32205cabc5dd9132d1562b70bf6e7d84750bdc9",
         "docs/content/docs/api/define-graph.mdx": "617e2c03d8d424edb5a5ca6b0ba7eaefeecc417196f796006d59d8695669bceb",
-        "docs/content/docs/api/events.mdx": "4358c264e111bd3726d02793ae05658266a36438cc26ad06206fd23d101db5cd",
-        "skills/interaction/SKILL.md": "2b2494fd46f56eaf638fca2eca4126388843d9699ae73c317e2fd92aefb6dbae",
+        "docs/content/docs/api/events.mdx": "d830969f34730b1ef4aa5c15d64db69dc845277e8fe6ec144e2f445883592ed5",
+        "skills/interaction/SKILL.md": "c08eb37cca65d6293a539d40da06272a3acc1af06d14671db89ceab38a24f73a",
         "skills/interaction/references/elastic-drag.md": "6c8a6bf396703a396f7e2c2881f93476a0eb21c8ee2f97c5fed5790e057b6415",
-        "skills/interaction/references/keyboard.md": "bf5c354869c85cbab4336a409a408b6caf058eec71705970001aebce2f567622",
+        "skills/interaction/references/keyboard.md": "0f8f6b6dd77db27f1d6331cf6af2cd488546e192de31bc35f405a54b4d30216f",
         "skills/interaction/references/wheel-glide.md": "5ad5be31b578aa7090baf52da3ecfb29f49a076629c899ade4fe1684c522211b",
         "src/core/lasso.ts": "30064efdc38e378c728b8795c9fa90ad1e6eb4b30c558e22fb082bf037ab120a",
         "src/core/state-names.ts": "9227429acd1fff687819552f5046459b6af200358232158f87ee9ddf3709ca21",
         "src/define-graph.ts": "307bb6132b559cc52b24c88a790e883a94df342bed03c55789f0fb25bdc98861",
         "src/host/drag-follow.ts": "dfea39ab59d67390337edea2b6cf2c77f8bb29f08a08c3f6a3791624f0644ef9",
         "src/host/element-keys.ts": "9442dac9ddf31a86e34f16ad260acfe74eeb7c707951b5a900e2996d730b2c5a",
-        "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
+        "src/host/events.ts": "d6258f039261cbac9b89aa5c427b9af7a658a55293e38d2e302d82b817babc99",
         "src/host/graph-instance.ts": "a26d24bae3bf50817b1de013f04158d66c4fff03a9a64e5d1acf1232a860f705",
-        "src/host/keyboard-input.ts": "641b3d84c733d9753ca4b88f9fa3f68a1e5197f239736046153d772fe07d5056",
+        "src/host/keyboard-input.ts": "d9d7a6c5e953c043821c92b162903f953f3412c3ba61b78c02e29dab03c48b94",
         "src/host/keyboard.ts": "4064143fb5c9bcda9df687d5a10a1e925131bf43c608a06ca86aa6b564df9838",
         "src/host/pointer-input.ts": "7fa5db82beece1ecff3ac687950118fcec21721476bf725b025fe07cda0bf848",
         "src/host/selection-control.ts": "a4758724ac15b068f070e95b166994a888e5af21726a6163cf3b0f809de07a66",
@@ -577,20 +572,19 @@
         "src/layouts/force/follow.ts": "3952fde1d1a2546477efc5b48f72c2c8749ab8e6d94d2c36c8a902ee4feca485",
         "src/types.ts": "bad87b34bcbe10b36b5453d752e1e715b9a4b56c74b15e0700d6f4972e10f1c5"
       },
-      "head": "3cb17435c359fc7cbafb345a53259b8e24582264",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
       "outcome": "updated",
-      "reason": "references/keyboard.md now says which hidden elements lose the focus, that the zoom range keeps it without activation, what focus.set ignores and where the arrows start.",
+      "reason": "The Menu key fires contextmenu, and the keyboard reference lists the gestures that need a key of the page.",
       "evidence": [
-        "src/host/keyboard-input.ts: activate",
-        "src/host/hidden-focus.dom.test.ts",
-        "docs/content/docs/(guide)/interaction.mdx"
+        "src/host/keyboard-input.ts",
+        "docs/content/docs/(guide)/accessibility.mdx"
       ]
     },
     "skill:skills/layouts/SKILL.md": {
-      "fingerprint": "17f4d42a5c66987a7f43b7eb2fb5e9e164673257b34c45df36b926c95e541501",
+      "fingerprint": "6b79e07855e08906ce0ddf7b8ece7e4c13e7c6d42efe28b4413dcd51d2bf537e",
       "snapshot": {
         "docs/content/docs/(guide)/layout.mdx": "15754ba9bbb6cf87b94abf08f32da508f1ee0eaf85f27757a79b395f3afff5b0",
-        "docs/content/docs/(guide)/positions.mdx": "976a5f48df285232fb0676ee8eaff0a2e0fd7bb88c7a4f2a37168c157d20e9c9",
+        "docs/content/docs/(guide)/positions.mdx": "7ae4e3a23a9d12fa2051deac5cd8b3e41ed37ba0d0b12eaee12a231134f79ec1",
         "docs/content/docs/api/chains.mdx": "e2ad8f72943ce3d7275c3055568bc7adcb2ab5d956e7a710e2f93cd5bc1356d6",
         "docs/content/docs/api/force.mdx": "ff6c85dd9895b88ec9cc389b746de6a99563a9aacf855440df6e52ebae15b037",
         "docs/content/docs/api/layouts.mdx": "0ad5f71f71e10d84ef93ce1d398f436887b1088ea9c2ffa3aa1a153aa0a0b36a",
@@ -621,20 +615,18 @@
         "src/layouts/tree.ts": "70373689c32644bd0ea3fe8af5e254c699d76eca79a5cc9fac6357606d5c147a",
         "src/types.ts": "bad87b34bcbe10b36b5453d752e1e715b9a4b56c74b15e0700d6f4972e10f1c5"
       },
-      "head": "3cb17435c359fc7cbafb345a53259b8e24582264",
-      "outcome": "updated",
-      "reason": "The skill now says that layers moves a free node aside along its layer when it is closer to a fixed one than nodeSpacing. The fixes of radial, of separate parts and of tree rows make no sentence wrong.",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
+      "outcome": "no-change",
+      "reason": "The positions guide only gains a link to an example.",
       "evidence": [
-        "src/layouts/layers/index.ts: moveAside",
-        "src/layouts/layers/aside.test.ts",
-        "docs/content/docs/api/layouts.mdx"
+        "docs/content/docs/(guide)/positions.mdx"
       ]
     },
     "skill:skills/map/SKILL.md": {
-      "fingerprint": "513efd5e6fdf6dac7d6a2d0737ce59517f4c8a524da0272cf561ab716814b856",
+      "fingerprint": "e6abd144bd01fe085e791d7b8274a97695721b630c0d173afac656bd14ba0de7",
       "snapshot": {
-        "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
-        "docs/content/docs/(guide)/positions.mdx": "976a5f48df285232fb0676ee8eaff0a2e0fd7bb88c7a4f2a37168c157d20e9c9",
+        "docs/content/docs/(guide)/map.mdx": "4c35913fa3822eda035d78ce1340671bd863fd1f89212cbc276fa4a6eb54496b",
+        "docs/content/docs/(guide)/positions.mdx": "7ae4e3a23a9d12fa2051deac5cd8b3e41ed37ba0d0b12eaee12a231134f79ec1",
         "docs/content/docs/api/graph-component.mdx": "7e737d0bffa406f7da23818a954593a65bb3d55d90e59791533a7d2bb3f6c534",
         "docs/content/docs/api/map-graph.mdx": "d66fb7d76df8e3bf06d2a5ef2695539720fd5430ae2269a47f663c5a6581a7e3",
         "docs/content/docs/api/map.mdx": "a0b69b9c81db16361dde66d24d4837ea788c3a4a8b00e673b5d9953f580b821c",
@@ -653,12 +645,12 @@
         "src/types.ts": "bad87b34bcbe10b36b5453d752e1e715b9a4b56c74b15e0700d6f4972e10f1c5",
         "src/waypoints.ts": "c317b478d2bf70ca9a112128b8b9b8b17dbfff411ac7d18a4b98d14b31905163"
       },
-      "head": "3cb17435c359fc7cbafb345a53259b8e24582264",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
       "outcome": "no-change",
-      "reason": "Only the JSDoc of fitLabels in src/types.ts and of focus.set in src/host/graph-instance.ts changes in the files this skill reads; the skill already says that fitLabels changes nothing on a map.",
+      "reason": "The map and positions guides only gain links to examples.",
       "evidence": [
-        "src/types.ts: fitLabels",
-        "src/host/render-host.ts: measure, own canvas only"
+        "docs/content/docs/(guide)/map.mdx",
+        "docs/content/docs/(guide)/positions.mdx"
       ]
     },
     "skill:skills/multilayer/SKILL.md": {
@@ -703,15 +695,15 @@
       ]
     },
     "skill:skills/styling/SKILL.md": {
-      "fingerprint": "7c63c8763720127fdf292e8ef279389c51a1dd998ef714d81b0d6c4e0bf05315",
+      "fingerprint": "915f9f87e2a59c0118f02cf35ef67c4919f12d6f9dd74128d1604d7b0eb71e0d",
       "snapshot": {
         "docs/content/docs/(guide)/images-and-badges.mdx": "01782c9aedb091a882516ed6b0672f3d88751d5dd12ac1418e74a5ed742f6dce",
         "docs/content/docs/(guide)/labels.mdx": "0fd5bb10c2152dbd0eedad074350e184463c8eaf10677e3e1a9b2f83a6c6245f",
         "docs/content/docs/(guide)/looks.mdx": "1b4b992e51c4420befc345d63f997e1cb0ee56c6af0a54b5956b0599f5d9bbaa",
-        "docs/content/docs/(guide)/marks.mdx": "42a7715a96fa6a1e305bc8be5f6faf73c58a96dd1cb45d1e32d1ab6e91de27bd",
+        "docs/content/docs/(guide)/marks.mdx": "6fbe0f921148d346ce901c54b908fb8612a7b36c7134693ee8dd6fb981a7e708",
         "docs/content/docs/(guide)/scales.mdx": "953c8fa7e73d4a25a57abefe823325aa8c21c9252b5655b6360d953487d19bb6",
         "docs/content/docs/(guide)/states.mdx": "3e0ac543b03ef09a72fcebf0f32205cabc5dd9132d1562b70bf6e7d84750bdc9",
-        "docs/content/docs/(guide)/theming.mdx": "3104c88478c2f77ce30483a16b8f48b4d5326a723f3341c42be443463fa37271",
+        "docs/content/docs/(guide)/theming.mdx": "0622931f0b5e7f4607eb7f1375d2137ecfc11b3c487b68c50b8e0d742b7bf016",
         "docs/content/docs/api/nodes.mdx": "b732e89e8bdd6609e2f928ab172bb5bf1fa69be476d7d688d526c7e8d000f012",
         "docs/content/docs/api/theme-tokens.mdx": "5f5f2dbf1156175089789a0296aad3676b438fba2bb4cae10ac06f256e38eb50",
         "skills/styling/SKILL.md": "8f2a40a021231a3b535c00a80cffb5e20811375d93c43a57558a649c32cd3cde",
@@ -727,12 +719,12 @@
         "src/theme/tokens.ts": "164277fd9bcbe84e00fd7259c76667c6a324751530b77fa6ae3d819d3e9ff5ba",
         "src/types.ts": "bad87b34bcbe10b36b5453d752e1e715b9a4b56c74b15e0700d6f4972e10f1c5"
       },
-      "head": "3cb17435c359fc7cbafb345a53259b8e24582264",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
       "outcome": "no-change",
-      "reason": "states.mdx says that members of a hide state lose the hover and the focus, which the interaction skill holds, and describes the failure impact example with its new data; the styling skill says nothing about either.",
+      "reason": "The marks and theming guides only gain links to examples.",
       "evidence": [
-        "docs/content/docs/(guide)/states.mdx: Hide members",
-        "skills/interaction/references/keyboard.md: Focus"
+        "docs/content/docs/(guide)/marks.mdx",
+        "docs/content/docs/(guide)/theming.mdx"
       ]
     },
     "skill:skills/tanstack-db/SKILL.md": {
@@ -775,7 +767,7 @@
       ]
     },
     "skill:skills/time/SKILL.md": {
-      "fingerprint": "8aa6c87f035beecbe9f4e5ecc0a3706f7e2e2aa6d605450cfcceedbe2a948a0d",
+      "fingerprint": "b84bd8c1eb3492809c5bb66b7051e5ada8a996935a0b1fc28d26cb0194c8daee",
       "snapshot": {
         "docs/content/docs/(guide)/time.mdx": "c8fafe67e21f051ad362caaf989ff4f63f550e373082b6902ca7f2f76d596e5e",
         "docs/content/docs/api/history.mdx": "c00d0baa8f5a0bd305480e3d4d37f6d15207bc908b1392bd7f34b61d876ba20b",
@@ -788,7 +780,7 @@
         "src/core/time-range.ts": "5f5585432c2ee6ada4efe50823419b31a0b6fa8d4e4d372d3d1e725e4ea1c864",
         "src/history/index.ts": "9985c809809a3812e94c3a3ccf4f7e762957f2c73a4b6609b93ecd59befbe5a0",
         "src/history/presence.ts": "a7d46e8c3afa1ede44a1c226919fcfc33c8424e67c90436cc0b8a4e418062207",
-        "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
+        "src/host/events.ts": "d6258f039261cbac9b89aa5c427b9af7a658a55293e38d2e302d82b817babc99",
         "src/host/graph-instance.ts": "a26d24bae3bf50817b1de013f04158d66c4fff03a9a64e5d1acf1232a860f705",
         "src/react/index.tsx": "025740653ea092924285494b05d87acca02523af9252c2410e07a2c82be2dd17",
         "src/timeline/events.ts": "a8184670257037031a48eb6fddb82d9573802a9dff03a9e684105d88d874cc7f",
@@ -796,17 +788,15 @@
         "src/timeline/view.ts": "45d4c45986bcfacc87f477563d1aa67bb7bee8692c6c9ff4b4e083682faf6ac3",
         "src/types.ts": "bad87b34bcbe10b36b5453d752e1e715b9a4b56c74b15e0700d6f4972e10f1c5"
       },
-      "head": "3cb17435c359fc7cbafb345a53259b8e24582264",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
       "outcome": "no-change",
-      "reason": "The skill says that elements hidden by the window are not focused; the fix makes that true for an element that already had the focus.",
+      "reason": "events.ts only documents contextmenu on the Menu key.",
       "evidence": [
-        "src/host/graph-core.ts: dropHidden",
-        "docs/content/docs/(guide)/time.mdx",
-        "skills/time/SKILL.md: Hidden elements"
+        "src/host/events.ts"
       ]
     },
     "skill:skills/tools/SKILL.md": {
-      "fingerprint": "f869fc8743237d3403666f2c4f085c75d53f47acab43b3ba6e12fec1d8b4d248",
+      "fingerprint": "a675cac76bfb1f574619b5b3ac8dd416ba7ee6822783b6bd2bf7d2d20e67073d",
       "snapshot": {
         "docs/content/docs/(guide)/devtools.mdx": "a5b5fda977b664a437482af9c59e62691f6a7321bdbdcbf271f0b45888bbe900",
         "docs/content/docs/(guide)/drawing-layers.mdx": "bd972c6ae70efe7a279b9d1af7edccfda418ff5f3dc39d7d38c2327d5b081b11",
@@ -820,7 +810,7 @@
         "docs/content/docs/api/minimap.mdx": "2127b036c924b781a21124955eba59de0edab9e6ce9299e0ee05d146cd1d789a",
         "docs/content/docs/api/preview.mdx": "996c4f0957dae287696f962cfd42263d6f5d5d52d66462b155127587e8858c88",
         "docs/content/docs/api/use-hover-preview.mdx": "da7c09cdf0df4f7a62ee3b30eeecab382ccf17bd07162763fe52c7bbb1ddb92d",
-        "skills/tools/SKILL.md": "68bca0421b4d2f01b971696dab27d312ef7124dceb1176c31325c5fe501483c7",
+        "skills/tools/SKILL.md": "9413279231468960d3f35dae358ed9e885dde866b2e58df619f375321e750a2a",
         "skills/tools/references/hulls.md": "28cb0e80319f6ec7831a6b2243f756690826e3b6816372e7df76ff737cfae679",
         "skills/tools/references/legend-entries.md": "837fbf08deeedac4f01b2d8be28e8e081064ab62c45338b3efc84fd80c53ef68",
         "skills/tools/references/previews.md": "3b628b2aedfd36e0108105c03db66966bb2db6f77e4a71be74ebd056c1a2d2fc",
@@ -838,22 +828,21 @@
         "src/preview/subgraph.ts": "f47e6ea5d53305e84aa81191fbafbf9d9cb56a7ab9a98c21df0608bc12ff25a4",
         "src/watch-graphs.ts": "80931177ce045eb0b5f419b07bd1b000a52258473a1279fb02c4fe66f4fbd49a"
       },
-      "head": "1dcdf927e6f6ffcf83494ce7d1fe0b3073f40a40",
-      "outcome": "no-change",
-      "reason": "The class that reads what is hidden by key moved from src/preview/subgraph.ts to src/host/key-visibility.ts, shared with the groups by zoom (PR 528); subgraphOf and its filtered option behave the same.",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
+      "outcome": "updated",
+      "reason": "An anchored element is hidden until the frame that places it, so a menu takes the focus on the next frame.",
       "evidence": [
-        "src/preview/subgraph.ts",
-        "src/host/key-visibility.ts",
-        "the tests of src/preview"
+        "src/host/anchors.ts",
+        "docs/content/docs/api/graph-instance.mdx"
       ]
     },
     "skill:skills/view/SKILL.md": {
-      "fingerprint": "a39b3fb79c5eb699be1029fffcc325fd03117e39d6fad31bfb8b9907e2bc7bb5",
+      "fingerprint": "57c40620cbc4d34906775fd0fb03de9eaab56c2fbb9d5af46efca589177703fd",
       "snapshot": {
-        "docs/content/docs/(guide)/view.mdx": "c723a74d99c2c8ff28cde474f0a35196a00df497c7f864205e7693d1788ee997",
-        "docs/content/docs/(guide)/zoom.mdx": "3ba4515fe14470477dc01b513b6ed14723a73ba0084676df6798b898e4bffd2d",
+        "docs/content/docs/(guide)/view.mdx": "bf08738c6495fe5be9f5d88cbeef2c7b9876eafe01fd1db787f6618192966782",
+        "docs/content/docs/(guide)/zoom.mdx": "7437f36fdbe6fbac64dc443efafca4108afa2d4d88ab9947ee378084fd80d0c0",
         "docs/content/docs/api/define-graph.mdx": "617e2c03d8d424edb5a5ca6b0ba7eaefeecc417196f796006d59d8695669bceb",
-        "docs/content/docs/api/graph-instance.mdx": "b21750b74ee8a6421c951fe6708489822944932ada957b8f545c6ba847a653a1",
+        "docs/content/docs/api/graph-instance.mdx": "e214a50b3b6dba1c30b8b553e9255572b894fe2425b75dbf558f4ebecc9d642a",
         "docs/content/docs/api/tilt.mdx": "ab2136e48530b81315cb2c2751e19953e41006c66b98695b274fc9eceeb9315b",
         "docs/content/docs/api/zoom-clusters.mdx": "d4b2a162a215ad654cda221c8aea9ac2178fed25725060a88d6ba1c00257fe39",
         "skills/view/SKILL.md": "b443d474f0ef4954a424e4f55cb722f481c6894981b1b72a1da65c191b7a22ee",
@@ -865,7 +854,7 @@
         "src/core/zoom-range.ts": "d4e664d0658c21479c316c256718be6f954448cfb4011967fe412e8d054a6f79",
         "src/define-graph.ts": "307bb6132b559cc52b24c88a790e883a94df342bed03c55789f0fb25bdc98861",
         "src/host/data-status.ts": "19190270d9f610ca95574ca8673928c5926997ceaa5216121d5d8674aca1ade5",
-        "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
+        "src/host/events.ts": "d6258f039261cbac9b89aa5c427b9af7a658a55293e38d2e302d82b817babc99",
         "src/host/graph-instance.ts": "a26d24bae3bf50817b1de013f04158d66c4fff03a9a64e5d1acf1232a860f705",
         "src/host/view-control.ts": "e0ce95cf26c0f58bb2148c5833a7921b76dce29739bd6cb72df8659f2892951c",
         "src/tilt/gesture.ts": "065d232c2c99967cc561b724b0acbb1ff7faf8411b8ccac042fed85b37451470",
@@ -873,14 +862,13 @@
         "src/tilt/options.ts": "20330519400411108c96dde979fcbc6e1c6ea20dec6a7a6ec83874b2cc215b92",
         "src/types.ts": "bad87b34bcbe10b36b5453d752e1e715b9a4b56c74b15e0700d6f4972e10f1c5"
       },
-      "head": "3cb17435c359fc7cbafb345a53259b8e24582264",
-      "outcome": "updated",
-      "reason": "The skill now says that an element out of its zoom range keeps the focus without activation, and that an automatic fit with fitLabels is done again when a web font loads late.",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
+      "outcome": "no-change",
+      "reason": "The view and zoom guides gain links; graph-instance only adds when an anchor shows.",
       "evidence": [
-        "src/host/view-control.ts: refitLabels",
-        "src/host/graph-core.ts: visible",
+        "docs/content/docs/(guide)/view.mdx",
         "docs/content/docs/(guide)/zoom.mdx",
-        "docs/content/docs/(guide)/view.mdx"
+        "docs/content/docs/api/graph-instance.mdx"
       ]
     },
     "source:docs/content/docs/api/index.mdx": {
@@ -983,16 +971,15 @@
       ]
     },
     "source:src/host/mount-graph.ts": {
-      "fingerprint": "a66069d3823c1f2a79c210ff4966988934e736530d04dcc2b501b804de63d175",
+      "fingerprint": "a66ca02126287c71ff5d6aaa928bdcf6f2f7c12974ad7298bf2e2ba449b527e8",
       "snapshot": {
-        "src/host/mount-graph.ts": "a0e41232531c8c227b52fc4612c1d51ec79172d2e0bdd7eea53a496b1003e110"
+        "src/host/mount-graph.ts": "fc3dae00be404994d22b04555309b78e2d6bb1eb4015579d30959f8dd4844452"
       },
-      "head": "3cb17435c359fc7cbafb345a53259b8e24582264",
-      "outcome": "updated",
-      "reason": "focus.set ignores an element hidden by a state, a layer or the time window; references/keyboard.md says so.",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
+      "outcome": "no-change",
+      "reason": "It only attaches the listener of the Menu key, covered by the interaction skill.",
       "evidence": [
-        "src/host/mount-graph.ts: focus.set",
-        "skills/interaction/references/keyboard.md: Focus"
+        "src/host/keyboard-input.ts"
       ]
     },
     "source:src/host/selection-control.ts": {
@@ -1009,18 +996,15 @@
       ]
     },
     "source:docs/content/docs/(guide)/upgrading.mdx": {
-      "fingerprint": "f49d248a7c2f210147c34056b14a8491f8bf31a709107c84fd4ab5bec6632347",
+      "fingerprint": "dcb47d277c35a9f490e543586e3dfb8abe2b769acc355d32ab20bfdb7b95a424",
       "snapshot": {
-        "docs/content/docs/(guide)/upgrading.mdx": "2c0f213b66746510446e91c19f5e2d2a0b955ed31f64ce8644de66a0c87c4938"
+        "docs/content/docs/(guide)/upgrading.mdx": "b479d5f7d269f121409682a2028c0feb05718c3975f061405ec1515084606c59"
       },
-      "head": "691f0fee5429df6c7d76a0511fd811091b8f6f44",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
       "outcome": "no-change",
-      "reason": "The page gains the 1.17.2 section: drawings that change, exports after settled(), focus of hidden elements and fitLabels with a late font. The skills already say what they need of it.",
+      "reason": "The 1.17.3 section describes the Menu key, covered by the interaction skill.",
       "evidence": [
-        "docs/content/docs/(guide)/upgrading.mdx: 1.17.2",
-        "skills/interaction/references/keyboard.md: Focus",
-        "skills/view/SKILL.md: fitLabels",
-        "skills/layouts/SKILL.md: Which nodes move"
+        "skills/interaction/SKILL.md"
       ]
     },
     "source:src/core/columns.ts": {
@@ -1258,9 +1242,9 @@
       ]
     },
     "skill:skills/shapes/SKILL.md": {
-      "fingerprint": "b643154bb0a5dd1f6e5ac93f6c36f947c3bde573ac8d4f355342c6ecc2bcb2a3",
+      "fingerprint": "93611cfd55129ef7039c76842706212acdb713a0891728ba05ea92e5c0b591c4",
       "snapshot": {
-        "docs/content/docs/(guide)/map.mdx": "3bda4991e9e99ae22b8b350d02e99d807aaebf632e092896896cf836a3831f28",
+        "docs/content/docs/(guide)/map.mdx": "4c35913fa3822eda035d78ce1340671bd863fd1f89212cbc276fa4a6eb54496b",
         "docs/content/docs/(guide)/shapes.mdx": "00113d85975aa2f5b70623bb0de196987c684ea7c2547904d6b3b4ddd8a7ac19",
         "docs/content/docs/api/shapes.mdx": "b2b3aac8da52ff84dc435c33786248de7f6bd82ad6474902f8899fa229663472",
         "skills/shapes/SKILL.md": "dbe03b641166f9fdb0d7c03c93680d1f63f375490e69fa46a2a76ca7b0d71d93",
@@ -1269,7 +1253,7 @@
         "src/core/shape-engine.ts": "13fbf9cfcfee36ee78374f49e175af0da2a6aa7c0fc3a1b04955a0df1b19fb1e",
         "src/core/shape-store.ts": "d40bcad9fd3805557e5ca61c74c21a992dc8192ba3b5856b958f4620b47f1c4c",
         "src/core/width-scale.ts": "50c4c93ce11bc11bc724beb23b6a95ff362c9d5eaa912c8cb1a54686b072deb9",
-        "src/host/events.ts": "cf22af162e01a9f2e084a4776d436f832aa667a92e9379a632960c59a4eabb5a",
+        "src/host/events.ts": "d6258f039261cbac9b89aa5c427b9af7a658a55293e38d2e302d82b817babc99",
         "src/host/graph-instance.ts": "a26d24bae3bf50817b1de013f04158d66c4fff03a9a64e5d1acf1232a860f705",
         "src/shapes/anchor.ts": "faa6c99b6e97aefabe7457db463d272fa46924089916ca0410bbaa0bc9bf2e6b",
         "src/shapes/index.ts": "b1862eb6735485ce72ddc698ab30f71b1a2518bd62364e8635a9a32b6cab4c09",
@@ -1279,12 +1263,12 @@
         "src/shapes/wrap.ts": "d6c9fb72d66882b990326037db091a37900c48cbfa184b6362b69639edd5ddd0",
         "src/types.ts": "bad87b34bcbe10b36b5453d752e1e715b9a4b56c74b15e0700d6f4972e10f1c5"
       },
-      "head": "3cb17435c359fc7cbafb345a53259b8e24582264",
+      "head": "320897c98863b8dd4827503b1ce6bed33ad1fe96",
       "outcome": "no-change",
-      "reason": "Only the JSDoc of fitLabels in src/types.ts and of focus.set in src/host/graph-instance.ts changes in the files this skill reads; keyboard focus still stays on nodes.",
+      "reason": "The map guide gains a link, and events.ts documents contextmenu on the Menu key.",
       "evidence": [
-        "src/types.ts: fitLabels",
-        "src/host/graph-instance.ts: focus.set"
+        "docs/content/docs/(guide)/map.mdx",
+        "src/host/events.ts"
       ]
     },
     "source:docs/content/docs/api/meta.json": {

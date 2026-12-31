@@ -241,7 +241,7 @@ Give exactly one target:
 - `side` is `'top'`, `'right'`, `'bottom'`, `'left'` or `'center'` (default); `align` is `'start'`, `'center'` or `'end'` along that side; `offset` is a `{ x, y }` shift in screen pixels; `scale: true` makes the element grow with the zoom.
 - The graph element clips what overflows it. `keepInside: true` moves the element to the opposite side when its side lacks room, then slides it to stay in the frame. Its wrapper carries the side taken in `data-side`, for a CSS arrow.
 - Pointer events go through to the graph unless `interactive: true`, for buttons and menus. The wheel still zooms the graph, unless the element under it scrolls or its content called `preventDefault`.
-- The element is hidden while its target is gone or off screen.
+- The element is hidden while its target is gone or off screen, and until the frame after the first `set` places it. A hidden element cannot take the focus, so focus a menu in a `requestAnimationFrame`.
 
 ```ts
 import { defineGraph, mountGraph, nodes } from '@bruno00o/graph'
