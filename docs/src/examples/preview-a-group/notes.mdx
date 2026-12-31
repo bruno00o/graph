@@ -1,0 +1,14 @@
+## How it works
+
+`createHoverPreview` opens the card and closes it. Each time its target changes, `subgraphOf` gives the recipes of the chapter and the folded chapters they are linked to, and the graph of the card takes them as its new definition.
+
+One graph serves every chapter. It stays suspended while the card is closed, so it takes no WebGL context until someone looks.
+
+The layers put the recipes on the left and the linked chapters on the last layer. `transitions: { layout: 0 }` places them before the card shows, and `autoFit: 'layouts'` frames each chapter in turn.
+
+## Try it
+
+- Move from one chapter to the next: the card follows.
+- Click a chapter, then a recipe in its card, then **Open the chapter**: the recipe is still selected in the large graph.
+- With the keyboard, move between chapters with the arrows: the card opens. Tab enters it, Escape closes it.
+- On a touch screen, tap a chapter, then tap elsewhere to close the card.
