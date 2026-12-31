@@ -104,6 +104,8 @@ To restore a snapshot when you mount a graph again, use `initialPositions` inste
 
 Examples: [save and restore positions](/examples/save-positions) takes a snapshot and sets it back, and [snap to a grid](/examples/snap-to-grid) moves a dropped node to the nearest grid point.
 
+To undo a move, keep where its nodes were when it starts, and give those points back to `set`: see [undo a move](/examples/undo-a-move), with redo and the keyboard.
+
 ## Restore at mount
 
 An app that mounts a graph again, after a route change, a remount in React or a switch between a plain graph and a map, wants the nodes back where they were. Pass the snapshot as `initialPositions`, to `mountGraph`, `mountMapGraph`, `<Graph>` or `<MapGraph>`. It takes what `positions.snapshot()` returns, and what `positions.set` accepts.

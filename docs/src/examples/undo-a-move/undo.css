@@ -1,0 +1,13 @@
+.undo-left {
+  align-self: center;
+  color: var(--graph-ink);
+  font-family: var(--graph-font);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.example-button[aria-disabled="true"] {
+  color: var(--graph-ink-muted);
+  opacity: 0.6;
+  cursor: default;
+}
