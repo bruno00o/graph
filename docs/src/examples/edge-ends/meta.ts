@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 20,
   tags: ['Vanilla'],
+  keywords: ['bidirectional', 'two way'],
   api: ['edges'],
   guides: ['marks#edge-ends'],
 } satisfies ExampleMeta

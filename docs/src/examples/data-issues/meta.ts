@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 100,
   tags: ['Vanilla'],
+  keywords: ['validation', 'orphan', 'dangling edge', 'warnings'],
   api: ['graph-instance', 'events', 'nodes'],
   guides: ['data#problems-in-the-data', 'data#edges-that-arrive-first', 'groups'],
 } satisfies ExampleMeta

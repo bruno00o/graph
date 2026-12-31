@@ -8,6 +8,7 @@ export default {
   category: 'interaction',
   order: 85,
   tags: ['Vanilla'],
+  keywords: ['physics', 'simulation', 'rubber band'],
   api: ['define-graph', 'force'],
   guides: ['interaction#let-the-neighbors-follow'],
 } satisfies ExampleMeta

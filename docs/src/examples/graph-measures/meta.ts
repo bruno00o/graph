@@ -8,6 +8,7 @@ export default {
   category: 'analysis',
   order: 110,
   tags: ['Vanilla'],
+  keywords: ['centrality', 'pagerank', 'community detection', 'clustering', 'analytics'],
   api: ['analysis', 'nodes', 'edges'],
   guides: ['analysis'],
 } satisfies ExampleMeta

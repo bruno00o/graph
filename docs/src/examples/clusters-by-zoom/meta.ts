@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 45,
   tags: ['Vanilla'],
+  keywords: ['clustering', 'aggregation', 'semantic zoom', 'level of detail'],
   api: ['zoom-clusters', 'nodes', 'edges'],
   guides: ['zoom#group-nodes-by-zoom'],
   harness: { select: false },

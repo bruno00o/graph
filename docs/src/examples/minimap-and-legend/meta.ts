@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 10,
   tags: ['Vanilla'],
+  keywords: ['overview', 'navigator', 'color key'],
   api: ['minimap', 'legend'],
   guides: ['minimap-and-legend'],
 } satisfies ExampleMeta

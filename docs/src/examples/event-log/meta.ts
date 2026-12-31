@@ -8,6 +8,7 @@ export default {
   category: 'basics',
   order: 50,
   tags: ['Vanilla'],
+  keywords: ['callbacks', 'listeners', 'click handler'],
   api: ['events', 'graph-instance'],
   guides: ['interaction#events', 'typescript'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 40,
   tags: ['Vanilla'],
+  keywords: ['concentric', 'circular', 'importance'],
   api: ['layouts', 'graph-instance'],
   guides: ['layout#grid-rings-and-radial', 'states'],
   harness: { select: false },

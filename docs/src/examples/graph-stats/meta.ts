@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 90,
   tags: ['React'],
+  keywords: ['dashboard', 'number of nodes', 'hook', 're-render'],
   api: ['hooks', 'graph-component', 'graph-instance'],
   guides: ['react#hooks', 'states'],
 } satisfies ExampleMeta

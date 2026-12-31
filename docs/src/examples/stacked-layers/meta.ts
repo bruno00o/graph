@@ -8,6 +8,7 @@ export default {
   category: 'structure',
   order: 110,
   tags: ['Vanilla'],
+  keywords: ['3d', 'isometric', 'perspective', 'tilt', 'floors'],
   api: ['define-graph', 'tilt', 'graph-instance'],
   guides: ['view#gesture-and-keyboard', 'multilayer'],
 } satisfies ExampleMeta

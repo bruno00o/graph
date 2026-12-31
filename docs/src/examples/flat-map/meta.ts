@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 80,
   tags: ['React'],
+  keywords: ['mercator', 'geographic', 'gis'],
   api: ['map', 'nodes'],
   guides: ['map#mount-on-a-map', 'positions#longitude-and-latitude'],
 } satisfies ExampleMeta

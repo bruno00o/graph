@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 70,
   tags: ['Vanilla'],
+  keywords: ['color scale', 'continuous', 'ramp', 'color by value'],
   api: ['define-graph', 'nodes', 'edges', 'legend'],
   guides: ['scales#color', 'theming#colors-in-your-options'],
 } satisfies ExampleMeta

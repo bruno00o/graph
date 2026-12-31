@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 10,
   tags: ['Vanilla'],
+  keywords: ['force directed', 'physics', 'spring', 'automatic layout'],
   api: ['force', 'graph-instance'],
   guides: ['layout'],
 } satisfies ExampleMeta

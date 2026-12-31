@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 30,
   tags: ['React', 'TanStack Query'],
+  keywords: ['lazy load', 'expand', 'drill down', 'fetch', 'async'],
   api: ['create-exploration', 'graph-component'],
   guides: ['tanstack-query'],
   harness: { select: false },

@@ -8,6 +8,7 @@ export default {
   category: 'interaction',
   order: 10,
   tags: ['Vanilla'],
+  keywords: ['multi select', 'multiple', 'brush', 'box select', 'area'],
   api: ['define-graph', 'graph-instance'],
   guides: ['interaction#clicks-and-selection', 'interaction#lasso', 'states'],
 } satisfies ExampleMeta

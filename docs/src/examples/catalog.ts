@@ -1,5 +1,6 @@
 import { thumbnailImage } from '../lib/thumbnail'
 import { type Category, type CategoryId, categories } from './categories'
+import { matchesText } from './search'
 import {
   type Example,
   type ExampleKind,
@@ -26,6 +27,7 @@ export const thumbnailFiles = { light: 'thumbnail.webp', dark: 'thumbnail-dark.w
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const pagePattern = /^[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:#[a-z0-9-]+)?$/
+const keywordPattern = /^[a-z0-9]+(?:[ .-][a-z0-9]+)*$/
 const metaKeys = new Set([
   'title',
   'description',
@@ -33,6 +35,7 @@ const metaKeys = new Set([
   'category',
   'order',
   'tags',
+  'keywords',
   'api',
   'guides',
   'harness',
@@ -71,7 +74,8 @@ function checkMeta(slug: string, value: unknown, kind: ExampleKind | null): stri
   for (const key of Object.keys(value)) {
     if (!metaKeys.has(key)) report(`unknown field "${key}" in meta.ts`)
   }
-  const { title, description, hint, category, order, tags, api, guides, harness, thumbnail } = value
+  const { title, description, hint, category, order, tags, keywords, api, guides } = value
+  const { harness, thumbnail } = value
   for (const [key, field] of Object.entries({ title, description, hint })) {
     if (!isText(field)) report(`"${key}" must be a non-empty string`)
   }
@@ -88,6 +92,16 @@ function checkMeta(slug: string, value: unknown, kind: ExampleKind | null): stri
     const other = kind === 'react' ? 'Vanilla' : 'React'
     if (!tags.includes(framework) || tags.includes(other)) {
       report(`"tags" must include ${framework} and not ${other}, after its entry file`)
+    }
+  }
+  if (keywords !== undefined) {
+    if (!isList(keywords, keywordPattern) || keywords.length === 0) {
+      report('"keywords" must list distinct lowercase words or phrases')
+    } else if (isText(title) && isText(description)) {
+      for (const keyword of keywords) {
+        if (!matchesText({ title, description }, keyword)) continue
+        report(`keyword "${keyword}" is already in the title or the description`)
+      }
     }
   }
   if (!isList(api, pagePattern) || api.length === 0) {
@@ -222,6 +236,10 @@ export function findExample(slug: string): Example | undefined {
 
 export function examplesIn(category: CategoryId): Example[] {
   return examples.filter((example) => example.category === category)
+}
+
+export function examplesOfGuide(guide: string): Example[] {
+  return examples.filter((example) => example.guides.some((page) => page.split('#')[0] === guide))
 }
 
 export function categoryOf(example: Example): Category {

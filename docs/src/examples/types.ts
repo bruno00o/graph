@@ -20,6 +20,7 @@ export interface ExampleMeta {
   readonly category: CategoryId
   readonly order: number
   readonly tags: readonly ExampleTag[]
+  readonly keywords?: readonly string[]
   readonly api: readonly string[]
   readonly guides: readonly string[]
   readonly harness?: { readonly select?: boolean }

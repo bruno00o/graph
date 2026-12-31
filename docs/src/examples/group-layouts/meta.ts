@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 105,
   tags: ['Vanilla'],
+  keywords: ['compound layout', 'mixed layouts', 'hybrid'],
   api: ['nodes', 'layouts', 'force'],
   guides: ['layout#a-layout-per-group', 'groups'],
 } satisfies ExampleMeta

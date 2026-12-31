@@ -1,3 +1,4 @@
+import { matchesText } from '../examples/search'
 import type { Example } from '../examples/types'
 import { messages } from '../messages'
 
@@ -86,6 +87,11 @@ function pagePath(value: unknown): string {
     .replace(/\.md$/, '')
 }
 
+function readerOf(url: string): Record<string, unknown> {
+  const slug = /^\/examples\/([^/#]+)/.exec(url)?.[1]
+  return slug ? { tool: text.exampleName, slug } : { tool: text.readName, path: pagePath(url) }
+}
+
 async function searchDocs(input: ToolInput): Promise<ToolResult> {
   const query = wordsOf(input.query)
   if (query === '') return answer(text.queryText, true)
@@ -97,13 +103,12 @@ async function searchDocs(input: ToolInput): Promise<ToolResult> {
   for (const result of results) {
     if (seen.has(result.url)) continue
     seen.add(result.url)
-    const path = pagePath(result.url)
     hits.push({
       title: result.content.slice(0, maxTitle),
       section: (result.breadcrumbs ?? []).slice(1).join(' > '),
       kind: result.type,
       url: siteUrl(result.url),
-      read: { tool: text.readName, path },
+      read: readerOf(result.url),
     })
     if (hits.length === limit) break
   }
@@ -132,12 +137,11 @@ async function listExamples(input: ToolInput): Promise<ToolResult> {
   const { examples } = await import('../examples/catalog')
   const category = wordsOf(input.category).toLowerCase()
   const tag = wordsOf(input.tag).toLowerCase()
-  const words = wordsOf(input.text).toLowerCase().split(/\s+/).filter(Boolean)
   const found = examples.filter(
     (example) =>
       (category === '' || example.category === category) &&
       (tag === '' || example.tags.some((item) => item.toLowerCase() === tag)) &&
-      words.every((word) => `${example.title} ${example.description}`.toLowerCase().includes(word)),
+      matchesText(example, wordsOf(input.text)),
   )
   return json({ count: found.length, examples: found.map(summary) })
 }

@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 65,
   tags: ['Vanilla'],
+  keywords: ['intervals', 'gantt', 'validity', 'temporal'],
   api: ['nodes', 'history', 'timeline'],
   guides: ['time#several-periods', 'time#when-elements-are-there'],
 } satisfies ExampleMeta

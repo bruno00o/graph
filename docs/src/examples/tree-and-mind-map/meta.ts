@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 55,
   tags: ['Vanilla'],
+  keywords: ['org chart', 'organization chart', 'hierarchy', 'family tree', 'top down'],
   api: ['layouts', 'routing'],
   guides: ['layout#trees-and-mind-maps', 'routing'],
 } satisfies ExampleMeta

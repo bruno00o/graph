@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 90,
   tags: ['Vanilla'],
+  keywords: ['line jumps', 'crossover'],
   api: ['define-graph', 'edges'],
   guides: ['routing#bridges'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 110,
   tags: ['Vanilla'],
+  keywords: ['performance', 'big data', 'streaming', 'append'],
   api: ['edges', 'graph-instance'],
   guides: ['data#update-the-data'],
 } satisfies ExampleMeta

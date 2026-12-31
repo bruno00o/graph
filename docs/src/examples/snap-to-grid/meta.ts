@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 70,
   tags: ['Vanilla'],
+  keywords: ['align', 'magnet', 'diagram editor'],
   api: ['events', 'graph-instance', 'define-graph'],
   guides: [
     'positions#move-nodes-from-code',

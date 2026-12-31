@@ -8,6 +8,7 @@ export default {
   category: 'interaction',
   order: 90,
   tags: ['Vanilla'],
+  keywords: ['collapse', 'explore', 'drill down', 'incremental'],
   api: ['nodes', 'events', 'force'],
   guides: ['data#update-the-data', 'layout#when-it-runs', 'images-and-badges#badges'],
 } satisfies ExampleMeta

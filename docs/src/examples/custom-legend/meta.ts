@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 80,
   tags: ['Vanilla'],
+  keywords: ['headless', 'bar chart', 'toggle'],
   api: ['legend', 'define-graph'],
   guides: ['minimap-and-legend#highlight-and-switch-off', 'transformations#from-the-legend'],
 } satisfies ExampleMeta

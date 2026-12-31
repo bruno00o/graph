@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 10,
   tags: ['Vanilla'],
+  keywords: ['multigraph', 'self loop', 'multiple edges', 'curved'],
   api: ['edges'],
   guides: ['marks', 'labels'],
 } satisfies ExampleMeta

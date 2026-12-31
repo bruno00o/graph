@@ -8,6 +8,7 @@ export default {
   category: 'structure',
   order: 90,
   tags: ['React'],
+  keywords: ['tree view', 'sidebar', 'hierarchy', 'collapse', 'expand all'],
   api: ['graph-component', 'define-graph', 'nodes'],
   guides: ['groups#controlled-folding', 'groups#fold-and-unfold', 'react'],
   thumbnail: { panels: true },

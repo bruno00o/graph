@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 80,
   tags: ['Vanilla'],
+  keywords: ['geodesic', 'flight paths', 'arc'],
   api: ['edges', 'map'],
   guides: ['map#great-circles', 'positions#longitude-and-latitude'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'structure',
   order: 50,
   tags: ['Vanilla'],
+  keywords: ['aggregate', 'multigraph', 'collapse edges'],
   api: ['edges', 'events'],
   guides: [
     'transformations#merge-parallel-edges',

@@ -8,6 +8,7 @@ export default {
   category: 'analysis',
   order: 20,
   tags: ['Vanilla'],
+  keywords: ['centrality', 'hubs', 'connections', 'threshold'],
   api: ['nodes', 'define-graph'],
   guides: ['states#hide-members', 'scales#size-and-width'],
   thumbnail: { panels: true },

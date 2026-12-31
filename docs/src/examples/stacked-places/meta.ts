@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 120,
   tags: ['React'],
+  keywords: ['spiderfy', 'overlapping markers'],
   api: ['groups', 'nodes', 'define-graph'],
   guides: ['groups#spread-children', 'positions#nodes-at-one-place', 'map#hulls-and-groups'],
 } satisfies ExampleMeta

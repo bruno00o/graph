@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 120,
   tags: ['Vanilla'],
+  keywords: ['bend points', 'control points', 'polyline'],
   api: ['edges'],
   guides: ['marks#waypoints'],
 } satisfies ExampleMeta

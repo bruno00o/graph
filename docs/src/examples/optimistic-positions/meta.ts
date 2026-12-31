@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 80,
   tags: ['Vanilla', 'TanStack DB'],
+  keywords: ['rollback', 'database'],
   api: ['persist-positions', 'nodes'],
   guides: ['tanstack-db#show-the-writes-in-flight', 'positions#listen-to-moves'],
 } satisfies ExampleMeta

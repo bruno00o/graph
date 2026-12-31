@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 110,
   tags: ['Vanilla'],
+  keywords: ['algorithm', 'layout function'],
   api: ['define-graph', 'force'],
   guides: ['layout#write-your-own-layout'],
 } satisfies ExampleMeta

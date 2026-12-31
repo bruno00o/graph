@@ -8,6 +8,7 @@ export default {
   category: 'interaction',
   order: 120,
   tags: ['React'],
+  keywords: ['master detail', 'split view', 'two graphs', 'synchronized'],
   api: ['graph-component', 'hooks', 'anchor'],
   guides: ['view#fit', 'react#controlled-selection', 'drawing-layers#anchored-html'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 67,
   tags: ['Vanilla'],
+  keywords: ['aggregate', 'temporal', 'playback', 'multigraph'],
   api: ['edges', 'timeline'],
   guides: ['transformations#merged-edges-and-the-time-window', 'time#the-time-window'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 20,
   tags: ['Vanilla'],
+  keywords: ['avatar', 'photo', 'logo', 'notification'],
   api: ['nodes', 'define-graph'],
   guides: ['images-and-badges', 'images-and-badges#badge-icons', 'states#badges', 'marks'],
 } satisfies ExampleMeta

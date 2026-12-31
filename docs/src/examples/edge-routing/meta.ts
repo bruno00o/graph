@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 40,
   tags: ['Vanilla'],
+  keywords: ['orthogonal', 'elbow', 'right angle', 'avoid nodes'],
   api: ['routing', 'layouts'],
   guides: ['routing'],
 } satisfies ExampleMeta

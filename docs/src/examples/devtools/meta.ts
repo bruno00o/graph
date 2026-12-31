@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 30,
   tags: ['React', 'TanStack Devtools'],
+  keywords: ['debug', 'performance', 'fps', 'profiling'],
   api: ['devtools', 'graph-component'],
   guides: ['devtools'],
 } satisfies ExampleMeta

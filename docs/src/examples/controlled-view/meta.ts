@@ -8,6 +8,7 @@ export default {
   category: 'basics',
   order: 80,
   tags: ['React'],
+  keywords: ['camera', 'viewport'],
   api: ['graph-component', 'hooks', 'events'],
   guides: ['react#controlled-view', 'view#controlled-view'],
 } satisfies ExampleMeta

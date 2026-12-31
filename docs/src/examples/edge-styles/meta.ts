@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 80,
   tags: ['Vanilla'],
+  keywords: ['line style', 'thickness', 'arrowhead'],
   api: ['edges', 'define-graph'],
   guides: ['marks#edge-options', 'marks#widths-and-zoom', 'scales#size-and-width'],
 } satisfies ExampleMeta

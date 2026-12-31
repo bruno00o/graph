@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 130,
   tags: ['Vanilla'],
+  keywords: ['z-index', 'overlap', 'bring to front'],
   api: ['nodes'],
   guides: ['marks#drawing-order'],
 } satisfies ExampleMeta

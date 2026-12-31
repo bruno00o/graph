@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 90,
   tags: ['Vanilla'],
+  keywords: ['border', 'thickness'],
   api: ['nodes', 'define-graph'],
   guides: ['marks#outlines', 'states#override-the-built-in-states'],
 } satisfies ExampleMeta

@@ -25,6 +25,7 @@ const catalog = vi.hoisted(() => {
       hint: 'Drag a node.',
       category: 'layouts',
       tags: ['Vanilla'],
+      keywords: ['matrix'],
       api: ['force#options', 'define-graph'],
       guides: ['guides/layouts#grid'],
     },
@@ -180,6 +181,19 @@ describe('search_docs', () => {
     expect(parsed.results[1].read.path).toBe('api/force')
   })
 
+  it('says to read an example with the example tool', async () => {
+    install('document')
+    tools.registerWebTools()
+    search.mockResolvedValue([
+      { id: '1', url: '/examples/grid', type: 'page', content: 'Grid', breadcrumbs: [] },
+    ])
+    const out = await tool('search_docs').execute({ query: 'matrix' })
+    expect(JSON.parse(out.content[0]?.text ?? '{}').results[0]).toMatchObject({
+      url: 'https://example.test/graph/examples/grid/',
+      read: { tool: 'get_example', slug: 'grid' },
+    })
+  })
+
   it('refuses an empty query', async () => {
     install('document')
     tools.registerWebTools()
@@ -237,6 +251,7 @@ describe('examples', () => {
     expect(await list({ category: 'layouts' })).toEqual(['grid', 'tree'])
     expect(await list({ tag: 'react' })).toEqual(['tree', 'hello'])
     expect(await list({ category: 'layouts', tag: 'react' })).toEqual(['tree'])
+    expect(await list({ text: 'matrix' })).toEqual(['grid'])
   })
 
   it('gives the address of an example and the Markdown pages it relates to', async () => {

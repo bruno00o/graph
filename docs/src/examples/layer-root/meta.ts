@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 70,
   tags: ['Vanilla'],
+  keywords: ['hierarchical', 'sugiyama', 'feedback'],
   api: ['layouts', 'edges'],
   guides: ['layout#layers', 'states'],
   harness: { select: false },

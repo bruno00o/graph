@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 110,
   tags: ['Vanilla'],
+  keywords: ['orthogonal', 'elbow', 'floor plan', 'obstacle', 'avoid nodes'],
   api: ['routing', 'edges'],
   guides: ['routing#which-edges-route'],
 } satisfies ExampleMeta

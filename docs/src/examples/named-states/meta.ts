@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 110,
   tags: ['Vanilla'],
+  keywords: ['custom state', 'conditional style', 'highlight'],
   api: ['define-graph', 'graph-instance', 'events'],
   guides: [
     'states#declare-a-state',

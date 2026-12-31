@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 180,
   tags: ['React'],
+  keywords: ['geographic', 'toggle', 'transition'],
   api: ['graph-component', 'map-graph', 'legend'],
   guides: ['map#react', 'react#maps'],
 } satisfies ExampleMeta

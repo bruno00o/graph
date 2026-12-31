@@ -8,6 +8,7 @@ export default {
   category: 'style',
   order: 10,
   tags: ['Vanilla'],
+  keywords: ['text', 'font', 'multiline', 'ellipsis', 'typography'],
   api: ['nodes', 'edges'],
   guides: ['labels'],
 } satisfies ExampleMeta

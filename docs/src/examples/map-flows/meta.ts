@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 90,
   tags: ['React'],
+  keywords: ['animated', 'migration', 'trade routes', 'movement'],
   api: ['map', 'edges'],
   guides: ['marks#flows', 'map#great-circles'],
 } satisfies ExampleMeta

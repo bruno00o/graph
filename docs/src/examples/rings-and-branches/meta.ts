@@ -8,6 +8,7 @@ export default {
   category: 'analysis',
   order: 100,
   tags: ['Vanilla'],
+  keywords: ['cycles', 'loops'],
   api: ['ways', 'chains', 'paths', 'nodes', 'edges', 'define-graph'],
   guides: ['paths#two-ways-out', 'layout#chains-between-exits', 'states#style-the-others'],
 } satisfies ExampleMeta

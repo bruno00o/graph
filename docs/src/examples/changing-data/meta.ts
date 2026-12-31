@@ -8,6 +8,7 @@ export default {
   category: 'basics',
   order: 70,
   tags: ['Vanilla'],
+  keywords: ['update', 'dynamic', 'live', 'refresh', 'add nodes', 'remove nodes'],
   api: ['graph-instance', 'define-graph', 'nodes'],
   guides: ['data#update-the-data', 'data#edges-that-arrive-first', 'vanilla#update'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'analysis',
   order: 80,
   tags: ['Vanilla'],
+  keywords: ['multi stop', 'itinerary', 'route planner'],
   api: ['paths', 'graph-instance'],
   guides: ['paths#weights-and-direction', 'drawing-layers#anchored-html'],
 } satisfies ExampleMeta

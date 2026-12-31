@@ -170,7 +170,7 @@ Measured in Node on a laptop, with nodes around 40 centers and most edges betwee
 
 Merged edges add up, since each pair of groups at each level makes one: about 1.7 merged edges per edge of the data when edges link close nodes, as above, and about 5 when they link far nodes, all held in memory and on the GPU with the edges of the data. With 100,000 nodes and 200,000 edges between random nodes of the same area, `zoomClusters` makes 967,262 merged edges in 0.57 to 0.62 s: in Chrome, the first frame comes in 1.2 s instead of 0.25 s, panning over the whole graph takes 10 ms per frame instead of 12, and panning up close 15 ms instead of 5.
 
-See the [places grouped by zoom on a map](/examples/map-clusters) example.
+Examples: [nodes grouped by zoom](/examples/clusters-by-zoom), and [places grouped by zoom on a map](/examples/map-clusters).
 
 ### Nodes at one place
 
@@ -398,6 +398,8 @@ clusters.follow(graph, { nodes: ['spots', 'stacks'], edges: 'links' })
 - The marks of `follow` are grouped together, whatever their kind: several marks of plain nodes give the same groups as one mark holding all their nodes.
 - A merged edge counts the edges drawn: the edges toward a folded stack count as the one edge the graph draws in their place.
 - A stack nested in another, through the `parent` of `groups()`, goes with the outermost unfolded stack around it.
+
+See the [stacked places and zoom groups](/examples/stacked-zoom-groups) example.
 
 ## Large graphs from afar
 

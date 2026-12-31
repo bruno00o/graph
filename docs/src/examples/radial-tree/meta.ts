@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 50,
   tags: ['Vanilla'],
+  keywords: ['hierarchy', 'circular tree', 'concentric', 'family tree'],
   api: ['layouts', 'graph-instance'],
   guides: ['layout#grid-rings-and-radial', 'layout#run-it-from-code'],
   harness: { select: false },

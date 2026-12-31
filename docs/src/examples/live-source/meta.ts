@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 60,
   tags: ['Vanilla'],
+  keywords: ['streaming', 'realtime', 'websocket', 'push', 'subscription'],
   api: ['nodes', 'edges', 'force'],
   guides: ['data#two-kinds-of-data', 'layout#when-it-runs'],
 } satisfies ExampleMeta

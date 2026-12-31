@@ -1,9 +1,11 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
+import Link from 'fumadocs-core/link'
 import type { Node } from 'fumadocs-core/page-tree'
 import { DocsLayout } from 'fumadocs-ui/layouts/notebook'
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/notebook/page'
 import { type JSX, Suspense, use } from 'react'
 import { mdxComponents } from '../../components/mdx'
+import { examplesOfGuide } from '../../examples/catalog'
 import { markdownType, pageForMarkdown, pageMarkdown } from '../../lib/agent-files'
 import { baseOptions } from '../../lib/layout'
 import { previewImage, trimmed } from '../../lib/og'
@@ -58,6 +60,7 @@ export const Route = createFileRoute('/docs/$')({
     return {
       path: page.path,
       url: page.url,
+      guide: page.slugs.join('/'),
       title: page.data.title ?? '',
       description: page.data.description ?? '',
       crumbs: crumbsOf(page.url),
@@ -95,17 +98,39 @@ export const Route = createFileRoute('/docs/$')({
   component: Page,
 })
 
-function Content({ path }: { readonly path: string }): JSX.Element {
+const examplesId = 'examples'
+
+function GuideExamples({ guide }: { readonly guide: string }): JSX.Element | null {
+  const examples = examplesOfGuide(guide)
+  if (examples.length === 0) return null
+  return (
+    <section className="guide-examples" aria-labelledby={examplesId}>
+      <h2 id={examplesId}>{messages.docs.examples}</h2>
+      <ul>
+        {examples.map((example) => (
+          <li key={example.slug}>
+            <Link href={`/examples/${example.slug}`}>{example.title}</Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function Content({ path, guide }: { readonly path: string; readonly guide: string }): JSX.Element {
   const page = docs.getPage(path)
   if (!page) throw notFound()
   const { toc } = use(page.load())
   const Body = page.body
+  const linked = examplesOfGuide(guide).length > 0
+  const entry = { title: messages.docs.examples, url: `#${examplesId}`, depth: 2 }
   return (
-    <DocsPage toc={toc} tableOfContent={{ style: 'clerk' }}>
+    <DocsPage toc={linked ? [...toc, entry] : toc} tableOfContent={{ style: 'clerk' }}>
       <DocsTitle>{page.title}</DocsTitle>
       <DocsDescription>{page.description}</DocsDescription>
       <DocsBody>
         <Body components={mdxComponents()} />
+        <GuideExamples guide={guide} />
       </DocsBody>
       <a className="ulink edit-link" href={editUrl(`docs/content/docs/${path}`)}>
         {messages.docs.edit}
@@ -115,7 +140,7 @@ function Content({ path }: { readonly path: string }): JSX.Element {
 }
 
 function Page(): JSX.Element {
-  const { path } = Route.useLoaderData()
+  const { path, guide } = Route.useLoaderData()
   return (
     <DocsLayout
       {...baseOptions()}
@@ -124,7 +149,7 @@ function Page(): JSX.Element {
       tabMode="navbar"
     >
       <Suspense>
-        <Content path={path} />
+        <Content path={path} guide={guide} />
       </Suspense>
     </DocsLayout>
   )

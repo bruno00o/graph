@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 45,
   tags: ['Vanilla'],
+  keywords: ['restore', 'revert'],
   api: ['graph-instance', 'nodes'],
   guides: ['positions#put-nodes-back', 'positions#positions-from-your-data'],
 } satisfies ExampleMeta

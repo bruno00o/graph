@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 90,
   tags: ['Vanilla'],
+  keywords: ['repulsion', 'gravity', 'charge', 'link distance', 'tuning'],
   api: ['force', 'events'],
   guides: ['layout#force-options', 'layout#when-it-runs'],
   thumbnail: { panels: true },

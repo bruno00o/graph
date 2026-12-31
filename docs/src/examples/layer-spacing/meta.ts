@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 60,
   tags: ['Vanilla'],
+  keywords: ['hierarchical', 'sugiyama', 'left to right', 'top down', 'orientation', 'margin'],
   api: ['layouts'],
   guides: ['layout#layers'],
   thumbnail: { panels: true },

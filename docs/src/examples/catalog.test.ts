@@ -2,8 +2,16 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, normalize, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { type CatalogInput, catalog, createCatalog, thumbnailFiles } from './catalog'
+import {
+  type CatalogInput,
+  catalog,
+  createCatalog,
+  examplesOfGuide,
+  findExample,
+  thumbnailFiles,
+} from './catalog'
 import { importsOf, isRelative, moduleOf, tagsOf } from './imports'
+import { matchesText } from './search'
 import type { ExampleMeta, ExampleModule } from './types'
 
 const folder = fileURLToPath(new URL('.', import.meta.url))
@@ -55,6 +63,43 @@ describe('example catalog', () => {
   it('reads every example folder without a problem', () => {
     expect(catalog.problems).toEqual([])
     expect(catalog.examples.length).toBeGreaterThan(0)
+  })
+
+  it.each([
+    ['streaming', 'live-source'],
+    ['WebSocket', 'live-source'],
+    ['dark mode', 'theme-tokens'],
+    ['multi select', 'selection'],
+    ['org chart', 'tree-and-mind-map'],
+    ['lazy load', 'neighborhood-exploration'],
+    ['detail panel', 'react-overlays'],
+    ['self loop', 'parallel-edges'],
+    ['import', 'file-formats'],
+  ])('finds an example by the words people use: %s', (query, slug) => {
+    const example = findExample(slug)
+    expect(example && matchesText(example, query)).toBe(true)
+  })
+
+  it('lists an example once under each of its guides', () => {
+    for (const example of catalog.examples) {
+      for (const page of example.guides) {
+        const listed = examplesOfGuide(page.split('#')[0] ?? '')
+        expect(listed.filter((item) => item.slug === example.slug)).toHaveLength(1)
+      }
+    }
+    expect(examplesOfGuide('installation')).toEqual([])
+  })
+
+  it.each([
+    [[], 'must list distinct lowercase words or phrases'],
+    [['Dark mode'], 'must list distinct lowercase words or phrases'],
+    [['zoom', 'zoom'], 'must list distinct lowercase words or phrases'],
+    [['a sample'], 'is already in the title or the description'],
+  ])('reports keywords that add nothing: %j', (keywords, problem) => {
+    const { problems } = createCatalog(
+      sample({ metas: { './sample/meta.ts': { ...meta, keywords } } }),
+    )
+    expect(problems).toEqual([expect.stringContaining(problem)])
   })
 
   it('has a light and a dark thumbnail for every example', () => {

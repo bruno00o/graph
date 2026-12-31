@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 97,
   tags: ['Vanilla'],
+  keywords: ['crossing reduction', 'readability', 'planar', 'hairball'],
   api: ['force'],
   guides: ['layout#untangle-crossed-edges'],
 } satisfies ExampleMeta

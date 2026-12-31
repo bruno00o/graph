@@ -8,6 +8,7 @@ export default {
   category: 'analysis',
   order: 70,
   tags: ['Vanilla'],
+  keywords: ['avoid', 'obstacle', 'reroute', 'alternative route'],
   api: ['paths', 'events'],
   guides: ['paths#keep-to-some-nodes-and-edges', 'paths#highlight-a-path'],
   harness: { select: false },

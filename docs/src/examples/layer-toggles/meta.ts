@@ -8,6 +8,7 @@ export default {
   category: 'structure',
   order: 70,
   tags: ['React'],
+  keywords: ['show and hide', 'visibility', 'filter'],
   api: ['graph-component', 'edges', 'nodes'],
   guides: ['multilayer#show-and-hide-layers', 'multilayer#what-a-hidden-layer-is', 'react'],
   thumbnail: { panels: true },

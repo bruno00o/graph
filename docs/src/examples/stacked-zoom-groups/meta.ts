@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 200,
   tags: ['React'],
+  keywords: ['spiderfy', 'clustering', 'overlapping markers', 'popover'],
   api: ['groups', 'nodes', 'edges', 'zoom-clusters', 'preview', 'use-hover-preview', 'map-graph'],
   guides: [
     'zoom#stacks-of-groups',

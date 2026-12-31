@@ -23,11 +23,12 @@ export const messages = {
   version: (version: string) => `Version ${version}`,
   license: 'Released under the MIT License.',
   search: {
-    placeholder: 'Search the docs',
+    placeholder: 'Search the docs and the examples',
     none: 'No results. Try another word.',
   },
   docs: {
     edit: 'Edit this page on GitHub',
+    examples: 'Examples',
   },
   apiTable: {
     name: 'Name',
@@ -43,7 +44,7 @@ export const messages = {
     title: 'Examples',
     lead: 'Each example shows one idea and runs in the page next to its full source. Open one to try it, read the code, or take it full screen.',
     search: 'Search the examples',
-    searchPlaceholder: 'Search by title or description',
+    searchPlaceholder: 'Search by title, description or keyword',
     categories: 'Category',
     tags: 'Framework and integrations',
     all: 'All',
@@ -290,7 +291,7 @@ export const messages = {
     tools: {
       searchName: 'search_docs',
       searchText:
-        'Search the documentation by keyword. Returns the matching pages and headings with their addresses.',
+        'Search the documentation and the examples by keyword. Returns the matching pages, headings and examples with their addresses.',
       queryText: 'Words to look for, such as "force layout" or "selection".',
       limitText: 'Most results to return, between 1 and 20.',
       readName: 'read_docs_page',
@@ -299,10 +300,10 @@ export const messages = {
       pathText: 'Page path under /docs, without the .md suffix.',
       listName: 'list_examples',
       listText:
-        'List the runnable examples, optionally narrowed by category, tag or words in the title or description.',
+        'List the runnable examples, optionally narrowed by category, tag or words in the title, description or keywords.',
       categoryText: 'Category id, such as "layouts" or "style".',
       tagText: 'Tag such as "React", "Vanilla" or "TanStack DB".',
-      textText: 'Words to look for in the title or description.',
+      textText: 'Words to look for in the title, description or keywords.',
       exampleName: 'get_example',
       exampleText:
         'Get one example by its slug: its address, category, tags and the guide and API pages it relates to.',

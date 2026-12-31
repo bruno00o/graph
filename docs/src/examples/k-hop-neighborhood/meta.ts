@@ -8,6 +8,7 @@ export default {
   category: 'analysis',
   order: 30,
   tags: ['Vanilla'],
+  keywords: ['ego network', 'degrees of separation', 'breadth first'],
   api: ['paths', 'graph-instance'],
   guides: ['paths#within-reach', 'states'],
   thumbnail: { panels: true },

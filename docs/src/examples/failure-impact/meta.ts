@@ -8,6 +8,7 @@ export default {
   category: 'analysis',
   order: 120,
   tags: ['Vanilla'],
+  keywords: ['what if', 'impact analysis', 'blast radius'],
   api: ['define-graph', 'edges', 'support', 'events'],
   guides: [
     'multilayer',

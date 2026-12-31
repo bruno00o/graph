@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 56,
   tags: ['Vanilla'],
+  keywords: ['directory', 'outline', 'hierarchy', 'tree view'],
   api: ['layouts', 'routing'],
   guides: ['layout#indented-trees', 'routing#elbows'],
 } satisfies ExampleMeta

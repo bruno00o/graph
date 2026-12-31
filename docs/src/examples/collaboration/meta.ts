@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 20,
   tags: ['React', 'TanStack DB'],
+  keywords: ['multiplayer', 'realtime', 'sync', 'broadcast'],
   api: ['persist-positions', 'graph-component', 'hooks'],
   guides: ['tanstack-db'],
 } satisfies ExampleMeta

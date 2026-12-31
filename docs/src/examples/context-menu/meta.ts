@@ -8,6 +8,7 @@ export default {
   category: 'interaction',
   order: 70,
   tags: ['Vanilla'],
+  keywords: ['popup', 'dropdown'],
   api: ['graph-instance', 'events'],
   guides: ['interaction#events', 'drawing-layers#anchored-html', 'states#hide-members'],
 } satisfies ExampleMeta

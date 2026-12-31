@@ -8,6 +8,7 @@ export default {
   category: 'layouts',
   order: 115,
   tags: ['Vanilla'],
+  keywords: ['clustering', 'aggregate'],
   api: ['zoom-clusters', 'force'],
   guides: ['zoom#with-a-layout-or-drags', 'zoom#group-nodes-by-zoom'],
 } satisfies ExampleMeta

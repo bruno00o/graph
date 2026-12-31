@@ -131,6 +131,17 @@ figure.shiki {
   text-decoration-color: var(--graph-ink);
 }
 
+.guide-examples ul {
+  columns: 16rem 2;
+  column-gap: 2rem;
+}
+
+.guide-examples li {
+  margin-block: 0;
+  padding-block: 4px;
+  break-inside: avoid;
+}
+
 .edit-link {
   align-self: flex-start;
   font-size: 14px;

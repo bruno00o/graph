@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 10,
   tags: ['Vanilla'],
+  keywords: ['semantic zoom', 'declutter', 'progressive'],
   api: ['nodes', 'edges'],
   guides: ['zoom'],
 } satisfies ExampleMeta

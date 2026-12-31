@@ -8,6 +8,7 @@ export default {
   category: 'tools',
   order: 65,
   tags: ['Vanilla'],
+  keywords: ['diagrams.net', 'vsdx', 'flowchart'],
   api: ['export'],
   guides: ['export#drawio-diagrams', 'export#visio-drawings'],
 } satisfies ExampleMeta

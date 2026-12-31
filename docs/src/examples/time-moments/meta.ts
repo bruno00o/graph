@@ -8,6 +8,7 @@ export default {
   category: 'time-and-maps',
   order: 60,
   tags: ['Vanilla'],
+  keywords: ['temporal', 'dynamic graph', 'interval', 'events'],
   api: ['timeline', 'define-graph', 'edges'],
   guides: ['time#give-elements-a-time', 'time#fade'],
 } satisfies ExampleMeta

@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 50,
   tags: ['Vanilla'],
+  keywords: ['arrowhead', 'line style', 'directed'],
   api: ['edges'],
   guides: ['marks#edge-options'],
 } satisfies ExampleMeta

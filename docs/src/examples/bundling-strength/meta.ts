@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 100,
   tags: ['Vanilla'],
+  keywords: ['tension', 'hairball', 'clutter'],
   api: ['bundling'],
   guides: ['bundling#add-bundling', 'bundling#when-bundles-are-computed'],
   thumbnail: { panels: true },

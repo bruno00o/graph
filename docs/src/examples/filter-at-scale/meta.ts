@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 10,
   tags: ['Vanilla', 'TanStack DB'],
+  keywords: ['performance', 'big data', 'incremental'],
   api: ['subset'],
   guides: ['tanstack-db'],
   harness: { select: false },

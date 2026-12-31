@@ -8,6 +8,7 @@ export default {
   category: 'basics',
   order: 20,
   tags: ['Vanilla'],
+  keywords: ['trackpad', 'max bounds', 'embed'],
   api: ['define-graph', 'mount-graph', 'graph-instance'],
   guides: ['interaction#wheel-and-trackpad', 'interaction#wheel-glide', 'view#view-limits'],
 } satisfies ExampleMeta

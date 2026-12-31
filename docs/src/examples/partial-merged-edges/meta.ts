@@ -8,6 +8,7 @@ export default {
   category: 'edges',
   order: 130,
   tags: ['Vanilla'],
+  keywords: ['proportion', 'percentage', 'aggregate', 'subset'],
   api: ['define-graph', 'graph-instance'],
   guides: ['states', 'transformations'],
   harness: { select: false },

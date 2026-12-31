@@ -8,6 +8,7 @@ export default {
   category: 'structure',
   order: 30,
   tags: ['Vanilla'],
+  keywords: ['drill down', 'hierarchy', 'expand'],
   api: ['edges', 'support', 'events', 'legend'],
   guides: ['multilayer#drill-down'],
 } satisfies ExampleMeta

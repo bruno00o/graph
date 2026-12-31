@@ -8,6 +8,7 @@ export default {
   category: 'basics',
   order: 30,
   tags: ['React'],
+  keywords: ['getting started', 'hello world', 'jsx', 'starter'],
   api: ['graph-component', 'hooks', 'define-graph'],
   guides: ['react', 'quick-start', 'typescript#react'],
 } satisfies ExampleMeta

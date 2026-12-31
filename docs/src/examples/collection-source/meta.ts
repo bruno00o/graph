@@ -8,6 +8,7 @@ export default {
   category: 'data',
   order: 50,
   tags: ['Vanilla', 'TanStack DB'],
+  keywords: ['reactive', 'live data', 'database', 'crud'],
   api: ['nodes', 'edges', 'force'],
   guides: ['tanstack-db#a-collection-is-a-live-source', 'data#two-kinds-of-data'],
 } satisfies ExampleMeta

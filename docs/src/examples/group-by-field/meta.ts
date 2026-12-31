@@ -8,6 +8,7 @@ export default {
   category: 'structure',
   order: 60,
   tags: ['Vanilla'],
+  keywords: ['aggregate', 'pivot', 'categories', 'collapse'],
   api: ['groups', 'edges'],
   guides: [
     'transformations#group-items-by-a-field',

@@ -8,6 +8,7 @@ export default {
   category: 'interaction',
   order: 60,
   tags: ['Vanilla'],
+  keywords: ['accessibility', 'a11y', 'shortcuts', 'tab key'],
   api: ['graph-instance', 'events'],
   guides: ['interaction#keyboard'],
 } satisfies ExampleMeta
