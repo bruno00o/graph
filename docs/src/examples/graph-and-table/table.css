@@ -1,0 +1,220 @@
+.graph-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 280px);
+  height: 100%;
+  color: var(--graph-ink);
+  font-family: var(--graph-font);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.graph-table .example-graph {
+  min-height: 0;
+}
+
+.graph-table-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid color-mix(in srgb, var(--graph-ink) 13%, var(--graph-paper));
+  background: var(--graph-paper-raised);
+}
+
+.graph-table-search {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.graph-table-search label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+}
+
+.graph-table-search input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--graph-ink) 50%, var(--graph-paper));
+  border-radius: 4px;
+  background: var(--graph-paper);
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.graph-table-search output {
+  color: var(--graph-ink-muted);
+}
+
+.graph-table-links {
+  padding: 10px 12px 12px;
+}
+
+.graph-table-links h3 {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+
+.graph-table-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 104px;
+  margin: 8px -4px -4px;
+  padding: 4px;
+  overflow: auto;
+  list-style: none;
+}
+
+.graph-table-links li {
+  margin: 0;
+  padding: 0;
+}
+
+.graph-table-links button {
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--graph-ink) 50%, var(--graph-paper));
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.graph-table-links button:hover {
+  background: color-mix(in srgb, var(--graph-accent) 14%, transparent);
+}
+
+.graph-table-rows {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-block: 1px solid color-mix(in srgb, var(--graph-ink) 13%, var(--graph-paper));
+}
+
+.graph-table table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-spacing: 0;
+  border-collapse: separate;
+  font-size: inherit;
+}
+
+.graph-table th,
+.graph-table td {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+}
+
+.graph-table td {
+  padding: 0 12px;
+}
+
+.graph-table tr > :last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.graph-table thead th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--graph-paper-raised);
+  box-shadow: 0 1px color-mix(in srgb, var(--graph-ink) 13%, var(--graph-paper));
+}
+
+.graph-table-rows button {
+  width: 100%;
+  padding: 5px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.graph-table thead button {
+  font-weight: 600;
+}
+
+.graph-table thead button::after {
+  content: " ▲" / "";
+  visibility: hidden;
+  font-size: 9px;
+}
+
+.graph-table [aria-sort] button::after {
+  visibility: visible;
+}
+
+.graph-table [aria-sort="descending"] button::after {
+  content: " ▼" / "";
+}
+
+.graph-table tbody tr:hover {
+  background: color-mix(in srgb, var(--graph-ink) 6%, transparent);
+}
+
+.graph-table tbody tr:has([aria-current]) {
+  background: color-mix(in srgb, var(--graph-accent) 14%, transparent);
+  box-shadow: inset 3px 0 var(--graph-accent);
+}
+
+.graph-table [aria-current] {
+  font-weight: 600;
+}
+
+.graph-table [data-kind]::before {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  background: var(--graph-cat-1);
+  content: "";
+}
+
+.graph-table [data-kind="ingredient"]::before {
+  border-radius: 50%;
+  background: var(--graph-cat-2);
+}
+
+.graph-table :is(input, button, h3):focus-visible {
+  outline: 2px solid var(--graph-focus-ring);
+  outline-offset: -2px;
+}
+
+@media (max-width: 640px) {
+  .graph-table {
+    grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .graph-table-side {
+    border-top: 1px solid color-mix(in srgb, var(--graph-ink) 13%, var(--graph-paper));
+    border-left: 0;
+  }
+
+  .graph-table-search {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .graph-table-links ul {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+}

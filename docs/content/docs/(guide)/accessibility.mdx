@@ -99,7 +99,7 @@ The graph leaves the arrows held with Alt to your page. With the [lens](/docs/le
 
 ## Put a list beside the graph
 
-A screen reader on a phone has no arrow keys, so a list or a table is its only way in. It also helps people who search by name, and those who print. `graph.shown()` gives the keys drawn now, and `countchange` tells when a filter, a fold or the time window changes them:
+A screen reader on a phone has no arrow keys, so a list or a table is its only way in. It also helps people who search by name, and those who print. `graph.shown()` gives the keys drawn now, and `countchange` tells when a filter, a fold or the time window changes how many there are:
 
 ```ts
 function refresh(): void {
@@ -122,7 +122,9 @@ refresh()
 graph.on('countchange', refresh)
 ```
 
-Name the neighbors of the selected node too, as links from one to the next: this is what the edges say. Past a few hundred nodes, add a search field and pages.
+`countchange` stays silent when a filter replaces some nodes by as many others: call `refresh` after a filter of your own as well.
+
+Name the neighbors of the selected node too, as links from one to the next: this is what the edges say. Past a few hundred nodes, add a search field and pages. The example [A table beside the graph](/examples/graph-and-table) puts the search, the table and the neighbors together.
 
 ## Say what changed
 
