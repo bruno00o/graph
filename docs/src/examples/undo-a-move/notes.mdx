@@ -1,0 +1,14 @@
+## How it works
+
+A step is a `Map` from the key of each moved node to where it was. `dragstart` fires before the nodes move and gives every key the drag takes along, so one drag is one step, even for a whole selection.
+
+Undo takes the last step, keeps the current places of the same nodes for Redo, and gives the points back to `graph.positions.set` with a duration. Redo does the same the other way. A new move empties the redo list.
+
+The dashed rings and lines are shapes with `pick: false`, computed again on `positionchange`: they always show the step that Undo would take back.
+
+## Try it
+
+- Undo twice: the penguins go back first, then the café and the playground together.
+- Select several places, drag one of them, then undo: they all come back at once.
+- Move the focus with the arrows, then hold Alt and press the arrows to move that place. The presses in a row make one step.
+- Undo with Cmd or Ctrl and Z, redo with Shift added.
