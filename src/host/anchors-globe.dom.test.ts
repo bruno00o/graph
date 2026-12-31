@@ -267,6 +267,27 @@ describe('anchors on a container on the globe', () => {
   })
 })
 
+describe('the Menu key on a globe', () => {
+  it('reports the focused node where the globe draws it', () => {
+    const { graph, fake, input } = mount()
+    const points: Point[] = []
+    graph.on('contextmenu', ({ target, point }) => {
+      if (target?.key === 'b') points.push(point)
+    })
+    graph.focus.set({ kind: 'node', key: 'b' })
+    fake.render(input())
+    graph.element.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
+    const world = worldOf(spots[1] as Spot)
+    const screen = graph.view.toScreen(world)
+    const view = graph.view.get()
+    expect(points).toHaveLength(1)
+    expect(points[0]?.x).toBeCloseTo(screen.x, 2)
+    expect(points[0]?.y).toBeCloseTo(screen.y, 2)
+    expect(Math.abs(screen.x - ((world.x - view.x) * view.zoom + 400))).toBeGreaterThan(1)
+    graph.destroy()
+  })
+})
+
 describe('anchors on a flat map', () => {
   it('keep the flat formula', () => {
     const { graph, fake } = mount()

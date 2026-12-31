@@ -41,7 +41,6 @@ These gestures have no key, and each has a way around:
 | Gesture | From your code |
 | --- | --- |
 | Click, double-click, hover | Listen to `selectionchange` and `focuschange` too |
-| Right-click | Open the same menu from the [Menu key](#open-a-menu) |
 | Reach an edge | `graph.focus.set({ kind: 'edge', key })`, then Enter selects it |
 | Reach a shape | `graph.selection.set({ shapes: [key] })`, from a list |
 | Move a node | `graph.positions.set`, on [keys of your own](#move-a-node) |
@@ -50,7 +49,7 @@ These gestures have no key, and each has a way around:
 
 ### Follow the focus and the selection
 
-The keyboard never fires `click`, `doubleclick`, `contextmenu` or `pointerenter`. A card that opens on `click` stays out of reach, and the same card on `selectionchange` opens with Enter as well. Likewise, a tooltip shown on `pointerenter` also needs `focuschange`:
+The keyboard never fires `click`, `doubleclick` or `pointerenter`. A card that opens on `click` stays out of reach, and the same card on `selectionchange` opens with Enter as well. Likewise, a tooltip shown on `pointerenter` also needs `focuschange`:
 
 ```ts
 graph.on('selectionchange', ({ selection }) => showCard(selection.nodes.at(-1)))
@@ -61,18 +60,19 @@ graph.on('focuschange', ({ target }) => showTooltip(target))
 
 ### Open a menu
 
-The Menu key sends its `contextmenu` event to the graph element, and the graph reports the events of its canvas only. Listen on the element, and take the focused node:
+The Menu key fires `contextmenu` like a right click, with the focused element as `target` and its place as `point`, so one handler serves both. Move the focus into the menu when it opens, and back to `graph.element` when it closes, as the [context menu](/examples/context-menu) example does:
 
 ```ts
-graph.element.addEventListener('contextmenu', (event) => {
-  const target = graph.focus.get()
-  if (event.target !== graph.element || target?.kind !== 'node') return
-  event.preventDefault()
-  openMenu(target.key)
+graph.on('contextmenu', ({ target, point, originalEvent }) => {
+  originalEvent.preventDefault()
+  const menu = openMenu(target, point)
+  requestAnimationFrame(() => menu.focus())
 })
 ```
 
-A Mac keyboard has no Menu key: offer the same actions in the page as well, in the card of the selected node for example. Move the focus into the menu when it opens, and back to `graph.element` when it closes.
+The wait of one frame is for a menu [anchored](/docs/drawing-layers#anchored-html) to the graph: it stays hidden until the graph has placed it, and a hidden element cannot take the focus.
+
+A Mac keyboard has no Menu key: offer the same actions in the page as well, in the card of the selected node for example.
 
 ### Move a node
 
