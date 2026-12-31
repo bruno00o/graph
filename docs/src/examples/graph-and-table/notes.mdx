@@ -1,0 +1,14 @@
+## How it works
+
+The search keeps the names that hold the text and what they are linked to. That one set fills the table, and gives the nodes to leave out to the `off` state, whose `hide: true` takes them out of the graph.
+
+The chosen key lives in React state. The graph gets it as its `selection`, the table marks its row with `aria-current`, and `onSelectionChange` writes it back when the choice comes from the graph. The table then scrolls to the row.
+
+`graph.view.fit({ nodes })` frames the nodes it is given, hidden or not, so the example gives it only those that show.
+
+## Try it
+
+- Clear the search: the whole graph and every row come back.
+- Follow the links under the table: from Bread to Flour, then to Pizza. The focus goes to the new title, which a screen reader reads.
+- Sort by links to find what many recipes share.
+- Tab to the graph, move with the arrows and press Enter: the row follows.
