@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.3](https://github.com/bruno00o/graph/compare/1.17.2...1.17.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* the menu key fires contextmenu on the focused element ([#560](https://github.com/bruno00o/graph/issues/560)) ([4106a19](https://github.com/bruno00o/graph/commit/4106a1978d7c9c9553137843385e55120b34ec76))
+
 ## [1.17.2](https://github.com/bruno00o/graph/compare/1.17.1...1.17.2) (2026-12-31)
 
 
