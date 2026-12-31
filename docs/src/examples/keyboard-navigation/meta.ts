@@ -10,5 +10,5 @@ export default {
   tags: ['Vanilla'],
   keywords: ['accessibility', 'a11y', 'shortcuts', 'tab key'],
   api: ['graph-instance', 'events'],
-  guides: ['interaction#keyboard'],
+  guides: ['interaction#keyboard', 'accessibility#what-the-graph-does'],
 } satisfies ExampleMeta
