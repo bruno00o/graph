@@ -1,6 +1,7 @@
 import { panBy, toScreen, viewProjection, zoomAround } from '../core/view'
 import type { ResolvedDefinition } from '../resolved-definition'
-import type { GraphTarget } from './events'
+import type { HostCamera } from './camera'
+import type { Emitter, GraphTarget } from './events'
 import type { FocusControl } from './focus-control'
 import { keyDuration } from './focus-control'
 import type { FoldControl } from './folding'
@@ -18,6 +19,8 @@ export interface KeyboardSource {
   readonly focus: FocusControl
   readonly selection: SelectionControl
   readonly folds: FoldControl
+  readonly camera: HostCamera
+  readonly emitter: Emitter
   state(): GraphState
   definition(): ResolvedDefinition
   cancelLasso(): boolean
@@ -112,5 +115,22 @@ export class KeyboardInput {
       return
     }
     if (source.definition().interaction.keyboard && this.#run(event)) event.preventDefault()
+  }
+
+  readonly onContextMenu = (event: MouseEvent): void => {
+    const source = this.#source
+    if (event.target !== source.element || !source.definition().interaction.keyboard) return
+    source.prepare()
+    const { focus, camera, views } = source
+    const { focused, view } = source.state()
+    const target = focused && source.shown(focused) ? focused : null
+    const place = target && focus.point(target)
+    const { width, height } = views.viewport()
+    const point =
+      target && place
+        ? camera.screenAt(place, view, focus.height(target))
+        : { x: width / 2, y: height / 2 }
+    const world = place ?? camera.worldAt(point)
+    source.emitter.emit('contextmenu', { target, point, world, originalEvent: event })
   }
 }

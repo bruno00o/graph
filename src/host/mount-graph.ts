@@ -239,6 +239,7 @@ export function createGraphHost<
         render.listen(given.surface())
         elementListeners = [
           ['keydown', keyboard.onKeyDown],
+          ['contextmenu', keyboard.onContextMenu],
           ['focus', focus.onFocus],
           ['blur', focus.onBlur],
         ]

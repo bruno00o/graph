@@ -42,10 +42,18 @@ export function mount(container: HTMLElement): GraphInstance {
   menu.setAttribute('role', 'menu')
   menu.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') close()
+    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+    if (step === 0) return
+    event.preventDefault()
+    const buttons = [...menu.querySelectorAll('button')]
+    const index = buttons.findIndex((button) => button.matches(':focus'))
+    buttons.at((index + step) % buttons.length)?.focus()
   })
 
   function close(): void {
+    const focused = menu.matches(':focus-within')
     graph.anchors.remove(menu)
+    if (focused) graph.element.focus()
   }
 
   function open(
@@ -108,7 +116,8 @@ export function mount(container: HTMLElement): GraphInstance {
         ],
         { point: world },
       )
-    }
+    } else return
+    requestAnimationFrame(() => menu.querySelector('button')?.focus())
   })
   graph.on('click', close)
   graph.on('dragstart', close)
