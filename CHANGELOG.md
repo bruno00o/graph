@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.17.2](https://github.com/bruno00o/graph/compare/1.17.1...1.17.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* an element that hides loses the hover, and the focus unless only the zoom hides it ([#549](https://github.com/bruno00o/graph/issues/549)) ([6cc9c91](https://github.com/bruno00o/graph/commit/6cc9c91702bb295a2cbe47956a8f48a4444178fb))
+* keep apart the nodes that arrive next to the same neighbors ([#545](https://github.com/bruno00o/graph/issues/545)) ([7a54cd8](https://github.com/bruno00o/graph/commit/7a54cd8e955fd6014f1016ed3d3e07245d265b43))
+* keep moving nodes off the fixed nodes in layers ([#550](https://github.com/bruno00o/graph/issues/550)) ([3371d18](https://github.com/bruno00o/graph/commit/3371d18f52b35d72fc7e67fb0653f979d9604812))
+* keep the nodes of a crowded ring apart in radial ([#541](https://github.com/bruno00o/graph/issues/541)) ([b63b356](https://github.com/bruno00o/graph/commit/b63b356a7c480055941a294e98e9faffe248566c))
+* keep the separate parts of a layers drawing apart when their boxes differ ([#542](https://github.com/bruno00o/graph/issues/542)) ([2463c59](https://github.com/bruno00o/graph/commit/2463c59527aebe56886d86be51988b1933ae06d6))
+* leave the loops inside a folded group out of nodeRank ([#546](https://github.com/bruno00o/graph/issues/546)) ([86db11f](https://github.com/bruno00o/graph/commit/86db11ffa0f18677abf6dd806e3632bb3213b281))
+* read integers written with an exponent back as numbers ([#547](https://github.com/bruno00o/graph/issues/547)) ([133569c](https://github.com/bruno00o/graph/commit/133569c82ecdbadd16f3b4f0da6ddbdfb8fdd10e))
+* settled and drawn resolve once a graph has the size of its container and is framed ([#544](https://github.com/bruno00o/graph/issues/544)) ([fd093d1](https://github.com/bruno00o/graph/commit/fd093d12ed1b71401b07469a384f3d4d2d0d4270))
+* start every separate part of a layers drawing on the first line ([#543](https://github.com/bruno00o/graph/issues/543)) ([c80b345](https://github.com/bruno00o/graph/commit/c80b345f58f981bca6bdc192b50886c2fd812740))
+* the automatic fit with fitLabels is done again when a web font loads after it ([#551](https://github.com/bruno00o/graph/issues/551)) ([f756b32](https://github.com/bruno00o/graph/commit/f756b32ce7072719c27c75b4550d48cbf1fa2b34))
+
 ## [1.17.1](https://github.com/bruno00o/graph/compare/1.17.0...1.17.1) (2026-12-30)
 
 
