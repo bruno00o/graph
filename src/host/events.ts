@@ -132,8 +132,9 @@ export interface ElementKeysInput {
 }
 
 /**
- * Payload of `click`, `doubleclick`, `contextmenu` and `pointermove`. `M` is the union of the
- * marks.
+ * Payload of `click`, `doubleclick`, `contextmenu` and `pointermove`. When the Menu key fires
+ * `contextmenu`, the focused element stands for the one under the pointer, and its place for the
+ * position. `M` is the union of the marks.
  */
 export interface GraphPointerEvent<M extends Mark = Mark> {
   /** Element under the pointer, or `null` for the background. */
@@ -350,7 +351,8 @@ export interface GraphEvents<M extends Mark = Mark> {
    */
   readonly doubleclick: GraphPointerEvent<M>
   /**
-   * A secondary click. It does not prevent the menu of the browser: call
+   * A secondary click, or the Menu key on the focused element, or on the background when no element
+   * has the keyboard focus. It does not prevent the menu of the browser: call
    * `originalEvent.preventDefault()` to show your own.
    */
   readonly contextmenu: GraphPointerEvent<M>

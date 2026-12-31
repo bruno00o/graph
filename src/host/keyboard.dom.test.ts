@@ -3,6 +3,7 @@ import { defineGraph } from '../define-graph'
 import { edges, nodes } from '../marks'
 import { type FakeDom, fakeRenderer, installDom } from '../testing/dom'
 import type { InteractionOptions, View } from '../types'
+import type { GraphPointerEvent } from './events'
 import { createGraphHost, type GraphInstance } from './mount-graph'
 
 interface Item {
@@ -274,5 +275,76 @@ describe('keyboard and focus', () => {
     graph.focus.set(null)
     expect(outlined(graph)).toBe(false)
     graph.destroy()
+  })
+
+  describe('on the Menu key', () => {
+    function menu(on: Element): MouseEvent {
+      const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+      on.dispatchEvent(event)
+      return event
+    }
+
+    function reported(graph: GraphInstance): GraphPointerEvent[] {
+      const events: GraphPointerEvent[] = []
+      graph.on('contextmenu', (event) => events.push(event))
+      return events
+    }
+
+    it('reports contextmenu on the focused element, at its place', () => {
+      const graph = mount({}, { x: 0, y: 0, zoom: 2 })
+      const events = reported(graph)
+      const { width, height } = graph.store.state
+      graph.focus.set({ kind: 'node', key: 'b' })
+      dom.flushFrames()
+      const { view } = graph.store.state
+      const originalEvent = menu(graph.element)
+      expect(events).toEqual([
+        {
+          target: expect.objectContaining({ kind: 'node', key: 'b' }),
+          point: {
+            x: width / 2 + (100 - view.x) * view.zoom,
+            y: height / 2 + (0 - view.y) * view.zoom,
+          },
+          world: { x: 100, y: 0 },
+          originalEvent,
+        },
+      ])
+      expect(originalEvent.defaultPrevented).toBe(false)
+      graph.focus.set({ kind: 'edge', key: 'ab' })
+      menu(graph.element)
+      expect(events[1]).toMatchObject({
+        target: { kind: 'edge', key: 'ab' },
+        world: { x: 0, y: 0 },
+      })
+      graph.destroy()
+    })
+
+    it('reports the background, at the center, without a focused element that shows', () => {
+      const graph = mount({}, { x: 7, y: 9, zoom: 1 })
+      const events = reported(graph)
+      const { width, height } = graph.store.state
+      menu(graph.element)
+      expect(events).toMatchObject([
+        { target: null, point: { x: width / 2, y: height / 2 }, world: { x: 7, y: 9 } },
+      ])
+      graph.destroy()
+    })
+
+    it('fires once for a right click, and not for an element inside or with the keyboard off', () => {
+      const graph = mount()
+      const events = reported(graph)
+      menu(graph.element.querySelector('canvas') as HTMLCanvasElement)
+      expect(events).toHaveLength(1)
+      const field = document.createElement('input')
+      graph.element.append(field)
+      menu(field)
+      expect(events).toHaveLength(1)
+      graph.destroy()
+      const still = mount({ keyboard: false })
+      const none = reported(still)
+      menu(still.element)
+      expect(none).toEqual([])
+      still.destroy()
+    })
   })
 })

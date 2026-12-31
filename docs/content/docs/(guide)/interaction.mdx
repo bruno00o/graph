@@ -298,7 +298,7 @@ graph.on('pointermove', ({ target, world }) => {
 })
 ```
 
-`contextmenu` does not stop the menu of the browser: the graph only reports the secondary click, with the element under it. To show your own menu, call `preventDefault` on the DOM event in the handler.
+`contextmenu` does not stop the menu of the browser: the graph only reports the secondary click, with the element under it, or the Menu key, with the focused element. To show your own menu, call `preventDefault` on the DOM event in the handler.
 
 ```ts
 graph.on('contextmenu', ({ target, point, originalEvent }) => {
@@ -306,8 +306,6 @@ graph.on('contextmenu', ({ target, point, originalEvent }) => {
   openMenu(point, target)
 })
 ```
-
-The Menu key of a keyboard does not fire it: see [Open a menu](/docs/accessibility#open-a-menu).
 
 A handler that throws stops neither the other handlers nor the graph: its error is reported as an uncaught error, and the click still selects. See [Errors in handlers](/docs/api/events#errors-in-handlers).
 

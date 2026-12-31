@@ -38,8 +38,8 @@ export interface GraphEventProps<M extends Mark = Mark> {
   /** Receives `doubleclick`. */
   readonly onDoubleClick?: GraphEventHandler<'doubleclick', M> | undefined
   /**
-   * Receives `contextmenu`: a secondary click. The menu of the browser still opens unless the
-   * handler calls `originalEvent.preventDefault()`.
+   * Receives `contextmenu`: a secondary click, or the Menu key on the focused element. The menu of
+   * the browser still opens unless the handler calls `originalEvent.preventDefault()`.
    */
   readonly onContextMenu?: GraphEventHandler<'contextmenu', M> | undefined
   /**
