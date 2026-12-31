@@ -1,0 +1,156 @@
+---
+title: Accessibility
+description: What a graph does on its own for keyboards, screen readers, contrast and motion, and what your page adds.
+---
+
+A graph is a drawing on a canvas. The browser and a screen reader see one element, with the name you give it, and none of its nodes. The graph makes up for part of that. The rest belongs to your page, which knows what the nodes mean.
+
+## What the graph does
+
+| Need | What the graph does |
+| --- | --- |
+| A name | `ariaLabel` is required, and names the graph element |
+| A keyboard | The [keys](/docs/interaction#keyboard) move from node to node, select, fold groups, pan, zoom and fit |
+| A visible focus | The focused node has two rings and its label at every zoom, and an outline goes around the graph when no node has the focus |
+| A voice | The label of the focused node, or its key without a label, goes to a live region |
+| A contrast theme | Text, edges, groups and selection take the [colors of the system](/docs/theming#forced-colors) |
+| Less motion | With `prefers-reduced-motion`, the view, the layouts and the transitions jump to their end, and [flows](/docs/marks#flows) stand still |
+
+The [legend](/docs/minimap-and-legend) is made of buttons, and the [timeline](/docs/time#timeline) of sliders and buttons: both work with the keyboard, under the names you pass them. The minimap is hidden from assistive technologies, since it repeats the graph.
+
+The keyboard is on by default. With `keyboard: false`, the graph takes no focus and is an image to assistive technologies: keep that for a graph that only illustrates the page, without a menu or a button [anchored](/docs/drawing-layers#anchored-html) in it, which may then be skipped. To turn off a few keys only, pass [`KeyboardOptions`](/docs/api/define-graph#interaction).
+
+## Name the graph
+
+Say what the graph shows, not that it is a graph, and change the name with the data. Give the keys next to the graph, and tie that line of help to it:
+
+```ts
+const graph = mountGraph(container, { definition, ariaLabel: 'Ingredients shared by 40 recipes' })
+graph.update({ ariaLabel: 'Ingredients shared by 12 recipes' })
+graph.element.setAttribute('aria-describedby', 'graph-help')
+```
+
+Nodes need a name too. A node whose mark has no `label` is announced by its key, which means little when keys come from a database. Set the channel, even for a label that only shows once you zoom in.
+
+## What needs a pointer
+
+The arrows follow the drawing, not the edges: they go to the nearest node in a direction, and visit nodes only. Two nodes at the very same place share one stop, unless [`spread`](/docs/positions#nodes-at-one-place) moves them apart.
+
+These gestures have no key, and each has a way around:
+
+| Gesture | From your code |
+| --- | --- |
+| Click, double-click, hover | Listen to `selectionchange` and `focuschange` too |
+| Right-click | Open the same menu from the [Menu key](#open-a-menu) |
+| Reach an edge | `graph.focus.set({ kind: 'edge', key })`, then Enter selects it |
+| Reach a shape | `graph.selection.set({ shapes: [key] })`, from a list |
+| Move a node | `graph.positions.set`, on [keys of your own](#move-a-node) |
+| Lasso | Shift and Enter add nodes one by one |
+| Open merged edges | `graph.merges.toggle(id)`, from a button |
+
+### Follow the focus and the selection
+
+The keyboard never fires `click`, `doubleclick`, `contextmenu` or `pointerenter`. A card that opens on `click` stays out of reach, and the same card on `selectionchange` opens with Enter as well. Likewise, a tooltip shown on `pointerenter` also needs `focuschange`:
+
+```ts
+graph.on('selectionchange', ({ selection }) => showCard(selection.nodes.at(-1)))
+graph.on('pointerenter', ({ target }) => showTooltip(target))
+graph.on('pointerleave', () => showTooltip(graph.focus.get()))
+graph.on('focuschange', ({ target }) => showTooltip(target))
+```
+
+### Open a menu
+
+The Menu key sends its `contextmenu` event to the graph element, and the graph reports the events of its canvas only. Listen on the element, and take the focused node:
+
+```ts
+graph.element.addEventListener('contextmenu', (event) => {
+  const target = graph.focus.get()
+  if (event.target !== graph.element || target?.kind !== 'node') return
+  event.preventDefault()
+  openMenu(target.key)
+})
+```
+
+A Mac keyboard has no Menu key: offer the same actions in the page as well, in the card of the selected node for example. Move the focus into the menu when it opens, and back to `graph.element` when it closes.
+
+### Move a node
+
+```ts
+const steps: Record<string, Point> = {
+  ArrowLeft: { x: -10, y: 0 },
+  ArrowRight: { x: 10, y: 0 },
+  ArrowUp: { x: 0, y: -10 },
+  ArrowDown: { x: 0, y: 10 },
+}
+
+graph.element.addEventListener('keydown', (event) => {
+  const step = steps[event.key]
+  const target = graph.focus.get()
+  if (!event.altKey || !step || event.target !== graph.element || target?.kind !== 'node') return
+  const from = graph.positions.get(target.key)
+  if (!from) return
+  event.preventDefault()
+  graph.positions.set([[target.key, { x: from.x + step.x, y: from.y + step.y }]])
+})
+```
+
+The graph leaves the arrows held with Alt to your page. With the [lens](/docs/lens) on, choose another key for one of the two: it opens on Alt by default.
+
+## Put a list beside the graph
+
+A screen reader on a phone has no arrow keys, so a list or a table is its only way in. It also helps people who search by name, and those who print. `graph.shown()` gives the keys drawn now, and `countchange` tells when a filter, a fold or the time window changes them:
+
+```ts
+function refresh(): void {
+  const rows = graph.shown().nodes.map((key) => {
+    const button = document.createElement('button')
+    const item = graph.datumOf({ kind: 'node', key })
+    button.textContent = `${item?.name}, ${graph.neighbors(key).length} links`
+    button.addEventListener('click', () => {
+      graph.selection.set({ nodes: [key] })
+      graph.view.fit({ nodes: [key, ...graph.neighbors(key)], duration: 300 })
+    })
+    const row = document.createElement('li')
+    row.append(button)
+    return row
+  })
+  list.replaceChildren(...rows)
+}
+
+refresh()
+graph.on('countchange', refresh)
+```
+
+Name the neighbors of the selected node too, as links from one to the next: this is what the edges say. Past a few hundred nodes, add a search field and pages.
+
+## Say what changed
+
+The graph announces the focus, and nothing else: it holds no text of its own. When a selection, a filter or the end of a loading matters, write it in a live region of the page:
+
+```html
+<p role="status" id="graph-status"></p>
+```
+
+```ts
+graph.on('selectionchange', ({ selection }) => {
+  status.textContent = `${selection.nodes.length} recipes selected`
+})
+```
+
+Do not repeat the name of the focused node there, or it is read twice.
+
+## Color, size and touch
+
+- Do not rely on color alone. The twelve category colors differ for most people, but some pairs get close with a color vision deficiency. Past a few categories, add a [shape](/docs/marks), a [badge](/docs/images-and-badges) or a label.
+- The theme keeps text and category colors readable on its paper, light and dark. Check the colors you write yourself, and the edges whose `opacity` you lower: 3:1 against the background is the usual minimum for a line that carries meaning.
+- When the browser zooms the page, a graph fitted to its box has less room, and its labels may get too small to show. The `+` key brings them back.
+- On a page that scrolls, `wheel: 'page'` leaves the wheel to the page. A finger on the graph still moves the graph: leave a margin beside it to scroll the page.
+
+## Check your page
+
+1. Reach the graph with Tab, visit a few nodes, select one, and leave with Tab.
+2. Open every card, tooltip and menu without a pointer.
+3. Turn on a contrast theme, then reduced motion.
+4. Zoom the page to 200%.
+5. Listen to it with a screen reader: VoiceOver on a Mac or a phone, NVDA on Windows.

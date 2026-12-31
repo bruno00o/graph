@@ -247,6 +247,8 @@ graph.focus.get()
 graph.on('focuschange', ({ target }) => console.log(target))
 ```
 
+The keys do not cover every gesture: [Accessibility](/docs/accessibility) lists those that need your code, and how to put a list beside the graph.
+
 A pointer press removes the focus. When the element loses the DOM focus, the focused node is remembered and comes back with the keyboard. Examples: [keyboard navigation](/examples/keyboard-navigation), and [search and focus](/examples/search-and-focus), which moves the focus to a match.
 
 ## Lens
@@ -304,6 +306,8 @@ graph.on('contextmenu', ({ target, point, originalEvent }) => {
   openMenu(point, target)
 })
 ```
+
+The Menu key of a keyboard does not fire it: see [Open a menu](/docs/accessibility#open-a-menu).
 
 A handler that throws stops neither the other handlers nor the graph: its error is reported as an uncaught error, and the click still selects. See [Errors in handlers](/docs/api/events#errors-in-handlers).
 

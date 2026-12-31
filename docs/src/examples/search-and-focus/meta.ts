@@ -10,6 +10,11 @@ export default {
   tags: ['React'],
   keywords: ['find', 'autocomplete', 'filter', 'locate', 'highlight'],
   api: ['graph-component', 'hooks', 'graph-instance'],
-  guides: ['interaction#keyboard', 'states#style-the-others', 'view#fit'],
+  guides: [
+    'interaction#keyboard',
+    'states#style-the-others',
+    'view#fit',
+    'accessibility#put-a-list-beside-the-graph',
+  ],
   thumbnail: { panels: true },
 } satisfies ExampleMeta

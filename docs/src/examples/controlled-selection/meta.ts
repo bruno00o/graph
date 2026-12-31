@@ -10,5 +10,9 @@ export default {
   tags: ['React'],
   keywords: ['multi select', 'sidebar', 'table'],
   api: ['graph-component', 'hooks'],
-  guides: ['react#controlled-selection', 'interaction#controlled-selection'],
+  guides: [
+    'react#controlled-selection',
+    'interaction#controlled-selection',
+    'accessibility#put-a-list-beside-the-graph',
+  ],
 } satisfies ExampleMeta
